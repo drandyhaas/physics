@@ -1,0 +1,57 @@
+# Muon Panel
+
+A design for a square-metre cosmic-muon detector that a 12-year-old can put
+together at home in about ten minutes of hands-on work, and that then runs for
+years with no maintenance beyond a ten-second top-up of gas. It is a sealed
+resistive plate chamber: one 2 mm gas gap between two bakelite sheets, filled
+from a can of car-AC refrigerant (R134a) like pumping up a basketball, and read
+out by bare copper diamond pads on JLCPCB-assembled boards. Each panel records
+the position (~6 mm rms) and time of the ~170 muons per second that cross it and
+shows them live over Wi-Fi. Parts come to roughly $300–420 per m².
+
+📄 **[Read it online](https://drandyhaas.github.io/physics/muon-panel/)** ·
+**[PDF](muon_panel_design.pdf)** · **[Markdown](muon-panel-design.md)**
+
+> **Untested concept.** Every building block has a track record in particle
+> physics, but this combination has not been built. The document's test plan
+> (§11) starts with 10 × 10 cm cells before any full-size parts are ordered.
+
+The document covers the working principles (avalanche, streamer, resistive-plate
+self-quench, Shockley–Ramo pickup, X and Y from a single layer of diamond pads),
+the detailed design of every board, the HV supply, the gas handling and the
+firmware, then step-by-step assembly, filling, everyday use, safety, cost, the
+test plan, risks, and the approaches that were tried and rejected on the way.
+
+![Cross-section of the detector stack](diagrams/08-stack-cross-section.png)
+
+## Where the numbers come from
+
+This repository's convention is that a document's numbers come from a script
+beside it. This one's mostly do not yet. They are engineering estimates and
+back-of-envelope arithmetic done in the text, and the uncertain ones are marked
+*(est.)*: operating voltage, efficiency, plateau, leak rate and cost above all.
+They become measurements when the test cells in §11 are built. The one curve
+that looks like data, the plateau scan in Figure 6, is labelled as illustrative.
+
+## Files
+
+| file | what it is |
+| --- | --- |
+| `muon-panel-design.md` | the document (source) |
+| `index.html` | the same, built for the web; served on GitHub Pages |
+| `muon_panel_design.pdf` | the same, built for print |
+| `diagrams/` | the 13 figures, as PNG and SVG |
+| `diagrams/src/` | the Python that draws them (matplotlib and schemdraw) |
+| `build.sh` | redraws the figures and rebuilds the page and the PDF |
+
+## Rebuilding
+
+```sh
+./build.sh               # figures, page and PDF
+./build.sh --no-figures  # page and PDF only
+```
+
+Needs Python 3 with matplotlib and schemdraw, the
+[Inter](https://rsms.me/inter/) font, pandoc, and Chrome or Chromium for the
+PDF. The figure scripts write to `diagrams/` wherever they are run from; their
+output is deterministic, so redrawing an unchanged figure leaves git clean.
