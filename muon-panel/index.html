@@ -371,6 +371,13 @@ pure R134a reached its plateau at 10.2 kV, using an amplifier; the big
 streamer pulses this design counts without one come a little higher, so
 <em>(est.)</em> 10–12 kV. The plateau, and the noise, have to be checked
 with test cells (§11, §12).</p>
+<p><strong>Backup gas.</strong> If pure R134a turns out too noisy or too
+inefficient, the fallback is R134a with ~5 % isobutane, the quencher
+CERN's non-flammable mixtures use. It would have to arrive pre-mixed,
+from a specialty-gas supplier, and be filled the same way. Squirting the
+two gases in one after the other doesn't work: along the gap's ~13 m
+winding path, diffusion would take months to even them out
+(<code>derived_numbers.py</code>).</p>
 <h3 id="26-how-the-signal-reaches-the-pads">2.6 How the signal reaches
 the pads</h3>
 <p>You don't need to collect the electrons themselves. Charges
@@ -476,6 +483,8 @@ as a car's AC low-side port,</li>
 <li><strong>two relief valves</strong> that open at about 1.5 psi (the
 second is a backup in case one sticks).</li>
 </ul>
+<p>A pressure sensor tucked inside the fill port's base watches the gap
+through the same small hole the gas comes in by (§2.11, §4.4).</p>
 <p>Spraying R134a in pushes the air out through the relief valves. The
 gas fills the gap in a single winding path (see §4.2), so it sweeps the
 air ahead of it rather than mixing. When you stop, the relief valves
@@ -496,17 +505,27 @@ it, the density follows the weather, so big experiments scale their HV
 with room pressure and temperature. This gap is sealed and rigid: when
 the room warms up or the barometer falls, the pressure inside changes
 but the density does not. <strong>So the panel does not scale its HV
-with the weather.</strong> The density changes in only two ways:</p>
+with the weather.</strong> It measures the gas itself instead: a
+pressure sensor under the fill port (§4.4) reads the gap's pressure P,
+and the density is proportional to P/T. The density changes in only a
+few ways, and the sensor sees each one:</p>
 <ul>
+<li><strong>A fill or top-up</strong> sends the reading off the top of
+its range for half a minute. The panel re-scans afterwards.</li>
 <li><strong>The relief valves vent</strong> on a warm or low-pressure
 day, when the inside climbs past 1.5 psi above the room. Gas leaves, the
-density drops and the gain goes <em>up</em>. The master board's BME280
-(room pressure and temperature) spots the conditions for this, a new low
-in (room pressure + 1.5 psi) ÷ temperature since the last fill, and
-starts a re-scan.</li>
-<li><strong>Air leaks in</strong> slowly, which raises the voltage the
-gas needs. The weekly re-scan catches it.</li>
+density drops and the gain goes <em>up</em>.</li>
+<li><strong>Gas leaks out</strong> slowly through imperfect glue joints,
+and the density creeps down with no valve opening. The sensor measures
+the leak rate within days.</li>
 </ul>
+<p>When the density drops, the firmware lowers each tile's HV in
+proportion, which keeps E/N where the last scan put it. The master
+board's BME280 reads the room's pressure, so the panel also knows the
+gap's <strong>lead</strong> over the room. When that lead is gone, air
+can start to seep in, and the light turns amber. Air that does get in
+raises the voltage the gas needs, which no pressure reading shows; the
+weekly re-scan catches it.</p>
 <p>The first time the panel powers up, it sweeps the HV upward and
 measures the hit rate at each step (mostly muons; <a
 href="#15-what-else-it-detects">§15</a> lists what else counts). The
@@ -540,8 +559,10 @@ alt="Exaggerated cross-section of the detector stack" /></p>
 <p><em>Figure 8. Cross-section at the edge of a tile, with thicknesses
 exaggerated about 10×. The HV plane is buried on the inside face of the
 HV board, under 1.6 mm of FR4 and a grounded outer face, so nothing you
-can touch is at high voltage. The fill port is glued onto the HV board;
-the 0.7 mm via beneath it is the flow limiter.</em></p>
+can touch is at high voltage. The fill port is glued onto the HV board
+by its rim; the 0.7 mm via beneath it is the flow limiter, and the gap
+pressure sensor sits beside the via inside the port's hollow
+base.</em></p>
 <p>Total thickness is about 10 mm plus the rails. A muon crosses all
 layers vertically. Only the 2 mm gas gap is "active".</p>
 <h3 id="33-top-view-of-one-1-m²-module">3.3 Top view of one 1 m²
@@ -715,12 +736,16 @@ of an LM339, 10 kΩ pull-up. <strong>Per tile:</strong></p>
 </tbody>
 </table>
 <p><strong>The master tile also has:</strong> a USB-C receptacle, a
-USB-PD sink controller requesting 12 V (e.g. WCH CH224K), an ESP32-C3
-module (Wi-Fi), a BME280, and a <strong>reed switch</strong> for the HV
-interlock.</p>
+USB-PD sink controller requesting 12 V (e.g. WCH CH224K), an
+ESP32-C3-WROOM-02 module (Wi-Fi; JLCPCB's Economic PCBA can place it,
+the MINI-1 version needs Standard), a BME280, and a <strong>reed
+switch</strong> for the HV interlock.</p>
 <h3 id="44-hv-board-4-per-m²-one-above-each-tile">4.4 HV board (×4 per
 m², one above each tile)</h3>
-<p><strong>PCB:</strong> 470 × 500 mm, 2-layer, 1.6 mm, ENIG.</p>
+<p><strong>PCB:</strong> 470 × 500 mm, 2-layer, 1.6 mm, ENIG. Every part
+goes on the outer face: JLCPCB assembles boards this big only with
+Economic PCBA, which places parts on one side of boards 0.8–1.6 mm
+thick.</p>
 <ul>
 <li><strong>Inner face (touches bakelite sheet B):</strong> solid copper
 HV plane, exposed.
@@ -736,6 +761,25 @@ keep-out. Its outer pad joins the ground plane, so the via and the metal
 fill port on top of it are grounded; its inner pad stays isolated.
 Silkscreen a 14 mm circle around it on the outer face to show where the
 port goes (§4.5).</li>
+<li><strong>HV board 1 only: the gap pressure sensor.</strong> An
+<strong>LPS22HH</strong> (ST, absolute, 260–1260 hPa, 2 × 2 mm; JLCPCB
+part <a
+href="https://jlcpcb.com/partdetail/LPS22HHTR/C2827824">C2827824</a>,
+about $1.80) on the outer face beside the via, inside the silkscreen
+circle.
+<ul>
+<li>The fill port's hollow base, glued over both, becomes its pressure
+chamber, joined to the gap through the via. Between fills it reads the
+gap: ~1,116 hPa at sea level, inside its range.</li>
+<li>During a fill it sees the can's 5–9 bar. That is off the top of its
+range, so the firmware treats it as "filling", but it's well under the
+sensor's 20 bar overload rating.</li>
+<li>Its four traces run out under the port's glued rim on the outer
+face, so no extra hole goes into the gas. The CH32V003 reads it over I²C
+and sends the readings on with its HV reports.</li>
+<li>The port's base must be hollow, at least ~6 mm across inside, so the
+via and the sensor both fit with glue kept to the rim.</li>
+</ul></li>
 <li><strong>Outer face:</strong>
 <ul>
 <li>Ground plane, pulled back <strong>≥25 mm</strong> from every edge.
@@ -760,6 +804,16 @@ printed cover.</li>
 <td>CH32V003 MCU</td>
 <td>1</td>
 <td>local regulation loop</td>
+</tr>
+<tr class="even">
+<td>LDO, 12 V → 3.3 V</td>
+<td>1</td>
+<td>for the MCU (and the pressure sensor)</td>
+</tr>
+<tr class="odd">
+<td>LPS22HH pressure sensor</td>
+<td>board 1 only</td>
+<td>gap pressure, under the fill port</td>
 </tr>
 <tr class="even">
 <td>Gate driver (low-side, 12 V)</td>
@@ -836,7 +890,9 @@ cap, about $5. Or <a
 href="https://vintageair.com/weld-in-aluminum-service-port-fitting-for-low-side-no-10-line">Vintage
 Air 34902-VUG</a>, about $7.</li>
 <li>These are made to be welded into an A/C line. Here the base is
-epoxied onto HV board 1's outer face, over the flow-limiter via.</li>
+epoxied onto HV board 1's outer face, over the flow-limiter via and the
+pressure sensor. Check that the base is hollow, ≥6 mm inside
+(§4.4).</li>
 </ul></li>
 <li><strong>Flow limiter.</strong> A single hole of about 0.7 mm between
 the port and the gap: a plated via in HV board 1, under the port (§4.4).
@@ -1009,6 +1065,8 @@ over UART. Timestamps align through the shared SYNC line.</li>
 <li>A PI loop holds the commanded voltage, ramping at ≤100 V/s.</li>
 <li>Trips and reports a fault on over-current, on a discharge-rate
 spike, or if HV_EN drops.</li>
+<li>HV board 1 also reads the gap pressure sensor every few seconds and
+passes pressure and temperature on.</li>
 </ul>
 <p><strong>Master (ESP32-C3 + master RP2040):</strong></p>
 <ol type="1">
@@ -1021,20 +1079,22 @@ Neighbouring HV planes can then differ by a few hundred volts, which the
 ~2 mm seam between them easily holds.</li>
 <li><strong>Running:</strong>
 <ul>
-<li>Hold each tile's HV steady. Don't rescale it with room P/T: the
-sealed gap's gas density doesn't follow the weather (§2.11).</li>
-<li>Log every hit, plus room pressure and temperature from the
-BME280.</li>
-<li>Serve a live hit map, rate plots and the weather correlation over
-Wi-Fi.</li>
+<li>Scale each tile's HV with the gap's gas density, P/T from the gap
+pressure sensor, relative to its value at the last scan. Don't rescale
+with room P/T: the sealed gap's density doesn't follow the weather
+(§2.11).</li>
+<li>Log every hit, the gap's pressure and temperature, and the room's
+from the BME280.</li>
+<li>Serve a live hit map, rate plots, the weather correlation, the gap's
+lead over room pressure and its leak rate over Wi-Fi.</li>
 </ul></li>
-<li><strong>Health:</strong> re-scan once a week, and whenever the
-BME280 shows conditions that would have made the relief valves vent
-(§2.11).
+<li><strong>Health:</strong> re-scan once a week, and after every fill
+or top-up (the sensor sees them).
 <ul>
 <li><strong>Amber</strong> if the knee has moved up by more than ~300 V,
-or the rate has dropped &gt;10 % compared with the other tiles. Amber
-means "spray 10 s".</li>
+the rate has dropped &gt;10 % compared with the other tiles, or the gap
+has lost its lead over room pressure for a day. Amber means "spray 10
+s".</li>
 <li><strong>Red</strong> on faults (no HV, over-current, interlock
 open).</li>
 </ul></li>
@@ -1058,9 +1118,10 @@ assembly</td>
 </tr>
 <tr class="even">
 <td>HV board ×4</td>
-<td>JLCPCB PCB + PCBA</td>
-<td>470×500, 2L, 1.6 mm, ENIG; HV corner assembled; board 1 carries the
-0.7 mm flow-limiter via (§4.4)</td>
+<td>JLCPCB PCB + Economic PCBA</td>
+<td>470×500, 2L, 1.6 mm, ENIG; HV corner assembled on the outer face;
+board 1 also carries the 0.7 mm flow-limiter via and the gap pressure
+sensor (§4.4)</td>
 </tr>
 <tr class="odd">
 <td>Serpentine spacer ×2</td>
@@ -1104,6 +1165,10 @@ assembly</td>
 <li>JLCPCB charges a large-board fee above 650 cm² per board, and its
 published per-m² rates are volume rates. Get a real quote for 4–8
 boards.</li>
+<li>JLCPCB assembles 470 × 500 mm boards only with <strong>Economic
+PCBA</strong>: one side, 0.8–1.6 mm thick. Its Standard PCBA stops at
+460 × 500 mm. Keep every assembled board within that, and check each
+part is marked as allowed for Economic PCBA.</li>
 <li>Order <strong>one extra spacer board</strong> to use as the
 glue-rolling scrap sheet.</li>
 <li><strong>R134a cans are restricted in some states.</strong>
@@ -1175,8 +1240,9 @@ Squeeze a ring of epoxy around the fill hole at the IN corner.</td>
 <td><strong>HV boards and fill port.</strong> Lay the 4 HV boards on
 top, copper plane down, relief valves poking through their clearance
 holes; HV board 1's via lands on the epoxy ring. Plug each tile's 4-pin
-cable into its HV board. Dab epoxy on the fill port's base and press it
-onto the silkscreen circle on HV board 1.</td>
+cable into its HV board. Dab epoxy on the <em>rim</em> of the fill
+port's base, not the middle (the via and the pressure sensor are there),
+and press it onto the silkscreen circle on HV board 1.</td>
 <td>1 min</td>
 </tr>
 <tr class="even">
@@ -1263,7 +1329,7 @@ plateau, the light goes amber: spray once more for 20 seconds.</p>
 </tr>
 <tr class="odd">
 <td>Amber</td>
-<td>Gas getting diluted</td>
+<td>Gas getting diluted, or the gap has lost its overpressure</td>
 <td>Click on the can, spray 10 s</td>
 </tr>
 <tr class="even">
@@ -1340,8 +1406,9 @@ room.</li>
 <td>$35–50</td>
 </tr>
 <tr class="odd">
-<td>4 HV boards incl. HV supply parts + assembly</td>
-<td>$75–115</td>
+<td>4 HV boards incl. HV supply parts, gap pressure sensor +
+assembly</td>
+<td>$80–120</td>
 </tr>
 <tr class="even">
 <td>2 bakelite sheets</td>
@@ -1407,14 +1474,20 @@ plateau width, the noise rate, and the cluster size.</li>
 pick the threshold.</li>
 <li><strong>Compare surfaces:</strong> smooth untreated phenolic,
 kitchen HPL, and any other candidate.</li>
+<li><strong>If pure R134a fails</strong> on efficiency or noise, repeat
+steps 3–4 with R134a + ~5 % isobutane, mixed beforehand (§2.5).</li>
+<li><strong>Abuse the pressure sensor.</strong> Glue a fill port over a
+sensor and via on a small board, fill through it 20 times, including
+with the can upside down, and check the sensor still agrees with a
+reference.</li>
 </ol>
 <p><strong>Phase 2: one 47 × 50 cm tile</strong></p>
 <ul>
 <li>Check that efficiency is uniform across the tile (gap tolerance, rib
 edges).</li>
 <li>Check that a diamond-pad hit gives both X and Y.</li>
-<li>Run for a month: track the knee drift (leak rate) and the noise
-rate.</li>
+<li>Run for a month: track the knee drift, the noise rate, and the leak
+rate straight from the gap pressure sensor.</li>
 </ul>
 <p><strong>Phase 3: a 1 m² module</strong></p>
 <ul>
@@ -1455,48 +1528,57 @@ R134a reached only ~70 %; an oil-coated one reached ~95 % but counted
 ~500 Hz/cm² of noise (small pulses, with an amplifier)</td>
 <td>Phase 1 plateau scan and noise rate</td>
 <td>The ladder reaches ~12.6 kV; counting only big streamer pulses
-should cut the noise; if not, test a few % isobutane, the quencher in
-CERN's non-flammable mixtures</td>
+should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed
+(§2.5)</td>
 </tr>
 <tr class="even">
 <td>FR4 between the HV plane and the outer ground plane</td>
 <td>It holds ~7.5 kV/mm at 12 kV, continuously, for years</td>
 <td>A tile's HV trips or draws current</td>
-<td>Watch the current monitor in long tests; ordering the HV boards 2.0
-mm thick cuts it to ~6 kV/mm</td>
+<td>Hold a tile at 12 kV for months in phases 2–3 and watch the current
+monitor. Thicker boards aren't an easy fix: JLCPCB assembles boards over
+1.6 mm only with Standard PCBA, which stops at 460 × 500 mm</td>
 </tr>
 <tr class="odd">
 <td>Leak rate higher than hoped</td>
 <td>Frequent amber lights</td>
-<td>Knee drift in phase 2</td>
+<td>The gap pressure sensor, within days</td>
 <td>Better glue coverage; check port seals</td>
 </tr>
 <tr class="even">
+<td>Fills damage the pressure sensor (5–9 bar, sometimes liquid
+R134a)</td>
+<td>Density tracking lost</td>
+<td>Readings drift, or stop</td>
+<td>Rated for 20 bar; test 20+ fills in phase 1. Without it the panel
+falls back to weekly re-scans</td>
+</tr>
+<tr class="odd">
 <td>Discharge by-products (traces of acid) build up in a sealed gap</td>
 <td>Surface ageing, rising noise</td>
 <td>Rising noise over months</td>
 <td>Top-ups flush some gas; run long tests</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Spacer rib edges spark</td>
 <td>Noisy lines along the ribs</td>
 <td>Hit-map stripes</td>
 <td>Round the rib edges; a slightly lower working point</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Diamond-pad signal sharing and crosstalk</td>
 <td>Misplaced hits, big clusters</td>
 <td>Phase 2</td>
 <td>Tune the threshold; finer diamonds</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>2.0 mm board thickness tolerance (±10 %)</td>
 <td>Uneven efficiency</td>
 <td>Phase 2 map</td>
 <td>Each tile gets its own working point; within a tile, set it for the
 thick side</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Gas pressure bows the sheets between ribs (~4 % wider gap mid-span
 at 1.5 psi, <code>derived_numbers.py</code>)</td>
 <td>The field there is ~4 % lower</td>
@@ -1504,13 +1586,13 @@ at 1.5 psi, <code>derived_numbers.py</code>)</td>
 <td>The working point sits ~5 % above the knee to cover it; keep the
 pressure low; closer ribs if needed</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Sourcing (bakelite sheet size, gas fittings)</td>
 <td>Not all from JLC</td>
 <td>Ordering</td>
 <td>Stock phenolic; auto-parts fittings</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>R134a sales restrictions</td>
 <td>Some states</td>
 <td>Before buying</td>
@@ -1553,47 +1635,52 @@ pressure low; closer ribs if needed</td>
 <td>~1.5 psi ≈ 100 mbar ≈ 1.05 t per m² on the glue</td>
 </tr>
 <tr class="odd">
+<td>Gap pressure sensor</td>
+<td>LPS22HH, 260–1260 hPa absolute; gap ~1,116 hPa at sea level; 20 bar
+overload</td>
+</tr>
+<tr class="even">
 <td>Glue stress at 1.5 psi</td>
 <td>~0.07 MPa (epoxy holds ~10+ MPa)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Sheet bowing between ribs at 1.5 psi</td>
 <td>gap ~0.07 mm (~4 %) wider at mid-span <em>(est.)</em></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Pressure change per 10 °C</td>
 <td>~39 mbar</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Bakelite recovery time τ</td>
 <td>4 ms – 0.4 s (10¹⁰–10¹² Ω·cm)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>HV working point</td>
 <td>~10–12 kV <em>(est.)</em>, ~500 V above the knee; supply max ~12.6
 kV loaded (36 stages, 100 kHz)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>HV stored energy</td>
 <td>~0.3 J per HV board at 12 kV (plane to ground ~4.5 nF)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>HV divider at 10.5 kV</td>
 <td>2.31 V at ADC (1 GΩ : 220 kΩ)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Channel pitch</td>
 <td>20 mm → ~6 mm rms resolution</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Channels</td>
 <td>44 per tile, 176 per m²</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Pulse hold time</td>
 <td>~5–20 µs (100 kΩ × pad capacitance)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Dead area</td>
 <td>~7 % ribs + seams</td>
 </tr>
@@ -2028,8 +2115,14 @@ href="https://physics.nist.gov/PhysRefData/Star/Text/ESTAR-t.html">https://physi
 <ul>
 <li>JLCPCB board dimensions: <a
 href="https://jlcpcb.com/help/article/pcb-dimensions">https://jlcpcb.com/help/article/pcb-dimensions</a></li>
-<li>JLCPCB assembly limits (470 × 500 mm): <a
+<li>JLCPCB assembly limits: Economic PCBA up to 470 × 500 mm, one side,
+0.8–1.6 mm thick; Standard PCBA up to 460 × 500 mm. <a
 href="https://jlcpcb.com/capabilities/pcb-assembly-capabilities">https://jlcpcb.com/capabilities/pcb-assembly-capabilities</a></li>
+<li>ESP32-C3-WROOM-02 module, allowed for Economic PCBA. <a
+href="https://jlcpcb.com/partdetail/C3013923">https://jlcpcb.com/partdetail/C3013923</a></li>
+<li>LPS22HH pressure sensor (260–1260 hPa absolute; 2 MPa overload on
+distributor listings). <a
+href="https://www.st.com/en/mems-and-sensors/lps22hh.html">https://www.st.com/en/mems-and-sensors/lps22hh.html</a></li>
 <li>JLCPCB volume pricing: <a
 href="https://jlcpcb.com/blog/jlcpcb-discounts-for-large-pcb-orders">https://jlcpcb.com/blog/jlcpcb-discounts-for-large-pcb-orders</a></li>
 <li>JLCCNC materials (includes bakelite): <a

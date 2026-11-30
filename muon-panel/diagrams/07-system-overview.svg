@@ -185,8 +185,8 @@ z
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="115.2" y="125.267084" transform="rotate(-0 115.2 125.267084)">HV board 1</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(67.005391 146.91948)">CH32V003, boost,</text>
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(66.752734 160.22905)">ladder → HV plane</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(49.025547 146.91948)">CH32V003, boost, ladder</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(56.664531 160.22905)">+ gap pressure sensor</text>
    </g>
    <g id="text_3">
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="316.8" y="125.267084" transform="rotate(-0 316.8 125.267084)">HV board 2</text>

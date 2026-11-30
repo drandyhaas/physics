@@ -1,4 +1,4 @@
-"""Derived numbers for sections 4.4, 4.5, 7, 10, 12, 14 and 15 of muon-panel-design.md.
+"""Derived numbers for sections 2.5, 4.4, 4.5, 7, 10, 12, 14 and 15 of muon-panel-design.md.
 
 Section 4.4 checks the HV ladder, 4.5 sizes the fill port's flow limiter and relief valves,
 7 works out the gap volume, and
@@ -27,7 +27,7 @@ def rng(lo, hi, fmt="{:,.0f}"):
 # --------------------------------------------------------------------------
 COST_ROWS = {  # USD per m^2, (low, high)
     "4 readout PCBs": (60, 100), "readout electronics + assembly": (35, 50),
-    "4 HV boards + supply + assembly": (75, 115), "2 bakelite sheets": (70, 70),
+    "4 HV boards + supply + pressure sensor + assembly": (80, 120), "2 bakelite sheets": (70, 70),
     "2 spacer boards": (30, 50), "edge rails": (10, 30),
     "gas fittings (port + two 426 valves)": (40, 50), "epoxy and gloves": (5, 10),
     "R134a per fill": (2, 2),
@@ -293,3 +293,31 @@ for kv in (10.5, 12):
 print(f"  bleed-down time constant with the divider: ~{R_DIV * c_plane:.0f} s")
 for kv in (10.5, 12.0, 13.0):
     print(f"  divider output at {kv} kV: {kv * 1e3 * 220e3 / (R_DIV + 220e3):.2f} V")
+
+# --------------------------------------------------------------------------
+# Section 4.4: the gap pressure sensor (LPS22HH: 260-1260 hPa, 20 bar overload)
+# --------------------------------------------------------------------------
+print("\nSECTION 4.4: GAP PRESSURE SENSOR")
+for room in (980, 1013, 1040):
+    print(f"  room {room} hPa: sealed gap ~{room + 103:.0f} hPa; while venting a worst-case fill"
+          f" ~{room + 103 + 2.1 * 68.95:.0f} hPa (range ends at 1260)")
+print(f"  in the port during a fill: can at 5.7-8.9 bar abs vs 20 bar overload rating")
+print(f"  density from P/T: 1 C of error reads as {100 / 293:.2f} % of density;"
+      f" the 1.5 psi cushion is {103 / 1116 * 100:.0f} % of the gap's pressure")
+
+# --------------------------------------------------------------------------
+# Section 2.5: why a backup gas has to come pre-mixed
+# --------------------------------------------------------------------------
+print("\nSECTION 2.5: MIXING A SECOND GAS BY DIFFUSION ALONG THE SERPENTINE")
+# Fuller's estimate of the diffusion coefficient of isobutane in R134a.
+T, P_ATM = 293.0, 1.1
+MA, MB = 58.12, 102.03
+VA = 4 * 15.9 + 10 * 2.31                 # C4H10 diffusion volume
+VB = 2 * 15.9 + 2 * 2.31 + 4 * 14.7       # C2H2F4
+D = 1e-3 * T ** 1.75 * math.sqrt(1 / MA + 1 / MB) / (P_ATM * (VA ** (1 / 3) + VB ** (1 / 3)) ** 2)
+# Path: ribs on a 70 mm pitch across ~1 m, channels ~0.45 m long, both halves in series.
+path_cm = 2 * (1000 / 70) * 45
+tau = path_cm ** 2 / (math.pi ** 2 * D)
+print(f"  D ~{D:.3f} cm^2/s; path ~{path_cm / 100:.0f} m; slowest mixing time ~{tau / 86400:.0f} days"
+      f" (3 of these to even out to ~5 %: ~{3 * tau / 86400 / 30:.0f} months)")
+print(f"  5 % isobutane in a {1.6:.1f} L gap: ~{0.05 * 1.6 * 1000:.0f} mL of gas, ~{0.05 * 1.6 * 2.42:.2f} g")

@@ -17,7 +17,8 @@ label(ax, 2, 79, "Drawn in stack order: HV boards on top, the shared gas gap, re
 cols = [16, 44, 72, 100]
 bw = 24
 for k, cx in enumerate(cols):
-    box(ax, cx - bw / 2, 60, bw, 13, f"HV board {k + 1}", "CH32V003, boost,\nladder → HV plane",
+    sub = "CH32V003, boost, ladder\n+ gap pressure sensor" if k == 0 else "CH32V003, boost,\nladder → HV plane"
+    box(ax, cx - bw / 2, 60, bw, 13, f"HV board {k + 1}", sub,
         fc="#fdecec", ec="#d98c8c", tsize=13, ssize=11)
 # gas gap band
 rect(ax, 3, 50, 122, 6, GAS, GAS_D, lw=1, z=7)
@@ -130,7 +131,7 @@ for i in range(7):
 pts += [(99.5, pts[-1][1]), (99.5, 37)]
 px, py = zip(*pts)
 ax.plot(px, py, color=BLUE, lw=1.8, zorder=4)
-label(ax, 71, 14.5, "gas gap: serpentine path (2 L per m²)", size=12, ha="center", color=TEXT2)
+label(ax, 71, 14.5, "gas gap: serpentine path (~1.6 L per m²)", size=12, ha="center", color=TEXT2)
 # fill port + limiter
 rect(ax, 40.8, 40, 3.4, 6, "#d4b13c", "#8a6d0f", z=5)
 ax.plot([35, 40.8], [41, 43], color="#333", lw=3, zorder=3)
