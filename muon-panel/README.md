@@ -41,7 +41,9 @@ through the other radiation it responds to, quote published figures with
 their sources. The arithmetic done on them, such as costs per square metre,
 the electron energy needed to reach the gas, and the rough rate budget, is in
 `derived_numbers.py`; run it to check them. The same script sizes the fill
-port's flow limiter and relief valves in §4.5.
+port's flow limiter and relief valves in §4.5, checks the HV ladder's loaded
+output and stored energy in §4.4, works out the gap volume, and estimates how
+far the sheets bow in §12.
 
 ## Files
 
