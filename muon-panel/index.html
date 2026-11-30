@@ -783,45 +783,134 @@ seconds of power-off.</li>
 </ul>
 <h3 id="45-gas-hardware-one-set-per-m²">4.5 Gas hardware (one set per
 m²)</h3>
+<p>These parts come from auto-parts, refrigeration and industrial
+suppliers rather than JLCPCB. The links are examples that meet the spec,
+found in November 2026; any equivalent that meets the same numbers will
+do.</p>
+<p><strong>Per panel</strong></p>
+<ul>
+<li><strong>Fill port.</strong> An R134a <em>low-side</em> service port
+(13 mm) with a Schrader core and a cap. Only a low-side coupler fits it.
+<ul>
+<li>Buy: <a
+href="https://coldhose.com/products/low-side-r-134a-13mm-charge-port-aluminum-weld-on-uses-v101-valve-core">Cold
+Hose #4053</a>, an aluminium weld-on low-side port with V101 core and
+cap, about $5. Or <a
+href="https://vintageair.com/weld-in-aluminum-service-port-fitting-for-low-side-no-10-line">Vintage
+Air 34902-VUG</a>, about $7.</li>
+<li>These are made to be welded into an A/C line. Here the base is
+epoxied into sheet B's hole instead.</li>
+</ul></li>
+<li><strong>Flow limiter.</strong> A single hole of about 0.7 mm between
+the port and the gap, glued under the port's base so that all the gas
+passes through it.
+<ul>
+<li>Free option: a 12 mm FR4 washer with one 0.7 mm plated hole, added
+as a breakaway tab on the spacer-board order. JLCPCB's plated-hole
+tolerance is <a
+href="https://jlcpcb.com/capabilities/Capabilities">+0.13 / −0.08
+mm</a>, so the hole finishes between 0.62 and 0.83 mm.</li>
+<li>Alternatives: a precision orifice from <a
+href="https://datasheets.globalspec.com/ds/1969/OKeefeControls/pg12">O'Keefe
+Controls</a> (sizes from 0.004" to 0.125"), or a 1–2 cm stub of <a
+href="https://www.zoro.com/jb-industries-cap-tube-026-id-x-072-od-x-16-ft-tc-26-16/i/G0380992/">JB
+Industries TC-26-16</a> refrigeration capillary (0.026" = 0.66 mm bore;
+a longer piece slows the fill).</li>
+</ul></li>
+<li><strong>Two relief valves.</strong> Check valves that crack at about
+2 psi, with a flow coefficient Cv of about 1. One barb is epoxied into
+sheet B's hole, with the flow arrow pointing out.
+<ul>
+<li>Buy: McMaster-Carr <strong>1357N62</strong>, 303 stainless, 3/8"
+barbs, 2 psi, Cv 0.9 (listed on McMaster's <a
+href="https://www.mcmaster.com/check-valves/connection-style~barbed">barbed
+check valves</a> page).</li>
+<li>Cheaper: McMaster <strong>7757K66</strong>, polypropylene, 5/16"
+barbs, Cv 1, Buna-N seal. But it cracks at 1 psi; see below.</li>
+</ul></li>
+</ul>
+<p><strong>Fill kit (one per household or school)</strong></p>
+<ul>
+<li><strong>R134a.</strong> A 12 oz can of <em>pure</em> R134a (no
+stop-leak, no dye, no oil) with the EPA self-sealing valve.
+<ul>
+<li>Buy: <a href="https://www.walmart.com/ip/100977940">Super Tech
+R-134a 12 oz</a>, about $10. Or <a
+href="https://www.napaonline.com/en/p/NFRZX3012SS">Weitron ZX3012SS</a>,
+listed with no leak stop and no dye. Weitron's can is not sold in
+California, Washington or Vermont; there is a <a
+href="https://www.napaonline.com/en/p/NFRZX3012SSCA">California version,
+ZX3012SSCA</a>. For a school, a <a
+href="https://www.samsclub.com/ip/r134a-refrigerant/3910116312">12-pack
+of Johnsen's</a>, sold as 100 % pure.</li>
+<li>Avoid cans "with stop leak" or "UV dye", such as <a
+href="https://oreillyauto.com/detail/c/b-laster/b-laster-r134a-refrigerant-12-ounce/pbb0/bla107">B'laster
+BLA107</a>. The sealer would coat the inside of the gap.</li>
+</ul></li>
+<li><strong>Charging hose.</strong> For self-sealing cans, with an R134a
+low-side quick coupler and a trigger. The gauge on most of them isn't
+needed here.
+<ul>
+<li>Buy: <a href="https://www.acehardware.com/p/8027421">A/C Pro
+Professional Gauge &amp; Hose</a> (trigger, 24" hose, fits sealed and
+self-sealing cans). Or <a
+href="https://www.napaonline.com/en/p/NFRR134AHG">Weitron R-134a Hose
+and Gauge</a>, which has a built-in backflow preventer.</li>
+</ul></li>
+</ul>
+<p><strong>Sizing the flow limiter and the relief valves.</strong> The
+hole sets how fast gas goes in. The relief valves must let gas out as
+fast as it can come in, even in the worst case: the can held upside down
+on a hot day, so that liquid goes through the hole.
+<code>derived_numbers.py</code> works it through:</p>
 <table>
 <thead>
 <tr class="header">
-<th>Part</th>
-<th>Purpose</th>
-<th>Note</th>
+<th>Hole</th>
+<th>Fill time, can upright, 20 °C</th>
+<th>Worst case, can upside down, 35 °C</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>R134a low-side service port (Schrader core)</td>
-<td>Fill port</td>
-<td>Same click-on coupler as a car</td>
+<td>0.45 mm</td>
+<td>~67 s</td>
+<td>~57 L/min of gas</td>
 </tr>
 <tr class="even">
-<td>Flow limiter (small orifice or short fine capillary)</td>
-<td>Caps inflow</td>
-<td>Size it so the relief valves can always pass the maximum flow, even
-with the can upside down on a hot day</td>
+<td>0.62 mm</td>
+<td>~35 s</td>
+<td>~110 L/min</td>
 </tr>
 <tr class="odd">
-<td>Relief / check valve, ~2 psi cracking</td>
-<td>Purges air, sets pressure, then seals</td>
-<td></td>
+<td><strong>0.70 mm (nominal)</strong></td>
+<td><strong>~28 s</strong></td>
+<td><strong>~140 L/min</strong></td>
 </tr>
 <tr class="even">
-<td>Second relief valve</td>
-<td>Backup in case the first sticks</td>
-<td>Redundancy</td>
-</tr>
-<tr class="odd">
-<td>Glue-in flanged adapters</td>
-<td>Mount the ports in sheet B's holes</td>
-<td>Come up through clearance holes in the HV boards</td>
+<td>0.83 mm</td>
+<td>~20 s</td>
+<td>~195 L/min</td>
 </tr>
 </tbody>
 </table>
-<p>These parts most likely come from an auto-parts or pneumatics
-supplier rather than JLCPCB.</p>
+<ul>
+<li>With two valves of Cv ≈ 1, even 195 L/min lifts the gap only about 3
+psi above the cracking pressure. With the common small 1/4" valves (Cv ≈
+0.3) it would rise 15–30 psi, so the valves' Cv matters more than their
+size.</li>
+<li>A 2 psi cracking pressure keeps the gap above room pressure through
+about 35 °C of cooling after a fill. A 1 psi valve allows only about 18
+°C, less than the 10–35 °C indoor range, so on cold nights air could
+start to creep in.</li>
+</ul>
+<p><strong>Seals.</strong> Seal makers sell <a
+href="https://www.trelleborg.com/seals/Products-and-Solutions/Latest-Innovations/refrigerant-ready-elastomers">HNBR,
+EPDM, neoprene and special FKM grades</a> for refrigerant service. The
+valves above have ordinary fluoroelastomer or Buna-N seals. At 2 psi and
+with no oil they will probably hold, but the test cells (<a
+href="#11-test-plan-before-you-scale-up">§11</a>) should confirm it: a
+leaking seal shows up as the knee drifting upward.</p>
 <h3 id="46-edge-rails-and-interlock">4.6 Edge rails and interlock</h3>
 <ul>
 <li><strong>Four U-channel rails</strong> per module (3D-printed nylon
@@ -901,7 +990,8 @@ assembly</td>
 <tr class="odd">
 <td>Serpentine spacer ×2</td>
 <td>JLCPCB PCB</td>
-<td>2.0 mm FR4, no copper, routed outline</td>
+<td>2.0 mm FR4, no copper, routed outline; add the flow-limiter washer
+(§4.5) as a breakaway tab</td>
 </tr>
 <tr class="even">
 <td>Bakelite sheet ×2</td>
@@ -914,9 +1004,9 @@ assembly</td>
 <td>MJF nylon or machined, with pins and magnet pocket</td>
 </tr>
 <tr class="even">
-<td>Gas fittings</td>
-<td>Auto-parts / pneumatics supplier</td>
-<td>§4.5</td>
+<td>Gas fittings: fill port, flow-limiter washer, 2 relief valves</td>
+<td>A/C parts shop, McMaster-Carr; washer on the spacer order</td>
+<td>Part numbers and links in §4.5</td>
 </tr>
 <tr class="odd">
 <td>Slow epoxy (~30 min), foam roller, nitrile gloves</td>
@@ -926,7 +1016,7 @@ assembly</td>
 <tr class="even">
 <td>Pure R134a 12 oz can + charging hose with low-side coupler</td>
 <td>Auto-parts store</td>
-<td>No sealer, oil or dye</td>
+<td>No sealer, oil or dye; examples in §4.5</td>
 </tr>
 <tr class="odd">
 <td>USB-C PD power supply, 12 V capable, ≥20 W</td>
@@ -1189,7 +1279,8 @@ room.</li>
 </tr>
 <tr class="odd">
 <td>Gas fittings (port, limiter, 2 relief valves)</td>
-<td>$15–25</td>
+<td>$15–25 with plastic relief valves; more with stainless 2 psi ones
+(§4.5)</td>
 </tr>
 <tr class="even">
 <td>Epoxy and gloves</td>
@@ -1205,8 +1296,8 @@ room.</li>
 </tr>
 </tbody>
 </table>
-<p><strong>One-time:</strong> R134a can (~<span
-class="math inline">10)<em>p</em><em>l</em><em>u</em><em>s</em><em>c</em><em>h</em><em>a</em><em>r</em><em>g</em><em>i</em><em>n</em><em>g</em><em>h</em><em>o</em><em>s</em><em>e</em>( </span>10–20).</p>
+<p><strong>One-time:</strong> R134a can (~$10) plus charging hose
+(~$10–20).</p>
 <p><strong>Assembly time:</strong> ~8–9 min hands-on per m², plus an
 overnight cure.</p>
 <p><strong>Where to save:</strong></p>
@@ -1214,10 +1305,8 @@ overnight cure.</p>
 <li><strong>Negotiate PCB price per m²</strong> once you're ordering
 several modules. PCBs are the biggest share of the cost.</li>
 <li><strong>Try kitchen countertop laminate (HPL) instead of phenolic
-sheet</strong> (about <span
-class="math inline">23/<em>m</em>²<em>v</em><em>s</em> </span>35/m²).
-Its melamine surface may have the wrong resistivity, so test it
-first.</li>
+sheet</strong> (about $23/m² vs ~$35/m²). Its melamine surface may have
+the wrong resistivity, so test it first.</li>
 <li><strong>Share one HV supply across all four HV boards.</strong> This
 saves about $15–25/m² but needs HV links between the boards.</li>
 </ol>

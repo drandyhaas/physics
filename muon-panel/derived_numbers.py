@@ -1,8 +1,9 @@
-"""Derived numbers for sections 14 and 15 of muon-panel-design.md.
+"""Derived numbers for sections 4.5, 14 and 15 of muon-panel-design.md.
 
-Sections 14 (comparison with other designs) and 15 (response to other
-radiation) quote published figures and then do some arithmetic on them. The
-arithmetic lives here, so anyone can check it or change an assumption.
+Section 4.5 sizes the fill port's flow limiter; sections 14 (comparison with
+other designs) and 15 (response to other radiation) quote published figures
+and then do some arithmetic on them. The arithmetic lives here, so anyone can
+check it or change an assumption.
 
     python3 derived_numbers.py
 
@@ -135,3 +136,56 @@ print(f"  fast neutrons, if as many as muons: ~{mu_rate * 6.3e-4:.2f} /s")
 # Random coincidences between two stacked panels in a 1 us window.
 r1 = r2 = mu_rate * (1 + e_over_mu) + g_hi
 print(f"  two panels, 1 us window, worst case above: ~{2 * r1 * r2 * 1e-6:.1f} /s random, before matching X-Y positions")
+
+# --------------------------------------------------------------------------
+# Section 4.5: sizing the flow limiter in the fill port
+# --------------------------------------------------------------------------
+print("\nSECTION 4.5: FLOW LIMITER (ONE ROUND HOLE OF DIAMETER d)")
+# Assumed R134a properties (standard tables): vapour pressure 5.7 bar abs at
+# 20 C and 8.9 bar abs at 35 C; liquid density 1225 and 1168 kg/m^3; vapour
+# heat-capacity ratio ~1.12; gas density in the gap ~4.24 g/L. Discharge
+# coefficient 0.8 for vapour through a short hole, 0.6 for liquid (an upper
+# bound: liquid that flashes as it passes flows less).
+R134A_R = 8.314 / 0.10203     # J/(kg K)
+GAMMA = 1.12
+FILL_G = 20.0                 # grams per fill (section 7)
+P_OUT = 1.013e5 + 0.14e5      # gap at ~2 psi, Pa
+
+
+def vapour_flow(d_mm, p_abs, T=293.0, cd=0.8):
+    """Choked vapour mass flow through the hole, g/s."""
+    A = math.pi * (d_mm * 1e-3) ** 2 / 4
+    choke = (2 / (GAMMA + 1)) ** ((GAMMA + 1) / (2 * (GAMMA - 1)))
+    return 1e3 * cd * A * p_abs * math.sqrt(GAMMA / (R134A_R * T)) * choke
+
+
+def liquid_flow(d_mm, p_abs, rho, cd=0.6):
+    """Liquid mass flow through the hole (can upside down), g/s."""
+    A = math.pi * (d_mm * 1e-3) ** 2 / 4
+    return 1e3 * cd * A * math.sqrt(2 * rho * (p_abs - P_OUT))
+
+
+print("  d (mm)   upright can, 20 C: fill time   upside down, 35 C: gas the relief valves must pass")
+for d in (0.30, 0.45, 0.62, 0.70, 0.83):
+    mv = vapour_flow(d, 5.7e5)
+    ml = liquid_flow(d, 8.9e5, 1168)
+    print(f"  {d:5.2f}    {mv:4.2f} g/s -> {FILL_G / mv:4.0f} s for {FILL_G:.0f} g"
+          f"        {ml:4.1f} g/s -> {ml / 4.24 * 60:5.0f} L/min")
+print("  (a 0.70 mm plated hole from JLCPCB finishes at 0.62-0.83 mm: +0.13/-0.08 mm)")
+
+# How far over its cracking pressure each of two relief valves must open to
+# pass the worst case. Standard valve-sizing formula for gas at a low
+# pressure drop: Q[scfm] = 22.67 Cv sqrt(dP * P2 / (G * T)), with dP and P2 in
+# psi(a), T in Rankine, G = 102/29 for R134a.
+per_cv = 22.67 * math.sqrt(14.7 / (102 / 29 * 528)) * 28.3  # L/min per Cv at dP = 1 psi
+for d in (0.70, 0.83):
+    q = liquid_flow(d, 8.9e5, 1168) / 4.24 * 60
+    for cv in (0.3, 1.0):
+        dp = (q / (2 * per_cv * cv)) ** 2
+        print(f"  hole {d:.2f} mm, upside down at 35 C, two valves of Cv {cv:.1f}: "
+              f"gap rises ~{dp:4.1f} psi above cracking")
+
+# Cooling the panel after a fill lowers the gap pressure by ~39 mbar per 10 C
+# (section 13). How much cooling before it reaches room pressure:
+for psi in (1.0, 2.0):
+    print(f"  sealed at {psi:.0f} psi: stays above room pressure for ~{psi * 68.95 / 3.9:.0f} C of cooling")
