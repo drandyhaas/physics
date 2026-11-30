@@ -184,7 +184,7 @@ detector</title>
   a{color:#1f63b5}
   hr{border:0;border-top:1px solid #e3e3e3;margin:28px 0}
   @media print{body{max-width:none;padding:0;font-size:11pt}h2,h3{break-after:avoid}
-    p:has(>img){break-after:avoid}img,table,tr{break-inside:avoid}a{color:inherit;text-decoration:none}}
+    p:has(>img),p:has(>strong:only-child){break-after:avoid}img,table,tr{break-inside:avoid}a{color:inherit;text-decoration:none}}
   </style>
 </head>
 <body>
@@ -226,9 +226,12 @@ scale up</a></li>
 questions</a></li>
 <li><a href="#13-key-numbers-cheat-sheet">Key numbers cheat
 sheet</a></li>
-<li><a href="#14-appendix-approaches-that-were-rejected">Appendix:
+<li><a href="#14-how-it-compares-with-other-designs">How it compares
+with other designs</a></li>
+<li><a href="#15-what-else-it-detects">What else it detects</a></li>
+<li><a href="#16-appendix-approaches-that-were-rejected">Appendix:
 approaches that were rejected</a></li>
-<li><a href="#15-references">References</a></li>
+<li><a href="#17-references">References</a></li>
 </ol>
 <hr />
 <h2 id="1-what-it-does">1. What it does</h2>
@@ -488,11 +491,13 @@ gas thins out and gain rises. A BME280 sensor reads pressure,
 temperature and humidity, and the firmware scales the HV setpoint ∝ P/T
 to keep E/N constant.</p>
 <p>The first time the panel powers up, it sweeps the HV upward and
-measures the muon rate at each step. The rate climbs and then levels off
-into a <strong>plateau</strong>. The firmware picks a working point a
-few hundred volts above the knee. As months pass and air slowly diffuses
-in, the knee drifts upward. When it has drifted too far, the status
-light turns <strong>amber</strong>, meaning "spray for 10 seconds".</p>
+measures the hit rate at each step (mostly muons; <a
+href="#15-what-else-it-detects">§15</a> lists what else counts). The
+rate climbs and then levels off into a <strong>plateau</strong>. The
+firmware picks a working point a few hundred volts above the knee. As
+months pass and air slowly diffuses in, the knee drifts upward. When it
+has drifted too far, the status light turns <strong>amber</strong>,
+meaning "spray for 10 seconds".</p>
 <p><img src="diagrams/06-plateau-scan.png"
 alt="Plateau scan curves for fresh and diluted gas" /></p>
 <p><em>Figure 6. The plateau scan the panel runs on itself. As air leaks
@@ -1108,11 +1113,12 @@ dashboard</td>
 it.</li>
 <li>Fun experiments:
 <ul>
-<li>Watch the muon rate drop when you carry the panel to the
-basement.</li>
-<li>Watch the rate change with the weather: higher air pressure means
-fewer muons.</li>
-<li>Stack two panels to measure muon directions.</li>
+<li>Stack two panels to count muons alone and measure their directions
+(see <a href="#15-what-else-it-detects">§15</a>).</li>
+<li>With two panels, watch the muon rate drop when you carry them to the
+basement. A single panel may count <em>more</em> there, from radon.</li>
+<li>Watch the muon rate change with the weather: higher air pressure
+means fewer muons.</li>
 </ul></li>
 </ul>
 <hr />
@@ -1398,7 +1404,264 @@ their gas for this reason)</td>
 </tbody>
 </table>
 <hr />
-<h2 id="14-appendix-approaches-that-were-rejected">14. Appendix:
+<h2 id="14-how-it-compares-with-other-designs">14. How it compares with
+other designs</h2>
+<p>The figures for other designs below are published ones; the sources
+are in <a href="#17-references">§17</a>. Where a figure is converted to
+"per m²", the arithmetic is in <code>derived_numbers.py</code> beside
+this document. This design's own figures are estimates.</p>
+<p><strong>Cost per m², readout included</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Design</th>
+<th>What it is</th>
+<th>Cost per m²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Muon Panel</strong></td>
+<td>Sealed bakelite RPC (this document)</td>
+<td><strong>~$300–420</strong> <em>(est.)</em></td>
+</tr>
+<tr class="even">
+<td>CMS and ATLAS muon RPCs</td>
+<td>Bakelite RPCs, 6,000–7,000 m² per experiment</td>
+<td>A few hundred CHF</td>
+</tr>
+<tr class="odd">
+<td>EEE school telescopes</td>
+<td>Three glass multigap RPCs of ~1.3 m², flowing gas</td>
+<td>~€10,000–12,500 (a complete telescope is €40–50k for ~4 m²)</td>
+</tr>
+<tr class="even">
+<td>Cast scintillator X-Y plane</td>
+<td>EJ-200 sheet, wavelength-shifting fibre, SiPMs at 2 cm pitch</td>
+<td>~$2,700–3,600 before electronics (plastic $1,390–1,770 plus 100
+SiPMs at $13–18, 2016 quotes)</td>
+</tr>
+<tr class="odd">
+<td>Extruded scintillator</td>
+<td>MINOS-style strips, $6–10 per kg</td>
+<td>~$60–100 of plastic at 1 cm thick, plus the same sensors</td>
+</tr>
+<tr class="even">
+<td>CosmicWatch</td>
+<td>5 × 5 × 1 cm scintillator and SiPM desktop counter</td>
+<td>~$40,000 if 400 were tiled (under $100 each)</td>
+</tr>
+</tbody>
+</table>
+<p>A review of muography detectors counts anything under €10k/m² as "low
+cost", and puts both RPCs and scintillator bars in that class.</p>
+<p><strong>Efficiency for muons</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Design</th>
+<th>Measured efficiency</th>
+<th>Conditions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Muon Panel</strong></td>
+<td><strong>Goal &gt;90 %, not yet measured</strong></td>
+<td>Pure R134a, sealed, untreated phenolic</td>
+</tr>
+<tr class="even">
+<td>EEE multigap RPC</td>
+<td>~98.5 % at ~20 kV</td>
+<td>Six ~0.3 mm gaps between glass sheets, flowing gas</td>
+</tr>
+<tr class="odd">
+<td>Bakelite streamer RPCs (Indian groups)</td>
+<td>&gt;96 % for &gt;110 days</td>
+<td>Ar/R134a/isobutane; inner surfaces had to be silicone-treated</td>
+</tr>
+<tr class="even">
+<td>Sealed glass RPCs (LIP Coimbra)</td>
+<td>&gt;95 %, steady for ~5 months sealed</td>
+<td>97.5 % R134a + 2.5 % SF₆, 30 × 30 cm</td>
+</tr>
+<tr class="odd">
+<td>Close Cathode Chamber (a wire chamber)</td>
+<td>&gt;99.5 %, 9 mm FWHM</td>
+<td>Ar/CO₂ flowing at under 2 L/h</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ease of assembly</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Design</th>
+<th>Who builds it, and where</th>
+<th>Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Muon Panel</strong></td>
+<td>A child at home; no soldering</td>
+<td><strong>~8–9 min per m²</strong> hands-on <em>(est.)</em></td>
+</tr>
+<tr class="even">
+<td>EEE multigap RPC</td>
+<td>High-school teams at CERN, supervised by researchers</td>
+<td>Straightforward assembly, but it needs a gas system and ~20 kV</td>
+</tr>
+<tr class="odd">
+<td>CosmicWatch</td>
+<td>A novice student</td>
+<td>~4 h per 25 cm² unit; ~1,600 h per m² if tiled</td>
+</tr>
+<tr class="even">
+<td>Close Cathode Chamber</td>
+<td>A detector lab</td>
+<td>Wires laid on laser-engraved supports</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What the comparison says</strong></p>
+<ul>
+<li><strong>Cost.</strong> The estimate sits in the same range as RPC
+chambers built by the thousand at CERN, and far below the cheapest
+school detector or any scintillator plane of the same area and
+resolution. The saving comes from having no gas system, using a
+comparator per channel instead of a custom front-end chip, and letting
+JLCPCB assemble every board. It is still a parts-list estimate, not the
+cost of a built panel.</li>
+<li><strong>Efficiency.</strong> Every piece has a precedent: sealed
+RPCs run for months unchanged, and bakelite streamer RPCs reach over 96
+%. But each precedent kept something this design drops: an SF₆ or
+isobutane additive, glass or surface-treated bakelite, and sealed runs
+of months rather than years. Pure R134a on untreated phenolic, sealed
+for years, is the bet that the test cells in <a
+href="#11-test-plan-before-you-scale-up">§11</a> have to settle.</li>
+<li><strong>Assembly.</strong> No published detector comes close to a
+square metre in minutes without supervision. The nearest is EEE, where
+students build chambers under supervision at CERN.</li>
+</ul>
+<hr />
+<h2 id="15-what-else-it-detects">15. What else it detects</h2>
+<p>A single panel counts anything that sets off a discharge in the gas
+gap. Muons are the most common, but they are not the only thing. To
+reach the gas, a particle first has to cross the HV board and a bakelite
+sheet, about 0.57 g/cm² from above, or the readout board, its copper and
+the other sheet, about 0.60 g/cm² from below. An electron needs at least
+~1.2 MeV to get through either way (<code>derived_numbers.py</code>; in
+practice a little more, because electrons scatter).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Radiation</th>
+<th>Reaches the gas?</th>
+<th>Fires the panel?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cosmic muons</td>
+<td>Yes</td>
+<td>Yes, &gt;90 % <em>(goal)</em></td>
+<td>What the panel is for: ~170 /s per m²</td>
+</tr>
+<tr class="even">
+<td>Cosmic electrons and positrons</td>
+<td>Yes, above ~1.2 MeV</td>
+<td>Yes, just like muons</td>
+<td>Their vertical intensity above 10 MeV is about 40 % of the muons'.
+One panel cannot tell them apart</td>
+</tr>
+<tr class="odd">
+<td>Air showers</td>
+<td>Yes</td>
+<td>Many channels at once</td>
+<td>A large shower fills many channels in the same 5 µs snapshot</td>
+</tr>
+<tr class="even">
+<td>Gamma rays (soil, walls, radon daughters, check sources)</td>
+<td>Photons pass through easily; they must convert in a plate to make an
+electron</td>
+<td>Roughly 0.1–1 % of photons</td>
+<td>A bakelite RPC measured 1.4 % at ~1.5 MeV with two gaps, so less
+with one gap, and less at the ~100 keV energies that dominate
+indoors</td>
+</tr>
+<tr class="odd">
+<td>Beta particles</td>
+<td>Only above ~1.2 MeV</td>
+<td>Sometimes</td>
+<td>Cs-137's betas (0.51 MeV) and Sr-90's own (0.55 MeV) are stopped;
+the Y-90 betas from a Sr-90 source (up to 2.28 MeV) get through</td>
+</tr>
+<tr class="even">
+<td>Alpha particles</td>
+<td>No</td>
+<td>No</td>
+<td>A 5 MeV alpha stops in ~4 cm of air or ~40 µm of water, and the
+board is 1.6 mm thick. Radon's alphas are invisible; its daughters'
+gammas are not</td>
+</tr>
+<tr class="odd">
+<td>Fast neutrons</td>
+<td>Only through rare recoil protons</td>
+<td>~6 × 10⁻⁴ per neutron</td>
+<td>Measured with two gaps. Negligible next to muons</td>
+</tr>
+<tr class="even">
+<td>Thermal neutrons</td>
+<td>No</td>
+<td>Essentially never</td>
+<td>RPCs need a boron-10 coating to see them; with one, a test chamber
+caught ~6 % of a neutron beam</td>
+</tr>
+<tr class="odd">
+<td>Medical and dental X-rays</td>
+<td>Mostly absorbed or pass through unconverted</td>
+<td>Very rarely</td>
+<td>Only matters right next to an X-ray machine</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What this means</strong></p>
+<ul>
+<li><strong>The count rate of one panel is not the muon rate.</strong> A
+rough budget per m² at sea level (<code>derived_numbers.py</code>): ~170
+/s muons, ~70 /s cosmic electrons, and somewhere from ~10 to ~350 /s
+from ambient gammas, depending on the building and on the bakelite's
+sensitivity. Add the panel's own noise on top. For scale, OPERA's
+streamer RPCs, deep under a mountain where cosmic muons are nearly
+absent, counted around 20 Hz/m². So the plateau the self-test finds (<a
+href="#211-self-correction-and-self-test">§2.11</a>) is the total hit
+rate, and the firmware has to learn its level rather than assume 170
+/s.</li>
+<li><strong>To count muons only, use two panels.</strong> Stack two
+modules and keep only hits seen in both within ~1 µs at matching X-Y
+positions. A gamma almost never fires both. Even in the worst case
+above, chance coincidences come to under 1 /s before positions are
+matched, against ~170 /s of real ones. Slabs of absorber between the
+panels, as cosmic-ray telescopes use, also remove most shower electrons,
+which stop far sooner than muons.</li>
+<li><strong>The extras are useful too.</strong>
+<ul>
+<li>The gamma part of the rate rises with radon in the air, for example
+on rainy days or in a closed basement. ARGO-YBJ, a large single layer of
+streamer RPCs in Tibet, saw radon daughters in its count rates, so the
+panel doubles as a crude radon and gamma monitor.</li>
+<li>Air showers show up as many channels firing at once, and as
+coincidences between panels in different places, which is EEE's science
+case.</li>
+<li>A school check source makes a good test. A Sr-90 source (through its
+Y-90 betas) or a Cs-137 gamma source on the lid should light up a spot
+on the live hit map.</li>
+</ul></li>
+</ul>
+<hr />
+<h2 id="16-appendix-approaches-that-were-rejected">16. Appendix:
 approaches that were rejected</h2>
 <table>
 <thead>
@@ -1444,7 +1707,7 @@ humidity and acid by-products</td>
 </tbody>
 </table>
 <hr />
-<h2 id="15-references">15. References</h2>
+<h2 id="17-references">17. References</h2>
 <p><strong>Detector physics</strong></p>
 <ul>
 <li>Belle II Technical Design Report: streamer-mode RPC signals of ~100
@@ -1474,6 +1737,52 @@ href="https://core.ac.uk/download/44188121.pdf">https://core.ac.uk/download/4418
 href="https://arxiv.org/abs/0901.4371">https://arxiv.org/abs/0901.4371</a></li>
 <li>Muon flux and energy assumptions (SKA particle array). <a
 href="https://arxiv.org/abs/2005.07273">https://arxiv.org/abs/2005.07273</a></li>
+</ul>
+<p><strong>Comparison with other designs, and response to other
+radiation (§14–15)</strong></p>
+<ul>
+<li>EEE: a complete telescope costs about €50,000. <a
+href="https://cerncourier.com/a/the-eee-project-big-science-goes-to-school/">https://cerncourier.com/a/the-eee-project-big-science-goes-to-school/</a></li>
+<li>EEE: a rough estimate of ~€40,000 per telescope. <a
+href="https://indico.cern.ch/event/796953/contributions/3619064/attachments/1935205/3210051/estimate-of_-EEE-telesope-cost.pdf">https://indico.cern.ch/event/796953/contributions/3619064/attachments/1935205/3210051/estimate-of_-EEE-telesope-cost.pdf</a></li>
+<li>EEE upgrade: 60 chambers for ~80 m². <a
+href="https://arxiv.org/abs/1806.03913">https://arxiv.org/abs/1806.03913</a></li>
+<li>EEE chambers: built by supervised high-school students; ~98.5 % at
+~20 kV (SHiP technical proposal, §4.9.2.2). <a
+href="https://arxiv.org/abs/1504.04956">https://arxiv.org/abs/1504.04956</a></li>
+<li>CMS and ATLAS RPC areas and cost per m² (CERN gas detector school,
+2024). <a
+href="https://indico.cern.ch/event/1384298/contributions/6070895/attachments/2981736/5250182/GasDetectorSchool2024-(M)RPC.pdf">https://indico.cern.ch/event/1384298/contributions/6070895/attachments/2981736/5250182/GasDetectorSchool2024-(M)RPC.pdf</a></li>
+<li>Muography detector review, with cost classes (Table 1). <a
+href="https://arxiv.org/abs/1906.03934">https://arxiv.org/abs/1906.03934</a></li>
+<li>EJ-200 sheet, SiPM and fibre quotes (STAR Event Plane Detector
+proposal). <a
+href="https://arxiv.org/abs/2002.09830">https://arxiv.org/abs/2002.09830</a></li>
+<li>Cast versus extruded scintillator cost. <a
+href="https://lss.fnal.gov/archive/2004/conf/fermilab-conf-04-216-e.pdf">https://lss.fnal.gov/archive/2004/conf/fermilab-conf-04-216-e.pdf</a></li>
+<li>CosmicWatch: under $100 and about four hours per detector. <a
+href="https://arxiv.org/abs/1801.03029">https://arxiv.org/abs/1801.03029</a></li>
+<li>Sealed glass RPCs, about five months without gas flow. <a
+href="https://arxiv.org/abs/2402.18663">https://arxiv.org/abs/2402.18663</a></li>
+<li>Close Cathode Chamber for muography. <a
+href="https://arxiv.org/abs/1607.08494">https://arxiv.org/abs/1607.08494</a></li>
+<li>Cosmic electrons and muons at sea level (vertical intensities). <a
+href="https://arxiv.org/abs/astro-ph/0601158">https://arxiv.org/abs/astro-ph/0601158</a></li>
+<li>Gamma (1.4 × 10⁻²) and neutron (6.3 × 10⁻⁴) sensitivity of a
+bakelite RPC with a Cf-252 source. <a
+href="https://search.isc.ac/inventory/10/2022022.htm">https://search.isc.ac/inventory/10/2022022.htm</a></li>
+<li>Ground-level gamma continuum, ~8,000 photons/m²/s at ~120 keV. <a
+href="https://arxiv.org/abs/1305.2572">https://arxiv.org/abs/1305.2572</a></li>
+<li>OPERA streamer RPCs, counting rates around 20 Hz/m². <a
+href="https://project-cms-rpc-endcap.web.cern.ch/rpc/Chambers/OtherRPC/Transparent/doi_10.1016_j.nima.2007.09.030.pdf">https://project-cms-rpc-endcap.web.cern.ch/rpc/Chambers/OtherRPC/Transparent/doi_10.1016_j.nima.2007.09.030.pdf</a></li>
+<li>ARGO-YBJ count rates and radon daughters. <a
+href="https://arxiv.org/abs/1112.4305">https://arxiv.org/abs/1112.4305</a></li>
+<li>Boron-10-lined RPCs for thermal neutrons (~6 % in a beam). <a
+href="https://arxiv.org/abs/1809.09677">https://arxiv.org/abs/1809.09677</a></li>
+<li>Alpha range: ~3.5 cm in air and ~38 µm in water at 4.9 MeV. <a
+href="https://www.maths.tcd.ie/~oisin/labs/alpha.pdf">https://www.maths.tcd.ie/~oisin/labs/alpha.pdf</a></li>
+<li>Electron ranges: NIST ESTAR. <a
+href="https://physics.nist.gov/PhysRefData/Star/Text/ESTAR-t.html">https://physics.nist.gov/PhysRefData/Star/Text/ESTAR-t.html</a></li>
 </ul>
 <p><strong>Manufacturing and parts</strong></p>
 <ul>

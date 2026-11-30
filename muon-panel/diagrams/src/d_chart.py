@@ -17,7 +17,7 @@ ax.plot(v, curve(v, k2), color=S2, lw=2.2)
 ax.set_xlim(8.6, 12.2)
 ax.set_ylim(0, 132)
 ax.set_xlabel("HV setting (kV)", fontsize=13)
-ax.set_ylabel("muon rate (% of expected)", fontsize=13)
+ax.set_ylabel("hit rate (% of plateau)", fontsize=13)
 ax.tick_params(labelsize=11.5)
 ax.grid(axis="y", color=GRID, lw=0.8)
 for s_ in ("top", "right"):

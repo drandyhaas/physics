@@ -228,7 +228,7 @@ L 768.24 115.344
      </g>
     </g>
     <g id="text_16">
-     <text style="font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="37.95543" y="249.48" transform="rotate(-90 37.95543 249.48)">muon rate (% of expected)</text>
+     <text style="font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="37.95543" y="249.48" transform="rotate(-90 37.95543 249.48)">hit rate (% of plateau)</text>
     </g>
    </g>
    <g id="line2d_22">
