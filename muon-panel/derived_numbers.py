@@ -1,6 +1,7 @@
-"""Derived numbers for sections 4.5, 10, 12, 14 and 15 of muon-panel-design.md.
+"""Derived numbers for sections 4.4, 4.5, 7, 10, 12, 14 and 15 of muon-panel-design.md.
 
-Section 4.5 sizes the fill port's flow limiter and relief valves, and
+Section 4.4 checks the HV ladder, 4.5 sizes the fill port's flow limiter and relief valves,
+7 works out the gap volume, and
 section 12 estimates how far the gas pressure bows the sheets; sections 14 (comparison with
 other designs) and 15 (response to other radiation) quote published figures
 and then do some arithmetic on them. The arithmetic lives here, so anyone can
@@ -60,6 +61,23 @@ print(f"  extruded, 1 cm thick   {kg_per_m2:.1f} kg/m^2 -> USD {rng(6 * kg_per_m
 # CosmicWatch: 5 x 5 cm slab, under USD 100 and about 4 h to build each.
 units = 1 / 0.05**2
 print(f"  CosmicWatch tiled      {units:.0f} units -> ~USD {100 * units:,.0f} and ~{4 * units:,.0f} h per m^2")
+
+# CERN-built RPCs. CMS RE4 endcap station (built 2010-2013, installed 2014):
+# 144 double-gap chambers, ~230 m^2, chambers ~2.20 MCHF of a 4.2 MCHF total.
+# LHCb 2001 costing (never built): 480 double-gap chambers on 207 m^2;
+# CHF 120 per gas gap, CHF 540 per chamber, 260 kCHF for chambers plus
+# 200 kCHF front-end, <=300 kCHF HV/LV power and 160 kCHF gas system.
+USD_PER_CHF_2013 = 1.08          # assumed average exchange rate, 2013
+re4_m2 = 230
+print(f"  CMS RE4 chambers       CHF {2.20e6 / re4_m2:,.0f} per m^2 (~USD {2.20e6 / re4_m2 * USD_PER_CHF_2013:,.0f})")
+print(f"  CMS RE4 whole project  CHF {4.2e6 / re4_m2:,.0f} per m^2 (~USD {4.2e6 / re4_m2 * USD_PER_CHF_2013:,.0f})")
+lhcb_ch_m2 = 207 / 480
+print(f"  LHCb chamber area      ~{lhcb_ch_m2:.2f} m^2; gas gap CHF {120 / lhcb_ch_m2:,.0f} per m^2;"
+      f" chamber CHF {540 / lhcb_ch_m2:,.0f} per m^2")
+print(f"  LHCb with electronics, power and gas: CHF {(260 + 200 + 300 + 160) * 1e3 / 207:,.0f} per m^2")
+print(f"  Muon Panel vs CMS RE4: {2.20e6 / re4_m2 * USD_PER_CHF_2013 / hi:.0f}-"
+      f"{4.2e6 / re4_m2 * USD_PER_CHF_2013 / lo:.0f}x cheaper per m^2 (chambers only at the high"
+      f" estimate, whole project at the low one)")
 
 # --------------------------------------------------------------------------
 # Section 15: how much material a particle must cross to reach the gas
@@ -200,10 +218,14 @@ for d in (0.70, 0.83):
         print(f"  hole {d:.2f} mm, upside down at 35 C, two valves of Cv {cv:.2f}: "
               f"gap rises ~{dp:4.1f} psi above cracking")
 
-# Cooling the panel after a fill lowers the gap pressure by ~39 mbar per 10 C
-# (section 13). How much cooling before it reaches room pressure:
+# The gap is rigid and sealed, so the gas density inside stays fixed unless
+# the relief valves vent. The overpressure falls ~3.9 mbar per C of cooling
+# (section 13) and by every mbar the weather's air pressure rises. How much
+# swing it absorbs before the gap reaches room pressure:
 for psi in (1.0, 1.5, 2.0, 3.0):
-    print(f"  sealed at {psi:.1f} psi: stays above room pressure for ~{psi * 68.95 / 3.9:.0f} C of cooling")
+    print(f"  sealed at {psi:.1f} psi ({psi * 68.95:.0f} mbar): stays above room pressure for"
+          f" ~{psi * 68.95 / 3.9:.0f} C of cooling, or ~{(psi * 68.95 - 20) / 3.9:.0f} C if the"
+          f" weather's pressure also rises 20 mbar")
 
 # --------------------------------------------------------------------------
 # Section 12: how far the gas pressure bows the sheets between ribs
@@ -230,3 +252,44 @@ for psi in (1.5, 2.0, 3.0):
     backed = q * SPAN ** 4 / (384 * (D_SHEET + D_BOARD))
     print(f"  {psi:.1f} psi: gap grows ~{2 * backed * 1e3:.2f} mm (~{2 * backed / 0.002 * 100:.0f} %) mid-span"
           f" with the boards behind the sheets; ~{2 * bare * 1e3:.2f} mm (~{2 * bare / 0.002 * 100:.0f} %) if the sheets bowed alone")
+
+# --------------------------------------------------------------------------
+# Section 7 and 13: gas volume of the gap
+# --------------------------------------------------------------------------
+print("\nSECTIONS 7, 13: GAP VOLUME")
+inner = (0.95 - 0.04) * (1.00 - 0.04)          # inside the 20 mm frame
+gas_m2 = inner * (1 - 5 / 70)                  # less the 5 mm ribs on a 70 mm pitch
+print(f"  gas area ~{gas_m2:.2f} m^2 -> gap volume ~{gas_m2 * 2.0:.1f} L;"
+      f" a 20 g fill is ~{20 / 4.24:.1f} L of gas, ~{20 / 4.24 / (gas_m2 * 2.0):.1f} gap volumes")
+
+# --------------------------------------------------------------------------
+# Section 4.4: Cockcroft-Walton ladder on each HV board
+# --------------------------------------------------------------------------
+print("\nSECTION 4.4: HV LADDER")
+# Standard CW results for n stages, stage capacitance C, drive frequency f,
+# load current I: no-load output n * Vpp; droop I/(fC) * (2n^3/3 + n^2/2 - n/6);
+# ripple I/(fC) * n(n+1)/2. The switch node swings ~400 V peak to peak.
+VPP, C_ST, F_DRV = 400.0, 2.2e-9, 100e3
+R_DIV = 1.0e9
+EPS0 = 8.854e-12
+# The HV plane overlaps the outer ground plane through 1.6 mm of FR4
+# (er ~4.5): both pulled back from the edges, less the supply corner.
+c_plane = EPS0 * 4.5 * ((0.47 - 0.05) * (0.50 - 0.05) - 0.06 * 0.12) / 1.6e-3
+for n in (30, 36):
+    r_out = (2 * n ** 3 / 3 + n ** 2 / 2 - n / 6) / (F_DRV * C_ST)
+    v0 = n * VPP
+    i_load = v0 / R_DIV          # the divider is most of the load
+    v_max = v0 / (1 + r_out / R_DIV)
+    ripple = (v_max / R_DIV) / (F_DRV * C_ST) * n * (n + 1) / 2
+    print(f"  {n} stages at {F_DRV / 1e3:.0f} kHz: no-load {v0 / 1e3:.1f} kV, output resistance"
+          f" {r_out / 1e6:.0f} MOhm, max with the 1 GOhm divider ~{v_max / 1e3:.1f} kV,"
+          f" ripple ~{ripple:.0f} V p-p")
+att = 1 / (2 * math.pi * F_DRV * 10e6 * c_plane)
+print(f"  HV plane to outer ground plane: ~{c_plane * 1e9:.1f} nF per board,"
+      f" so 10 MOhm alone cuts the ripple by ~{1 / att:,.0f}x")
+print(f"  field in the FR4 at 12 kV: {12 / 1.6:.1f} kV/mm")
+for kv in (10.5, 12):
+    print(f"  stored in one board's plane at {kv} kV: ~{0.5 * c_plane * (kv * 1e3) ** 2:.2f} J")
+print(f"  bleed-down time constant with the divider: ~{R_DIV * c_plane:.0f} s")
+for kv in (10.5, 12.0, 13.0):
+    print(f"  divider output at {kv} kV: {kv * 1e3 * 220e3 / (R_DIV + 220e3):.2f} V")

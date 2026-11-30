@@ -23,12 +23,14 @@ ax.grid(axis="y", color=GRID, lw=0.8)
 for s_ in ("top", "right"):
     ax.spines[s_].set_visible(False)
 
-wp = k1 + 0.3
+kn = k1 + 0.08 * np.log(19)          # knee: 95 % of the plateau
+wp = kn + 0.5
 ax.plot([wp], [curve(np.array([wp]), k1)[0]], "o", ms=9, color=S1, markeredgecolor="white", mew=2, zorder=5)
 wy = curve(np.array([wp]), k1)[0]
-ax.annotate("working point\n(knee + ~300 V)", xy=(wp - 0.03, wy + 2.5), xytext=(wp - 0.95, 112),
+ax.annotate("working point\n(knee + ~500 V)", xy=(wp - 0.03, wy + 2.5), xytext=(wp - 0.6, 112),
             fontsize=12, color=TEXT, arrowprops=dict(arrowstyle="-", color=TEXT2, lw=0.9))
-ax.annotate("knee", xy=(k1, 50), xytext=(k1 - 0.75, 52), fontsize=12, color=TEXT,
+ax.plot([kn], [95], "o", ms=6, color=S1, zorder=5)
+ax.annotate("knee\n(95 % of plateau)", xy=(kn - 0.03, 94), xytext=(kn - 1.05, 84), fontsize=12, color=TEXT,
             arrowprops=dict(arrowstyle="-", color=TEXT2, lw=0.9))
 ax.annotate("", xy=(k2, 50), xytext=(k1, 50),
             arrowprops=dict(arrowstyle="-|>", color=TEXT2, lw=1.2, mutation_scale=12))

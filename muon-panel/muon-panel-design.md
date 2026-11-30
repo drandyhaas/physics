@@ -48,7 +48,7 @@ refrigerant.
 | Muon rate | ~170 muons/s per m² at sea level |
 | Channels | 176 per m² (22 X + 22 Y per tile) |
 | Power | USB-C, 12 V via USB Power Delivery, a few watts |
-| Operating voltage | ~10–11 kV inside *(est.)*; nothing touchable is above 12 V |
+| Operating voltage | ~10–12 kV inside *(est.)*; nothing touchable is above 12 V |
 | Hands-on assembly | ~8–9 min per m² (glue cure overnight not counted) |
 | Maintenance | A 10-second spray when the status light turns amber *(interval unknown, see §12)* |
 | Parts cost | ~\$330–480 per m² *(est.)* |
@@ -120,8 +120,10 @@ systems at CERN. It suits this design because:
 
 Professional RPCs add small amounts of isobutane and SF₆ for better control.
 We use **pure R134a** to keep it safe and simple. That needs a somewhat higher
-voltage *(est. 10–11 kV for a 2 mm gap)*, and the plateau has to be verified
-with test cells.
+voltage. A bakelite RPC with a 2 mm gap in pure R134a reached its plateau at
+10.2 kV, using an amplifier; the big streamer pulses this design counts without
+one come a little higher, so *(est.)* 10–12 kV. The plateau, and the noise,
+have to be checked with test cells (§11, §12).
 
 ### 2.6 How the signal reaches the pads
 
@@ -187,18 +189,22 @@ point needs only one discharge rather than two.
 
 The full schematic is Figure 12 in [§3.6](#36-hv-supply-on-each-hv-board). In short:
 
-- 12 V from USB-C PD → MOSFET + 470 µH inductor → switch node swinging 0 to ~400 V
-- → Cockcroft–Walton ladder (~30 stages) → 10 MΩ + 1 nF filter → HV plane (~10.5 kV)
+- 12 V from USB-C PD → MOSFET + 470 µH inductor → switch node swinging 0 to ~400 V at ~100 kHz
+- → Cockcroft–Walton ladder (~36 stages) → 10 MΩ → HV plane (~10–12 kV)
 - → 1 GΩ : 220 kΩ divider back to the ADC for regulation
 
 A **boost converter** chops 12 V through an inductor, so its switch node swings
 between 0 and about 400 V. That square wave drives a **Cockcroft–Walton
 voltage multiplier**, a ladder of diodes and capacitors in which each stage
-adds roughly another 400 V. About 30 stages reach up to ~12 kV. The load is
-only microamps, so the parts are tiny and the stored energy is small.
+adds roughly another 400 V. About 36 stages give ~14 kV with no load, or
+~12.6 kV while the divider draws its ~12 µA. The load is only microamps, so
+the parts are tiny.
 
-- A **10 MΩ + 1 nF RC filter** removes switching ripple. This matters: the HV
-  plane couples into every pad, so any ripple would trigger every comparator.
+- A **10 MΩ resistor and the HV board itself** filter out the switching
+  ripple. The HV plane and the grounded outer face of its board, 1.6 mm
+  apart, form a ~4.5 nF capacitor, so no separate HV capacitor is needed.
+  This matters: the HV plane couples into every pad, so any ripple would
+  trigger every comparator.
 - A small **CH32V003 microcontroller** on each HV board reads a 1 GΩ : 220 kΩ
   divider and adjusts the PWM to hold the commanded voltage.
 
@@ -225,16 +231,30 @@ relief valves let it out.
 ### 2.11 Self-correction and self-test
 
 Gas gain depends on the field **divided by the gas density** (written E/N).
-On a hot day or a low-pressure day the gas thins out and gain rises. A BME280
-sensor reads pressure, temperature and humidity, and the firmware scales the
-HV setpoint ∝ P/T to keep E/N constant.
+In a chamber with gas flowing through it, the density follows the weather, so
+big experiments scale their HV with room pressure and temperature. This gap
+is sealed and rigid: when the room warms up or the barometer falls, the
+pressure inside changes but the density does not. **So the panel does not
+scale its HV with the weather.** The density changes in only two ways:
+
+- **The relief valves vent** on a warm or low-pressure day, when the inside
+  climbs past 1.5 psi above the room. Gas leaves, the density drops and the
+  gain goes *up*. The master board's BME280 (room pressure and temperature)
+  spots the conditions for this, a new low in (room pressure + 1.5 psi) ÷
+  temperature since the last fill, and starts a re-scan.
+- **Air leaks in** slowly, which raises the voltage the gas needs. The weekly
+  re-scan catches it.
 
 The first time the panel powers up, it sweeps the HV upward and measures the
 hit rate at each step (mostly muons; [§15](#15-what-else-it-detects) lists
-what else counts). The rate climbs and then levels off into a **plateau**. The firmware picks a working point a few hundred volts above the
-knee. As months pass and air slowly diffuses in, the knee drifts upward. When
-it has drifted too far, the status light turns **amber**, meaning "spray for
-10 seconds".
+what else counts). The rate climbs and then levels off into a **plateau**.
+The firmware finds the **knee**, where the rate reaches 95 % of the plateau,
+for each tile separately (each tile has its own HV supply), and sets that
+tile ~500 V (about 5 %) above it. The margin covers spots where the gap runs
+a little wide, such as halfway between ribs where the sheets bow (§4.2). As
+months pass and air slowly diffuses in, the knee drifts upward and each
+re-scan follows it. When it has drifted too far, the status light turns
+**amber**, meaning "spray for 10 seconds".
 
 ![Plateau scan curves for fresh and diluted gas](diagrams/06-plateau-scan.png)
 
@@ -295,7 +315,7 @@ notch at one end of the seam joins their paths.
 
 ![Schematic of the HV supply](diagrams/12-hv-supply-schematic.png)
 
-*Figure 12. The HV supply on each HV board. Only 2 of the ~30 ladder stages are drawn.*
+*Figure 12. The HV supply on each HV board. Only 2 of the ~36 ladder stages are drawn. The capacitor at the output is the HV board itself, not a part.*
 
 ---
 
@@ -308,7 +328,9 @@ notch at one end of the seam joins their paths.
 - **Target bulk resistivity:** 10¹⁰–10¹² Ω·cm. Generic sheet isn't specified
   for this, so **measure a sample** before buying in bulk (§11).
 - **Size:** ~950 × 1000 mm, with alignment-pin holes in the 20 mm border.
-  Sheet B also gets two port holes (Ø6 mm) at the serpentine's inlet and outlet.
+  Sheet B also gets three port holes: a Ø6 mm fill hole at the serpentine's
+  inlet, and two at its outlet sized to grip the tips of the relief valves'
+  3/8" barbs (about Ø10 mm; check against the valves).
 - **Source:** cut to size by JLCCNC, which lists bakelite as a material
   (check its maximum sheet size), or cut by an adult from stock 48 × 96 in
   sheet. One stock sheet yields one module.
@@ -333,7 +355,8 @@ notch at one end of the seam joins their paths.
   tonne). The glued rib and frame area is about 0.15 m², so the glue sees
   ~0.07 MPa, under 1 % of what epoxy holds.
 - **Bowing:** the same pressure bows the sheets outward between ribs, by an
-  estimated ~0.07 mm at mid-span, about 4 % of the gap (§12).
+  estimated ~0.07 mm at mid-span, about 4 % of the gap. The working point's
+  ~5 % margin covers it (§2.11, §12).
 - **Dead area:** the ribs cover ~7 % of the panel.
 
 ### 4.3 Readout tile (×4 per m²)
@@ -397,16 +420,23 @@ a **reed switch** for the HV interlock.
 | N-MOSFET, 800 V, ~1 A | 1 | |
 | Inductor 470 µH, ≥0.3 A | 1 | |
 | TVS ~500 V | 1 | switch-node clamp |
-| Fast diodes 1 kV (e.g. US1M) | 60 | ~30 stages |
-| MLCC 2.2 nF 1 kV 1206 | 60 | |
-| Resistor string, 1206 | ~45 | 1 GΩ divider + 10 MΩ filter |
-| HV capacitor 1 nF 10 kV (or MLCC string) | 1 | output filter |
+| Fast diodes 1 kV (e.g. US1M) | 72 | ~36 stages |
+| MLCC 2.2 nF 1 kV 1206 | 72 | |
+| Resistor strings, 1206 | ~100 | ~1 GΩ divider (~70 × 15 MΩ) and 10 MΩ filter (~30 × 330 kΩ); long strings so each part sees only a small share of the voltage |
 | 100 kΩ current-sense resistor | 1 | |
 
+- **Drive:** ~100 kHz. Loaded by the divider's ~12 µA, 36 stages reach
+  ~12.6 kV, enough for a 10–12 kV working point; 30 stages would top out
+  near 11 kV (`derived_numbers.py`).
+- **No HV output capacitor.** The HV plane and the outer ground plane form
+  a ~4.5 nF capacitor through the board, so the 10 MΩ alone cuts the
+  ladder's ~40 V of ripple to about a millivolt. A separate 10 kV capacitor
+  would only add stored energy and an awkward part.
 - **Ladder layout:** one long line of parts, so neighbouring parts differ by
   only ~400 V. The top of the ladder connects to the HV plane through a via
   inside the plane area.
-- **Discharge:** the divider bleeds the plane down within seconds of power-off.
+- **Discharge:** the divider bleeds the plane down with a time constant of
+  ~5 s, so it is safe a minute after power-off.
 
 ### 4.5 Gas hardware (one set per m²)
 
@@ -504,11 +534,14 @@ goes through the hole. `derived_numbers.py` works it through:
   (Cv ≈ 0.3) it would rise 15–30 psi, so the valves' Cv matters more than
   their size.
 - **Why 1.5 psi.** A higher pressure keeps air out longer, a lower one keeps
-  the sheets flatter. Sealed at 1.5 psi, the gap stays above room pressure
-  through about 27 °C of cooling after a fill, which just covers the
-  10–35 °C indoor range (1 psi allows only ~18 °C, 2 psi ~35 °C, 3 psi
-  ~53 °C). Meanwhile the sheets bow outward between the ribs by about 4 % of
-  the gap at 1.5 psi, against ~7 % at 3 psi (§12).
+  the sheets flatter. The gap is sealed and rigid, so its pressure falls
+  ~3.9 mbar for every °C the room cools, and its lead over the room also
+  shrinks by every mbar the weather's pressure rises. Sealed at 1.5 psi
+  (103 mbar), it stays above room pressure through about 27 °C of cooling,
+  or about 21 °C if the barometer also rises 20 mbar. That covers a heated
+  home or classroom (1 psi allows only ~18 °C, 2 psi ~35 °C, 3 psi ~53 °C).
+  Meanwhile the sheets bow outward between the ribs by about 4 % of the gap
+  at 1.5 psi, against ~7 % at 3 psi (§12).
 
 **Seals.** Seal makers sell [HNBR, EPDM, neoprene and special FKM
 grades](https://www.trelleborg.com/seals/Products-and-Solutions/Latest-Innovations/refrigerant-ready-elastomers)
@@ -545,13 +578,17 @@ shows up as the knee drifting upward.
 **Master (ESP32-C3 + master RP2040):**
 1. **Start-up:** check the interlock, then ramp all four HV boards together.
 2. **First fill: plateau scan.** Step the HV in 100 V increments and measure
-   the hit rate per tile. Find the knee and set the working point at
-   knee + ~300 V.
+   the hit rate per tile. Find each tile's knee (95 % of its plateau rate)
+   and set that tile's HV ~500 V above it. Neighbouring HV planes can then
+   differ by a few hundred volts, which the ~2 mm seam between them easily
+   holds.
 3. **Running:**
-   - Rescale HV ∝ P/T from the BME280 once a minute.
-   - Log every hit.
+   - Hold each tile's HV steady. Don't rescale it with room P/T: the sealed
+     gap's gas density doesn't follow the weather (§2.11).
+   - Log every hit, plus room pressure and temperature from the BME280.
    - Serve a live hit map, rate plots and the weather correlation over Wi-Fi.
-4. **Health:** re-scan once a week.
+4. **Health:** re-scan once a week, and whenever the BME280 shows conditions
+   that would have made the relief valves vent (§2.11).
    - **Amber** if the knee has moved up by more than ~300 V, or the rate has
      dropped >10 % compared with the other tiles. Amber means "spray 10 s".
    - **Red** on faults (no HV, over-current, interlock open).
@@ -622,8 +659,9 @@ slow epoxy in a tray, a few heavy books, and an adult nearby.
 2. **Click** the hose coupler onto the fill port (it only fits one way).
 3. **Hold the trigger for about 30 seconds.** You'll hear the relief valves
    hiss: first air, then extra gas. The flow limiter makes overfilling
-   impossible. The gap holds about 1.9 L, and a fill uses ~4–5 L of gas
-   (~20 g), so one 12 oz can (~80 L of gas) covers about 15 fills.
+   impossible. The gap holds about 1.6 L, and a fill uses ~4–5 L of gas
+   (~20 g, about three gap volumes), so one 12 oz can (~80 L of gas) covers
+   about 15 fills.
 4. **Let go and unclick.** The relief valves close and the gap stays at about
    1.5 psi.
 5. **Plug in USB-C.**
@@ -657,11 +695,14 @@ the light goes amber: spray once more for 20 seconds.
 
 ## 9. Safety
 
-**High voltage (~10–11 kV, microamps)**
+**High voltage (~10–12 kV, microamps)**
 - It exists only inside the closed stack. The reed-switch interlock is in
   hardware, and the HV corners are covered.
-- The current is limited by 10 MΩ, and the plane bleeds down in seconds.
-- Still: never open a powered panel. Unplug it and wait 1 minute first.
+- The supply's current is limited by 10 MΩ. But each HV plane and the
+  grounded face of its board form a ~4.5 nF capacitor that holds ~0.3 J at
+  12 kV, tens of times a doorknob static shock: painful, and the reason for
+  the interlock. It bleeds down with a ~5 s time constant.
+- So: never open a powered panel. Unplug it and wait 1 minute first.
 
 **R134a**
 - An adult handles the can and hose: liquid sprayed on skin causes frostbite.
@@ -746,13 +787,14 @@ All costs are estimates; get real quotes.
 |---|---|---|---|
 | Bakelite resistivity or surface wrong | Too high: charge-up and lost efficiency. Rough: hot spots and noise | Phase 1 measurements | Choose the grade by test; try other sheets |
 | Bakelite dries out in dry, sealed gas | Resistivity climbs over months (big experiments add water vapour to their gas for this reason) | Slow efficiency loss that a top-up doesn't fix | Long tile test; consider a humidity source in the gas |
-| Pure R134a plateau too narrow or too high | Needs more HV, or noisy | Phase 1 plateau scan | Ladder has headroom to ~12 kV; adjust the gap |
+| Pure R134a: plateau too high, efficiency low, or too noisy | The closest precedents: an untreated (oil-free) bakelite RPC in pure R134a reached only ~70 %; an oil-coated one reached ~95 % but counted ~500 Hz/cm² of noise (small pulses, with an amplifier) | Phase 1 plateau scan and noise rate | The ladder reaches ~12.6 kV; counting only big streamer pulses should cut the noise; if not, test a few % isobutane, the quencher in CERN's non-flammable mixtures |
+| FR4 between the HV plane and the outer ground plane | It holds ~7.5 kV/mm at 12 kV, continuously, for years | A tile's HV trips or draws current | Watch the current monitor in long tests; ordering the HV boards 2.0 mm thick cuts it to ~6 kV/mm |
 | Leak rate higher than hoped | Frequent amber lights | Knee drift in phase 2 | Better glue coverage; check port seals |
 | Discharge by-products (traces of acid) build up in a sealed gap | Surface ageing, rising noise | Rising noise over months | Top-ups flush some gas; run long tests |
 | Spacer rib edges spark | Noisy lines along the ribs | Hit-map stripes | Round the rib edges; a slightly lower working point |
 | Diamond-pad signal sharing and crosstalk | Misplaced hits, big clusters | Phase 2 | Tune the threshold; finer diamonds |
-| 2.0 mm board thickness tolerance (±10 %) | Uneven efficiency | Phase 2 map | Pick the working point on the thick side |
-| Gas pressure bows the sheets between ribs (~4 % wider gap mid-span at 1.5 psi, `derived_numbers.py`) | The field there is ~4 % lower, more than the ~3 % margin of a working point 300 V above the knee | Faint stripes halfway between ribs on the hit map | Keep the pressure low; set the working point higher; closer ribs if needed |
+| 2.0 mm board thickness tolerance (±10 %) | Uneven efficiency | Phase 2 map | Each tile gets its own working point; within a tile, set it for the thick side |
+| Gas pressure bows the sheets between ribs (~4 % wider gap mid-span at 1.5 psi, `derived_numbers.py`) | The field there is ~4 % lower | Faint stripes halfway between ribs on the hit map | The working point sits ~5 % above the knee to cover it; keep the pressure low; closer ribs if needed |
 | Sourcing (bakelite sheet size, gas fittings) | Not all from JLC | Ordering | Stock phenolic; auto-parts fittings |
 | R134a sales restrictions | Some states | Before buying | Check local rules |
 
@@ -764,15 +806,16 @@ All costs are estimates; get real quotes.
 |---|---|
 | Muon flux (sea level, horizontal) | ~1 /cm²/min → ~170 /s per m² |
 | Gas gap | 2.0 mm (FR4 spacer thickness) |
-| Gap volume | ~1.9 L per m² (after ribs) |
+| Gap volume | ~1.6 L per m² (inside the frame, after ribs) |
 | R134a gas density | ~4.24 g/L at 20 °C |
-| One fill | ~4–5 L ≈ 20 g; a 340 g can ≈ 80 L ≈ 15 fills |
+| One fill | ~4–5 L ≈ 20 g ≈ 3 gap volumes; a 340 g can ≈ 80 L ≈ 15 fills |
 | Relief pressure | ~1.5 psi ≈ 100 mbar ≈ 1.05 t per m² on the glue |
 | Glue stress at 1.5 psi | ~0.07 MPa (epoxy holds ~10+ MPa) |
 | Sheet bowing between ribs at 1.5 psi | gap ~0.07 mm (~4 %) wider at mid-span *(est.)* |
 | Pressure change per 10 °C | ~39 mbar |
 | Bakelite recovery time τ | 4 ms – 0.4 s (10¹⁰–10¹² Ω·cm) |
-| HV working point | ~10–11 kV *(est.)*; supply max ~12 kV |
+| HV working point | ~10–12 kV *(est.)*, ~500 V above the knee; supply max ~12.6 kV loaded (36 stages, 100 kHz) |
+| HV stored energy | ~0.3 J per HV board at 12 kV (plane to ground ~4.5 nF) |
 | HV divider at 10.5 kV | 2.31 V at ADC (1 GΩ : 220 kΩ) |
 | Channel pitch | 20 mm → ~6 mm rms resolution |
 | Channels | 44 per tile, 176 per m² |
@@ -793,14 +836,18 @@ estimates.
 | Design | What it is | Cost per m² |
 |---|---|---|
 | **Muon Panel** | Sealed bakelite RPC (this document) | **~\$330–480** *(est.)* |
-| CMS and ATLAS muon RPCs | Bakelite RPCs, 6,000–7,000 m² per experiment | A few hundred CHF |
+| CMS endcap RPCs (RE4 station, built 2010–13) | 144 double-gap bakelite chambers, ~230 m², flowing gas | ~CHF 9,600 for the chambers alone; ~CHF 18,000 for the whole project (CHF 4.2 M). About \$10,000 and \$20,000 |
+| LHCb RPC costing (2001; LHCb used wire chambers instead) | 480 small double-gap bakelite chambers, 207 m² | ~CHF 280 per gas gap; ~CHF 1,250 per chamber; ~CHF 4,400 with electronics, power and gas system |
 | EEE school telescopes | Three glass multigap RPCs of ~1.3 m², flowing gas | ~€10,000–12,500 (a complete telescope is €40–50k for ~4 m²) |
 | Cast scintillator X-Y plane | EJ-200 sheet, wavelength-shifting fibre, SiPMs at 2 cm pitch | ~\$2,700–3,600 before electronics (plastic \$1,390–1,770 plus 100 SiPMs at \$13–18, 2016 quotes) |
 | Extruded scintillator | MINOS-style strips, \$6–10 per kg | ~\$60–100 of plastic at 1 cm thick, plus the same sensors |
 | CosmicWatch | 5 × 5 × 1 cm scintillator and SiPM desktop counter | ~\$40,000 if 400 were tiled (under \$100 each) |
 
-A review of muography detectors counts anything under €10k/m² as "low cost",
-and puts both RPCs and scintillator bars in that class.
+Lectures often quote RPCs at "a few hundred CHF per m²". The LHCb costing
+shows what that buys: a bare gas gap, before strips, mechanics, electronics,
+power, gas and installation. A review of muography detectors counts anything
+under €10k/m² as "low cost", and puts both RPCs and scintillator bars in that
+class.
 
 **Efficiency for muons**
 
@@ -809,6 +856,8 @@ and puts both RPCs and scintillator bars in that class.
 | **Muon Panel** | **Goal >90 %, not yet measured** | Pure R134a, sealed, untreated phenolic |
 | EEE multigap RPC | ~98.5 % at ~20 kV | Six ~0.3 mm gaps between glass sheets, flowing gas |
 | Bakelite streamer RPCs (Indian groups) | >96 % for >110 days | Ar/R134a/isobutane; inner surfaces had to be silicone-treated |
+| Oil-free bakelite RPC (2020) | ~70 % from 10.2 kV | **Pure R134a**, 2 mm gap, avalanche mode with an amplifier; cause still under study |
+| Linseed-oil-coated bakelite RPC (2024) | ~95 % from 9.4 kV | **Pure R134a**, 2 mm gap, streamers seen; noise ~500 Hz/cm² |
 | Sealed glass RPCs (LIP Coimbra) | >95 %, steady for ~5 months sealed | 97.5 % R134a + 2.5 % SF₆, 30 × 30 cm |
 | Close Cathode Chamber (a wire chamber) | >99.5 %, 9 mm FWHM | Ar/CO₂ flowing at under 2 L/h |
 
@@ -823,16 +872,22 @@ and puts both RPCs and scintillator bars in that class.
 
 **What the comparison says**
 
-- **Cost.** The estimate sits in the same range as RPC chambers built by the
-  thousand at CERN, and far below the cheapest school detector or any
-  scintillator plane of the same area and resolution. The saving comes from
-  having no gas system, using a comparator per channel instead of a custom
-  front-end chip, and letting JLCPCB assemble every board. It is still a
-  parts-list estimate, not the cost of a built panel.
+- **Cost.** The parts cost per m² is about 20–60 times lower than CMS's
+  most recent bakelite RPC station, and far below the cheapest school
+  detector or any scintillator plane of the same area and resolution. The
+  CERN comparison is not like for like: CMS chambers have two gaps, are built
+  and tested to LHC standards by paid staff, and need radiation-tolerant
+  electronics, a gas system and installation in a cavern. The saving here
+  comes from having no gas system, using a comparator per channel instead of
+  a custom front-end chip, and letting JLCPCB assemble every board. It is
+  still a parts-list estimate, not the cost of a built panel, and it counts
+  no labour.
 - **Efficiency.** Every piece has a precedent: sealed RPCs run for months
   unchanged, and bakelite streamer RPCs reach over 96 %. But each precedent
   kept something this design drops: an SF₆ or isobutane additive, glass or
-  surface-treated bakelite, and sealed runs of months rather than years. Pure
+  surface-treated bakelite, and sealed runs of months rather than years. The
+  two closest precedents, bakelite RPCs run on pure R134a, are a warning:
+  ~70 % efficiency untreated, and ~95 % oil-coated but very noisy. Pure
   R134a on untreated phenolic, sealed for years, is the bet that the test
   cells in [§11](#11-test-plan-before-you-scale-up) have to settle.
 - **Assembly.** No published detector comes close to a square metre in
@@ -903,7 +958,7 @@ electrons scatter).
 | Room air instead of R134a | Unproven for muons; air avalanches are prone to runaway discharges; humidity and acid by-products |
 | THGEM (drilled PCB) | Needs Ar/CO₂ cylinders and real preamplifiers |
 | Geiger tubes | Sealed and reliable, but ~1 × 9 cm each: hundreds needed per m² |
-| Plastic scintillator + SiPM | Works well, but SiPMs cost ~\$27+ each |
+| Plastic scintillator + SiPM | Works well, but even at ~\$13–18 per SiPM in volume, a 2 cm X-Y plane needs ~\$1,300–1,800 of sensors per m² (§14) |
 | Silicon PIN diodes or camera sensors | Work, but only mm² each, so far too costly per m² |
 | Solar cells | Huge capacitance: a muon's signal is nanovolts |
 
@@ -924,6 +979,12 @@ electrons scatter).
   https://arxiv.org/abs/0907.2976
 - CMS barrel RPC tests: 9.4–9.6 kV working voltages.
   https://arxiv.org/abs/physics/0309005
+- Oil-free bakelite RPC in pure R134a: ~70 % efficiency from 10.2 kV.
+  https://arxiv.org/abs/2004.05469
+- Linseed-oil-coated bakelite RPC in pure R134a: ~95 % from 9.4 kV, noise
+  ~500 Hz/cm². https://arxiv.org/abs/2408.07336
+- CMS RPC gas (95.2 % R134a, 4.5 % isobutane, 0.3 % SF₆) is non-flammable.
+  https://arxiv.org/abs/2005.11397
 - HPL RPC gas with added water vapour (CERN eco-gas studies).
   https://rd.springer.com/content/pdf/10.1140%2Fepjp%2Fs13360-023-04434-y.pdf
 - Sealed RPCs operated without a gas supply (Blanco et al., 2026).
@@ -943,8 +1004,14 @@ electrons scatter).
 - EEE upgrade: 60 chambers for ~80 m². https://arxiv.org/abs/1806.03913
 - EEE chambers: built by supervised high-school students; ~98.5 % at ~20 kV
   (SHiP technical proposal, §4.9.2.2). https://arxiv.org/abs/1504.04956
-- CMS and ATLAS RPC areas and cost per m² (CERN gas detector school, 2024).
+- RPCs quoted at "a few hundreds of CHF/m²", with CMS and ATLAS RPC areas
+  (CERN gas detector school lecture, 2024). The figure isn't broken down.
   https://indico.cern.ch/event/1384298/contributions/6070895/attachments/2981736/5250182/GasDetectorSchool2024-(M)RPC.pdf
+- CMS RE4 RPC station: 144 chambers, ~230 m², chambers ~CHF 2.2 M of
+  CHF 4.2 M total (P. Paolucci, CMS muon meeting, April 2014).
+  https://project-cms-rpc-endcap.web.cern.ch/rpc/UpscopeHighEta/Presentations/PlanningPigi/RE43-1costApril2014.pdf
+- LHCb RPC design and cost breakdown per chamber and system (LHCb note
+  2001-027). https://s3.cern.ch/inspire-prod-files-a/a51e6668a8823be09be960a839cefaa1
 - Muography detector review, with cost classes (Table 1).
   https://arxiv.org/abs/1906.03934
 - EJ-200 sheet, SiPM and fibre quotes (STAR Event Plane Detector proposal).
