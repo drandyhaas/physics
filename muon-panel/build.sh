@@ -36,7 +36,7 @@ blockquote{border-left:4px solid #f47230;margin:16px 0;padding:6px 14px;backgrou
 a{color:#1f63b5}
 hr{border:0;border-top:1px solid #e3e3e3;margin:28px 0}
 @media print{body{max-width:none;padding:0;font-size:11pt}h2,h3{break-after:avoid}
-  p:has(>img){break-after:avoid}img,table,tr{break-inside:avoid}a{color:inherit;text-decoration:none}}
+  p:has(>img),p:has(>strong:only-child){break-after:avoid}img,table,tr{break-inside:avoid}a{color:inherit;text-decoration:none}}
 </style>
 EOF
 

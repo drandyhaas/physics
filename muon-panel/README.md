@@ -20,7 +20,10 @@ The document covers the working principles (avalanche, streamer, resistive-plate
 self-quench, Shockley–Ramo pickup, X and Y from a single layer of diamond pads),
 the detailed design of every board, the HV supply, the gas handling and the
 firmware, then step-by-step assembly, filling, everyday use, safety, cost, the
-test plan, risks, and the approaches that were tried and rejected on the way.
+test plan, risks, how it compares with published detectors on cost, efficiency
+and ease of assembly, what else it responds to besides muons (cosmic
+electrons, gammas, high-energy betas; not alphas or slow neutrons), and the
+approaches that were tried and rejected on the way.
 
 ![Cross-section of the detector stack](diagrams/08-stack-cross-section.png)
 
@@ -33,6 +36,12 @@ back-of-envelope arithmetic done in the text, and the uncertain ones are marked
 They become measurements when the test cells in §11 are built. The one curve
 that looks like data, the plateau scan in Figure 6, is labelled as illustrative.
 
+Sections 14 and 15, which compare the design with published detectors and go
+through the other radiation it responds to, quote published figures with
+their sources. The arithmetic done on them, such as costs per square metre,
+the electron energy needed to reach the gas, and the rough rate budget, is in
+`derived_numbers.py`; run it to check them.
+
 ## Files
 
 | file | what it is |
@@ -42,6 +51,7 @@ that looks like data, the plateau scan in Figure 6, is labelled as illustrative.
 | `muon_panel_design.pdf` | the same, built for print |
 | `diagrams/` | the 13 figures, as PNG and SVG |
 | `diagrams/src/` | the Python that draws them (matplotlib and schemdraw) |
+| `derived_numbers.py` | the arithmetic behind §14 and §15 |
 | `build.sh` | redraws the figures and rebuilds the page and the PDF |
 
 ## Rebuilding
