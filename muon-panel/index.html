@@ -255,7 +255,7 @@ filled once from a can of car-AC refrigerant.</p>
 </tr>
 <tr class="even">
 <td>Sensitive layer</td>
-<td>One 2 mm gas gap, sealed, R134a at ~2 psi above room pressure</td>
+<td>One 2 mm gas gap, sealed, R134a at ~1.5 psi above room pressure</td>
 </tr>
 <tr class="odd">
 <td>Detection efficiency</td>
@@ -294,7 +294,7 @@ unknown, see §12)</em></td>
 </tr>
 <tr class="odd">
 <td>Parts cost</td>
-<td>~$300–420 per m² <em>(est.)</em></td>
+<td>~$330–480 per m² <em>(est.)</em></td>
 </tr>
 </tbody>
 </table>
@@ -468,7 +468,7 @@ voltage.</li>
 <ul>
 <li>a <strong>fill port</strong>: the same self-sealing, click-on valve
 as a car's AC low-side port,</li>
-<li><strong>two relief valves</strong> that open at about 2 psi (the
+<li><strong>two relief valves</strong> that open at about 1.5 psi (the
 second is a backup in case one sticks).</li>
 </ul>
 <p>Spraying R134a in pushes the air out through the relief valves. The
@@ -481,7 +481,7 @@ under the fill port) means even a careless child holding the trigger
 forever can't push gas in faster than the relief valves let it out.</p>
 <p><img src="diagrams/05-gas-fill.png"
 alt="Filling the panel from an R134a can" /></p>
-<p><em>Figure 5. Filling. The flow limiter and the 2 psi relief valves
+<p><em>Figure 5. Filling. The flow limiter and the 1.5 psi relief valves
 make over-filling impossible: extra gas just hisses out.</em></p>
 <h3 id="211-self-correction-and-self-test">2.11 Self-correction and
 self-test</h3>
@@ -607,9 +607,12 @@ halves.</li>
 ±10 %, which makes the gap, and therefore efficiency, vary a little
 across the panel. Streamer mode tolerates this, but check it in the tile
 test.</li>
-<li><strong>Strength check:</strong> 2 psi over 1 m² is about 13.8 kN
-(1.4 tonnes). The glued rib and frame area is about 0.15 m², so the glue
-sees ~0.1 MPa, about 1 % of what epoxy holds.</li>
+<li><strong>Strength check:</strong> 1.5 psi over 1 m² is about 10.3 kN
+(just over a tonne). The glued rib and frame area is about 0.15 m², so
+the glue sees ~0.07 MPa, under 1 % of what epoxy holds.</li>
+<li><strong>Bowing:</strong> the same pressure bows the sheets outward
+between ribs, by an estimated ~0.07 mm at mid-span, about 4 % of the gap
+(§12).</li>
 <li><strong>Dead area:</strong> the ribs cover ~7 % of the panel.</li>
 </ul>
 <h3 id="43-readout-tile-4-per-m²">4.3 Readout tile (×4 per m²)</h3>
@@ -833,15 +836,31 @@ Industries TC-26-16</a> refrigeration capillary (0.026" = 0.66 mm bore),
 glued under the port.</li>
 </ul></li>
 <li><strong>Two relief valves.</strong> Check valves that crack at about
-2 psi, with a flow coefficient Cv of about 1. One barb is epoxied into
-sheet B's hole, with the flow arrow pointing out.
+<strong>1.5 psi</strong>, with a flow coefficient Cv of about 1, barbed
+so that one barb can be epoxied into sheet B's hole with the flow arrow
+pointing out.
 <ul>
-<li>Buy: McMaster-Carr <strong>1357N62</strong>, 303 stainless, 3/8"
-barbs, 2 psi, Cv 0.9 (listed on McMaster's <a
+<li>Buy: <strong>Specialty Mfg. 426-series</strong>, gray PVC, 3/8" hose
+barbs, EPDM seals, with the <strong>1.5 psi</strong> stainless spring
+(<a
+href="https://specialtymfg.com/wp-content/uploads/426-Series-Check-Valve.pdf">datasheet</a>).
+It has Cv 1.18, and is made with springs of 1/3, 1, 1.5, 3, 5, 7, 10, 12
+and 15 psi. Distributors stock the standard 1 psi version, for example
+<a
+href="https://freshwatersystems.com/products/check-valve-426-series-pvc-gray-fkm-seals-3-8-hb-3-8-hb">Fresh
+Water Systems, $17.15 with 3/8" barbs</a>; ask the maker or a
+distributor for the 1.5 psi spring.</li>
+<li>Fallback: <strong>SMC NAK4000-N03</strong>, a metal pneumatic check
+valve that cracks at 3 psi, $19.05 from <a
+href="https://www.smcpneumatics.com/nak-series.html">SMC's online
+store</a>. It is rated for air, has threaded (3/8" NPT) ports, so each
+needs a brass NPT-to-barb adapter to glue into the sheet, and SMC
+doesn't publish its flow coefficient. A 3 psi gap also bows the sheets
+more (§12).</li>
+<li>Also suitable: McMaster-Carr <strong>1357N62</strong> (303
+stainless, 3/8" barbs, 2 psi, Cv 0.9, listed on McMaster's <a
 href="https://www.mcmaster.com/check-valves/connection-style~barbed">barbed
-check valves</a> page).</li>
-<li>Cheaper: McMaster <strong>7757K66</strong>, polypropylene, 5/16"
-barbs, Cv 1, Buna-N seal. But it cracks at 1 psi; see below.</li>
+check valves</a> page). Its price isn't shown there.</li>
 </ul></li>
 </ul>
 <p><strong>Fill kit (one per household or school)</strong></p>
@@ -910,20 +929,24 @@ on a hot day, so that liquid goes through the hole.
 </tbody>
 </table>
 <ul>
-<li>With two valves of Cv ≈ 1, even 195 L/min lifts the gap only about 3
-psi above the cracking pressure. With the common small 1/4" valves (Cv ≈
-0.3) it would rise 15–30 psi, so the valves' Cv matters more than their
-size.</li>
-<li>A 2 psi cracking pressure keeps the gap above room pressure through
-about 35 °C of cooling after a fill. A 1 psi valve allows only about 18
-°C, less than the 10–35 °C indoor range, so on cold nights air could
-start to creep in.</li>
+<li>With two 426 valves (Cv 1.18), even 195 L/min lifts the gap only
+about 2 psi above the cracking pressure. With the common small 1/4"
+valves (Cv ≈ 0.3) it would rise 15–30 psi, so the valves' Cv matters
+more than their size.</li>
+<li><strong>Why 1.5 psi.</strong> A higher pressure keeps air out
+longer, a lower one keeps the sheets flatter. Sealed at 1.5 psi, the gap
+stays above room pressure through about 27 °C of cooling after a fill,
+which just covers the 10–35 °C indoor range (1 psi allows only ~18 °C, 2
+psi ~35 °C, 3 psi ~53 °C). Meanwhile the sheets bow outward between the
+ribs by about 4 % of the gap at 1.5 psi, against ~7 % at 3 psi
+(§12).</li>
 </ul>
 <p><strong>Seals.</strong> Seal makers sell <a
 href="https://www.trelleborg.com/seals/Products-and-Solutions/Latest-Innovations/refrigerant-ready-elastomers">HNBR,
 EPDM, neoprene and special FKM grades</a> for refrigerant service. The
-valves above have ordinary fluoroelastomer or Buna-N seals. At 2 psi and
-with no oil they will probably hold, but the test cells (<a
+426 valve can be ordered with EPDM seals, one of those; the fallbacks
+have fluoroelastomer or nitrile seals. At 1.5 psi and with no oil they
+will probably all hold, but the test cells (<a
 href="#11-test-plan-before-you-scale-up">§11</a>) should confirm it: a
 leaking seal shows up as the knee drifting upward.</p>
 <h3 id="46-edge-rails-and-interlock">4.6 Edge rails and interlock</h3>
@@ -1170,7 +1193,7 @@ makes overfilling impossible. The gap holds about 1.9 L, and a fill uses
 ~4–5 L of gas (~20 g), so one 12 oz can (~80 L of gas) covers about 15
 fills.</li>
 <li><strong>Let go and unclick.</strong> The relief valves close and the
-gap stays at about 2 psi.</li>
+gap stays at about 1.5 psi.</li>
 <li><strong>Plug in USB-C.</strong>
 <ul>
 <li><strong>Blue blinking:</strong> the HV ramps up and the plateau scan
@@ -1296,8 +1319,8 @@ room.</li>
 </tr>
 <tr class="odd">
 <td>Gas fittings (port, 2 relief valves; the limiter is a via)</td>
-<td>$15–25 with plastic relief valves; more with stainless 2 psi ones
-(§4.5)</td>
+<td>$40–50 (two 426 valves at ~$17–20 plus the port)
+<em>(est.)</em></td>
 </tr>
 <tr class="even">
 <td>Epoxy and gloves</td>
@@ -1309,7 +1332,7 @@ room.</li>
 </tr>
 <tr class="even">
 <td><strong>Total</strong></td>
-<td><strong>~$300–420 per m²</strong></td>
+<td><strong>~$330–480 per m²</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1424,12 +1447,21 @@ their gas for this reason)</td>
 <td>Pick the working point on the thick side</td>
 </tr>
 <tr class="odd">
+<td>Gas pressure bows the sheets between ribs (~4 % wider gap mid-span
+at 1.5 psi, <code>derived_numbers.py</code>)</td>
+<td>The field there is ~4 % lower, more than the ~3 % margin of a
+working point 300 V above the knee</td>
+<td>Faint stripes halfway between ribs on the hit map</td>
+<td>Keep the pressure low; set the working point higher; closer ribs if
+needed</td>
+</tr>
+<tr class="even">
 <td>Sourcing (bakelite sheet size, gas fittings)</td>
 <td>Not all from JLC</td>
 <td>Ordering</td>
 <td>Stock phenolic; auto-parts fittings</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>R134a sales restrictions</td>
 <td>Some states</td>
 <td>Before buying</td>
@@ -1469,41 +1501,45 @@ their gas for this reason)</td>
 </tr>
 <tr class="even">
 <td>Relief pressure</td>
-<td>~2 psi ≈ 140 mbar ≈ 1.4 t per m² on the glue</td>
+<td>~1.5 psi ≈ 100 mbar ≈ 1.05 t per m² on the glue</td>
 </tr>
 <tr class="odd">
-<td>Glue stress at 2 psi</td>
-<td>~0.1 MPa (epoxy holds ~10+ MPa)</td>
+<td>Glue stress at 1.5 psi</td>
+<td>~0.07 MPa (epoxy holds ~10+ MPa)</td>
 </tr>
 <tr class="even">
+<td>Sheet bowing between ribs at 1.5 psi</td>
+<td>gap ~0.07 mm (~4 %) wider at mid-span <em>(est.)</em></td>
+</tr>
+<tr class="odd">
 <td>Pressure change per 10 °C</td>
 <td>~39 mbar</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Bakelite recovery time τ</td>
 <td>4 ms – 0.4 s (10¹⁰–10¹² Ω·cm)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>HV working point</td>
 <td>~10–11 kV <em>(est.)</em>; supply max ~12 kV</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>HV divider at 10.5 kV</td>
 <td>2.31 V at ADC (1 GΩ : 220 kΩ)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Channel pitch</td>
 <td>20 mm → ~6 mm rms resolution</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Channels</td>
 <td>44 per tile, 176 per m²</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Pulse hold time</td>
 <td>~5–20 µs (100 kΩ × pad capacitance)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Dead area</td>
 <td>~7 % ribs + seams</td>
 </tr>
@@ -1529,7 +1565,7 @@ this document. This design's own figures are estimates.</p>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>Sealed bakelite RPC (this document)</td>
-<td><strong>~$300–420</strong> <em>(est.)</em></td>
+<td><strong>~$330–480</strong> <em>(est.)</em></td>
 </tr>
 <tr class="even">
 <td>CMS and ATLAS muon RPCs</td>

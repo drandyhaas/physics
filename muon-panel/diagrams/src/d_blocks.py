@@ -21,7 +21,7 @@ for k, cx in enumerate(cols):
         fc="#fdecec", ec="#d98c8c", tsize=13, ssize=11)
 # gas gap band
 rect(ax, 3, 50, 122, 6, GAS, GAS_D, lw=1, z=7)
-label(ax, 64, 53, "one shared gas gap between bakelite sheets A and B  (R134a, +2 psi)", size=12.5,
+label(ax, 64, 53, "one shared gas gap between bakelite sheets A and B  (R134a, +1.5 psi)", size=12.5,
       ha="center", z=8)
 for k, cx in enumerate(cols):
     name = "Tile 1 (master)" if k == 0 else f"Tile {k + 1}"
@@ -144,9 +144,9 @@ for k, x in enumerate((97.6, 101.6)):
     rect(ax, x - 1.4, 40, 2.8, 5, "#d4b13c", "#8a6d0f", z=5)
     for j in range(3):
         arrow(ax, x, 45.5 + j * 2.2, x + (j - 1) * 1.2, 47.5 + j * 2.2, color=BLUE, lw=1.2, ms=8)
-label(ax, 104.5, 44, "2 relief valves\nopen at ~2 psi", size=11.5)
+label(ax, 104.5, 44, "2 relief valves\nopen at ~1.5 psi", size=11.5)
 label(ax, 104.5, 52, "air, then extra gas,\nhisses out", size=11.5, color=BLUE)
-label(ax, 71, 43.8, "gap held at ~2 psi above room pressure", size=12, ha="center", color=TEXT)
+label(ax, 71, 43.8, "gap held at ~1.5 psi above room pressure", size=12, ha="center", color=TEXT)
 # steps
 steps = ["1  Click the hose onto the fill port.", "2  Hold the trigger ~30 s (it hisses).",
          "3  Let go and unclick. The valves seal.", "4  Plug in USB-C; wait for green."]
