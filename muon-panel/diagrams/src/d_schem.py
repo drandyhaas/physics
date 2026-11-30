@@ -65,12 +65,12 @@ with Drawing(show=False) as d:
 # ---------------- 08: HV supply ----------------
 with Drawing(show=False) as d:
     d.config(fontsize=12.5, font="Inter", unit=2.4, lw=1.5)
-    elm.Label().at((-1.2, 5.6)).label("HV supply on each HV board (about +10.5 kV, microamps)", fontsize=17, halign="left")
+    elm.Label().at((-1.2, 5.6)).label("HV supply on each HV board (+10 to 12 kV, microamps)", fontsize=17, halign="left")
     v12 = elm.Dot(open=True).at((-1, 4)).label("+12 V", loc="left", fontsize=13)
     L1 = elm.Inductor2().right(2.6).at(v12.end).label("L1 470 \u00b5H")
     SW = L1.end
     elm.Dot().at(SW)
-    elm.Label().at((SW[0] + 0.15, SW[1] + 0.5)).label("SW: 0 \u2194 ~400 V", fontsize=12, color="#c0392b", halign="left")
+    elm.Label().at((SW[0] + 0.15, SW[1] + 0.5)).label("SW: 0 \u2194 ~400 V, ~100 kHz", fontsize=12, color="#c0392b", halign="left")
     dl = elm.Line().down(0.5).at(SW)
     q = elm.NFet().theta(0).reverse().anchor("drain").at(dl.end)
     elm.Ground().at(q.source)
@@ -109,7 +109,7 @@ with Drawing(show=False) as d:
     elm.Diode().endpoints(A1, B1)
     elm.Diode().endpoints(B1, A2)
     elm.Diode().endpoints(A2, B2)
-    elm.Label().at(((xs + B2[0]) / 2 + 0.4, 0.35)).label("Cockcroft–Walton ladder: 2 of ~30 stages shown\n(1 kV fast diodes, 2.2 nF 1 kV caps)",
+    elm.Label().at(((xs + B2[0]) / 2 + 0.4, 0.35)).label("Cockcroft–Walton ladder: 2 of ~36 stages shown\n(1 kV fast diodes, 2.2 nF 1 kV caps)",
                                                      fontsize=11.5, color="#555555")
     top = (B2[0] + 2.0, Cy)
     elm.Dot().at(top).label("ladder top", loc="bottom", fontsize=11.5)
@@ -118,11 +118,12 @@ with Drawing(show=False) as d:
     r10 = elm.Resistor().right(2.6).at(top).label("10 MΩ")
     HVn = r10.end
     elm.Dot().at(HVn)
-    elm.Capacitor().down(2.0).at(HVn).label("1 nF\n10 kV", loc="bottom")
+    elm.Capacitor().down(2.0).at(HVn).linestyle("--")
+    elm.Label().at((HVn[0] + 0.45, HVn[1] - 1.0)).label("~4.5 nF:\nthe HV board\nitself", halign="left", fontsize=12.5)
     elm.Ground()
     up = elm.Line().up(2.6).at(HVn)
     elm.Dot(open=True).label("HV plane", loc="top", fontsize=13.5, color="#c0392b")
-    rr = elm.Line().right(2.1).at(HVn)
+    rr = elm.Line().right(3.4).at(HVn)
     D = rr.end
     rdiv = elm.Resistor().down(2.6).at(D).label("~1 GΩ\n(resistor\nstring)", loc="bottom")
     FB = rdiv.end
