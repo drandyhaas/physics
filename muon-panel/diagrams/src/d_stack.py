@@ -64,12 +64,21 @@ rect(ax, 15, 0, 3, 3, rail_fc, rail_ec, lw=1, z=5)          # foot
 rect(ax, 1, 0, 3, 3, rail_fc, rail_ec, lw=1, z=5)
 rect(ax, 8.6, 6, 1.8, 42, "#e9ecef", "#6c757d", lw=1, z=6)  # pin
 
-# port through HV board and bakelite B into the gap
-rect(ax, 25.5, 31.1, 3, 14.9, "white", "#888", lw=0.8, z=4)   # hole
-rect(ax, 24.2, 46.1, 5.6, 2.2, "#c9a227", "#8a6d0f", lw=1, z=6)  # flange
-rect(ax, 25.3, 48.3, 3.4, 9, "#d4b13c", "#8a6d0f", lw=1, z=6)    # body
-rect(ax, 24.6, 57.3, 4.8, 2.6, "#b8962a", "#8a6d0f", lw=1, z=6)  # cap
-arrow(ax, 27, 44, 27, 30.2, color=BLUE, lw=1.6, ms=12, z=7)
+# fill port glued on the HV board; a 0.7 mm via through the board is the flow
+# limiter; an epoxy ring seals the board to sheet B around the hole below it
+rect(ax, 25.5, 31.1, 3, 7.0, "white", "#888", lw=0.8, z=4)       # hole in sheet B
+for xa, xb in ((21.5, 25.5), (28.5, 32.5)):                       # epoxy seal ring
+    ax.plot([xa, xb], [38.25, 38.25], color=GLUE, lw=3, zorder=5, solid_capstyle="butt")
+rect(ax, 26.2, 38.1, 1.6, 7.1, "white", "none", lw=0, z=4)        # via bore
+for xv in (25.9, 27.8):                                            # via plating
+    rect(ax, xv, 38.1, 0.3, 7.1, COPPER, COPPER_D, lw=0.4, z=5)
+rect(ax, 25.6, 44.85, 2.8, 0.35, COPPER, COPPER_D, lw=0.3, z=5)    # top pad
+rect(ax, 25.6, 38.1, 2.8, 0.35, COPPER, COPPER_D, lw=0.3, z=5)     # bottom pad (isolated)
+ax.plot([24.2, 29.8], [45.35, 45.35], color=GLUE, lw=3, zorder=5, solid_capstyle="butt")
+rect(ax, 24.2, 45.5, 5.6, 2.2, "#c9a227", "#8a6d0f", lw=1, z=6)  # flange
+rect(ax, 25.3, 47.7, 3.4, 9, "#d4b13c", "#8a6d0f", lw=1, z=6)    # body
+rect(ax, 24.6, 56.7, 4.8, 2.6, "#b8962a", "#8a6d0f", lw=1, z=6)  # cap
+arrow(ax, 27, 52, 27, 30.2, color=BLUE, lw=1.3, ms=11, z=4.5)
 
 # muon and discharge
 ax.plot([94, 94], [68, -2], color=VIOLET, lw=2, ls=(0, (6, 4)), zorder=8)
@@ -96,8 +105,10 @@ for yy, ty, txt in labels:
     label(ax, LX, ty, txt, size=12.5)
 
 # callouts on the left part
-label(ax, 27, 62.2, "fill port / relief valve", size=12, ha="center")
-leader(ax, 27, 59.9, 27, 61)
+label(ax, 27, 62.2, "fill port, glued on the HV board", size=12, ha="center")
+leader(ax, 27, 59.3, 27, 61)
+label(ax, 33.5, 49.6, "0.7 mm via = flow limiter;\nepoxy ring seals it to sheet B", size=11.5, color=TEXT2)
+leader(ax, 28.1, 42.5, 33.0, 49.0)
 label(ax, 9.5, 54, "alignment\npin", size=11.5, ha="center", color=TEXT2)
 label(ax, 20, -3.6, "edge rail (keyed, holds the stack)", size=11.5, color=TEXT2)
 leader(ax, 17, 1.5, 19.6, -3.0)
@@ -106,7 +117,7 @@ leader(ax, 41, 6.5, 41, 4.6)
 label(ax, 55.6, 27.6, "glued FR4 rib", size=11.5, color=TEXT2)
 leader(ax, 48.4, 27.6, 54.8, 27.6)
 label(ax, 96.6, 27.6, "streamer", size=11.5, color=ORANGE, weight="semibold")
-label(ax, 37, 52.5, "HV plane and ground plane\nstop well short of edges and ports", size=11.5, color=TEXT2)
+label(ax, 40, 57.5, "HV plane and ground plane\nstop well short of edges and ports", size=11.5, color=TEXT2)
 
 # legend: glue swatch
 ax.plot([126, 131], [2.5, 2.5], color=GLUE, lw=4, solid_capstyle="butt")
