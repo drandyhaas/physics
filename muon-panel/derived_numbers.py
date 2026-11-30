@@ -1,6 +1,7 @@
-"""Derived numbers for sections 4.5, 14 and 15 of muon-panel-design.md.
+"""Derived numbers for sections 4.5, 10, 12, 14 and 15 of muon-panel-design.md.
 
-Section 4.5 sizes the fill port's flow limiter; sections 14 (comparison with
+Section 4.5 sizes the fill port's flow limiter and relief valves, and
+section 12 estimates how far the gas pressure bows the sheets; sections 14 (comparison with
 other designs) and 15 (response to other radiation) quote published figures
 and then do some arithmetic on them. The arithmetic lives here, so anyone can
 check it or change an assumption.
@@ -19,6 +20,20 @@ K = 0.307075     # 4 pi N_A r_e^2 m_e c^2, MeV cm^2 / mol
 def rng(lo, hi, fmt="{:,.0f}"):
     return f"{fmt.format(lo)}–{fmt.format(hi)}"
 
+
+# --------------------------------------------------------------------------
+# Section 10: the parts total is the sum of the cost table's rows
+# --------------------------------------------------------------------------
+COST_ROWS = {  # USD per m^2, (low, high)
+    "4 readout PCBs": (60, 100), "readout electronics + assembly": (35, 50),
+    "4 HV boards + supply + assembly": (75, 115), "2 bakelite sheets": (70, 70),
+    "2 spacer boards": (30, 50), "edge rails": (10, 30),
+    "gas fittings (port + two 426 valves)": (40, 50), "epoxy and gloves": (5, 10),
+    "R134a per fill": (2, 2),
+}
+lo = sum(v[0] for v in COST_ROWS.values())
+hi = sum(v[1] for v in COST_ROWS.values())
+print(f"SECTION 10: PARTS TOTAL  USD {lo}-{hi} per m^2")
 
 # --------------------------------------------------------------------------
 # Section 14: cost per square metre
@@ -149,7 +164,7 @@ print("\nSECTION 4.5: FLOW LIMITER (ONE ROUND HOLE OF DIAMETER d)")
 R134A_R = 8.314 / 0.10203     # J/(kg K)
 GAMMA = 1.12
 FILL_G = 20.0                 # grams per fill (section 7)
-P_OUT = 1.013e5 + 0.14e5      # gap at ~2 psi, Pa
+P_OUT = 1.013e5 + 0.103e5     # gap at ~1.5 psi, Pa
 
 
 def vapour_flow(d_mm, p_abs, T=293.0, cd=0.8):
@@ -180,12 +195,38 @@ print("  (a 0.70 mm plated hole from JLCPCB finishes at 0.62-0.83 mm: +0.13/-0.0
 per_cv = 22.67 * math.sqrt(14.7 / (102 / 29 * 528)) * 28.3  # L/min per Cv at dP = 1 psi
 for d in (0.70, 0.83):
     q = liquid_flow(d, 8.9e5, 1168) / 4.24 * 60
-    for cv in (0.3, 1.0):
+    for cv in (0.3, 1.18):
         dp = (q / (2 * per_cv * cv)) ** 2
-        print(f"  hole {d:.2f} mm, upside down at 35 C, two valves of Cv {cv:.1f}: "
+        print(f"  hole {d:.2f} mm, upside down at 35 C, two valves of Cv {cv:.2f}: "
               f"gap rises ~{dp:4.1f} psi above cracking")
 
 # Cooling the panel after a fill lowers the gap pressure by ~39 mbar per 10 C
 # (section 13). How much cooling before it reaches room pressure:
-for psi in (1.0, 2.0):
-    print(f"  sealed at {psi:.0f} psi: stays above room pressure for ~{psi * 68.95 / 3.9:.0f} C of cooling")
+for psi in (1.0, 1.5, 2.0, 3.0):
+    print(f"  sealed at {psi:.1f} psi: stays above room pressure for ~{psi * 68.95 / 3.9:.0f} C of cooling")
+
+# --------------------------------------------------------------------------
+# Section 12: how far the gas pressure bows the sheets between ribs
+# --------------------------------------------------------------------------
+print("\nSECTION 12: SHEETS BOWING BETWEEN RIBS")
+# Each sheet spans the 65 mm between ribs (70 mm pitch less a 5 mm rib) and
+# is glued to the ribs, so treat a strip of it as a beam clamped at both
+# ends under uniform pressure: deflection at mid-span = q L^4 / (384 D),
+# with plate stiffness D = E t^3 / (12 (1 - nu^2)). Assumed moduli: paper
+# phenolic ~8 GPa, FR4 ~20 GPa (flexural). The HV board above sheet B, and
+# the readout board below sheet A, are pushed out with their sheets, so
+# their stiffness adds. Both sheets bow outward, so the gap at mid-span
+# grows by twice one sheet's deflection.
+def plate_D(E, t, nu=0.3):
+    return E * t ** 3 / (12 * (1 - nu ** 2))
+
+
+SPAN = 0.065
+D_SHEET = plate_D(8e9, 0.002)
+D_BOARD = plate_D(20e9, 0.0016)
+for psi in (1.5, 2.0, 3.0):
+    q = psi * 6895
+    bare = q * SPAN ** 4 / (384 * D_SHEET)
+    backed = q * SPAN ** 4 / (384 * (D_SHEET + D_BOARD))
+    print(f"  {psi:.1f} psi: gap grows ~{2 * backed * 1e3:.2f} mm (~{2 * backed / 0.002 * 100:.0f} %) mid-span"
+          f" with the boards behind the sheets; ~{2 * bare * 1e3:.2f} mm (~{2 * bare / 0.002 * 100:.0f} %) if the sheets bowed alone")

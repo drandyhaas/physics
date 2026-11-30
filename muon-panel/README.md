@@ -7,7 +7,7 @@ resistive plate chamber: one 2 mm gas gap between two bakelite sheets, filled
 from a can of car-AC refrigerant (R134a) like pumping up a basketball, and read
 out by bare copper diamond pads on JLCPCB-assembled boards. Each panel records
 the position (~6 mm rms) and time of the ~170 muons per second that cross it and
-shows them live over Wi-Fi. Parts come to roughly $300–420 per m².
+shows them live over Wi-Fi. Parts come to roughly $330–480 per m².
 
 📄 **[Read it online](https://drandyhaas.github.io/physics/muon-panel/)** ·
 **[PDF](muon_panel_design.pdf)** · **[Markdown](muon-panel-design.md)**

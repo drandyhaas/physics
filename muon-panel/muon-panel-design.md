@@ -42,7 +42,7 @@ refrigerant.
 | Property | Target |
 |---|---|
 | Module size | ~0.95 m × 1.0 m (four 47 × 50 cm readout tiles) |
-| Sensitive layer | One 2 mm gas gap, sealed, R134a at ~2 psi above room pressure |
+| Sensitive layer | One 2 mm gas gap, sealed, R134a at ~1.5 psi above room pressure |
 | Detection efficiency | >90 % per muon *(goal; requirement >50 %)* |
 | Position resolution | ~6 mm rms (2 cm channel pitch); better when two channels share a hit |
 | Muon rate | ~170 muons/s per m² at sea level |
@@ -51,7 +51,7 @@ refrigerant.
 | Operating voltage | ~10–11 kV inside *(est.)*; nothing touchable is above 12 V |
 | Hands-on assembly | ~8–9 min per m² (glue cure overnight not counted) |
 | Maintenance | A 10-second spray when the status light turns amber *(interval unknown, see §12)* |
-| Parts cost | ~\$300–420 per m² *(est.)* |
+| Parts cost | ~\$330–480 per m² *(est.)* |
 
 ---
 
@@ -207,7 +207,7 @@ only microamps, so the parts are tiny and the stored energy is small.
 The gas gap is glued shut. Its only openings are:
 
 - a **fill port**: the same self-sealing, click-on valve as a car's AC low-side port,
-- **two relief valves** that open at about 2 psi (the second is a backup in case one sticks).
+- **two relief valves** that open at about 1.5 psi (the second is a backup in case one sticks).
 
 Spraying R134a in pushes the air out through the relief valves. The gas fills
 the gap in a single winding path (see §4.2), so it sweeps the air ahead of it
@@ -220,7 +220,7 @@ relief valves let it out.
 
 ![Filling the panel from an R134a can](diagrams/05-gas-fill.png)
 
-*Figure 5. Filling. The flow limiter and the 2 psi relief valves make over-filling impossible: extra gas just hisses out.*
+*Figure 5. Filling. The flow limiter and the 1.5 psi relief valves make over-filling impossible: extra gas just hisses out.*
 
 ### 2.11 Self-correction and self-test
 
@@ -329,9 +329,11 @@ notch at one end of the seam joins their paths.
 - **Thickness tolerance:** the board will be about 2.0 mm ±10 %, which makes
   the gap, and therefore efficiency, vary a little across the panel. Streamer
   mode tolerates this, but check it in the tile test.
-- **Strength check:** 2 psi over 1 m² is about 13.8 kN (1.4 tonnes). The
-  glued rib and frame area is about 0.15 m², so the glue sees ~0.1 MPa,
-  about 1 % of what epoxy holds.
+- **Strength check:** 1.5 psi over 1 m² is about 10.3 kN (just over a
+  tonne). The glued rib and frame area is about 0.15 m², so the glue sees
+  ~0.07 MPa, under 1 % of what epoxy holds.
+- **Bowing:** the same pressure bows the sheets outward between ribs, by an
+  estimated ~0.07 mm at mid-span, about 4 % of the gap (§12).
 - **Dead area:** the ribs cover ~7 % of the panel.
 
 ### 4.3 Readout tile (×4 per m²)
@@ -442,15 +444,26 @@ November 2026; any equivalent that meets the same numbers will do.
     (sizes from 0.004" to 0.125"), or a 1–2 cm stub of
     [JB Industries TC-26-16](https://www.zoro.com/jb-industries-cap-tube-026-id-x-072-od-x-16-ft-tc-26-16/i/G0380992/)
     refrigeration capillary (0.026" = 0.66 mm bore), glued under the port.
-- **Two relief valves.** Check valves that crack at about 2 psi, with a flow
-  coefficient Cv of about 1. One barb is epoxied into sheet B's hole, with
-  the flow arrow pointing out.
-  - Buy: McMaster-Carr **1357N62**, 303 stainless, 3/8" barbs, 2 psi,
-    Cv 0.9 (listed on McMaster's
+- **Two relief valves.** Check valves that crack at about **1.5 psi**, with
+  a flow coefficient Cv of about 1, barbed so that one barb can be epoxied
+  into sheet B's hole with the flow arrow pointing out.
+  - Buy: **Specialty Mfg. 426-series**, gray PVC, 3/8" hose barbs, EPDM
+    seals, with the **1.5 psi** stainless spring
+    ([datasheet](https://specialtymfg.com/wp-content/uploads/426-Series-Check-Valve.pdf)).
+    It has Cv 1.18, and is made with springs of 1/3, 1, 1.5, 3, 5, 7, 10,
+    12 and 15 psi. Distributors stock the standard 1 psi version, for
+    example [Fresh Water Systems, \$17.15 with 3/8" barbs](https://freshwatersystems.com/products/check-valve-426-series-pvc-gray-fkm-seals-3-8-hb-3-8-hb);
+    ask the maker or a distributor for the 1.5 psi spring.
+  - Fallback: **SMC NAK4000-N03**, a metal pneumatic check valve that
+    cracks at 3 psi, \$19.05 from
+    [SMC's online store](https://www.smcpneumatics.com/nak-series.html). It
+    is rated for air, has threaded (3/8" NPT) ports, so each needs a brass
+    NPT-to-barb adapter to glue into the sheet, and SMC doesn't publish its
+    flow coefficient. A 3 psi gap also bows the sheets more (§12).
+  - Also suitable: McMaster-Carr **1357N62** (303 stainless, 3/8" barbs,
+    2 psi, Cv 0.9, listed on McMaster's
     [barbed check valves](https://www.mcmaster.com/check-valves/connection-style~barbed)
-    page).
-  - Cheaper: McMaster **7757K66**, polypropylene, 5/16" barbs, Cv 1, Buna-N
-    seal. But it cracks at 1 psi; see below.
+    page). Its price isn't shown there.
 
 **Fill kit (one per household or school)**
 
@@ -486,20 +499,24 @@ goes through the hole. `derived_numbers.py` works it through:
 | **0.70 mm (nominal)** | **~28 s** | **~140 L/min** |
 | 0.83 mm | ~20 s | ~195 L/min |
 
-- With two valves of Cv ≈ 1, even 195 L/min lifts the gap only about 3 psi
-  above the cracking pressure. With the common small 1/4" valves (Cv ≈ 0.3)
-  it would rise 15–30 psi, so the valves' Cv matters more than their size.
-- A 2 psi cracking pressure keeps the gap above room pressure through about
-  35 °C of cooling after a fill. A 1 psi valve allows only about 18 °C,
-  less than the 10–35 °C indoor range, so on cold nights air could start to
-  creep in.
+- With two 426 valves (Cv 1.18), even 195 L/min lifts the gap only about
+  2 psi above the cracking pressure. With the common small 1/4" valves
+  (Cv ≈ 0.3) it would rise 15–30 psi, so the valves' Cv matters more than
+  their size.
+- **Why 1.5 psi.** A higher pressure keeps air out longer, a lower one keeps
+  the sheets flatter. Sealed at 1.5 psi, the gap stays above room pressure
+  through about 27 °C of cooling after a fill, which just covers the
+  10–35 °C indoor range (1 psi allows only ~18 °C, 2 psi ~35 °C, 3 psi
+  ~53 °C). Meanwhile the sheets bow outward between the ribs by about 4 % of
+  the gap at 1.5 psi, against ~7 % at 3 psi (§12).
 
 **Seals.** Seal makers sell [HNBR, EPDM, neoprene and special FKM
 grades](https://www.trelleborg.com/seals/Products-and-Solutions/Latest-Innovations/refrigerant-ready-elastomers)
-for refrigerant service. The valves above have ordinary fluoroelastomer or
-Buna-N seals. At 2 psi and with no oil they will probably hold, but the test
-cells ([§11](#11-test-plan-before-you-scale-up)) should confirm it: a leaking
-seal shows up as the knee drifting upward.
+for refrigerant service. The 426 valve can be ordered with EPDM seals, one
+of those; the fallbacks have fluoroelastomer or nitrile seals. At 1.5 psi
+and with no oil they will probably all hold, but the test cells
+([§11](#11-test-plan-before-you-scale-up)) should confirm it: a leaking seal
+shows up as the knee drifting upward.
 
 ### 4.6 Edge rails and interlock
 
@@ -608,7 +625,7 @@ slow epoxy in a tray, a few heavy books, and an adult nearby.
    impossible. The gap holds about 1.9 L, and a fill uses ~4–5 L of gas
    (~20 g), so one 12 oz can (~80 L of gas) covers about 15 fills.
 4. **Let go and unclick.** The relief valves close and the gap stays at about
-   2 psi.
+   1.5 psi.
 5. **Plug in USB-C.**
    - **Blue blinking:** the HV ramps up and the plateau scan runs (~10–20 min).
    - **Green:** counting muons. Join the panel's Wi-Fi to see the live hit map.
@@ -676,10 +693,10 @@ All costs are estimates; get real quotes.
 | 2 bakelite sheets | ~\$70 |
 | 2 serpentine spacer boards | \$30–50 |
 | Edge rails | \$10–30 |
-| Gas fittings (port, 2 relief valves; the limiter is a via) | \$15–25 with plastic relief valves; more with stainless 2 psi ones (§4.5) |
+| Gas fittings (port, 2 relief valves; the limiter is a via) | \$40–50 (two 426 valves at ~\$17–20 plus the port) *(est.)* |
 | Epoxy and gloves | \$5–10 |
 | R134a per fill | ~\$2 |
-| **Total** | **~\$300–420 per m²** |
+| **Total** | **~\$330–480 per m²** |
 
 **One-time:** R134a can (~\$10) plus charging hose (~\$10–20).
 
@@ -735,6 +752,7 @@ All costs are estimates; get real quotes.
 | Spacer rib edges spark | Noisy lines along the ribs | Hit-map stripes | Round the rib edges; a slightly lower working point |
 | Diamond-pad signal sharing and crosstalk | Misplaced hits, big clusters | Phase 2 | Tune the threshold; finer diamonds |
 | 2.0 mm board thickness tolerance (±10 %) | Uneven efficiency | Phase 2 map | Pick the working point on the thick side |
+| Gas pressure bows the sheets between ribs (~4 % wider gap mid-span at 1.5 psi, `derived_numbers.py`) | The field there is ~4 % lower, more than the ~3 % margin of a working point 300 V above the knee | Faint stripes halfway between ribs on the hit map | Keep the pressure low; set the working point higher; closer ribs if needed |
 | Sourcing (bakelite sheet size, gas fittings) | Not all from JLC | Ordering | Stock phenolic; auto-parts fittings |
 | R134a sales restrictions | Some states | Before buying | Check local rules |
 
@@ -749,8 +767,9 @@ All costs are estimates; get real quotes.
 | Gap volume | ~1.9 L per m² (after ribs) |
 | R134a gas density | ~4.24 g/L at 20 °C |
 | One fill | ~4–5 L ≈ 20 g; a 340 g can ≈ 80 L ≈ 15 fills |
-| Relief pressure | ~2 psi ≈ 140 mbar ≈ 1.4 t per m² on the glue |
-| Glue stress at 2 psi | ~0.1 MPa (epoxy holds ~10+ MPa) |
+| Relief pressure | ~1.5 psi ≈ 100 mbar ≈ 1.05 t per m² on the glue |
+| Glue stress at 1.5 psi | ~0.07 MPa (epoxy holds ~10+ MPa) |
+| Sheet bowing between ribs at 1.5 psi | gap ~0.07 mm (~4 %) wider at mid-span *(est.)* |
 | Pressure change per 10 °C | ~39 mbar |
 | Bakelite recovery time τ | 4 ms – 0.4 s (10¹⁰–10¹² Ω·cm) |
 | HV working point | ~10–11 kV *(est.)*; supply max ~12 kV |
@@ -773,7 +792,7 @@ estimates.
 
 | Design | What it is | Cost per m² |
 |---|---|---|
-| **Muon Panel** | Sealed bakelite RPC (this document) | **~\$300–420** *(est.)* |
+| **Muon Panel** | Sealed bakelite RPC (this document) | **~\$330–480** *(est.)* |
 | CMS and ATLAS muon RPCs | Bakelite RPCs, 6,000–7,000 m² per experiment | A few hundred CHF |
 | EEE school telescopes | Three glass multigap RPCs of ~1.3 m², flowing gas | ~€10,000–12,500 (a complete telescope is €40–50k for ~4 m²) |
 | Cast scintillator X-Y plane | EJ-200 sheet, wavelength-shifting fibre, SiPMs at 2 cm pitch | ~\$2,700–3,600 before electronics (plastic \$1,390–1,770 plus 100 SiPMs at \$13–18, 2016 quotes) |

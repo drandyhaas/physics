@@ -94,7 +94,7 @@ labels = [
     (41.8, 44.2, "HV board, 1.6 mm FR4"),
     (38.6, 39.9, "HV plane, about +10.5 kV"),
     (34.6, 34.6, "Bakelite sheet B, ~2 mm"),
-    (27.6, 27.6, "Gas gap, 2 mm, R134a at +2 psi"),
+    (27.6, 27.6, "Gas gap, 2 mm, R134a at +1.5 psi"),
     (20.6, 20.6, "Bakelite sheet A, ~2 mm"),
     (16.55, 15.9, "Diamond pads, 0 V (signal pickup)"),
     (12.5, 11.4, "Readout board, 1.6 mm FR4"),
