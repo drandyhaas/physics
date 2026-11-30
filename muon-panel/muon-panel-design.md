@@ -51,7 +51,7 @@ refrigerant.
 | Operating voltage | ~10–11 kV inside *(est.)*; nothing touchable is above 12 V |
 | Hands-on assembly | ~8–9 min per m² (glue cure overnight not counted) |
 | Maintenance | A 10-second spray when the status light turns amber *(interval unknown, see §12)* |
-| Parts cost | ~$300–420 per m² *(est.)* |
+| Parts cost | ~\$300–420 per m² *(est.)* |
 
 ---
 
@@ -402,16 +402,90 @@ a **reed switch** for the HV interlock.
 
 ### 4.5 Gas hardware (one set per m²)
 
-| Part | Purpose | Note |
-|---|---|---|
-| R134a low-side service port (Schrader core) | Fill port | Same click-on coupler as a car |
-| Flow limiter (small orifice or short fine capillary) | Caps inflow | Size it so the relief valves can always pass the maximum flow, even with the can upside down on a hot day |
-| Relief / check valve, ~2 psi cracking | Purges air, sets pressure, then seals | |
-| Second relief valve | Backup in case the first sticks | Redundancy |
-| Glue-in flanged adapters | Mount the ports in sheet B's holes | Come up through clearance holes in the HV boards |
+These parts come from auto-parts, refrigeration and industrial suppliers
+rather than JLCPCB. The links are examples that meet the spec, found in
+November 2026; any equivalent that meets the same numbers will do.
 
-These parts most likely come from an auto-parts or pneumatics supplier rather
-than JLCPCB.
+**Per panel**
+
+- **Fill port.** An R134a *low-side* service port (13 mm) with a Schrader
+  core and a cap. Only a low-side coupler fits it.
+  - Buy: [Cold Hose #4053](https://coldhose.com/products/low-side-r-134a-13mm-charge-port-aluminum-weld-on-uses-v101-valve-core),
+    an aluminium weld-on low-side port with V101 core and cap, about \$5. Or
+    [Vintage Air 34902-VUG](https://vintageair.com/weld-in-aluminum-service-port-fitting-for-low-side-no-10-line),
+    about \$7.
+  - These are made to be welded into an A/C line. Here the base is epoxied
+    into sheet B's hole instead.
+- **Flow limiter.** A single hole of about 0.7 mm between the port and the
+  gap, glued under the port's base so that all the gas passes through it.
+  - Free option: a 12 mm FR4 washer with one 0.7 mm plated hole, added as a
+    breakaway tab on the spacer-board order. JLCPCB's plated-hole tolerance
+    is [+0.13 / −0.08 mm](https://jlcpcb.com/capabilities/Capabilities), so
+    the hole finishes between 0.62 and 0.83 mm.
+  - Alternatives: a precision orifice from
+    [O'Keefe Controls](https://datasheets.globalspec.com/ds/1969/OKeefeControls/pg12)
+    (sizes from 0.004" to 0.125"), or a 1–2 cm stub of
+    [JB Industries TC-26-16](https://www.zoro.com/jb-industries-cap-tube-026-id-x-072-od-x-16-ft-tc-26-16/i/G0380992/)
+    refrigeration capillary (0.026" = 0.66 mm bore; a longer piece slows the
+    fill).
+- **Two relief valves.** Check valves that crack at about 2 psi, with a flow
+  coefficient Cv of about 1. One barb is epoxied into sheet B's hole, with
+  the flow arrow pointing out.
+  - Buy: McMaster-Carr **1357N62**, 303 stainless, 3/8" barbs, 2 psi,
+    Cv 0.9 (listed on McMaster's
+    [barbed check valves](https://www.mcmaster.com/check-valves/connection-style~barbed)
+    page).
+  - Cheaper: McMaster **7757K66**, polypropylene, 5/16" barbs, Cv 1, Buna-N
+    seal. But it cracks at 1 psi; see below.
+
+**Fill kit (one per household or school)**
+
+- **R134a.** A 12 oz can of *pure* R134a (no stop-leak, no dye, no oil)
+  with the EPA self-sealing valve.
+  - Buy: [Super Tech R-134a 12 oz](https://www.walmart.com/ip/100977940),
+    about \$10. Or [Weitron ZX3012SS](https://www.napaonline.com/en/p/NFRZX3012SS),
+    listed with no leak stop and no dye. Weitron's can is not sold in
+    California, Washington or Vermont; there is a
+    [California version, ZX3012SSCA](https://www.napaonline.com/en/p/NFRZX3012SSCA).
+    For a school, a
+    [12-pack of Johnsen's](https://www.samsclub.com/ip/r134a-refrigerant/3910116312),
+    sold as 100 % pure.
+  - Avoid cans "with stop leak" or "UV dye", such as
+    [B'laster BLA107](https://oreillyauto.com/detail/c/b-laster/b-laster-r134a-refrigerant-12-ounce/pbb0/bla107).
+    The sealer would coat the inside of the gap.
+- **Charging hose.** For self-sealing cans, with an R134a low-side quick
+  coupler and a trigger. The gauge on most of them isn't needed here.
+  - Buy: [A/C Pro Professional Gauge & Hose](https://www.acehardware.com/p/8027421)
+    (trigger, 24" hose, fits sealed and self-sealing cans). Or
+    [Weitron R-134a Hose and Gauge](https://www.napaonline.com/en/p/NFRR134AHG),
+    which has a built-in backflow preventer.
+
+**Sizing the flow limiter and the relief valves.** The hole sets how fast
+gas goes in. The relief valves must let gas out as fast as it can come in,
+even in the worst case: the can held upside down on a hot day, so that liquid
+goes through the hole. `derived_numbers.py` works it through:
+
+| Hole | Fill time, can upright, 20 °C | Worst case, can upside down, 35 °C |
+|---|---|---|
+| 0.45 mm | ~67 s | ~57 L/min of gas |
+| 0.62 mm | ~35 s | ~110 L/min |
+| **0.70 mm (nominal)** | **~28 s** | **~140 L/min** |
+| 0.83 mm | ~20 s | ~195 L/min |
+
+- With two valves of Cv ≈ 1, even 195 L/min lifts the gap only about 3 psi
+  above the cracking pressure. With the common small 1/4" valves (Cv ≈ 0.3)
+  it would rise 15–30 psi, so the valves' Cv matters more than their size.
+- A 2 psi cracking pressure keeps the gap above room pressure through about
+  35 °C of cooling after a fill. A 1 psi valve allows only about 18 °C,
+  less than the 10–35 °C indoor range, so on cold nights air could start to
+  creep in.
+
+**Seals.** Seal makers sell [HNBR, EPDM, neoprene and special FKM
+grades](https://www.trelleborg.com/seals/Products-and-Solutions/Latest-Innovations/refrigerant-ready-elastomers)
+for refrigerant service. The valves above have ordinary fluoroelastomer or
+Buna-N seals. At 2 psi and with no oil they will probably hold, but the test
+cells ([§11](#11-test-plan-before-you-scale-up)) should confirm it: a leaking
+seal shows up as the knee drifting upward.
 
 ### 4.6 Edge rails and interlock
 
@@ -459,12 +533,12 @@ than JLCPCB.
 |---|---|---|
 | Readout tile ×4 | JLCPCB PCB + Economic PCBA | 470×500, 2L, 1.6 mm, ENIG, no top mask over pads, bottom-side assembly |
 | HV board ×4 | JLCPCB PCB + PCBA | 470×500, 2L, 1.6 mm, ENIG; HV corner assembled |
-| Serpentine spacer ×2 | JLCPCB PCB | 2.0 mm FR4, no copper, routed outline |
+| Serpentine spacer ×2 | JLCPCB PCB | 2.0 mm FR4, no copper, routed outline; add the flow-limiter washer (§4.5) as a breakaway tab |
 | Bakelite sheet ×2 | JLCCNC (bakelite) or stock phenolic | ~950×1000×2 mm, pin and port holes |
 | Edge rails ×4 (segments) | JLC3DP / JLCCNC | MJF nylon or machined, with pins and magnet pocket |
-| Gas fittings | Auto-parts / pneumatics supplier | §4.5 |
+| Gas fittings: fill port, flow-limiter washer, 2 relief valves | A/C parts shop, McMaster-Carr; washer on the spacer order | Part numbers and links in §4.5 |
 | Slow epoxy (~30 min), foam roller, nitrile gloves | Hardware store | ~30 g epoxy per m² *(est.)* |
-| Pure R134a 12 oz can + charging hose with low-side coupler | Auto-parts store | No sealer, oil or dye |
+| Pure R134a 12 oz can + charging hose with low-side coupler | Auto-parts store | No sealer, oil or dye; examples in §4.5 |
 | USB-C PD power supply, 12 V capable, ≥20 W | Anywhere | |
 
 **Tips**
@@ -582,18 +656,18 @@ All costs are estimates; get real quotes.
 
 | Item (per m²) | Cost |
 |---|---|
-| 4 readout PCBs (470×500, 2L, ENIG) | $60–100 |
-| Readout electronics + assembly (176 ch, RP2040s, master parts) | $35–50 |
-| 4 HV boards incl. HV supply parts + assembly | $75–115 |
-| 2 bakelite sheets | ~$70 |
-| 2 serpentine spacer boards | $30–50 |
-| Edge rails | $10–30 |
-| Gas fittings (port, limiter, 2 relief valves) | $15–25 |
-| Epoxy and gloves | $5–10 |
-| R134a per fill | ~$2 |
-| **Total** | **~$300–420 per m²** |
+| 4 readout PCBs (470×500, 2L, ENIG) | \$60–100 |
+| Readout electronics + assembly (176 ch, RP2040s, master parts) | \$35–50 |
+| 4 HV boards incl. HV supply parts + assembly | \$75–115 |
+| 2 bakelite sheets | ~\$70 |
+| 2 serpentine spacer boards | \$30–50 |
+| Edge rails | \$10–30 |
+| Gas fittings (port, limiter, 2 relief valves) | \$15–25 with plastic relief valves; more with stainless 2 psi ones (§4.5) |
+| Epoxy and gloves | \$5–10 |
+| R134a per fill | ~\$2 |
+| **Total** | **~\$300–420 per m²** |
 
-**One-time:** R134a can (~$10) plus charging hose (~$10–20).
+**One-time:** R134a can (~\$10) plus charging hose (~\$10–20).
 
 **Assembly time:** ~8–9 min hands-on per m², plus an overnight cure.
 
@@ -601,16 +675,16 @@ All costs are estimates; get real quotes.
 1. **Negotiate PCB price per m²** once you're ordering several modules. PCBs
    are the biggest share of the cost.
 2. **Try kitchen countertop laminate (HPL) instead of phenolic sheet** (about
-   $23/m² vs ~$35/m²). Its melamine surface may have the wrong resistivity,
+   \$23/m² vs ~\$35/m²). Its melamine surface may have the wrong resistivity,
    so test it first.
 3. **Share one HV supply across all four HV boards.** This saves about
-   $15–25/m² but needs HV links between the boards.
+   \$15–25/m² but needs HV links between the boards.
 
 ---
 
 ## 11. Test plan before you scale up
 
-**Phase 1: 10 × 10 cm test cells** (JLCPCB 10×10 boards are ~$2 for 5)
+**Phase 1: 10 × 10 cm test cells** (JLCPCB 10×10 boards are ~\$2 for 5)
 1. **Measure the bakelite's resistivity.** An adult presses two foil
    electrodes on a sample and uses a 1 kV insulation tester. Accept
    10¹⁰–10¹² Ω·cm; reject anything above ~10¹³.
@@ -685,12 +759,12 @@ estimates.
 
 | Design | What it is | Cost per m² |
 |---|---|---|
-| **Muon Panel** | Sealed bakelite RPC (this document) | **~$300–420** *(est.)* |
+| **Muon Panel** | Sealed bakelite RPC (this document) | **~\$300–420** *(est.)* |
 | CMS and ATLAS muon RPCs | Bakelite RPCs, 6,000–7,000 m² per experiment | A few hundred CHF |
 | EEE school telescopes | Three glass multigap RPCs of ~1.3 m², flowing gas | ~€10,000–12,500 (a complete telescope is €40–50k for ~4 m²) |
-| Cast scintillator X-Y plane | EJ-200 sheet, wavelength-shifting fibre, SiPMs at 2 cm pitch | ~$2,700–3,600 before electronics (plastic $1,390–1,770 plus 100 SiPMs at $13–18, 2016 quotes) |
-| Extruded scintillator | MINOS-style strips, $6–10 per kg | ~$60–100 of plastic at 1 cm thick, plus the same sensors |
-| CosmicWatch | 5 × 5 × 1 cm scintillator and SiPM desktop counter | ~$40,000 if 400 were tiled (under $100 each) |
+| Cast scintillator X-Y plane | EJ-200 sheet, wavelength-shifting fibre, SiPMs at 2 cm pitch | ~\$2,700–3,600 before electronics (plastic \$1,390–1,770 plus 100 SiPMs at \$13–18, 2016 quotes) |
+| Extruded scintillator | MINOS-style strips, \$6–10 per kg | ~\$60–100 of plastic at 1 cm thick, plus the same sensors |
+| CosmicWatch | 5 × 5 × 1 cm scintillator and SiPM desktop counter | ~\$40,000 if 400 were tiled (under \$100 each) |
 
 A review of muography detectors counts anything under €10k/m² as "low cost",
 and puts both RPCs and scintillator bars in that class.
@@ -796,7 +870,7 @@ electrons scatter).
 | Room air instead of R134a | Unproven for muons; air avalanches are prone to runaway discharges; humidity and acid by-products |
 | THGEM (drilled PCB) | Needs Ar/CO₂ cylinders and real preamplifiers |
 | Geiger tubes | Sealed and reliable, but ~1 × 9 cm each: hundreds needed per m² |
-| Plastic scintillator + SiPM | Works well, but SiPMs cost ~$27+ each |
+| Plastic scintillator + SiPM | Works well, but SiPMs cost ~\$27+ each |
 | Silicon PIN diodes or camera sensors | Work, but only mm² each, so far too costly per m² |
 | Solar cells | Huge capacitance: a muon's signal is nanovolts |
 
@@ -844,7 +918,7 @@ electrons scatter).
   https://arxiv.org/abs/2002.09830
 - Cast versus extruded scintillator cost.
   https://lss.fnal.gov/archive/2004/conf/fermilab-conf-04-216-e.pdf
-- CosmicWatch: under $100 and about four hours per detector.
+- CosmicWatch: under \$100 and about four hours per detector.
   https://arxiv.org/abs/1801.03029
 - Sealed glass RPCs, about five months without gas flow.
   https://arxiv.org/abs/2402.18663

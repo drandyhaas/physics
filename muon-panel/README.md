@@ -40,7 +40,8 @@ Sections 14 and 15, which compare the design with published detectors and go
 through the other radiation it responds to, quote published figures with
 their sources. The arithmetic done on them, such as costs per square metre,
 the electron energy needed to reach the gas, and the rough rate budget, is in
-`derived_numbers.py`; run it to check them.
+`derived_numbers.py`; run it to check them. The same script sizes the fill
+port's flow limiter and relief valves in §4.5.
 
 ## Files
 
@@ -51,7 +52,7 @@ the electron energy needed to reach the gas, and the rough rate budget, is in
 | `muon_panel_design.pdf` | the same, built for print |
 | `diagrams/` | the 13 figures, as PNG and SVG |
 | `diagrams/src/` | the Python that draws them (matplotlib and schemdraw) |
-| `derived_numbers.py` | the arithmetic behind §14 and §15 |
+| `derived_numbers.py` | the arithmetic behind §4.5 (gas-port sizing), §14 and §15 |
 | `build.sh` | redraws the figures and rebuilds the page and the PDF |
 
 ## Rebuilding
