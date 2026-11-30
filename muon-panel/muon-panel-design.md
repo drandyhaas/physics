@@ -213,7 +213,8 @@ Spraying R134a in pushes the air out through the relief valves. The gas fills
 the gap in a single winding path (see §4.2), so it sweeps the air ahead of it
 rather than mixing. When you stop, the relief valves close and leave the gap
 sealed slightly **above** room pressure. Small leaks then push gas *out*
-rather than letting air *in*. A flow limiter behind the fill port means even a
+rather than letting air *in*. A flow limiter (a 0.7 mm via drilled through the HV board under the fill
+port) means even a
 careless child holding the trigger forever can't push gas in faster than the
 relief valves let it out.
 
@@ -253,7 +254,7 @@ it has drifted too far, the status light turns **amber**, meaning "spray for
 
 ![Exaggerated cross-section of the detector stack](diagrams/08-stack-cross-section.png)
 
-*Figure 8. Cross-section at the edge of a tile, with thicknesses exaggerated about 10×. The HV plane is buried on the inside face of the HV board, under 1.6 mm of FR4 and a grounded outer face, so nothing you can touch is at high voltage.*
+*Figure 8. Cross-section at the edge of a tile, with thicknesses exaggerated about 10×. The HV plane is buried on the inside face of the HV board, under 1.6 mm of FR4 and a grounded outer face, so nothing you can touch is at high voltage. The fill port is glued onto the HV board; the 0.7 mm via beneath it is the flow limiter.*
 
 Total thickness is about 10 mm plus the rails. A muon crosses all layers
 vertically. Only the 2 mm gas gap is "active".
@@ -375,6 +376,11 @@ a **reed switch** for the HV interlock.
     around the port holes.
   - Along the seams between HV boards, it can come within ~1 mm of the edge,
     because the neighbouring plane sits at the same voltage.
+- **HV board 1 only: the flow-limiter via.** One 0.7 mm plated hole directly
+  over sheet B's fill hole, inside the 20 mm keep-out. Its outer pad joins the
+  ground plane, so the via and the metal fill port on top of it are grounded;
+  its inner pad stays isolated. Silkscreen a 14 mm circle around it on the
+  outer face to show where the port goes (§4.5).
 - **Outer face:**
   - Ground plane, pulled back **≥25 mm** from every edge. That keeps ≥25 mm of
     surface path between the HV plane and anything grounded.
@@ -415,19 +421,27 @@ November 2026; any equivalent that meets the same numbers will do.
     [Vintage Air 34902-VUG](https://vintageair.com/weld-in-aluminum-service-port-fitting-for-low-side-no-10-line),
     about \$7.
   - These are made to be welded into an A/C line. Here the base is epoxied
-    into sheet B's hole instead.
+    onto HV board 1's outer face, over the flow-limiter via.
 - **Flow limiter.** A single hole of about 0.7 mm between the port and the
-  gap, glued under the port's base so that all the gas passes through it.
-  - Free option: a 12 mm FR4 washer with one 0.7 mm plated hole, added as a
-    breakaway tab on the spacer-board order. JLCPCB's plated-hole tolerance
-    is [+0.13 / −0.08 mm](https://jlcpcb.com/capabilities/Capabilities), so
-    the hole finishes between 0.62 and 0.83 mm.
-  - Alternatives: a precision orifice from
+  gap: a plated via in HV board 1, under the port (§4.4). It costs nothing
+  and lines up with sheet B's hole by itself, because every layer drops over
+  the same keyed pins.
+  - JLCPCB's plated-hole tolerance is
+    [+0.13 / −0.08 mm](https://jlcpcb.com/capabilities/Capabilities), so the
+    via finishes between 0.62 and 0.83 mm.
+  - The HV boards otherwise just lie on sheet B, so gas coming out of the via
+    could leak sideways between the two. A **ring of epoxy** around sheet B's
+    fill hole, put down before HV board 1, seals that joint.
+  - It can't be built into the spacer instead: the spacer only makes
+    channels the full 2 mm height of the gap, and to throttle as much as a
+    0.7 mm hole a routable 1 mm slot would have to be metres long, with glue
+    squeezing into it.
+  - Fallbacks, if the via comes out wrong on the test cell: a precision
+    orifice from
     [O'Keefe Controls](https://datasheets.globalspec.com/ds/1969/OKeefeControls/pg12)
     (sizes from 0.004" to 0.125"), or a 1–2 cm stub of
     [JB Industries TC-26-16](https://www.zoro.com/jb-industries-cap-tube-026-id-x-072-od-x-16-ft-tc-26-16/i/G0380992/)
-    refrigeration capillary (0.026" = 0.66 mm bore; a longer piece slows the
-    fill).
+    refrigeration capillary (0.026" = 0.66 mm bore), glued under the port.
 - **Two relief valves.** Check valves that crack at about 2 psi, with a flow
   coefficient Cv of about 1. One barb is epoxied into sheet B's hole, with
   the flow arrow pointing out.
@@ -532,11 +546,11 @@ seal shows up as the knee drifting upward.
 | Item | Where | Settings / notes |
 |---|---|---|
 | Readout tile ×4 | JLCPCB PCB + Economic PCBA | 470×500, 2L, 1.6 mm, ENIG, no top mask over pads, bottom-side assembly |
-| HV board ×4 | JLCPCB PCB + PCBA | 470×500, 2L, 1.6 mm, ENIG; HV corner assembled |
-| Serpentine spacer ×2 | JLCPCB PCB | 2.0 mm FR4, no copper, routed outline; add the flow-limiter washer (§4.5) as a breakaway tab |
+| HV board ×4 | JLCPCB PCB + PCBA | 470×500, 2L, 1.6 mm, ENIG; HV corner assembled; board 1 carries the 0.7 mm flow-limiter via (§4.4) |
+| Serpentine spacer ×2 | JLCPCB PCB | 2.0 mm FR4, no copper, routed outline |
 | Bakelite sheet ×2 | JLCCNC (bakelite) or stock phenolic | ~950×1000×2 mm, pin and port holes |
 | Edge rails ×4 (segments) | JLC3DP / JLCCNC | MJF nylon or machined, with pins and magnet pocket |
-| Gas fittings: fill port, flow-limiter washer, 2 relief valves | A/C parts shop, McMaster-Carr; washer on the spacer order | Part numbers and links in §4.5 |
+| Gas fittings: fill port, 2 relief valves | A/C parts shop, McMaster-Carr | Part numbers and links in §4.5 |
 | Slow epoxy (~30 min), foam roller, nitrile gloves | Hardware store | ~30 g epoxy per m² *(est.)* |
 | Pure R134a 12 oz can + charging hose with low-side coupler | Auto-parts store | No sealer, oil or dye; examples in §4.5 |
 | USB-C PD power supply, 12 V capable, ≥20 W | Anywhere | |
@@ -567,8 +581,8 @@ slow epoxy in a tray, a few heavy books, and an adult nearby.
 | 3 | **Spacer half 1.** Lay it on the scrap board. Roll a thin coat of epoxy across it, so only the frame and ribs pick up glue. Lift it by the frame, flip it, and lower it onto sheet A over the pins. Roll a coat on its new top face. | 1 min |
 | 4 | **Spacer half 2.** Same again, so the doorway notches meet. | 1 min |
 | 5 | **Sheet B.** Lay it on the pins, *inner-face sticker down*. | 10 s |
-| 6 | **Ports.** Dab epoxy on each port's flange and push it firmly into its hole: fill port at the IN corner, relief valves at the OUT end. | 20 s |
-| 7 | **HV boards.** Lay the 4 HV boards on top, copper plane down, ports poking through the clearance holes. Plug each tile's 4-pin cable into its HV board. | 1 min |
+| 6 | **Relief valves and seal ring.** Dab epoxy on each relief valve's barb and push it firmly into its hole at the OUT end. Squeeze a ring of epoxy around the fill hole at the IN corner. | 20 s |
+| 7 | **HV boards and fill port.** Lay the 4 HV boards on top, copper plane down, relief valves poking through their clearance holes; HV board 1's via lands on the epoxy ring. Plug each tile's 4-pin cable into its HV board. Dab epoxy on the fill port's base and press it onto the silkscreen circle on HV board 1. | 1 min |
 | 8 | **Close it.** Slide on rail 4 (the one with the magnet), clip on the HV-corner covers, and put books on top. | 1 min |
 | | *Leave overnight while the epoxy cures (not counted).* | — |
 | 9 | **Fill** (see §7). | 1 min |
@@ -662,7 +676,7 @@ All costs are estimates; get real quotes.
 | 2 bakelite sheets | ~\$70 |
 | 2 serpentine spacer boards | \$30–50 |
 | Edge rails | \$10–30 |
-| Gas fittings (port, limiter, 2 relief valves) | \$15–25 with plastic relief valves; more with stainless 2 psi ones (§4.5) |
+| Gas fittings (port, 2 relief valves; the limiter is a via) | \$15–25 with plastic relief valves; more with stainless 2 psi ones (§4.5) |
 | Epoxy and gloves | \$5–10 |
 | R134a per fill | ~\$2 |
 | **Total** | **~\$300–420 per m²** |

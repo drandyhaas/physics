@@ -221,18 +221,24 @@ for (u, v) in [(0.05, 0.85), (0.05, 0.12), (0.1, 0.12)]:
     px_, py_ = on_top(b, u, v)
     ax.add_patch(Ellipse((px_, py_), 2.6, 1.2, facecolor="white", edgecolor=BAKE_D, zorder=4))
 layers.append((y + 6, "5", "Bakelite sheet B (sticker side down)"))
-# 6: ports
+# 6: relief valves into their holes; epoxy ring around the fill hole
 y = 66
-for (u, v) in [(0.05, 0.85), (0.05, 0.12), (0.1, 0.12)]:
+for (u, v) in [(0.05, 0.12), (0.1, 0.12)]:
     px_, py_ = on_top(b, u, v)
     rect(ax, px_ - 1, y - 2, 2, 5, "#d4b13c", "#8a6d0f", z=6)
     ax.plot([px_, px_], [py_ + 0.8, y - 2], color="#8a6d0f", lw=0.8, ls=(0, (2, 2)), zorder=5)
-layers.append((y + 2, "6", "Push in the fill port and 2 relief valves (dab of epoxy)"))
-# 7: HV boards
+px_, py_ = on_top(b, 0.05, 0.85)
+ax.add_patch(Ellipse((px_, py_), 5.2, 2.4, facecolor="none", edgecolor=GLUE, lw=3, zorder=5))
+layers.append((y + 2, "6", "Push in the 2 relief valves (dab of epoxy); ring of epoxy around the fill hole"))
+# 7: HV boards, then the fill port glued on HV board 1 over its via
 y = 78
 b = slab(y, "#e7f0dc", FR4_D, h=1.4)
 tiles_grid(b, "#c9ced4", "#7d858e", 3)
-layers.append((y + 6, "7", "4 HV boards, ground side up; plug in each 4-pin cable"))
+px_, py_ = on_top(b, 0.05, 0.85)
+ax.add_patch(Circle((px_, py_), 0.35, facecolor="white", edgecolor=COPPER_D, lw=0.8, zorder=5))
+rect(ax, px_ - 1, py_ + 0.2, 2, 5, "#d4b13c", "#8a6d0f", z=6)
+rect(ax, px_ - 1.3, py_ + 5.2, 2.6, 1.2, "#b8962a", "#8a6d0f", z=6)
+layers.append((y + 6, "7", "4 HV boards, ground side up; plug in each 4-pin cable; glue the fill port over the via"))
 # 8: rail 4 + books
 y = 98
 slab(y, "#d7dbe0", RAIL_D, w=62, d=3, h=2.4)
