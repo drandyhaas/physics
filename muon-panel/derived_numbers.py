@@ -2,7 +2,7 @@
 
 The design is one 470 x 500 mm unit (JLCPCB's largest assembled board) with
 one sealed gas gap. Section 4.4 checks the HV ladder and the potted pocket,
-4.3 the LED display's dead time, 4.5 sizes the fill port's flow limiter and
+4.3 how much the LED lines kick the pads, 4.5 sizes the fill port's flow limiter and
 relief valves, 7 works out the gap volume, and
 section 12 estimates how far the gas pressure bows the sheets; sections 14 (comparison with
 other designs) and 15 (response to other radiation) quote published figures
@@ -211,15 +211,43 @@ print(f"  one unit's hit messages: ~{(mu_rate * (1 + e_over_mu) + g_hi) * sens_m
       f" = ~{(mu_rate * (1 + e_over_mu) + g_hi) * sens_m2 * 16 / 1e3:.1f} kB/s")
 
 # --------------------------------------------------------------------------
-# Section 4.3: the LED display's cost in dead time
+# Section 4.3: the LED lines and the pads under them
 # --------------------------------------------------------------------------
-print("\nSECTION 4.3: LED DISPLAY")
-# Each hit turns its LEDs on and, ~50 ms later, off: two updates. The
-# comparators are ignored for ~20 us after each update, because the LED lines
-# run over the pads and their edges couple into them.
-hits_hi = (mu_rate * (1 + e_over_mu) + g_hi) * sens_m2
-print(f"  {22 * 21} LEDs; up to ~{hits_hi:.0f} hits/s -> ~{2 * hits_hi:.0f} updates/s x 20 us"
-      f" = {2 * hits_hi * 20e-6 * 100:.1f} % dead time")
+print("\nSECTION 4.3: LED LINES VS THE PADS")
+# An LED line is a ~0.25 mm trace on the top layer, 1.6 mm of FR4 above the
+# pads. Treat the pad layer as a plane and use the Hammerstad microstrip
+# formulas for its capacitance per metre.
+w_t, h_t, er_t = 0.25e-3, 1.6e-3, 4.5
+ee = (er_t + 1) / 2 + (er_t - 1) / 2 * ((1 + 12 * h_t / w_t) ** -0.5 + 0.04 * (1 - w_t / h_t) ** 2)
+z0 = 60 / math.sqrt(ee) * math.log(8 * h_t / w_t + w_t / (4 * h_t))
+c_per_m = math.sqrt(ee) / (3e8 * z0)
+# Worst case: a column line runs the length of its own X channel, about half
+# of it over that channel's diamonds (the rest over Y diamonds).
+c_c = c_per_m * PAD_L / 2
+R_BLEED, V_LINE, VTH = 100e3, 3.3, 0.100
+print(f"  line to pad layer: ~{c_per_m * 1e10:.2f} pF/cm; onto its own channel ~{c_c * 1e12:.0f} pF")
+# The pad's own capacitance: to the HV plane through sheet A (~2 mm,
+# eps ~5), the gas and sheet B, plus to the interleaved Y diamonds across the
+# 0.3 mm gaps (coplanar strips, ~eps0*eps_eff/pi*ln(4w/g) per metre of edge).
+a_x = PAD_L * 0.020 / 2
+c_pad_hv = 8.854e-12 * a_x / (2e-3 / 5 + 2e-3 + 2e-3 / 5)
+edge = (4 * PAD_L / 5e-3) * 4 * 3.54e-3
+c_pad_xy = 8.854e-12 * 4.7 / math.pi * math.log(4 * 2.5e-3 / 0.3e-3) * edge
+print(f"  one channel's pads: ~{c_pad_hv * 1e12:.0f} pF to the HV plane + ~{c_pad_xy * 1e12:.0f} pF to the"
+      f" Y diamonds -> take 100-250 pF; x 100 kOhm = {R_BLEED * 100e-12 * 1e6:.0f}-{R_BLEED * 250e-12 * 1e6:.0f} us")
+for c_pad in (100e-12, 250e-12):
+    fast = c_c / (c_pad + c_c) * V_LINE
+    print(f"  pad {c_pad * 1e12:.0f} pF, line switched directly (ns edge): kick ~{fast * 1e3:.0f} mV"
+          f" vs {VTH * 1e3:.0f} mV threshold -> false hits")
+# Each line instead goes through 1 kOhm + 1 uF in the service band, so it
+# swings with a 1 ms time constant. While the line moves, the pad sees at most
+# C_c * dV/dt * R_bleed (the pad's own ~10-25 us time constant is far shorter).
+TAU_LINE = 1e3 * 1e-6
+slow = c_c * (V_LINE / TAU_LINE) * R_BLEED
+print(f"  line through 1 kOhm + 1 uF (tau {TAU_LINE * 1e3:.0f} ms): kick <= {slow * 1e3:.1f} mV,"
+      f" {VTH / slow:.0f}x below threshold; no dead time")
+I_LED = (V_LINE - 1.8) / 2e3
+print(f"  LED current through the two 1 kOhm resistors: ~{I_LED * 1e3:.2f} mA; lit within ~{TAU_LINE * 1e3:.0f} ms")
 
 # --------------------------------------------------------------------------
 # Section 4.5: sizing the flow limiter in the fill port

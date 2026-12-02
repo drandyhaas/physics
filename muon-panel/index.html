@@ -460,9 +460,9 @@ alt="Block diagram from pad to dashboard" /></p>
 channel; the blue blocks are one per unit.</em></p>
 <ol type="1">
 <li><strong>The pad and its 100 kΩ bleed resistor</strong> hold the pad
-at 0 V between hits. The pad's own capacitance (tens of pF) plus 100 kΩ
-stretches each pulse to about 5–20 µs, so slow cheap parts can catch
-it.</li>
+at 0 V between hits. The pad's own capacitance (~100–250 pF, mostly to
+the neighbouring diamonds) plus 100 kΩ stretches each pulse to about
+5–20 µs, so slow cheap parts can catch it.</li>
 <li><strong>1 kΩ plus a BAV99 diode clamp</strong> keeps big pulses
 within the comparator's safe input range.</li>
 <li><strong>A quarter of an LM339 comparator</strong> compares the pad
@@ -850,16 +850,22 @@ each</td>
 <td>where the LED rows cross the columns</td>
 </tr>
 <tr class="odd">
-<td>74HC595 + 43 resistors</td>
+<td>74HC595</td>
 <td>6</td>
 <td>latch the LED rows and columns</td>
 </tr>
 <tr class="even">
+<td>1 kΩ + 1 µF, one pair per LED line</td>
+<td>43</td>
+<td>slow each line's edges to ~1 ms, so the pads below don't feel
+them</td>
+</tr>
+<tr class="odd">
 <td>2 × 5 male pin header, 2.54 mm, long pins</td>
 <td>1</td>
 <td>to the HV board (§4.4)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Status LED (RGB)</td>
 <td>1</td>
 <td></td>
@@ -872,18 +878,24 @@ X line and its cathode that row's Y line, so 43 lines drive all 462
 LEDs. Six 74HC595 latches hold the lines, and the RP2040 shifts the same
 bits into them that it just read from the 74HC165s. A muon then lights
 the LEDs where its X and Y channels cross (one, or a 2 × 2 patch if it
-shared channels). The lines are only touched when a hit arrives and ~50
-ms later to clear it, so the LEDs cost nothing in noise the rest of the
-time.</p>
+shared channels). The lines only move when a hit arrives and ~50 ms
+later to clear it.</p>
 <ul>
 <li><strong>Crossings:</strong> with the pads on the bottom layer, the
 rows and columns both run on the top layer and cross through a 0 Ω
 jumper at each LED. They thread between the Y bridges.</li>
-<li><strong>Noise:</strong> those lines run right over the pads, so each
-update kicks every channel a little. The firmware ignores the
-comparators for ~20 µs after each update, which costs ~0.4 % dead time
-at a unit's highest expected hit rate
-(<code>derived_numbers.py</code>).</li>
+<li><strong>Noise, with no dead time:</strong> those lines run right
+over the pads, about 9 pF onto the channel underneath. Switched straight
+from a 74HC595, a 3.3 V edge would kick that pad by ~110–270 mV, past
+the 100 mV threshold. So each 74HC595 output first goes through 1 kΩ,
+with 1 µF to ground, while still over the service band's ground pour.
+The line then moves with a 1 ms time constant, 40–100× slower than the
+pad's own 10–25 µs, and the pad sees at most ~3 mV, over 30× below
+threshold. The comparators are never ignored, so the display costs no
+dead time (<code>derived_numbers.py</code>).</li>
+<li><strong>Brightness:</strong> the two 1 kΩ resistors (column and row)
+set ~0.75 mA per LED, plenty indoors; 470 Ω with 2.2 µF doubles it and
+keeps the 1 ms. The LEDs come on within ~1 ms, far too fast to see.</li>
 <li><strong>Cost:</strong> under $10 of parts and assembly. Two hits
 within the same 50 ms can light a stray "ghost" LED; at ~50–100 hits per
 second it happens, and it doesn't matter for a display.</li>
@@ -1265,9 +1277,9 @@ closed, whatever the firmware does.</li>
 <li>Any non-zero snapshot becomes
 <code>{X bitmask, Y bitmask, timestamp}</code>, sent to the ESP32-C3
 over UART.</li>
-<li><strong>LED grid:</strong> shifts the same bits into the 74HC595s,
-clears them ~50 ms later, and ignores the comparators for ~20 µs after
-each update.</li>
+<li><strong>LED grid:</strong> shifts the same bits into the 74HC595s
+and clears them ~50 ms later. It never ignores the comparators: each
+line's RC makes its edges too slow to trigger them (§4.3).</li>
 <li><strong>HV:</strong> ~100 kHz PWM to the gate driver and a PI loop
 on V_MON, ramping at ≤100 V/s. Trips on over-current (I_MON), on a
 discharge-rate spike, or if HV_EN drops. Its hardware watchdog stops the
@@ -1740,8 +1752,8 @@ at 12 kV for a few weeks, watching the current monitor for leakage.</li>
 <ul>
 <li>Check that efficiency is uniform across the unit (gap tolerance, rib
 edges).</li>
-<li>Check that a diamond-pad hit gives both X and Y, and that the LED
-updates don't leak into the hit rate.</li>
+<li>Check that a diamond-pad hit gives both X and Y, and that flashing
+the whole LED grid with the HV off gives no hits.</li>
 <li>Run for a month: track the knee drift, the noise rate, and the leak
 rate straight from the gap pressure sensor.</li>
 </ul>
@@ -1809,11 +1821,12 @@ erosion</td>
 1 potted-supply test</td>
 </tr>
 <tr class="even">
-<td>LED updates leak into the pads</td>
-<td>False hits after each update</td>
-<td>Hit rate that tracks the display</td>
-<td>Blank the comparators ~20 µs after each update; slow the line edges
-with series resistors</td>
+<td>LED lines leak into the pads</td>
+<td>False hits when the LEDs change</td>
+<td>Hits with the HV off while the grid flashes</td>
+<td>Each line's 1 kΩ + 1 µF slows its edges to ~1 ms (a ~3 mV kick,
+§4.3); a bigger capacitor slows them more. No blanking, so no dead
+time</td>
 </tr>
 <tr class="odd">
 <td>Wireless clock agrees worse than ~30 µs</td>
@@ -1971,7 +1984,8 @@ kV loaded (36 stages, 100 kHz); hardware cap ~13 kV</td>
 </tr>
 <tr class="odd">
 <td>LEDs</td>
-<td>462 per unit, one per 2 × 2 cm cell; ~0.4 % dead time</td>
+<td>462 per unit, one per 2 × 2 cm cell; lines slowed to 1 ms edges, ≤3
+mV on the pads, no dead time</td>
 </tr>
 <tr class="even">
 <td>Wireless sync</td>
@@ -2318,6 +2332,17 @@ to tens of µs, which a ~100 µs window covers</td>
 <td>Cable between the HV board and the readout board</td>
 <td>A standard 2.54 mm header in a pocket plugs itself in as the stack
 closes</td>
+</tr>
+<tr class="odd">
+<td>Ignoring the comparators for ~20 µs after each LED update</td>
+<td>Costs ~0.4 % dead time; slowing the LED lines' edges to ~1 ms makes
+it unnecessary</td>
+</tr>
+<tr class="even">
+<td>A 4-layer readout board with a ground layer between the LED lines
+and the pads</td>
+<td>Shields completely, but adds over 100 pF to every pad and costs more
+per board</td>
 </tr>
 <tr class="odd">
 <td>A microcontroller on the HV board</td>

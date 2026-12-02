@@ -190,8 +190,9 @@ point needs only one discharge rather than two.
 *Figure 4. Signal path. The green blocks are repeated for every channel; the blue blocks are one per unit.*
 
 1. **The pad and its 100 kΩ bleed resistor** hold the pad at 0 V between hits.
-   The pad's own capacitance (tens of pF) plus 100 kΩ stretches each pulse to
-   about 5–20 µs, so slow cheap parts can catch it.
+   The pad's own capacitance (~100–250 pF, mostly to the neighbouring
+   diamonds) plus 100 kΩ stretches each pulse to about 5–20 µs, so slow
+   cheap parts can catch it.
 2. **1 kΩ plus a BAV99 diode clamp** keeps big pulses within the comparator's
    safe input range.
 3. **A quarter of an LM339 comparator** compares the pad voltage with one
@@ -472,7 +473,8 @@ pull-up. **Per unit:**
 | Threshold RC (10 kΩ, 1 µF) | 1 | from RP2040 PWM |
 | 0603 LEDs | 462 | the hit display, one per 2 × 2 cm cell; e.g. JLCPCB basic part [C2286](https://jlcpcb.com/partdetail/C2286), red, about \$0.003 each |
 | 0 Ω 0603 jumpers | 462 | where the LED rows cross the columns |
-| 74HC595 + 43 resistors | 6 | latch the LED rows and columns |
+| 74HC595 | 6 | latch the LED rows and columns |
+| 1 kΩ + 1 µF, one pair per LED line | 43 | slow each line's edges to ~1 ms, so the pads below don't feel them |
 | 2 × 5 male pin header, 2.54 mm, long pins | 1 | to the HV board (§4.4) |
 | Status LED (RGB) | 1 | |
 
@@ -481,17 +483,23 @@ across and 21 down. Its anode joins that column's X line and its cathode that
 row's Y line, so 43 lines drive all 462 LEDs. Six 74HC595 latches hold the
 lines, and the RP2040 shifts the same bits into them that it just read from
 the 74HC165s. A muon then lights the LEDs where its X and Y channels cross
-(one, or a 2 × 2 patch if it shared channels). The lines are only touched
-when a hit arrives and ~50 ms later to clear it, so the LEDs cost nothing in
-noise the rest of the time.
+(one, or a 2 × 2 patch if it shared channels). The lines only move when a
+hit arrives and ~50 ms later to clear it.
 
 - **Crossings:** with the pads on the bottom layer, the rows and columns both
   run on the top layer and cross through a 0 Ω jumper at each LED. They
   thread between the Y bridges.
-- **Noise:** those lines run right over the pads, so each update kicks every
-  channel a little. The firmware ignores the comparators for ~20 µs after
-  each update, which costs ~0.4 % dead time at a unit's highest expected hit
-  rate (`derived_numbers.py`).
+- **Noise, with no dead time:** those lines run right over the pads, about
+  9 pF onto the channel underneath. Switched straight from a 74HC595, a
+  3.3 V edge would kick that pad by ~110–270 mV, past the 100 mV threshold.
+  So each 74HC595 output first goes through 1 kΩ, with 1 µF to ground,
+  while still over the service band's ground pour. The line then moves with
+  a 1 ms time constant, 40–100× slower than the pad's own 10–25 µs, and the
+  pad sees at most ~3 mV, over 30× below threshold. The comparators are
+  never ignored, so the display costs no dead time (`derived_numbers.py`).
+- **Brightness:** the two 1 kΩ resistors (column and row) set ~0.75 mA per
+  LED, plenty indoors; 470 Ω with 2.2 µF doubles it and keeps the 1 ms.
+  The LEDs come on within ~1 ms, far too fast to see.
 - **Cost:** under \$10 of parts and assembly. Two hits within the same 50 ms
   can light a stray "ghost" LED; at ~50–100 hits per second it happens, and
   it doesn't matter for a display.
@@ -719,8 +727,9 @@ shows up on the pressure sensor within days.
 - PIO clocks the 74HC165 chain continuously (load + 48 shifts every ~5 µs).
 - Any non-zero snapshot becomes `{X bitmask, Y bitmask, timestamp}`, sent to
   the ESP32-C3 over UART.
-- **LED grid:** shifts the same bits into the 74HC595s, clears them ~50 ms
-  later, and ignores the comparators for ~20 µs after each update.
+- **LED grid:** shifts the same bits into the 74HC595s and clears them
+  ~50 ms later. It never ignores the comparators: each line's RC makes its
+  edges too slow to trigger them (§4.3).
 - **HV:** ~100 kHz PWM to the gate driver and a PI loop on V_MON, ramping at
   ≤100 V/s. Trips on over-current (I_MON), on a discharge-rate spike, or if
   HV_EN drops. Its hardware watchdog stops the PWM if the firmware ever
@@ -972,8 +981,8 @@ overnight cure.
 
 **Phase 2: one full unit**
 - Check that efficiency is uniform across the unit (gap tolerance, rib edges).
-- Check that a diamond-pad hit gives both X and Y, and that the LED updates
-  don't leak into the hit rate.
+- Check that a diamond-pad hit gives both X and Y, and that flashing the
+  whole LED grid with the HV off gives no hits.
 - Run for a month: track the knee drift, the noise rate, and the leak rate
   straight from the gap pressure sensor.
 
@@ -995,7 +1004,7 @@ overnight cure.
 | Pure R134a: plateau too high, efficiency low, or too noisy | The closest precedents: an untreated (oil-free) bakelite RPC in pure R134a reached only ~70 %; an oil-coated one reached ~95 % but counted ~500 Hz/cm² of noise (small pulses, with an amplifier) | Phase 1 plateau scan and noise rate | The ladder reaches ~12.6 kV; counting only big streamer pulses should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed (§2.5) |
 | FR4 between the HV plane and the outer ground plane | It holds ~7.5 kV/mm at 12 kV, continuously, for years | The HV trips or draws current | Hold a unit at 12 kV for months in phases 2–3 and watch the current monitor. Thicker boards aren't an easy fix: JLCPCB assembles boards over 1.6 mm only with Standard PCBA, which stops at 460 × 500 mm |
 | Voids in the potting | Corona inside the pocket: noise on the readout above it, and slow erosion | Noise concentrated near the service band; rising HV current | Pour slowly from one end; a dual-syringe mix has few bubbles; Phase 1 potted-supply test |
-| LED updates leak into the pads | False hits after each update | Hit rate that tracks the display | Blank the comparators ~20 µs after each update; slow the line edges with series resistors |
+| LED lines leak into the pads | False hits when the LEDs change | Hits with the HV off while the grid flashes | Each line's 1 kΩ + 1 µF slows its edges to ~1 ms (a ~3 mV kick, §4.3); a bigger capacitor slows them more. No blanking, so no dead time |
 | Wireless clock agrees worse than ~30 µs | More chance coincidences, or real ones missed | The time-difference peak in phase 3 | Widen the window; matching X-Y cells keeps chance coincidences low; a busy Wi-Fi channel may need the units' own network |
 | Header misses or loses contact | No HV, or no pressure reading | Red light at start-up | Rails' pins line it up; check part heights before ordering |
 | Leak rate higher than hoped | Frequent amber lights | The gap pressure sensor, within days | Better glue coverage; check port seals |
@@ -1032,7 +1041,7 @@ overnight cure.
 | Potting | ~40 mL silicone; 12 kV across 6 mm is ~2 kV/mm |
 | Channel pitch | 20 mm → ~6 mm rms resolution |
 | Channels | 43 per unit (22 X + 21 Y) |
-| LEDs | 462 per unit, one per 2 × 2 cm cell; ~0.4 % dead time |
+| LEDs | 462 per unit, one per 2 × 2 cm cell; lines slowed to 1 ms edges, ≤3 mV on the pads, no dead time |
 | Wireless sync | Shared Wi-Fi beacon clock, ~10–30 µs; coincidence window ~100 µs |
 | Chance coincidences, two stacked units | ~2 /s in time alone, ~0.05 /s with matching X-Y cells; ~30 /s real muons |
 | Pulse hold time | ~5–20 µs (100 kΩ × pad capacitance) |
@@ -1175,6 +1184,8 @@ from below. An electron needs at least ~1.2 MeV to get through either way
 | HV supply on the outer face under a snap-on cover | A child could pop the cover off a running unit; the plane's end of the 10 MΩ string holds more charge than IEC 61010-1 allows to be touchable |
 | Wires between units for sync and data | Each unit already has a Wi-Fi radio; the shared Wi-Fi clock is good to tens of µs, which a ~100 µs window covers |
 | Cable between the HV board and the readout board | A standard 2.54 mm header in a pocket plugs itself in as the stack closes |
+| Ignoring the comparators for ~20 µs after each LED update | Costs ~0.4 % dead time; slowing the LED lines' edges to ~1 ms makes it unnecessary |
+| A 4-layer readout board with a ground layer between the LED lines and the pads | Shields completely, but adds over 100 pF to every pad and costs more per board |
 | A microcontroller on the HV board | The readout board's RP2040 can run the supply through the header; a comparator on the HV board is enough as a hardware limit |
 | Bare FR4 as the resistive plate | ~10¹⁴–10¹⁵ Ω·cm, 100–10,000× too resistive; each hit would leave its spot dead for seconds to minutes, and it changes as the board dries |
 | Glass electrodes | Excellent resistivity, but fragile |
