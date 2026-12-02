@@ -35,12 +35,12 @@ for i in range(-1, 2 * N + 2):
             diamond(cx, cy, XC, XC_D)
         else:
             diamond(cx, cy, YC, YC_D)
-# X necks (top layer) between X diamonds along rows
+# X necks (pad layer) between X diamonds along rows
 for j in range(0, 2 * N + 1, 2):
     for i in range(1, 2 * N, 2):
         cx, cy = h * i, h * j
         ax.add_patch(Rectangle((cx - 0.55, cy - 0.32), 1.1, 0.64, facecolor=XC, edgecolor=XC_D, lw=0.5, zorder=4))
-# Y bridges (bottom layer) across each X neck, with vias
+# Y bridges (other layer) across each X neck, with vias
 for j in range(0, 2 * N + 1, 2):
     for i in range(1, 2 * N, 2):
         cx, cy = h * i, h * j
@@ -87,9 +87,9 @@ def key(x, y, kind, text):
         ax.add_patch(Circle((x + 1.6, y), 0.35, facecolor="white", edgecolor=YC_D, zorder=13))
     label(ax, x + 3, y, text, size=12.5)
 
-key(-18, -4.5, "X", "X diamonds, joined left-right by copper necks (top layer)")
-key(-18, -8.8, "Y", "Y diamonds (also top layer; both are bare copper, coloured here by role)")
-key(-18, -13.1, "B", "Y bridges: vias down to short traces on the bottom layer, passing under each X neck")
+key(-18, -4.5, "X", "X diamonds, joined left-right by copper necks (pad layer, facing the bakelite)")
+key(-18, -8.8, "Y", "Y diamonds (same layer; both are bare copper, coloured here by role)")
+key(-18, -13.1, "B", "Y bridges: vias up to short traces on the other layer, passing over each X neck")
 label(ax, -21, -17, "The whole top face is bare (no solder mask) and presses directly against bakelite sheet A.",
       size=12, color=TEXT2)
 

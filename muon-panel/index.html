@@ -190,19 +190,22 @@ detector</title>
 <body>
 <h1 id="muon-panel-a-large-area-kid-assembled-cosmic-muon-detector">Muon
 Panel: a large-area, kid-assembled cosmic-muon detector</h1>
-<p><strong>A sealed resistive plate chamber (RPC) built from PCBs,
-bakelite sheet, epoxy and a can of car-AC refrigerant.</strong></p>
+<p><strong>A sealed resistive plate chamber (RPC) built from JLCPCB
+boards, bakelite sheet, epoxy and a can of car-AC refrigerant, one 47 ×
+50 cm unit at a time.</strong></p>
 <blockquote>
 <p><strong>Status: untested concept.</strong> Each building block has a
 track record in particle physics, but this exact combination has never
 been built: generic bakelite, pure R134a, diamond-pad PCB readout, a
-sealed gap with relief valves, and a home-made HV supply. Build the 10 ×
-10 cm test cells in <a href="#11-test-plan-before-you-scale-up">section
-11</a> before ordering full-size parts. Numbers marked <em>(est.)</em>
-are engineering estimates, not measurements.</p>
+sealed gap with relief valves, and a home-made HV supply potted inside
+the stack. Build the 10 × 10 cm test cells in <a
+href="#11-test-plan-before-you-scale-up">section 11</a> before ordering
+full-size parts. Numbers marked <em>(est.)</em> are engineering
+estimates, not measurements.</p>
 </blockquote>
 <p>All figures are in the <code>diagrams/</code> folder next to this
-file, as PNG for reading and SVG for printing or editing.</p>
+file, as PNG for reading and SVG for printing or editing. The arithmetic
+behind the numbers is in <code>derived_numbers.py</code>.</p>
 <hr />
 <h2 id="contents">Contents</h2>
 <ol type="1">
@@ -212,8 +215,8 @@ file, as PNG for reading and SVG for printing or editing.</p>
 diagrams</a></li>
 <li><a href="#4-detailed-design">Detailed design</a></li>
 <li><a href="#5-ordering-the-parts">Ordering the parts</a></li>
-<li><a href="#6-assembly-instructions">Assembly instructions (about 8
-minutes per m²)</a></li>
+<li><a href="#6-assembly-instructions">Assembly instructions (about 5
+minutes per unit)</a></li>
 <li><a href="#7-filling-and-first-power-up">Filling and first
 power-up</a></li>
 <li><a href="#8-everyday-use-and-top-ups">Everyday use and
@@ -235,12 +238,17 @@ approaches that were rejected</a></li>
 </ol>
 <hr />
 <h2 id="1-what-it-does">1. What it does</h2>
-<p>The Muon Panel is a flat, rigid slab about 1 m × 1 m × 2 cm. It
-records the position and time of every cosmic-ray muon passing through
-it and shows the hits live over Wi-Fi. It is built from parts ordered
-from JLCPCB (plus a few hardware-store items), stacked and glued by a
-child in about 8 minutes of hands-on work per square metre. It is then
-filled once from a can of car-AC refrigerant.</p>
+<p>A Muon Panel unit is a flat, rigid slab 47 × 50 cm and about 1 cm
+thick, with a fill port and two relief valves standing up along one
+edge. It records the position and time of every cosmic-ray muon passing
+through it, lights an LED where each one went through, and shows the
+hits live over Wi-Fi.</p>
+<p>Every board is one piece that JLCPCB can make and assemble, so a unit
+needs no seams and no cables. It is stacked and glued by a child in
+about 5 minutes of hands-on work, then filled once from a can of car-AC
+refrigerant. For more area, lay units side by side; for muon directions,
+stack two. Units find each other over the air, keep a shared clock, and
+can light only the hits they see together.</p>
 <table>
 <thead>
 <tr class="header">
@@ -250,8 +258,9 @@ filled once from a can of car-AC refrigerant.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Module size</td>
-<td>~0.95 m × 1.0 m (four 47 × 50 cm readout tiles)</td>
+<td>Unit size</td>
+<td>470 × 500 mm, the largest board JLCPCB assembles; ~0.185 m²
+sensitive</td>
 </tr>
 <tr class="even">
 <td>Sensitive layer</td>
@@ -268,33 +277,48 @@ hit</td>
 </tr>
 <tr class="odd">
 <td>Muon rate</td>
-<td>~170 muons/s per m² at sea level</td>
+<td>~31 muons/s per unit (~170 /s per m²) at sea level</td>
 </tr>
 <tr class="even">
 <td>Channels</td>
-<td>176 per m² (22 X + 22 Y per tile)</td>
+<td>43 per unit (22 X + 21 Y)</td>
 </tr>
 <tr class="odd">
+<td>Display</td>
+<td>462 LEDs, one per 2 × 2 cm cell, light where each hit was</td>
+</tr>
+<tr class="even">
+<td>Several units</td>
+<td>Wireless: shared clock to ~10–30 µs, hits swapped over ESP-NOW, LEDs
+can show coincidences only</td>
+</tr>
+<tr class="odd">
+<td>Computer link</td>
+<td>Wi-Fi: live dashboard in a browser, and a data stream for
+logging</td>
+</tr>
+<tr class="even">
 <td>Power</td>
 <td>USB-C, 12 V via USB Power Delivery, a few watts</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Operating voltage</td>
 <td>~10–12 kV inside <em>(est.)</em>; nothing touchable is above 12
 V</td>
 </tr>
-<tr class="odd">
-<td>Hands-on assembly</td>
-<td>~8–9 min per m² (glue cure overnight not counted)</td>
-</tr>
 <tr class="even">
+<td>Hands-on assembly</td>
+<td>~5 min per unit (glue and potting cure overnight, not counted)</td>
+</tr>
+<tr class="odd">
 <td>Maintenance</td>
-<td>A 10-second spray when the status light turns amber <em>(interval
+<td>A 5-second spray when the status light turns amber <em>(interval
 unknown, see §12)</em></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Parts cost</td>
-<td>~$330–480 per m² <em>(est.)</em></td>
+<td>~$145–220 per unit, ~$790–1,190 per m² of sensitive area
+<em>(est.)</em></td>
 </tr>
 </tbody>
 </table>
@@ -344,13 +368,16 @@ two plates of a <em>slightly</em> conductive material, here bakelite
 the plate surface right next to it. That charge runs out in nanoseconds,
 the local field collapses, and the discharge <strong>quenches
 itself</strong>.</li>
-<li>Only a spot of a few mm² goes "dead". The rest of the panel stays
+<li>Only a spot of a few mm² goes "dead". The rest of the gap stays
 live.</li>
 <li>The spot recharges through the bulk of the bakelite with a time
 constant τ = ρ·ε₀·ε_r, about <strong>4 ms to 0.4 s</strong> for
 10¹⁰–10¹² Ω·cm. At cosmic-ray rates the same spot is almost never hit
 twice that quickly.</li>
 </ul>
+<p>Plain circuit-board material (FR4) can't do this job: it is 100 to
+10,000 times too resistive, so each hit would leave its spot dead for
+seconds to minutes (§16).</p>
 <h3 id="25-why-r134a-gas">2.5 Why R134a gas</h3>
 <p>R134a (tetrafluoroethane) is the refrigerant in older car air
 conditioners, sold in 12 oz cans. It is also about 95 % of the gas used
@@ -373,11 +400,13 @@ streamer pulses this design counts without one come a little higher, so
 with test cells (§11, §12).</p>
 <p><strong>Backup gas.</strong> If pure R134a turns out too noisy or too
 inefficient, the fallback is R134a with ~5 % isobutane, the quencher
-CERN's non-flammable mixtures use. It would have to arrive pre-mixed,
-from a specialty-gas supplier, and be filled the same way. Squirting the
-two gases in one after the other doesn't work: along the gap's ~13 m
-winding path, diffusion would take months to even them out
-(<code>derived_numbers.py</code>).</p>
+CERN's non-flammable mixtures use. A unit needs only ~17 mL of
+isobutane, too little to meter by hand with a squirt, so the mix would
+come ready-made from a specialty-gas supplier and be filled the same
+way. (Two gases squirted in one after the other would even out by
+diffusion along the gap's ~3 m winding path in about ten days,
+<code>derived_numbers.py</code>, but the amounts would be
+guesswork.)</p>
 <h3 id="26-how-the-signal-reaches-the-pads">2.6 How the signal reaches
 the pads</h3>
 <p>You don't need to collect the electrons themselves. Charges
@@ -385,8 +414,9 @@ the pads</h3>
 nearby conductor (the Shockley–Ramo theorem). Bakelite is resistive
 enough to be electrically "transparent" on the nanosecond scale of a
 streamer, so copper pads pressed against the <em>outside</em> of a
-bakelite plate pick up a sharp pulse directly above the discharge. The
-induced charge spreads over a footprint a few millimetres across.</p>
+bakelite plate pick up a sharp pulse directly opposite the discharge.
+The induced charge spreads over a footprint a few millimetres
+across.</p>
 <p>With the HV plane <strong>positive</strong>, the readout pads are on
 the cathode side. By Shockley–Ramo, a floating pad there should see a
 <strong>positive-going</strong> pulse. <em>Check the polarity on an
@@ -406,9 +436,10 @@ the readout board uses the <strong>interleaved diamond pattern</strong>
 found in phone touchscreens:</p>
 <p><img src="diagrams/03-diamond-pads.png"
 alt="Close-up of interleaved X and Y diamond pads" /></p>
-<p><em>Figure 3. A 40 × 40 mm patch of the readout surface. Orange X
-diamonds join left-to-right through necks on the top layer; blue Y
-diamonds join top-to-bottom through vias and short bridges on the bottom
+<p><em>Figure 3. A 40 × 40 mm patch of the readout board's underside,
+the side that presses on the bakelite. Orange X diamonds join
+left-to-right through copper necks on that same layer; blue Y diamonds
+join top-to-bottom through vias and short bridges on the board's top
 layer. The grey circle is a typical induced-charge footprint: it always
 covers both kinds.</em></p>
 <p>Because the diamonds (~5 mm) are about as small as the induced-charge
@@ -426,8 +457,7 @@ boundary between them, which is better.</li>
 <p><img src="diagrams/04-signal-chain.png"
 alt="Block diagram from pad to dashboard" /></p>
 <p><em>Figure 4. Signal path. The green blocks are repeated for every
-channel; the blue blocks are one per tile (RP2040) or one per panel
-(master tile).</em></p>
+channel; the blue blocks are one per unit.</em></p>
 <ol type="1">
 <li><strong>The pad and its 100 kΩ bleed resistor</strong> hold the pad
 at 0 V between hits. The pad's own capacitance (tens of pF) plus 100 kΩ
@@ -438,26 +468,28 @@ within the comparator's safe input range.</li>
 <li><strong>A quarter of an LM339 comparator</strong> compares the pad
 voltage with one shared threshold (an MCU PWM output smoothed by an RC
 filter). Its output pulls low while the pad is above threshold.</li>
-<li><strong>74HC165 shift registers</strong> (six per tile, 48 inputs,
-44 used) are parallel-loaded and shifted out every ~5 µs by the RP2040's
-PIO hardware. Any non-zero snapshot is an event.</li>
+<li><strong>74HC165 shift registers</strong> (six, 48 inputs, 43 used)
+are parallel-loaded and shifted out every ~5 µs by the RP2040's PIO
+hardware. Any non-zero snapshot is an event.</li>
 <li><strong>The RP2040</strong> groups the channels that fired, turns X
-and Y channel numbers into a position, timestamps it, and sends it to
-the master board.</li>
-<li><strong>The master board</strong> collects events from all four
-tiles, runs the Wi-Fi dashboard, reads the pressure/temperature sensor,
-and sets the HV.</li>
+and Y channel numbers into a position and timestamps it. It shifts the
+same bits into the <strong>LED grid</strong>, so the LEDs where the
+hit's X and Y lines cross light up for a moment, and it runs the HV
+supply.</li>
+<li><strong>The ESP32-C3</strong> on the same board runs the Wi-Fi
+dashboard, the self-test and the health checks, and talks to the other
+units (§2.12).</li>
 </ol>
 <h3 id="29-making-10-kv-safely-from-usb">2.9 Making 10 kV safely from
 USB</h3>
 <p>The full schematic is Figure 12 in <a
-href="#36-hv-supply-on-each-hv-board">§3.6</a>. In short:</p>
+href="#36-hv-supply-on-the-hv-board">§3.6</a>. In short:</p>
 <ul>
 <li>12 V from USB-C PD → MOSFET + 470 µH inductor → switch node swinging
 0 to ~400 V at ~100 kHz</li>
 <li>→ Cockcroft–Walton ladder (~36 stages) → 10 MΩ → HV plane (~10–12
 kV)</li>
-<li>→ 1 GΩ : 220 kΩ divider back to the ADC for regulation</li>
+<li>→ 1 GΩ : 220 kΩ divider back to the RP2040's ADC for regulation</li>
 </ul>
 <p>A <strong>boost converter</strong> chops 12 V through an inductor, so
 its switch node swings between 0 and about 400 V. That square wave
@@ -468,12 +500,18 @@ draws its ~12 µA. The load is only microamps, so the parts are tiny.</p>
 <ul>
 <li>A <strong>10 MΩ resistor and the HV board itself</strong> filter out
 the switching ripple. The HV plane and the grounded outer face of its
-board, 1.6 mm apart, form a ~4.5 nF capacitor, so no separate HV
+board, 1.6 mm apart, form a ~4.3 nF capacitor, so no separate HV
 capacitor is needed. This matters: the HV plane couples into every pad,
 so any ripple would trigger every comparator.</li>
-<li>A small <strong>CH32V003 microcontroller</strong> on each HV board
-reads a 1 GΩ : 220 kΩ divider and adjusts the PWM to hold the commanded
-voltage.</li>
+<li>The HV board has no microcontroller. The <strong>RP2040 on the
+readout board</strong> drives the MOSFET's gate and reads the divider
+and the ladder current through the 2.54 mm header that joins the boards.
+A <strong>comparator on the HV board</strong> cuts the gate driver at
+~13 kV, whatever the firmware does.</li>
+<li>All of it sits on the HV board's <em>inner</em> face, in a
+<strong>pocket filled with silicone</strong> inside the stack. To reach
+any part at high voltage you would have to take the unit apart
+(§9).</li>
 </ul>
 <h3 id="210-keeping-the-gas-in">2.10 Keeping the gas in</h3>
 <p>The gas gap is glued shut. Its only openings are:</p>
@@ -483,18 +521,19 @@ as a car's AC low-side port,</li>
 <li><strong>two relief valves</strong> that open at about 1.5 psi (the
 second is a backup in case one sticks).</li>
 </ul>
-<p>A pressure sensor tucked inside the fill port's base watches the gap
-through the same small hole the gas comes in by (§2.11, §4.4).</p>
+<p>Both sit on top, along the unit's service edge. A pressure sensor on
+the HV board sits in the gas at the end of a short side channel (§2.11,
+§4.4).</p>
 <p>Spraying R134a in pushes the air out through the relief valves. The
 gas fills the gap in a single winding path (see §4.2), so it sweeps the
 air ahead of it rather than mixing. When you stop, the relief valves
 close and leave the gap sealed slightly <strong>above</strong> room
 pressure. Small leaks then push gas <em>out</em> rather than letting air
-<em>in</em>. A flow limiter (a 0.7 mm via drilled through the HV board
+<em>in</em>. A flow limiter (a 0.7 mm via through the readout board,
 under the fill port) means even a careless child holding the trigger
 forever can't push gas in faster than the relief valves let it out.</p>
 <p><img src="diagrams/05-gas-fill.png"
-alt="Filling the panel from an R134a can" /></p>
+alt="Filling a unit from an R134a can" /></p>
 <p><em>Figure 5. Filling. The flow limiter and the 1.5 psi relief valves
 make over-filling impossible: extra gas just hisses out.</em></p>
 <h3 id="211-self-correction-and-self-test">2.11 Self-correction and
@@ -504,14 +543,15 @@ density</strong> (written E/N). In a chamber with gas flowing through
 it, the density follows the weather, so big experiments scale their HV
 with room pressure and temperature. This gap is sealed and rigid: when
 the room warms up or the barometer falls, the pressure inside changes
-but the density does not. <strong>So the panel does not scale its HV
-with the weather.</strong> It measures the gas itself instead: a
-pressure sensor under the fill port (§4.4) reads the gap's pressure P,
-and the density is proportional to P/T. The density changes in only a
-few ways, and the sensor sees each one:</p>
+but the density does not. <strong>So the unit does not scale its HV with
+the weather.</strong> It measures the gas itself instead: a pressure
+sensor in the gas (§4.4) reads the gap's pressure P, and the density is
+proportional to P/T. The density changes in only a few ways, and the
+sensor sees each one:</p>
 <ul>
-<li><strong>A fill or top-up</strong> sends the reading off the top of
-its range for half a minute. The panel re-scans afterwards.</li>
+<li><strong>A fill or top-up</strong> pushes the gap up to the relief
+valves' cracking pressure while the gas hisses through. The unit
+re-scans afterwards.</li>
 <li><strong>The relief valves vent</strong> on a warm or low-pressure
 day, when the inside climbs past 1.5 psi above the room. Gas leaves, the
 density drops and the gain goes <em>up</em>.</li>
@@ -519,83 +559,121 @@ density drops and the gain goes <em>up</em>.</li>
 and the density creeps down with no valve opening. The sensor measures
 the leak rate within days.</li>
 </ul>
-<p>When the density drops, the firmware lowers each tile's HV in
-proportion, which keeps E/N where the last scan put it. The master
-board's BME280 reads the room's pressure, so the panel also knows the
-gap's <strong>lead</strong> over the room. When that lead is gone, air
-can start to seep in, and the light turns amber. Air that does get in
-raises the voltage the gas needs, which no pressure reading shows; the
-weekly re-scan catches it.</p>
-<p>The first time the panel powers up, it sweeps the HV upward and
+<p>When the density drops, the firmware lowers the HV in proportion,
+which keeps E/N where the last scan put it. The readout board's BME280
+reads the room's pressure, so the unit also knows the gap's
+<strong>lead</strong> over the room. When that lead is gone, air can
+start to seep in, and the light turns amber. Air that does get in raises
+the voltage the gas needs, which no pressure reading shows; the weekly
+re-scan catches it.</p>
+<p>The first time the unit powers up, it sweeps the HV upward and
 measures the hit rate at each step (mostly muons; <a
 href="#15-what-else-it-detects">§15</a> lists what else counts). The
 rate climbs and then levels off into a <strong>plateau</strong>. The
 firmware finds the <strong>knee</strong>, where the rate reaches 95 % of
-the plateau, for each tile separately (each tile has its own HV supply),
-and sets that tile ~500 V (about 5 %) above it. The margin covers spots
-where the gap runs a little wide, such as halfway between ribs where the
-sheets bow (§4.2). As months pass and air slowly diffuses in, the knee
-drifts upward and each re-scan follows it. When it has drifted too far,
-the status light turns <strong>amber</strong>, meaning "spray for 10
-seconds".</p>
+the plateau, and sets the HV ~500 V (about 5 %) above it. The margin
+covers spots where the gap runs a little wide. As months pass and air
+slowly diffuses in, the knee drifts upward and each re-scan follows it.
+When it has drifted too far, the status light turns
+<strong>amber</strong>, meaning "spray for 5 seconds".</p>
 <p><img src="diagrams/06-plateau-scan.png"
 alt="Plateau scan curves for fresh and diluted gas" /></p>
-<p><em>Figure 6. The plateau scan the panel runs on itself. As air leaks
+<p><em>Figure 6. The plateau scan a unit runs on itself. As air leaks
 in, the whole curve slides to higher voltage; when the knee has moved
 too far, the light turns amber.</em></p>
+<h3 id="212-several-units-without-wires">2.12 Several units, without
+wires</h3>
+<p>Every unit already has a Wi-Fi radio in its ESP32-C3, so units work
+together over the air:</p>
+<ul>
+<li><strong>One network.</strong> All units join the same Wi-Fi network:
+the home or school router if there is one, or else the first unit
+switched on starts its own ("MuonPanel-…") and the others join it. A
+laptop or phone joins the same network to see the dashboards.</li>
+<li><strong>One clock.</strong> Every device on a Wi-Fi network keeps a
+microsecond timer, the TSF, locked to the access point's beacons; the
+industry assumes they agree within ~25 µs, and an open-source scheme on
+ESP32s reached ±30 µs. Each ESP32-C3 sends its RP2040 a pulse once a
+second at a known TSF time, so every hit's 5 µs-resolution timestamp
+lands on that shared clock.</li>
+<li><strong>Swapping hits.</strong> Each unit broadcasts its hits, about
+16 bytes each, to the others every ~10 ms over <strong>ESP-NOW</strong>,
+Espressif's direct radio-to-radio protocol, which runs alongside the
+Wi-Fi connection. Even a busy unit sends under 2 kB/s.</li>
+<li><strong>Coincidences.</strong> A hit counts as coincident if another
+unit saw one within <strong>~100 µs</strong>: wide enough to cover the
+clock error and the 5 µs sampling. For two units stacked as a telescope,
+chance coincidences in that window are ~2 per second at worst, and ~0.05
+per second once the hits must also line up in X and Y, against ~30 real
+muons per second (<code>derived_numbers.py</code>).</li>
+<li><strong>Coincidence-only LEDs.</strong> In this mode a unit holds
+each hit for ~20 ms while the other units' lists arrive, then lights
+only the hits that matched. The delay is too short to notice, and the
+gamma rays and noise that light up a single unit vanish from the
+display.</li>
+<li><strong>A computer.</strong> Any unit's dashboard shows every unit's
+hits, merged, and can stream them to a laptop over Wi-Fi for logging or
+analysis.</li>
+</ul>
+<p>The time differences of coincident muons in two stacked units show
+how well the clocks agree: a muon crosses both in about a nanosecond, so
+the width of that peak <em>is</em> the sync error. Measure it in phase 3
+(§11).</p>
 <hr />
 <h2 id="3-system-overview-and-diagrams">3. System overview and
 diagrams</h2>
 <h3 id="31-block-diagram">3.1 Block diagram</h3>
 <p><img src="diagrams/07-system-overview.png"
-alt="System overview showing stack order, tiles, HV boards and cables" /></p>
-<p><em>Figure 7. What is in a 1 m² module and how it is wired. Only
-USB-C comes in from outside; every board-to-board link is low
-voltage.</em></p>
+alt="System overview of one unit" /></p>
+<p><em>Figure 7. What is in one unit and how it is wired. Only USB-C
+comes in from outside; other units and the computer connect by radio.
+The two boards meet at one 2 × 5 pin, 2.54 mm header, and everything on
+it is low voltage.</em></p>
 <h3 id="32-cross-section-of-the-stack">3.2 Cross-section of the
 stack</h3>
 <p><img src="diagrams/08-stack-cross-section.png"
 alt="Exaggerated cross-section of the detector stack" /></p>
-<p><em>Figure 8. Cross-section at the edge of a tile, with thicknesses
-exaggerated about 10×. The HV plane is buried on the inside face of the
-HV board, under 1.6 mm of FR4 and a grounded outer face, so nothing you
-can touch is at high voltage. The fill port is glued onto the HV board
-by its rim; the 0.7 mm via beneath it is the flow limiter, and the gap
-pressure sensor sits beside the via inside the port's hollow
-base.</em></p>
-<p>Total thickness is about 10 mm plus the rails. A muon crosses all
-layers vertically. Only the 2 mm gas gap is "active".</p>
-<h3 id="33-top-view-of-one-1-m²-module">3.3 Top view of one 1 m²
-module</h3>
+<p><em>Figure 8. Cross-section through the service band and into the gas
+region, with thicknesses exaggerated about 10×. The HV board is at the
+bottom, its grounded face on the table and its HV plane facing up into
+the stack. Its HV supply sits on that inner face in a pocket cut through
+both bakelite sheets and the spacer, filled with silicone. A second,
+empty pocket holds the 2.54 mm header between the boards. The readout
+board is on top, pads down, with its parts and LEDs facing up.</em></p>
+<p>Total thickness is about 9 mm plus the rails, and the parts on top. A
+muon crosses all layers vertically. Only the 2 mm gas gap is
+"active".</p>
+<h3 id="33-top-view-of-one-unit">3.3 Top view of one unit</h3>
 <p><img src="diagrams/09-module-layout.png"
-alt="Top view of a 1 m² module with four tiles" /></p>
-<p><em>Figure 9. Looking down through a 1 m² module. The four tiles'
-electronics bands face outward, so the seams between tiles are only a
-few millimetres of dead space.</em></p>
-<p>Each tile is 470 × 500 mm, the largest board size JLCPCB will
-assemble. The electronics bands face the outer edges, so the seams
-between tiles have only a few millimetres of dead space.</p>
-<h3 id="34-serpentine-spacer-one-half-two-halves-per-m²">3.4 Serpentine
-spacer (one half; two halves per m²)</h3>
+alt="Top view of one unit" /></p>
+<p><em>Figure 9. Looking down on a unit. The 45 mm service band along
+the front edge holds the electronics, the fill port and the relief
+valves on top, and the potted HV pocket and header underneath. The rest
+is the pad area with its LED grid.</em></p>
+<p>Every layer is 470 × 500 mm, the largest board size JLCPCB will
+assemble, so each layer is one piece and the gas never has to cross a
+seam.</p>
+<h3 id="34-serpentine-spacer">3.4 Serpentine spacer</h3>
 <p><img src="diagrams/10-serpentine-spacer.png"
-alt="Serpentine spacer halves with the gas path" /></p>
-<p><em>Figure 10. The two spacer halves. Ribs alternate which side they
-leave a gap on, so the gas must snake back and forth (blue arrows) and
-pushes the air out ahead of it to the relief valves.</em></p>
+alt="Serpentine spacer with the gas path" /></p>
+<p><em>Figure 10. The spacer. Ribs alternate which side they leave a gap
+on, so the gas must snake back and forth (blue arrows) and pushes the
+air out ahead of it to the relief valves. Side channels lead to the fill
+hole, the pressure sensor and the valves in the service band; the two
+cut-outs make the HV pocket and the header pocket.</em></p>
 <p>The frame and ribs are a <strong>single routed 2.0 mm PCB</strong>,
 with no copper. The ribs set the 2 mm gap, take the glue that holds the
 sheets together against the internal pressure, and force the gas along
-one winding path so the fill flushes the air out efficiently. The two
-halves butt together at a seam, and a notch at one end of the seam joins
-their paths.</p>
+one winding path so the fill flushes the air out efficiently. With 8
+channels, the path starts and ends on the service edge.</p>
 <h3 id="35-per-channel-readout-circuit">3.5 Per-channel readout
 circuit</h3>
 <p><img src="diagrams/11-channel-schematic.png"
 alt="Schematic of one readout channel" /></p>
-<p><em>Figure 11. One of the 44 identical channels on each tile. Parts
+<p><em>Figure 11. One of the 43 identical channels on each unit. Parts
 per channel: two resistors, one BAV99, a quarter of an LM339 and a
-pull-up. The threshold network at the bottom is shared by all
-44.</em></p>
+pull-up. The threshold network at the bottom is shared by all of
+them.</em></p>
 <ul>
 <li>Idle: pad at 0 V, below VTH, so the output is high (released). No
 current flows.</li>
@@ -604,17 +682,18 @@ current flows.</li>
 <li><strong>Starting threshold: ~100 mV.</strong> Raise it if
 neighbouring channels fire too often (crosstalk).</li>
 </ul>
-<h3 id="36-hv-supply-on-each-hv-board">3.6 HV supply (on each HV
+<h3 id="36-hv-supply-on-the-hv-board">3.6 HV supply (on the HV
 board)</h3>
 <p><img src="diagrams/12-hv-supply-schematic.png"
 alt="Schematic of the HV supply" /></p>
-<p><em>Figure 12. The HV supply on each HV board. Only 2 of the ~36
-ladder stages are drawn. The capacitor at the output is the HV board
-itself, not a part.</em></p>
+<p><em>Figure 12. The HV supply. Only 2 of the ~36 ladder stages are
+drawn. The capacitor at the output is the HV board itself, not a part.
+Gate drive, enable and the two monitor signals come and go through the
+2.54 mm header from the RP2040 on the readout board.</em></p>
 <hr />
 <h2 id="4-detailed-design">4. Detailed design</h2>
-<h3 id="41-bakelite-electrodes-2-per-m²">4.1 Bakelite electrodes (×2 per
-m²)</h3>
+<h3 id="41-bakelite-electrodes-2-per-unit">4.1 Bakelite electrodes (×2
+per unit)</h3>
 <ul>
 <li><strong>Material:</strong> paper phenolic laminate ("bakelite", NEMA
 grade XX or XXX, or FR-2-type sheet without copper). Thickness 1.6–2
@@ -622,14 +701,20 @@ mm.</li>
 <li><strong>Target bulk resistivity:</strong> 10¹⁰–10¹² Ω·cm. Generic
 sheet isn't specified for this, so <strong>measure a sample</strong>
 before buying in bulk (§11).</li>
-<li><strong>Size:</strong> ~950 × 1000 mm, with alignment-pin holes in
-the 20 mm border. Sheet B also gets three port holes: a Ø6 mm fill hole
-at the serpentine's inlet, and two at its outlet sized to grip the tips
-of the relief valves' 3/8" barbs (about Ø10 mm; check against the
-valves).</li>
+<li><strong>Size:</strong> 470 × 500 mm, with alignment-pin holes in the
+border. In the service band:
+<ul>
+<li><strong>Both sheets</strong> get the two pocket cut-outs: the HV
+pocket (~30 × 270 mm) and the header pocket (~20 × 25 mm).</li>
+<li><strong>Sheet A</strong> (top) gets a Ø6 mm fill hole and two holes
+sized to grip the tips of the relief valves' 3/8" barbs (about Ø10 mm;
+check against the valves).</li>
+<li><strong>Sheet B</strong> (bottom) gets a Ø6 mm hole over the
+pressure sensor.</li>
+</ul></li>
 <li><strong>Source:</strong> cut to size by JLCCNC, which lists bakelite
-as a material (check its maximum sheet size), or cut by an adult from
-stock 48 × 96 in sheet. One stock sheet yields one module.</li>
+as a material, or cut by an adult from stock 48 × 96 in sheet, which
+yields ten pieces: five units.</li>
 <li><strong>Surface:</strong> pick the smoothest available grade.
 Bakelite RPC builders have needed silicone treatment of the inner faces,
 but silicone would ruin the glue joints here. Test smooth, untreated
@@ -637,48 +722,60 @@ sheet first (§11).</li>
 <li><strong>Mark the inner faces</strong> (the ones facing the gas) with
 a sticker on the border.</li>
 </ul>
-<h3 id="42-serpentine-spacer-board-2-halves-per-m²">4.2 Serpentine
-spacer board (×2 halves per m²)</h3>
+<h3 id="42-serpentine-spacer-board-1-per-unit">4.2 Serpentine spacer
+board (×1 per unit)</h3>
 <ul>
-<li>2.0 mm FR4, <strong>no copper</strong>, routed outline (each half ≤
-1020 × 600 mm, JLCPCB's 2-layer maximum).</li>
-<li>Frame 20 mm wide, with alignment holes matching the bakelite.</li>
-<li>Ribs 5 mm wide on a 70 mm pitch, running the <strong>short</strong>
-way (~470 mm), each joined to the frame at one end and stopping 15 mm
-short of the other side, alternating.</li>
-<li>A 15 mm doorway notch at one end of the seam joins the two
-halves.</li>
+<li>2.0 mm FR4, <strong>no copper</strong>, routed outline, 470 × 500
+mm.</li>
+<li>Frame 15 mm wide around the gas region (~440 × 425 mm), with
+alignment holes matching the bakelite. On the service side, the 45 mm
+band outside the frame holds the two pocket cut-outs.</li>
+<li><strong>7 ribs</strong>, 5 mm wide on a 55 mm pitch, making 8
+channels ~50 mm wide. Each rib is joined to the frame at one end and
+stops 15 mm short of the other side, alternating.</li>
+<li><strong>Side channels</strong> (~8 mm wide) lead from the first
+channel's end to the fill hole and the pressure sensor's hole, and from
+the last channel's end to the two relief-valve holes.</li>
 <li><strong>Thickness tolerance:</strong> the board will be about 2.0 mm
 ±10 %, which makes the gap, and therefore efficiency, vary a little
-across the panel. Streamer mode tolerates this, but check it in the tile
-test.</li>
-<li><strong>Strength check:</strong> 1.5 psi over 1 m² is about 10.3 kN
-(just over a tonne). The glued rib and frame area is about 0.15 m², so
-the glue sees ~0.07 MPa, under 1 % of what epoxy holds.</li>
+across the unit. Streamer mode tolerates this, and each unit sets its
+own working point.</li>
+<li><strong>Strength check:</strong> 1.5 psi over the gas region is
+about 1.9 kN (~200 kg). The glued rib and frame area is about 0.04 m²,
+so the glue sees ~0.05 MPa, under 1 % of what epoxy holds.</li>
 <li><strong>Bowing:</strong> the same pressure bows the sheets outward
-between ribs, by an estimated ~0.07 mm at mid-span, about 4 % of the
-gap. The working point's ~5 % margin covers it (§2.11, §12).</li>
-<li><strong>Dead area:</strong> the ribs cover ~7 % of the panel.</li>
+between ribs, by an estimated ~0.03 mm at mid-span, about 1 % of the
+gap, well inside the working point's ~5 % margin (§2.11, §12).</li>
+<li><strong>Dead area:</strong> the ribs cover ~9 % of the gas
+region.</li>
 </ul>
-<h3 id="43-readout-tile-4-per-m²">4.3 Readout tile (×4 per m²)</h3>
+<h3 id="43-readout-board-1-per-unit">4.3 Readout board (×1 per
+unit)</h3>
 <p><strong>PCB:</strong> 470 × 500 mm, 2-layer, 1.6 mm,
 <strong>ENIG</strong> finish (flat pads that press evenly onto the
-bakelite).</p>
+bakelite). Every part goes on the <strong>top</strong> face: JLCPCB
+assembles boards this big only with Economic PCBA, which places parts on
+one side of boards 0.8–1.6 mm thick.</p>
 <ul>
-<li><strong>Top layer (faces the bakelite):</strong> diamond pad array
-covering ~440 × 445 mm, with <strong>no solder mask</strong> over it.
+<li><strong>Bottom layer (presses on bakelite sheet A):</strong>
 <ul>
-<li>5 mm diamonds, 0.3 mm gaps.</li>
-<li>X diamonds joined by top-layer necks; Y diamonds joined through vias
-to bottom-layer bridges.</li>
-<li>Four chains ganged per 20 mm channel, giving 22 X + 22 Y
-channels.</li>
+<li>Diamond pad array covering ~440 × 420 mm, with <strong>no solder
+mask</strong> over it. 5 mm diamonds, 0.3 mm gaps. X diamonds joined by
+necks on this layer; Y diamonds joined through vias to top-layer
+bridges. Four chains ganged per 20 mm channel, giving <strong>22 X + 21
+Y channels</strong>.</li>
+<li>Under the service band: a <strong>solid ground pour</strong>. It
+shields the pads from the HV supply's switching underneath, and the
+potting touches it.</li>
+<li>A ring of bare copper around the fill via, where the epoxy seal ring
+lands.</li>
 </ul></li>
-<li><strong>Bottom layer:</strong> a 45 mm electronics band along the
-tile's outer edge, plus the Y bridges and channel traces.</li>
+<li><strong>Top layer:</strong> the Y bridges, the channel traces, the
+LED grid, and a <strong>45 mm service band</strong> along the front edge
+with all the electronics.</li>
 </ul>
 <p><strong>Per channel:</strong> 100 kΩ, 1 kΩ, half a BAV99, a quarter
-of an LM339, 10 kΩ pull-up. <strong>Per tile:</strong></p>
+of an LM339, 10 kΩ pull-up. <strong>Per unit:</strong></p>
 <table>
 <thead>
 <tr class="header">
@@ -691,7 +788,7 @@ of an LM339, 10 kΩ pull-up. <strong>Per tile:</strong></p>
 <tr class="odd">
 <td>LM339 (quad comparator)</td>
 <td>11</td>
-<td>44 channels</td>
+<td>43 channels, one spare</td>
 </tr>
 <tr class="even">
 <td>BAV99</td>
@@ -706,12 +803,34 @@ of an LM339, 10 kΩ pull-up. <strong>Per tile:</strong></p>
 <tr class="even">
 <td>RP2040 + 2 MB flash + 12 MHz crystal</td>
 <td>1</td>
-<td>PIO samples the chain</td>
+<td>PIO samples the chain; runs the HV and the LEDs</td>
+</tr>
+<tr class="odd">
+<td>ESP32-C3-WROOM-02 module</td>
+<td>1</td>
+<td>Wi-Fi and ESP-NOW; JLCPCB's Economic PCBA can place it (the MINI-1
+version needs Standard); one GPIO carries the sync pulse to the
+RP2040</td>
+</tr>
+<tr class="even">
+<td>USB-C receptacle + USB-PD sink controller (e.g. WCH CH224K)</td>
+<td>1</td>
+<td>requests 12 V</td>
 </tr>
 <tr class="odd">
 <td>12 V → 3.3 V buck regulator</td>
 <td>1</td>
-<td></td>
+<td>also feeds the HV board's 3.3 V</td>
+</tr>
+<tr class="even">
+<td>BME280</td>
+<td>1</td>
+<td>room pressure, temperature, humidity</td>
+</tr>
+<tr class="odd">
+<td>Reed switch</td>
+<td>1</td>
+<td>HV interlock, closed by the magnet in rail 4</td>
 </tr>
 <tr class="even">
 <td>Threshold RC (10 kΩ, 1 µF)</td>
@@ -719,14 +838,26 @@ of an LM339, 10 kΩ pull-up. <strong>Per tile:</strong></p>
 <td>from RP2040 PWM</td>
 </tr>
 <tr class="odd">
-<td>Board-to-board connectors</td>
-<td>2–3</td>
-<td>12 V, GND, UART, SYNC, HV_EN</td>
+<td>0603 LEDs</td>
+<td>462</td>
+<td>the hit display, one per 2 × 2 cm cell; e.g. JLCPCB basic part <a
+href="https://jlcpcb.com/partdetail/C2286">C2286</a>, red, about $0.003
+each</td>
 </tr>
 <tr class="even">
-<td>4-pin JST-type connector</td>
+<td>0 Ω 0603 jumpers</td>
+<td>462</td>
+<td>where the LED rows cross the columns</td>
+</tr>
+<tr class="odd">
+<td>74HC595 + 43 resistors</td>
+<td>6</td>
+<td>latch the LED rows and columns</td>
+</tr>
+<tr class="even">
+<td>2 × 5 male pin header, 2.54 mm, long pins</td>
 <td>1</td>
-<td>to this tile's HV board</td>
+<td>to the HV board (§4.4)</td>
 </tr>
 <tr class="odd">
 <td>Status LED (RGB)</td>
@@ -735,61 +866,67 @@ of an LM339, 10 kΩ pull-up. <strong>Per tile:</strong></p>
 </tr>
 </tbody>
 </table>
-<p><strong>The master tile also has:</strong> a USB-C receptacle, a
-USB-PD sink controller requesting 12 V (e.g. WCH CH224K), an
-ESP32-C3-WROOM-02 module (Wi-Fi; JLCPCB's Economic PCBA can place it,
-the MINI-1 version needs Standard), a BME280, and a <strong>reed
-switch</strong> for the HV interlock.</p>
-<h3 id="44-hv-board-4-per-m²-one-above-each-tile">4.4 HV board (×4 per
-m², one above each tile)</h3>
-<p><strong>PCB:</strong> 470 × 500 mm, 2-layer, 1.6 mm, ENIG. Every part
-goes on the outer face: JLCPCB assembles boards this big only with
-Economic PCBA, which places parts on one side of boards 0.8–1.6 mm
-thick.</p>
+<p><strong>The LED grid.</strong> One 0603 LED sits at the centre of
+each 2 × 2 cm cell, 22 across and 21 down. Its anode joins that column's
+X line and its cathode that row's Y line, so 43 lines drive all 462
+LEDs. Six 74HC595 latches hold the lines, and the RP2040 shifts the same
+bits into them that it just read from the 74HC165s. A muon then lights
+the LEDs where its X and Y channels cross (one, or a 2 × 2 patch if it
+shared channels). The lines are only touched when a hit arrives and ~50
+ms later to clear it, so the LEDs cost nothing in noise the rest of the
+time.</p>
 <ul>
-<li><strong>Inner face (touches bakelite sheet B):</strong> solid copper
-HV plane, exposed.
+<li><strong>Crossings:</strong> with the pads on the bottom layer, the
+rows and columns both run on the top layer and cross through a 0 Ω
+jumper at each LED. They thread between the Y bridges.</li>
+<li><strong>Noise:</strong> those lines run right over the pads, so each
+update kicks every channel a little. The firmware ignores the
+comparators for ~20 µs after each update, which costs ~0.4 % dead time
+at a unit's highest expected hit rate
+(<code>derived_numbers.py</code>).</li>
+<li><strong>Cost:</strong> under $10 of parts and assembly. Two hits
+within the same 50 ms can light a stray "ghost" LED; at ~50–100 hits per
+second it happens, and it doesn't matter for a display.</li>
+</ul>
+<h3 id="44-hv-board-1-per-unit">4.4 HV board (×1 per unit)</h3>
+<p><strong>PCB:</strong> 470 × 500 mm, 2-layer, 1.6 mm, ENIG. It is the
+<strong>bottom</strong> of the unit. Every part goes on its
+<strong>inner</strong> (upper) face, for the same Economic PCBA reason;
+the outer face carries only copper.</p>
 <ul>
-<li>Pull it back <strong>≥15 mm</strong> from the module's outer edges
-and <strong>≥20 mm</strong> around the port holes.</li>
-<li>Along the seams between HV boards, it can come within ~1 mm of the
-edge, because the neighbouring plane sits at the same voltage.</li>
-</ul></li>
-<li><strong>HV board 1 only: the flow-limiter via.</strong> One 0.7 mm
-plated hole directly over sheet B's fill hole, inside the 20 mm
-keep-out. Its outer pad joins the ground plane, so the via and the metal
-fill port on top of it are grounded; its inner pad stays isolated.
-Silkscreen a 14 mm circle around it on the outer face to show where the
-port goes (§4.5).</li>
-<li><strong>HV board 1 only: the gap pressure sensor.</strong> An
+<li><strong>Outer face (on the table):</strong> ground plane, pulled
+back <strong>≥25 mm</strong> from every edge. That keeps ≥25 mm of
+surface path between the HV plane and anything grounded. It is the whole
+underside of the unit, flat and safe to touch.</li>
+<li><strong>Inner face, gas region:</strong> solid copper HV plane,
+exposed, ~440 × 425 mm, pressed against bakelite sheet B. Pulled back
+<strong>≥15 mm</strong> from the outer edges.</li>
+<li><strong>Inner face, service band:</strong>
+<ul>
+<li><strong>The HV supply</strong> in a strip ~25 × 260 mm, inside the
+HV pocket. The low-voltage end (gate driver, MOSFET, inductor,
+comparator) sits next to the header pocket; the ladder runs away from
+it, and its 10 MΩ end joins the HV plane by a trace that passes under
+the spacer frame. Keep ≥20 mm between the plane's edge and any
+low-voltage copper.</li>
+<li><strong>The pocket is filled with silicone</strong> during assembly.
+Through 6 mm of silicone the full 12 kV is only ~2 kV/mm, against the
+~20 kV/mm silicone holds. Left as air, the same 6 mm would average ~20
+kV/cm, close to the ~30 kV/cm at which air breaks down, and sharp part
+edges would glow (corona) long before that, making noise right under the
+readout.</li>
+<li><strong>The header pocket</strong>: a 2 × 5 female header, 2.54 mm,
+low-profile (~5 mm tall), left empty.</li>
+<li><strong>The gap pressure sensor</strong>: an
 <strong>LPS22HH</strong> (ST, absolute, 260–1260 hPa, 2 × 2 mm; JLCPCB
 part <a
 href="https://jlcpcb.com/partdetail/LPS22HHTR/C2827824">C2827824</a>,
-about $1.80) on the outer face beside the via, inside the silkscreen
-circle.
-<ul>
-<li>The fill port's hollow base, glued over both, becomes its pressure
-chamber, joined to the gap through the via. Between fills it reads the
-gap: ~1,116 hPa at sea level, inside its range.</li>
-<li>During a fill it sees the can's 5–9 bar. That is off the top of its
-range, so the firmware treats it as "filling", but it's well under the
-sensor's 20 bar overload rating.</li>
-<li>Its four traces run out under the port's glued rim on the outer
-face, so no extra hole goes into the gas. The CH32V003 reads it over I²C
-and sends the readings on with its HV reports.</li>
-<li>The port's base must be hollow, at least ~6 mm across inside, so the
-via and the sensor both fit with glue kept to the rim.</li>
+about $1.80) under sheet B's Ø6 mm hole, at the end of a spacer side
+channel. It sits in the gas, downstream of the flow limiter, so it reads
+the gap itself: ~1,116 hPa at sea level, and never the can's 5–9 bar. A
+ring of epoxy around the hole seals sheet B to the board.</li>
 </ul></li>
-<li><strong>Outer face:</strong>
-<ul>
-<li>Ground plane, pulled back <strong>≥25 mm</strong> from every edge.
-That keeps ≥25 mm of surface path between the HV plane and anything
-grounded.</li>
-<li>A ~60 × 120 mm corner holds the HV supply (§3.6) under a snap-on
-printed cover.</li>
-<li>Conformal-coat the supply area.</li>
-</ul></li>
-<li><strong>HV supply parts (per board):</strong></li>
+<li><strong>HV supply parts:</strong></li>
 </ul>
 <table>
 <thead>
@@ -801,60 +938,60 @@ printed cover.</li>
 </thead>
 <tbody>
 <tr class="odd">
-<td>CH32V003 MCU</td>
+<td>Gate driver (low-side, 12 V, with enable)</td>
 <td>1</td>
-<td>local regulation loop</td>
+<td>input from the RP2040; enable from HV_EN</td>
 </tr>
 <tr class="even">
-<td>LDO, 12 V → 3.3 V</td>
-<td>1</td>
-<td>for the MCU (and the pressure sensor)</td>
-</tr>
-<tr class="odd">
-<td>LPS22HH pressure sensor</td>
-<td>board 1 only</td>
-<td>gap pressure, under the fill port</td>
-</tr>
-<tr class="even">
-<td>Gate driver (low-side, 12 V)</td>
-<td>1</td>
-<td></td>
-</tr>
-<tr class="odd">
 <td>N-MOSFET, 800 V, ~1 A</td>
 <td>1</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Inductor 470 µH, ≥0.3 A</td>
 <td>1</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>TVS ~500 V</td>
 <td>1</td>
 <td>switch-node clamp</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Fast diodes 1 kV (e.g. US1M)</td>
 <td>72</td>
 <td>~36 stages</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MLCC 2.2 nF 1 kV 1206</td>
 <td>72</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Resistor strings, 1206</td>
 <td>~100</td>
 <td>~1 GΩ divider (~70 × 15 MΩ) and 10 MΩ filter (~30 × 330 kΩ); long
 strings so each part sees only a small share of the voltage</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>100 kΩ current-sense resistor</td>
 <td>1</td>
 <td></td>
+</tr>
+<tr class="odd">
+<td>Comparator + reference</td>
+<td>1</td>
+<td>cuts the gate driver if the divider passes ~2.9 V (~13 kV)</td>
+</tr>
+<tr class="even">
+<td>LPS22HH pressure sensor</td>
+<td>1</td>
+<td>in the gas, at the end of a side channel</td>
+</tr>
+<tr class="odd">
+<td>2 × 5 female header, 2.54 mm, ~5 mm tall</td>
+<td>1</td>
+<td>to the readout board</td>
 </tr>
 </tbody>
 </table>
@@ -863,22 +1000,86 @@ strings so each part sees only a small share of the voltage</td>
 stages reach ~12.6 kV, enough for a 10–12 kV working point; 30 stages
 would top out near 11 kV (<code>derived_numbers.py</code>).</li>
 <li><strong>No HV output capacitor.</strong> The HV plane and the outer
-ground plane form a ~4.5 nF capacitor through the board, so the 10 MΩ
-alone cuts the ladder's ~40 V of ripple to about a millivolt. A separate
-10 kV capacitor would only add stored energy and an awkward part.</li>
+ground plane form a ~4.3 nF capacitor through the board, so the 10 MΩ
+alone cuts the ladder's ~40 V of ripple to about a millivolt.</li>
 <li><strong>Ladder layout:</strong> one long line of parts, so
-neighbouring parts differ by only ~400 V. The top of the ladder connects
-to the HV plane through a via inside the plane area.</li>
+neighbouring parts differ by only ~400 V.</li>
 <li><strong>Discharge:</strong> the divider bleeds the plane down with a
-time constant of ~5 s, so it is safe a minute after power-off.</li>
+time constant of ~4 s, so it is safe a minute after power-off.</li>
 </ul>
-<h3 id="45-gas-hardware-one-set-per-m²">4.5 Gas hardware (one set per
-m²)</h3>
+<p><strong>The header between the boards.</strong> A standard 2.54 mm, 2
+× 5 header in the small pocket. On the readout board, a long-pin male
+header sits with its plastic body on top and its pins passing down
+through the board, sticking out ~4.5 mm underneath; on the HV board, a
+~5 mm low-profile female header takes them about 3.5 mm deep. The pocket
+is 6 mm deep (sheet B + spacer + sheet A), and the rails' pins line the
+boards up, so the header plugs itself in when the readout board goes on.
+Check both parts against JLCPCB's catalogue for those heights.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Pin</th>
+<th>Signal</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1, 3</td>
+<td>GND</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>+12 V</td>
+<td>readout → HV board</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>+3.3 V (sensor, comparator, driver logic)</td>
+<td>readout → HV board</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>GATE: ~100 kHz PWM from the RP2040</td>
+<td>readout → HV board</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>HV_EN, through the reed switch</td>
+<td>readout → HV board</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>V_MON: divider, 2.3 V at 10.5 kV</td>
+<td>HV board → RP2040 ADC</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>I_MON: ladder current, across 100 kΩ</td>
+<td>HV board → RP2040 ADC</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td>SDA (pressure sensor)</td>
+<td>both ways</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>SCL</td>
+<td>readout → HV board</td>
+</tr>
+</tbody>
+</table>
+<p>The HV board pulls GATE and HV_EN low, so with the readout board off,
+or not there at all, the supply can't switch.</p>
+<h3 id="45-gas-hardware-one-set-per-unit">4.5 Gas hardware (one set per
+unit)</h3>
 <p>These parts come from auto-parts, refrigeration and industrial
 suppliers rather than JLCPCB. The links are examples that meet the spec,
 found in November 2026; any equivalent that meets the same numbers will
 do.</p>
-<p><strong>Per panel</strong></p>
+<p><strong>Per unit</strong></p>
 <ul>
 <li><strong>Fill port.</strong> An R134a <em>low-side</em> service port
 (13 mm) with a Schrader core and a cap. Only a low-side coupler fits it.
@@ -890,22 +1091,21 @@ cap, about $5. Or <a
 href="https://vintageair.com/weld-in-aluminum-service-port-fitting-for-low-side-no-10-line">Vintage
 Air 34902-VUG</a>, about $7.</li>
 <li>These are made to be welded into an A/C line. Here the base is
-epoxied onto HV board 1's outer face, over the flow-limiter via and the
-pressure sensor. Check that the base is hollow, ≥6 mm inside
-(§4.4).</li>
+epoxied by its rim onto the readout board's top face, over the
+flow-limiter via.</li>
 </ul></li>
 <li><strong>Flow limiter.</strong> A single hole of about 0.7 mm between
-the port and the gap: a plated via in HV board 1, under the port (§4.4).
-It costs nothing and lines up with sheet B's hole by itself, because
-every layer drops over the same keyed pins.
+the port and the gap: a plated via in the readout board, under the port.
+It costs nothing and lines up with sheet A's fill hole by itself,
+because every layer drops over the same keyed pins.
 <ul>
 <li>JLCPCB's plated-hole tolerance is <a
 href="https://jlcpcb.com/capabilities/Capabilities">+0.13 / −0.08
 mm</a>, so the via finishes between 0.62 and 0.83 mm.</li>
-<li>The HV boards otherwise just lie on sheet B, so gas coming out of
-the via could leak sideways between the two. A <strong>ring of
-epoxy</strong> around sheet B's fill hole, put down before HV board 1,
-seals that joint.</li>
+<li>The readout board otherwise just lies on sheet A, so gas coming out
+of the via could leak sideways between the two. A <strong>ring of
+epoxy</strong> around sheet A's fill hole, put down before the readout
+board, seals that joint.</li>
 <li>It can't be built into the spacer instead: the spacer only makes
 channels the full 2 mm height of the gap, and to throttle as much as a
 0.7 mm hole a routable 1 mm slot would have to be metres long, with glue
@@ -920,8 +1120,8 @@ glued under the port.</li>
 </ul></li>
 <li><strong>Two relief valves.</strong> Check valves that crack at about
 <strong>1.5 psi</strong>, with a flow coefficient Cv of about 1, barbed
-so that one barb can be epoxied into sheet B's hole with the flow arrow
-pointing out.
+so that one barb can be epoxied into sheet A's hole, through a clearance
+hole in the readout board, with the flow arrow pointing out.
 <ul>
 <li>Buy: <strong>Specialty Mfg. 426-series</strong>, gray PVC, 3/8" hose
 barbs, EPDM seals, with the <strong>1.5 psi</strong> stainless spring
@@ -938,13 +1138,16 @@ valve that cracks at 3 psi, $19.05 from <a
 href="https://www.smcpneumatics.com/nak-series.html">SMC's online
 store</a>. It is rated for air, has threaded (3/8" NPT) ports, so each
 needs a brass NPT-to-barb adapter to glue into the sheet, and SMC
-doesn't publish its flow coefficient. A 3 psi gap also bows the sheets
-more (§12).</li>
+doesn't publish its flow coefficient.</li>
 <li>Also suitable: McMaster-Carr <strong>1357N62</strong> (303
 stainless, 3/8" barbs, 2 psi, Cv 0.9, listed on McMaster's <a
 href="https://www.mcmaster.com/check-valves/connection-style~barbed">barbed
 check valves</a> page). Its price isn't shown there.</li>
 </ul></li>
+<li><strong>Potting silicone.</strong> About 40 mL per unit of two-part,
+addition-cure electronics potting silicone, ideally 1:1 in a dual
+syringe or cartridge with a mixing nozzle. Not ordinary acetoxy
+(vinegar-smelling) RTV: its acid corrodes the parts.</li>
 </ul>
 <p><strong>Fill kit (one per household or school)</strong></p>
 <ul>
@@ -978,7 +1181,8 @@ and Gauge</a>, which has a built-in backflow preventer.</li>
 <p><strong>Sizing the flow limiter and the relief valves.</strong> The
 hole sets how fast gas goes in. The relief valves must let gas out as
 fast as it can come in, even in the worst case: the can held upside down
-on a hot day, so that liquid goes through the hole.
+on a hot day, so that liquid goes through the hole. A unit's gap holds
+~0.34 L, so a fill of three gap volumes is ~1 L, or ~4.3 g.
 <code>derived_numbers.py</code> works it through:</p>
 <table>
 <thead>
@@ -991,22 +1195,22 @@ on a hot day, so that liquid goes through the hole.
 <tbody>
 <tr class="odd">
 <td>0.45 mm</td>
-<td>~67 s</td>
-<td>~57 L/min of gas</td>
+<td>~15 s</td>
+<td>~58 L/min of gas</td>
 </tr>
 <tr class="even">
 <td>0.62 mm</td>
-<td>~35 s</td>
+<td>~8 s</td>
 <td>~110 L/min</td>
 </tr>
 <tr class="odd">
 <td><strong>0.70 mm (nominal)</strong></td>
-<td><strong>~28 s</strong></td>
+<td><strong>~6 s</strong></td>
 <td><strong>~140 L/min</strong></td>
 </tr>
 <tr class="even">
 <td>0.83 mm</td>
-<td>~20 s</td>
+<td>~4 s</td>
 <td>~195 L/min</td>
 </tr>
 </tbody>
@@ -1017,15 +1221,15 @@ about 2 psi above the cracking pressure. With the common small 1/4"
 valves (Cv ≈ 0.3) it would rise 15–30 psi, so the valves' Cv matters
 more than their size.</li>
 <li><strong>Why 1.5 psi.</strong> A higher pressure keeps air out
-longer, a lower one keeps the sheets flatter. The gap is sealed and
-rigid, so its pressure falls ~3.9 mbar for every °C the room cools, and
-its lead over the room also shrinks by every mbar the weather's pressure
-rises. Sealed at 1.5 psi (103 mbar), it stays above room pressure
-through about 27 °C of cooling, or about 21 °C if the barometer also
-rises 20 mbar. That covers a heated home or classroom (1 psi allows only
-~18 °C, 2 psi ~35 °C, 3 psi ~53 °C). Meanwhile the sheets bow outward
-between the ribs by about 4 % of the gap at 1.5 psi, against ~7 % at 3
-psi (§12).</li>
+longer. The gap is sealed and rigid, so its pressure falls ~3.9 mbar for
+every °C the room cools, and its lead over the room also shrinks by
+every mbar the weather's pressure rises. Sealed at 1.5 psi (103 mbar),
+it stays above room pressure through about 27 °C of cooling, or about 21
+°C if the barometer also rises 20 mbar. That covers a heated home or
+classroom (1 psi allows only ~18 °C, 2 psi ~35 °C, 3 psi ~53 °C). With
+ribs 55 mm apart the sheets bow by only ~1 % of the gap at 1.5 psi and
+~3 % at 3 psi (§12), so a stiffer spring is an option if the test units
+show air getting in.</li>
 </ul>
 <p><strong>Seals.</strong> Seal makers sell <a
 href="https://www.trelleborg.com/seals/Products-and-Solutions/Latest-Innovations/refrigerant-ready-elastomers">HNBR,
@@ -1034,55 +1238,59 @@ EPDM, neoprene and special FKM grades</a> for refrigerant service. The
 have fluoroelastomer or nitrile seals. At 1.5 psi and with no oil they
 will probably all hold, but the test cells (<a
 href="#11-test-plan-before-you-scale-up">§11</a>) should confirm it: a
-leaking seal shows up as the knee drifting upward.</p>
+leaking seal shows up on the pressure sensor within days.</p>
 <h3 id="46-edge-rails-and-interlock">4.6 Edge rails and interlock</h3>
 <ul>
-<li><strong>Four U-channel rails</strong> per module (3D-printed nylon
-or machined), in segments if a single piece is too long for the
-printer.</li>
+<li><strong>Four U-channel rails</strong> per unit (3D-printed nylon or
+machined), 470 and 500 mm long, in two segments if the printer is too
+small.</li>
 <li>Each rail has <strong>alignment pins</strong> that pass through the
 border holes of every layer, and is <strong>keyed</strong> so each layer
 only fits one way up and one way round.</li>
-<li>The rails have <strong>5 mm feet</strong> to clear the parts on the
-bottom of the readout boards.</li>
-<li><strong>Rail 4</strong> holds a magnet that closes the master tile's
-reed switch. <strong>HV_EN is wired through the reed switch in
+<li>The bottom flanges are thin, so the unit lies flat on its HV board.
+The top flanges stand ~5 mm above the readout board, clear of its parts,
+so a flat board laid across them can carry weights while the glue
+cures.</li>
+<li><strong>Rail 4</strong>, along the service edge, has an opening for
+the USB-C port and holds a magnet that closes the readout board's reed
+switch. <strong>HV_EN is wired through the reed switch in
 hardware</strong>, so no high voltage can exist until the stack is fully
 closed, whatever the firmware does.</li>
 </ul>
 <h3 id="47-firmware">4.7 Firmware</h3>
-<p><strong>Readout tiles (RP2040):</strong></p>
+<p><strong>RP2040 (everything time-critical):</strong></p>
 <ul>
 <li>PIO clocks the 74HC165 chain continuously (load + 48 shifts every ~5
 µs).</li>
 <li>Any non-zero snapshot becomes
-<code>{tile, X bitmask, Y bitmask, timestamp}</code>, sent to the master
-over UART. Timestamps align through the shared SYNC line.</li>
+<code>{X bitmask, Y bitmask, timestamp}</code>, sent to the ESP32-C3
+over UART.</li>
+<li><strong>LED grid:</strong> shifts the same bits into the 74HC595s,
+clears them ~50 ms later, and ignores the comparators for ~20 µs after
+each update.</li>
+<li><strong>HV:</strong> ~100 kHz PWM to the gate driver and a PI loop
+on V_MON, ramping at ≤100 V/s. Trips on over-current (I_MON), on a
+discharge-rate spike, or if HV_EN drops. Its hardware watchdog stops the
+PWM if the firmware ever hangs, and the HV board's comparator caps the
+voltage regardless.</li>
+<li>Reads the gap pressure sensor through the header, and the
+BME280.</li>
 <li>Sets the comparator threshold through PWM.</li>
+<li>Latches its µs counter on the ESP32-C3's once-a-second sync pulse,
+so it can report every hit on the shared clock.</li>
 </ul>
-<p><strong>HV boards (CH32V003):</strong></p>
-<ul>
-<li>A PI loop holds the commanded voltage, ramping at ≤100 V/s.</li>
-<li>Trips and reports a fault on over-current, on a discharge-rate
-spike, or if HV_EN drops.</li>
-<li>HV board 1 also reads the gap pressure sensor every few seconds and
-passes pressure and temperature on.</li>
-</ul>
-<p><strong>Master (ESP32-C3 + master RP2040):</strong></p>
+<p><strong>ESP32-C3 (Wi-Fi and the slow logic):</strong></p>
 <ol type="1">
-<li><strong>Start-up:</strong> check the interlock, then ramp all four
-HV boards together.</li>
+<li><strong>Start-up:</strong> check the interlock, then ramp the
+HV.</li>
 <li><strong>First fill: plateau scan.</strong> Step the HV in 100 V
-increments and measure the hit rate per tile. Find each tile's knee (95
-% of its plateau rate) and set that tile's HV ~500 V above it.
-Neighbouring HV planes can then differ by a few hundred volts, which the
-~2 mm seam between them easily holds.</li>
+increments and measure the hit rate. Find the knee (95 % of the plateau
+rate) and set the HV ~500 V above it.</li>
 <li><strong>Running:</strong>
 <ul>
-<li>Scale each tile's HV with the gap's gas density, P/T from the gap
-pressure sensor, relative to its value at the last scan. Don't rescale
-with room P/T: the sealed gap's density doesn't follow the weather
-(§2.11).</li>
+<li>Scale the HV with the gap's gas density, P/T from the gap pressure
+sensor, relative to its value at the last scan. Don't rescale with room
+P/T: the sealed gap's density doesn't follow the weather (§2.11).</li>
 <li>Log every hit, the gap's pressure and temperature, and the room's
 from the BME280.</li>
 <li>Serve a live hit map, rate plots, the weather correlation, the gap's
@@ -1092,13 +1300,27 @@ lead over room pressure and its leak rate over Wi-Fi.</li>
 or top-up (the sensor sees them).
 <ul>
 <li><strong>Amber</strong> if the knee has moved up by more than ~300 V,
-the rate has dropped &gt;10 % compared with the other tiles, or the gap
-has lost its lead over room pressure for a day. Amber means "spray 10
-s".</li>
+the rate has dropped &gt;10 % from its usual level, or the gap has lost
+its lead over room pressure for a day. Amber means "spray 5 s".</li>
 <li><strong>Red</strong> on faults (no HV, over-current, interlock
 open).</li>
 </ul></li>
 </ol>
+<p><strong>Several units (§2.12):</strong></p>
+<ul>
+<li>Join the shared Wi-Fi network, or start one if none is found. Pulse
+the RP2040 once a second at a known TSF time.</li>
+<li>Broadcast this unit's hits over ESP-NOW every ~10 ms; keep the last
+second of everyone's hits.</li>
+<li>Mark a hit coincident if another unit has one within ~100 µs (and,
+for a stacked partner, at matching X-Y cells, if that option is
+on).</li>
+<li>LED mode, set from the dashboard: <strong>all hits</strong>
+(instant) or <strong>coincidences only</strong> (each hit held ~20 ms,
+then lit only if it matched).</li>
+<li>Serve the merged hit map of all units, and a live data stream for a
+computer.</li>
+</ul>
 <hr />
 <h2 id="5-ordering-the-parts">5. Ordering the parts</h2>
 <table>
@@ -1111,30 +1333,28 @@ open).</li>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Readout tile ×4</td>
+<td>Readout board</td>
 <td>JLCPCB PCB + Economic PCBA</td>
-<td>470×500, 2L, 1.6 mm, ENIG, no top mask over pads, bottom-side
-assembly</td>
+<td>470×500, 2L, 1.6 mm, ENIG, no bottom mask over pads, top-side
+assembly; 0.7 mm via under the fill port</td>
 </tr>
 <tr class="even">
-<td>HV board ×4</td>
+<td>HV board</td>
 <td>JLCPCB PCB + Economic PCBA</td>
-<td>470×500, 2L, 1.6 mm, ENIG; HV corner assembled on the outer face;
-board 1 also carries the 0.7 mm flow-limiter via and the gap pressure
-sensor (§4.4)</td>
+<td>470×500, 2L, 1.6 mm, ENIG; parts on the inner face only</td>
 </tr>
 <tr class="odd">
-<td>Serpentine spacer ×2</td>
+<td>Serpentine spacer</td>
 <td>JLCPCB PCB</td>
 <td>2.0 mm FR4, no copper, routed outline</td>
 </tr>
 <tr class="even">
-<td>Bakelite sheet ×2</td>
+<td>Bakelite pieces ×2</td>
 <td>JLCCNC (bakelite) or stock phenolic</td>
-<td>~950×1000×2 mm, pin and port holes</td>
+<td>470×500×2 mm, pin, port and pocket holes</td>
 </tr>
 <tr class="odd">
-<td>Edge rails ×4 (segments)</td>
+<td>Edge rails ×4</td>
 <td>JLC3DP / JLCCNC</td>
 <td>MJF nylon or machined, with pins and magnet pocket</td>
 </tr>
@@ -1146,14 +1366,19 @@ sensor (§4.4)</td>
 <tr class="odd">
 <td>Slow epoxy (~30 min), foam roller, nitrile gloves</td>
 <td>Hardware store</td>
-<td>~30 g epoxy per m² <em>(est.)</em></td>
+<td>~10 g epoxy per unit <em>(est.)</em></td>
 </tr>
 <tr class="even">
+<td>Potting silicone, two-part</td>
+<td>Electronics supplier</td>
+<td>~40 mL per unit (§4.5)</td>
+</tr>
+<tr class="odd">
 <td>Pure R134a 12 oz can + charging hose with low-side coupler</td>
 <td>Auto-parts store</td>
 <td>No sealer, oil or dye; examples in §4.5</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>USB-C PD power supply, 12 V capable, ≥20 W</td>
 <td>Anywhere</td>
 <td></td>
@@ -1162,13 +1387,13 @@ sensor (§4.4)</td>
 </table>
 <p><strong>Tips</strong></p>
 <ul>
-<li>JLCPCB charges a large-board fee above 650 cm² per board, and its
-published per-m² rates are volume rates. Get a real quote for 4–8
-boards.</li>
+<li>JLCPCB charges a large-board fee above 650 cm² per board, a setup
+fee per assembly order and a fee per unique "extended" part per order.
+Order several units at once.</li>
 <li>JLCPCB assembles 470 × 500 mm boards only with <strong>Economic
 PCBA</strong>: one side, 0.8–1.6 mm thick. Its Standard PCBA stops at
-460 × 500 mm. Keep every assembled board within that, and check each
-part is marked as allowed for Economic PCBA.</li>
+460 × 500 mm. Keep both boards within that, and check each part is
+marked as allowed for Economic PCBA.</li>
 <li>Order <strong>one extra spacer board</strong> to use as the
 glue-rolling scrap sheet.</li>
 <li><strong>R134a cans are restricted in some states.</strong>
@@ -1177,9 +1402,10 @@ Check yours.</li>
 </ul>
 <hr />
 <h2 id="6-assembly-instructions">6. Assembly instructions</h2>
-<p><strong>You need:</strong> a clear table larger than 1 × 1 m, gloves,
-the foam roller, mixed slow epoxy in a tray, a few heavy books, and an
-adult nearby. <strong>Times are hands-on only.</strong></p>
+<p><strong>You need:</strong> a clear table, gloves, the foam roller,
+mixed slow epoxy in a tray, the potting silicone, a flat board and a few
+heavy books, and an adult nearby. <strong>Times are hands-on
+only.</strong></p>
 <p><img src="diagrams/13-assembly-exploded.png"
 alt="Exploded view of the assembly order" /></p>
 <p><em>Figure 13. Assembly order, bottom to top. Every layer drops over
@@ -1197,79 +1423,88 @@ shifted.</em></p>
 <tr class="odd">
 <td>1</td>
 <td><strong>Make the tray.</strong> Set rails 1–3 on the table as a U.
-Lay the 4 readout tiles in it, pads up, electronics bands facing
-outward, master tile at the corner with the USB-C port. Click the
-board-to-board connectors together.</td>
-<td>1.5 min</td>
+Lay the HV board in it, <em>parts up</em>.</td>
+<td>30 s</td>
 </tr>
 <tr class="even">
 <td>2</td>
-<td><strong>Sheet A.</strong> Wipe it clean with a dry cloth. Lay it on
-the pins, <em>inner-face sticker up</em>.</td>
+<td><strong>Sensor seal.</strong> Squeeze a small ring of epoxy around
+the pressure sensor, on the silkscreen circle.</td>
 <td>10 s</td>
 </tr>
 <tr class="odd">
 <td>3</td>
-<td><strong>Spacer half 1.</strong> Lay it on the scrap board. Roll a
-thin coat of epoxy across it, so only the frame and ribs pick up glue.
-Lift it by the frame, flip it, and lower it onto sheet A over the pins.
-Roll a coat on its new top face.</td>
-<td>1 min</td>
+<td><strong>Sheet B.</strong> Wipe it clean with a dry cloth. Lay it on
+the pins, <em>inner-face sticker up</em>.</td>
+<td>10 s</td>
 </tr>
 <tr class="even">
 <td>4</td>
-<td><strong>Spacer half 2.</strong> Same again, so the doorway notches
-meet.</td>
+<td><strong>Spacer.</strong> Lay it on the scrap board. Roll a thin coat
+of epoxy across it, so only the frame and ribs pick up glue. Lift it by
+the frame, flip it, and lower it onto sheet B over the pins. Roll a coat
+on its new top face.</td>
 <td>1 min</td>
 </tr>
 <tr class="odd">
 <td>5</td>
-<td><strong>Sheet B.</strong> Lay it on the pins, <em>inner-face sticker
+<td><strong>Sheet A.</strong> Lay it on the pins, <em>inner-face sticker
 down</em>.</td>
 <td>10 s</td>
 </tr>
 <tr class="even">
 <td>6</td>
-<td><strong>Relief valves and seal ring.</strong> Dab epoxy on each
-relief valve's barb and push it firmly into its hole at the OUT end.
-Squeeze a ring of epoxy around the fill hole at the IN corner.</td>
+<td><strong>Relief valves and fill seal.</strong> Dab epoxy on each
+relief valve's barb and push it firmly into its hole. Squeeze a ring of
+epoxy around the fill hole.</td>
 <td>20 s</td>
 </tr>
 <tr class="odd">
 <td>7</td>
-<td><strong>HV boards and fill port.</strong> Lay the 4 HV boards on
-top, copper plane down, relief valves poking through their clearance
-holes; HV board 1's via lands on the epoxy ring. Plug each tile's 4-pin
-cable into its HV board. Dab epoxy on the <em>rim</em> of the fill
-port's base, not the middle (the via and the pressure sensor are there),
-and press it onto the silkscreen circle on HV board 1.</td>
-<td>1 min</td>
+<td><strong>Pot the HV pocket.</strong> Squeeze silicone into the long
+pocket until it domes slightly above the top. Keep it out of the small
+header pocket.</td>
+<td>30 s</td>
 </tr>
 <tr class="even">
 <td>8</td>
+<td><strong>Readout board.</strong> Lower it onto the pins, <em>parts
+up</em>, guiding the relief valves through their holes. The header plugs
+itself in.</td>
+<td>20 s</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td><strong>Fill port.</strong> Dab epoxy on the <em>rim</em> of its
+base and press it onto the silkscreen circle over the via.</td>
+<td>15 s</td>
+</tr>
+<tr class="even">
+<td>10</td>
 <td><strong>Close it.</strong> Slide on rail 4 (the one with the
-magnet), clip on the HV-corner covers, and put books on top.</td>
-<td>1 min</td>
+magnet). Lay the flat board across the rails and put books on it.</td>
+<td>30 s</td>
 </tr>
 <tr class="odd">
 <td></td>
-<td><em>Leave overnight while the epoxy cures (not counted).</em></td>
+<td><em>Leave overnight while the epoxy and silicone cure (not
+counted).</em></td>
 <td>—</td>
 </tr>
 <tr class="even">
-<td>9</td>
+<td>11</td>
 <td><strong>Fill</strong> (see §7).</td>
-<td>1 min</td>
+<td>30 s</td>
 </tr>
 <tr class="odd">
-<td>10</td>
+<td>12</td>
 <td><strong>Power.</strong> Plug in USB-C and wait for green.</td>
-<td>1 min</td>
+<td>30 s</td>
 </tr>
 <tr class="even">
 <td></td>
 <td><strong>Total hands-on</strong></td>
-<td><strong>~8–9 min per m²</strong></td>
+<td><strong>~5 min per unit</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1279,8 +1514,11 @@ magnet), clip on the HV-corner covers, and put books on top.</td>
 harmless, but big blobs make dead spots. Roll thin layers.</li>
 <li><strong>A layer upside down:</strong> the keyed pins prevent this.
 If something won't sit flat, don't force it; check the stickers.</li>
-<li><strong>Ports not pushed fully home:</strong> the leak shows up as
-an amber light within days. Fix it with a dab of epoxy.</li>
+<li><strong>Silicone in the header pocket:</strong> the header won't
+make contact. Wipe the pocket out before the readout board goes on.</li>
+<li><strong>Ports not pushed fully home:</strong> the leak shows up on
+the pressure sensor and as an amber light within days. Fix it with a dab
+of epoxy.</li>
 </ul>
 <hr />
 <h2 id="7-filling-and-first-power-up">7. Filling and first power-up</h2>
@@ -1289,23 +1527,24 @@ an amber light within days. Fix it with a dab of epoxy.</li>
 Keep the can upright.</li>
 <li><strong>Click</strong> the hose coupler onto the fill port (it only
 fits one way).</li>
-<li><strong>Hold the trigger for about 30 seconds.</strong> You'll hear
+<li><strong>Hold the trigger for about 10 seconds.</strong> You'll hear
 the relief valves hiss: first air, then extra gas. The flow limiter
-makes overfilling impossible. The gap holds about 1.6 L, and a fill uses
-~4–5 L of gas (~20 g, about three gap volumes), so one 12 oz can (~80 L
-of gas) covers about 15 fills.</li>
+makes overfilling impossible. The gap holds about 0.34 L, and a fill
+uses ~1 L of gas (~4.3 g, about three gap volumes), so one 12 oz can
+covers about 75 fills.</li>
 <li><strong>Let go and unclick.</strong> The relief valves close and the
 gap stays at about 1.5 psi.</li>
 <li><strong>Plug in USB-C.</strong>
 <ul>
 <li><strong>Blue blinking:</strong> the HV ramps up and the plateau scan
 runs (~10–20 min).</li>
-<li><strong>Green:</strong> counting muons. Join the panel's Wi-Fi to
-see the live hit map.</li>
+<li><strong>Green:</strong> counting muons. The LED grid twinkles where
+each one went through. Join the unit's Wi-Fi to see the live hit
+map.</li>
 </ul></li>
 </ol>
 <p>The first fill flushes out the air. If the first scan can't find a
-plateau, the light goes amber: spray once more for 20 seconds.</p>
+plateau, the light goes amber: spray once more for 10 seconds.</p>
 <hr />
 <h2 id="8-everyday-use-and-top-ups">8. Everyday use and top-ups</h2>
 <table>
@@ -1330,7 +1569,7 @@ plateau, the light goes amber: spray once more for 20 seconds.</p>
 <tr class="odd">
 <td>Amber</td>
 <td>Gas getting diluted, or the gap has lost its overpressure</td>
-<td>Click on the can, spray 10 s</td>
+<td>Click on the can, spray 5 s</td>
 </tr>
 <tr class="even">
 <td>Red</td>
@@ -1341,14 +1580,22 @@ dashboard</td>
 </tbody>
 </table>
 <ul>
-<li>Keep the panel indoors (10–35 °C), lying flat, with nothing heavy on
+<li>Keep the unit indoors (10–35 °C), lying flat, with nothing heavy on
 it.</li>
+<li><strong>Watch the LED grid.</strong> About 31 muons a second cross a
+unit, so it sparkles constantly. A tall stack of books on one corner
+makes almost no difference: muons go straight through.</li>
 <li>Fun experiments:
 <ul>
-<li>Stack two panels to count muons alone and measure their directions
-(see <a href="#15-what-else-it-detects">§15</a>).</li>
-<li>With two panels, watch the muon rate drop when you carry them to the
-basement. A single panel may count <em>more</em> there, from radon.</li>
+<li>Stack two units (with a shelf between them, because of the valves)
+and switch the LEDs to <strong>coincidences only</strong>: what's left
+on the grid is muons, and the offset between the two units' spots gives
+each one's direction (see <a
+href="#15-what-else-it-detects">§15</a>).</li>
+<li>Spread units around a room or a school, also in coincidence mode:
+hits in several units at once are air showers.</li>
+<li>With two units, watch the muon rate drop when you carry them to the
+basement. A single unit may count <em>more</em> there, from radon.</li>
 <li>Watch the muon rate change with the weather: higher air pressure
 means fewer muons.</li>
 </ul></li>
@@ -1357,13 +1604,19 @@ means fewer muons.</li>
 <h2 id="9-safety">9. Safety</h2>
 <p><strong>High voltage (~10–12 kV, microamps)</strong></p>
 <ul>
-<li>It exists only inside the closed stack. The reed-switch interlock is
-in hardware, and the HV corners are covered.</li>
-<li>The supply's current is limited by 10 MΩ. But each HV plane and the
-grounded face of its board form a ~4.5 nF capacitor that holds ~0.3 J at
-12 kV, tens of times a doorknob static shock: painful, and the reason
-for the interlock. It bleeds down with a ~5 s time constant.</li>
-<li>So: never open a powered panel. Unplug it and wait 1 minute
+<li>It exists only inside the closed stack. The top of the unit is the
+low-voltage readout board, and the bottom is a grounded copper
+plane.</li>
+<li>Every HV part is on the HV board's inner face, buried in silicone in
+a pocket inside the stack. To reach one you would have to slide off rail
+4, which cuts the HV through the reed switch, then peel the readout
+board off the silicone.</li>
+<li>The supply's current is limited by 10 MΩ. But the HV plane and the
+grounded face of its board form a ~4.3 nF capacitor that holds ~52 µC
+and ~0.3 J at 12 kV, above the 45 µC that the lab-equipment standard IEC
+61010-1 counts as hazardous. That is the reason for the interlock and
+the pocket. It bleeds down with a ~4 s time constant.</li>
+<li>So: never open a powered unit. Unplug it and wait 1 minute
 first.</li>
 </ul>
 <p><strong>R134a</strong></p>
@@ -1377,7 +1630,7 @@ amounts of acid fumes. Don't fill near a flame.</li>
 <li>R134a is a strong greenhouse gas. Don't spray it into the air for
 fun; keep top-ups short.</li>
 </ul>
-<p><strong>Epoxy</strong></p>
+<p><strong>Epoxy and silicone</strong></p>
 <ul>
 <li>Wear gloves; uncured epoxy can sensitize skin. Work in a ventilated
 room.</li>
@@ -1392,68 +1645,72 @@ room.</li>
 <table>
 <thead>
 <tr class="header">
-<th>Item (per m²)</th>
+<th>Item (per unit)</th>
 <th>Cost</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>4 readout PCBs (470×500, 2L, ENIG)</td>
-<td>$60–100</td>
+<td>Readout PCB (470×500, 2L, ENIG)</td>
+<td>$15–25</td>
 </tr>
 <tr class="even">
-<td>Readout electronics + assembly (176 ch, RP2040s, master parts)</td>
-<td>$35–50</td>
+<td>Readout parts + 462-LED grid + assembly (43 channels, RP2040,
+ESP32-C3, USB-C)</td>
+<td>$30–45</td>
 </tr>
 <tr class="odd">
-<td>4 HV boards incl. HV supply parts, gap pressure sensor +
-assembly</td>
-<td>$80–120</td>
+<td>HV board incl. HV supply parts, pressure sensor + assembly</td>
+<td>$25–40</td>
 </tr>
 <tr class="even">
-<td>2 bakelite sheets</td>
-<td>~$70</td>
+<td>2 bakelite pieces</td>
+<td>$15–25</td>
 </tr>
 <tr class="odd">
-<td>2 serpentine spacer boards</td>
-<td>$30–50</td>
+<td>Serpentine spacer board</td>
+<td>$10–15</td>
 </tr>
 <tr class="even">
 <td>Edge rails</td>
-<td>$10–30</td>
+<td>$5–15</td>
 </tr>
 <tr class="odd">
 <td>Gas fittings (port, 2 relief valves; the limiter is a via)</td>
-<td>$40–50 (two 426 valves at ~$17–20 plus the port)
+<td>$40–45 (two 426 valves at ~$17–20 plus the port)
 <em>(est.)</em></td>
 </tr>
 <tr class="even">
-<td>Epoxy and gloves</td>
+<td>Epoxy, potting silicone, gloves</td>
 <td>$5–10</td>
 </tr>
 <tr class="odd">
 <td>R134a per fill</td>
-<td>~$2</td>
+<td>~$0.50</td>
 </tr>
 <tr class="even">
 <td><strong>Total</strong></td>
-<td><strong>~$330–480 per m²</strong></td>
+<td><strong>~$145–220 per unit</strong></td>
 </tr>
 </tbody>
 </table>
+<p>That is ~$790–1,190 per m² of sensitive area, about 5.4 units.</p>
 <p><strong>One-time:</strong> R134a can (~$10) plus charging hose
 (~$10–20).</p>
-<p><strong>Assembly time:</strong> ~8–9 min hands-on per m², plus an
-overnight cure.</p>
+<p><strong>Assembly time:</strong> ~5 min hands-on per unit (~27 min per
+m²), plus an overnight cure.</p>
 <p><strong>Where to save:</strong></p>
 <ol type="1">
-<li><strong>Negotiate PCB price per m²</strong> once you're ordering
-several modules. PCBs are the biggest share of the cost.</li>
+<li><strong>The relief valves are now a quarter of the cost.</strong> A
+smaller flow-limiter via (0.45 mm: a ~15 s fill, ~58 L/min in the worst
+case) would let much cheaper, smaller check valves do the job, once one
+with a specified ~1.5 psi cracking pressure turns up. That would save
+~$30 per unit.</li>
+<li><strong>Order several units at once.</strong> JLCPCB's setup and
+extended-part fees are per order, not per board.</li>
 <li><strong>Try kitchen countertop laminate (HPL) instead of phenolic
-sheet</strong> (about $23/m² vs ~$35/m²). Its melamine surface may have
-the wrong resistivity, so test it first.</li>
-<li><strong>Share one HV supply across all four HV boards.</strong> This
-saves about $15–25/m² but needs HV links between the boards.</li>
+sheet.</strong> Its melamine surface may have the wrong resistivity, so
+test it first.</li>
 </ol>
 <hr />
 <h2 id="11-test-plan-before-you-scale-up">11. Test plan before you scale
@@ -1476,22 +1733,26 @@ pick the threshold.</li>
 kitchen HPL, and any other candidate.</li>
 <li><strong>If pure R134a fails</strong> on efficiency or noise, repeat
 steps 3–4 with R134a + ~5 % isobutane, mixed beforehand (§2.5).</li>
-<li><strong>Abuse the pressure sensor.</strong> Glue a fill port over a
-sensor and via on a small board, fill through it 20 times, including
-with the can upside down, and check the sensor still agrees with a
-reference.</li>
+<li><strong>Pot a small HV supply</strong> in a test pocket and run it
+at 12 kV for a few weeks, watching the current monitor for leakage.</li>
 </ol>
-<p><strong>Phase 2: one 47 × 50 cm tile</strong></p>
+<p><strong>Phase 2: one full unit</strong></p>
 <ul>
-<li>Check that efficiency is uniform across the tile (gap tolerance, rib
+<li>Check that efficiency is uniform across the unit (gap tolerance, rib
 edges).</li>
-<li>Check that a diamond-pad hit gives both X and Y.</li>
+<li>Check that a diamond-pad hit gives both X and Y, and that the LED
+updates don't leak into the hit rate.</li>
 <li>Run for a month: track the knee drift, the noise rate, and the leak
 rate straight from the gap pressure sensor.</li>
 </ul>
-<p><strong>Phase 3: a 1 m² module</strong></p>
+<p><strong>Phase 3: several units</strong></p>
 <ul>
 <li>Test the full assembly with a stopwatch.</li>
+<li>Stack two units and measure each one's efficiency from
+coincidences.</li>
+<li>Histogram the time differences of coincident muons: the width of the
+peak is the wireless clock error. Narrow the ~100 µs window to fit
+it.</li>
 <li>Run for 6+ months to learn the real top-up interval and look for
 ageing.</li>
 </ul>
@@ -1519,7 +1780,7 @@ noise</td>
 <td>Resistivity climbs over months (big experiments add water vapour to
 their gas for this reason)</td>
 <td>Slow efficiency loss that a top-up doesn't fix</td>
-<td>Long tile test; consider a humidity source in the gas</td>
+<td>Long unit test; consider a humidity source in the gas</td>
 </tr>
 <tr class="odd">
 <td>Pure R134a: plateau too high, efficiency low, or too noisy</td>
@@ -1534,10 +1795,38 @@ should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed
 <tr class="even">
 <td>FR4 between the HV plane and the outer ground plane</td>
 <td>It holds ~7.5 kV/mm at 12 kV, continuously, for years</td>
-<td>A tile's HV trips or draws current</td>
-<td>Hold a tile at 12 kV for months in phases 2–3 and watch the current
+<td>The HV trips or draws current</td>
+<td>Hold a unit at 12 kV for months in phases 2–3 and watch the current
 monitor. Thicker boards aren't an easy fix: JLCPCB assembles boards over
 1.6 mm only with Standard PCBA, which stops at 460 × 500 mm</td>
+</tr>
+<tr class="odd">
+<td>Voids in the potting</td>
+<td>Corona inside the pocket: noise on the readout above it, and slow
+erosion</td>
+<td>Noise concentrated near the service band; rising HV current</td>
+<td>Pour slowly from one end; a dual-syringe mix has few bubbles; Phase
+1 potted-supply test</td>
+</tr>
+<tr class="even">
+<td>LED updates leak into the pads</td>
+<td>False hits after each update</td>
+<td>Hit rate that tracks the display</td>
+<td>Blank the comparators ~20 µs after each update; slow the line edges
+with series resistors</td>
+</tr>
+<tr class="odd">
+<td>Wireless clock agrees worse than ~30 µs</td>
+<td>More chance coincidences, or real ones missed</td>
+<td>The time-difference peak in phase 3</td>
+<td>Widen the window; matching X-Y cells keeps chance coincidences low;
+a busy Wi-Fi channel may need the units' own network</td>
+</tr>
+<tr class="even">
+<td>Header misses or loses contact</td>
+<td>No HV, or no pressure reading</td>
+<td>Red light at start-up</td>
+<td>Rails' pins line it up; check part heights before ordering</td>
 </tr>
 <tr class="odd">
 <td>Leak rate higher than hoped</td>
@@ -1546,48 +1835,45 @@ monitor. Thicker boards aren't an easy fix: JLCPCB assembles boards over
 <td>Better glue coverage; check port seals</td>
 </tr>
 <tr class="even">
-<td>Fills damage the pressure sensor (5–9 bar, sometimes liquid
-R134a)</td>
-<td>Density tracking lost</td>
-<td>Readings drift, or stop</td>
-<td>Rated for 20 bar; test 20+ fills in phase 1. Without it the panel
-falls back to weekly re-scans</td>
-</tr>
-<tr class="odd">
 <td>Discharge by-products (traces of acid) build up in a sealed gap</td>
 <td>Surface ageing, rising noise</td>
 <td>Rising noise over months</td>
 <td>Top-ups flush some gas; run long tests</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Spacer rib edges spark</td>
 <td>Noisy lines along the ribs</td>
 <td>Hit-map stripes</td>
 <td>Round the rib edges; a slightly lower working point</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Diamond-pad signal sharing and crosstalk</td>
 <td>Misplaced hits, big clusters</td>
 <td>Phase 2</td>
 <td>Tune the threshold; finer diamonds</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>2.0 mm board thickness tolerance (±10 %)</td>
 <td>Uneven efficiency</td>
 <td>Phase 2 map</td>
-<td>Each tile gets its own working point; within a tile, set it for the
+<td>Each unit sets its own working point; within a unit, set it for the
 thick side</td>
 </tr>
-<tr class="odd">
-<td>Gas pressure bows the sheets between ribs (~4 % wider gap mid-span
+<tr class="even">
+<td>Gas pressure bows the sheets between ribs (~1 % wider gap mid-span
 at 1.5 psi, <code>derived_numbers.py</code>)</td>
-<td>The field there is ~4 % lower</td>
+<td>The field there is ~1 % lower</td>
 <td>Faint stripes halfway between ribs on the hit map</td>
-<td>The working point sits ~5 % above the knee to cover it; keep the
-pressure low; closer ribs if needed</td>
+<td>Well inside the ~5 % working-point margin</td>
+</tr>
+<tr class="odd">
+<td>Relief valves dominate the cost</td>
+<td>~$40 of every unit</td>
+<td>The bill</td>
+<td>A smaller via and cheaper valves, once one is specified (§10)</td>
 </tr>
 <tr class="even">
-<td>Sourcing (bakelite sheet size, gas fittings)</td>
+<td>Sourcing (bakelite sheet, gas fittings, potting)</td>
 <td>Not all from JLC</td>
 <td>Ordering</td>
 <td>Stock phenolic; auto-parts fittings</td>
@@ -1611,62 +1897,69 @@ pressure low; closer ribs if needed</td>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Muon flux (sea level, horizontal)</td>
-<td>~1 /cm²/min → ~170 /s per m²</td>
+<td>Unit</td>
+<td>470 × 500 mm; ~0.185 m² sensitive (79 %); ~5.4 units per m²</td>
 </tr>
 <tr class="even">
+<td>Muon flux (sea level, horizontal)</td>
+<td>~1 /cm²/min → ~170 /s per m², ~31 /s per unit</td>
+</tr>
+<tr class="odd">
 <td>Gas gap</td>
 <td>2.0 mm (FR4 spacer thickness)</td>
 </tr>
-<tr class="odd">
-<td>Gap volume</td>
-<td>~1.6 L per m² (inside the frame, after ribs)</td>
-</tr>
 <tr class="even">
+<td>Gap volume</td>
+<td>~0.34 L (inside the frame, after ribs)</td>
+</tr>
+<tr class="odd">
 <td>R134a gas density</td>
 <td>~4.24 g/L at 20 °C</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>One fill</td>
-<td>~4–5 L ≈ 20 g ≈ 3 gap volumes; a 340 g can ≈ 80 L ≈ 15 fills</td>
+<td>~1 L ≈ 4.3 g ≈ 3 gap volumes; a 340 g can ≈ 75 fills</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Relief pressure</td>
-<td>~1.5 psi ≈ 100 mbar ≈ 1.05 t per m² on the glue</td>
+<td>~1.5 psi ≈ 100 mbar ≈ 1.9 kN on the gas area</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Gap pressure sensor</td>
-<td>LPS22HH, 260–1260 hPa absolute; gap ~1,116 hPa at sea level; 20 bar
-overload</td>
-</tr>
-<tr class="even">
-<td>Glue stress at 1.5 psi</td>
-<td>~0.07 MPa (epoxy holds ~10+ MPa)</td>
+<td>LPS22HH, 260–1260 hPa absolute; gap ~1,116 hPa at sea level</td>
 </tr>
 <tr class="odd">
-<td>Sheet bowing between ribs at 1.5 psi</td>
-<td>gap ~0.07 mm (~4 %) wider at mid-span <em>(est.)</em></td>
+<td>Glue stress at 1.5 psi</td>
+<td>~0.05 MPa (epoxy holds ~10+ MPa)</td>
 </tr>
 <tr class="even">
+<td>Sheet bowing between ribs at 1.5 psi</td>
+<td>gap ~0.03 mm (~1 %) wider at mid-span <em>(est.)</em></td>
+</tr>
+<tr class="odd">
 <td>Pressure change per 10 °C</td>
 <td>~39 mbar</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Bakelite recovery time τ</td>
 <td>4 ms – 0.4 s (10¹⁰–10¹² Ω·cm)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>HV working point</td>
 <td>~10–12 kV <em>(est.)</em>, ~500 V above the knee; supply max ~12.6
-kV loaded (36 stages, 100 kHz)</td>
-</tr>
-<tr class="odd">
-<td>HV stored energy</td>
-<td>~0.3 J per HV board at 12 kV (plane to ground ~4.5 nF)</td>
+kV loaded (36 stages, 100 kHz); hardware cap ~13 kV</td>
 </tr>
 <tr class="even">
+<td>HV stored charge</td>
+<td>~52 µC, ~0.3 J at 12 kV (plane to ground ~4.3 nF)</td>
+</tr>
+<tr class="odd">
 <td>HV divider at 10.5 kV</td>
 <td>2.31 V at ADC (1 GΩ : 220 kΩ)</td>
+</tr>
+<tr class="even">
+<td>Potting</td>
+<td>~40 mL silicone; 12 kV across 6 mm is ~2 kV/mm</td>
 </tr>
 <tr class="odd">
 <td>Channel pitch</td>
@@ -1674,15 +1967,30 @@ kV loaded (36 stages, 100 kHz)</td>
 </tr>
 <tr class="even">
 <td>Channels</td>
-<td>44 per tile, 176 per m²</td>
+<td>43 per unit (22 X + 21 Y)</td>
 </tr>
 <tr class="odd">
+<td>LEDs</td>
+<td>462 per unit, one per 2 × 2 cm cell; ~0.4 % dead time</td>
+</tr>
+<tr class="even">
+<td>Wireless sync</td>
+<td>Shared Wi-Fi beacon clock, ~10–30 µs; coincidence window ~100
+µs</td>
+</tr>
+<tr class="odd">
+<td>Chance coincidences, two stacked units</td>
+<td>~2 /s in time alone, ~0.05 /s with matching X-Y cells; ~30 /s real
+muons</td>
+</tr>
+<tr class="even">
 <td>Pulse hold time</td>
 <td>~5–20 µs (100 kΩ × pad capacitance)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Dead area</td>
-<td>~7 % ribs + seams</td>
+<td>~9 % ribs; the 45 mm service band and 15 mm frame are outside the
+sensitive area</td>
 </tr>
 </tbody>
 </table>
@@ -1705,8 +2013,9 @@ this document. This design's own figures are estimates.</p>
 <tbody>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
-<td>Sealed bakelite RPC (this document)</td>
-<td><strong>~$330–480</strong> <em>(est.)</em></td>
+<td>Sealed bakelite RPC, 47 × 50 cm units (this document)</td>
+<td><strong>~$790–1,190</strong> of sensitive area <em>(est.)</em>;
+~$145–220 per unit</td>
 </tr>
 <tr class="even">
 <td>CMS endcap RPCs (RE4 station, built 2010–13)</td>
@@ -1810,7 +2119,8 @@ Hz/cm²</td>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>A child at home; no soldering</td>
-<td><strong>~8–9 min per m²</strong> hands-on <em>(est.)</em></td>
+<td><strong>~5 min per unit, ~27 min per m²</strong> hands-on
+<em>(est.)</em></td>
 </tr>
 <tr class="even">
 <td>EEE multigap RPC</td>
@@ -1831,16 +2141,19 @@ Hz/cm²</td>
 </table>
 <p><strong>What the comparison says</strong></p>
 <ul>
-<li><strong>Cost.</strong> The parts cost per m² is about 20–60 times
-lower than CMS's most recent bakelite RPC station, and far below the
+<li><strong>Cost.</strong> The parts cost per m² is about 9–25 times
+lower than CMS's most recent bakelite RPC station, and well below the
 cheapest school detector or any scintillator plane of the same area and
 resolution. The CERN comparison is not like for like: CMS chambers have
 two gaps, are built and tested to LHC standards by paid staff, and need
 radiation-tolerant electronics, a gas system and installation in a
 cavern. The saving here comes from having no gas system, using a
 comparator per channel instead of a custom front-end chip, and letting
-JLCPCB assemble every board. It is still a parts-list estimate, not the
-cost of a built panel, and it counts no labour.</li>
+JLCPCB assemble every board. Units cost about twice as much per m² as
+one big square-metre module would, because every unit carries its own
+valves, port, Wi-Fi and power; in exchange, each is a complete detector
+made from parts JLCPCB can build whole. It is still a parts-list
+estimate, not the cost of a built unit, and it counts no labour.</li>
 <li><strong>Efficiency.</strong> Every piece has a precedent: sealed
 RPCs run for months unchanged, and bakelite streamer RPCs reach over 96
 %. But each precedent kept something this design drops: an SF₆ or
@@ -1851,24 +2164,24 @@ oil-coated but very noisy. Pure R134a on untreated phenolic, sealed for
 years, is the bet that the test cells in <a
 href="#11-test-plan-before-you-scale-up">§11</a> have to settle.</li>
 <li><strong>Assembly.</strong> No published detector comes close to a
-square metre in minutes without supervision. The nearest is EEE, where
-students build chambers under supervision at CERN.</li>
+square metre in under half an hour without supervision. The nearest is
+EEE, where students build chambers under supervision at CERN.</li>
 </ul>
 <hr />
 <h2 id="15-what-else-it-detects">15. What else it detects</h2>
-<p>A single panel counts anything that sets off a discharge in the gas
+<p>A single unit counts anything that sets off a discharge in the gas
 gap. Muons are the most common, but they are not the only thing. To
-reach the gas, a particle first has to cross the HV board and a bakelite
-sheet, about 0.57 g/cm² from above, or the readout board, its copper and
-the other sheet, about 0.60 g/cm² from below. An electron needs at least
-~1.2 MeV to get through either way (<code>derived_numbers.py</code>; in
+reach the gas, a particle first has to cross the readout board, its
+copper and sheet A, about 0.60 g/cm² from above, or the HV board and
+sheet B, about 0.57 g/cm² from below. An electron needs at least ~1.2
+MeV to get through either way (<code>derived_numbers.py</code>; in
 practice a little more, because electrons scatter).</p>
 <table>
 <thead>
 <tr class="header">
 <th>Radiation</th>
 <th>Reaches the gas?</th>
-<th>Fires the panel?</th>
+<th>Fires the unit?</th>
 <th>Notes</th>
 </tr>
 </thead>
@@ -1877,14 +2190,14 @@ practice a little more, because electrons scatter).</p>
 <td>Cosmic muons</td>
 <td>Yes</td>
 <td>Yes, &gt;90 % <em>(goal)</em></td>
-<td>What the panel is for: ~170 /s per m²</td>
+<td>What the unit is for: ~170 /s per m², ~31 /s per unit</td>
 </tr>
 <tr class="even">
 <td>Cosmic electrons and positrons</td>
 <td>Yes, above ~1.2 MeV</td>
 <td>Yes, just like muons</td>
 <td>Their vertical intensity above 10 MeV is about 40 % of the muons'.
-One panel cannot tell them apart</td>
+One unit cannot tell them apart</td>
 </tr>
 <tr class="odd">
 <td>Air showers</td>
@@ -1939,35 +2252,36 @@ caught ~6 % of a neutron beam</td>
 </table>
 <p><strong>What this means</strong></p>
 <ul>
-<li><strong>The count rate of one panel is not the muon rate.</strong> A
+<li><strong>The count rate of one unit is not the muon rate.</strong> A
 rough budget per m² at sea level (<code>derived_numbers.py</code>): ~170
 /s muons, ~70 /s cosmic electrons, and somewhere from ~10 to ~350 /s
 from ambient gammas, depending on the building and on the bakelite's
-sensitivity. Add the panel's own noise on top. For scale, OPERA's
-streamer RPCs, deep under a mountain where cosmic muons are nearly
-absent, counted around 20 Hz/m². So the plateau the self-test finds (<a
+sensitivity; that is ~46–109 /s for one unit. Add the unit's own noise
+on top. For scale, OPERA's streamer RPCs, deep under a mountain where
+cosmic muons are nearly absent, counted around 20 Hz/m². So the plateau
+the self-test finds (<a
 href="#211-self-correction-and-self-test">§2.11</a>) is the total hit
-rate, and the firmware has to learn its level rather than assume 170
-/s.</li>
-<li><strong>To count muons only, use two panels.</strong> Stack two
-modules and keep only hits seen in both within ~1 µs at matching X-Y
-positions. A gamma almost never fires both. Even in the worst case
-above, chance coincidences come to under 1 /s before positions are
-matched, against ~170 /s of real ones. Slabs of absorber between the
-panels, as cosmic-ray telescopes use, also remove most shower electrons,
-which stop far sooner than muons.</li>
+rate, and the firmware has to learn its level rather than assume a muon
+rate.</li>
+<li><strong>To count muons only, use two units.</strong> Stack them and
+keep only hits seen in both within the ~100 µs wireless window (§2.12),
+at matching X-Y positions. A gamma almost never fires both. Even in the
+worst case above, chance coincidences come to ~0.05 /s, against ~30 /s
+of real ones. Slabs of absorber between the units, as cosmic-ray
+telescopes use, also remove most shower electrons, which stop far sooner
+than muons.</li>
 <li><strong>The extras are useful too.</strong>
 <ul>
 <li>The gamma part of the rate rises with radon in the air, for example
 on rainy days or in a closed basement. ARGO-YBJ, a large single layer of
-streamer RPCs in Tibet, saw radon daughters in its count rates, so the
-panel doubles as a crude radon and gamma monitor.</li>
+streamer RPCs in Tibet, saw radon daughters in its count rates, so a
+unit doubles as a crude radon and gamma monitor.</li>
 <li>Air showers show up as many channels firing at once, and as
-coincidences between panels in different places, which is EEE's science
+coincidences between units in different places, which is EEE's science
 case.</li>
 <li>A school check source makes a good test. A Sr-90 source (through its
-Y-90 betas) or a Cs-137 gamma source on the lid should light up a spot
-on the live hit map.</li>
+Y-90 betas) or a Cs-137 gamma source on top should light up a patch of
+the LED grid.</li>
 </ul></li>
 </ul>
 <hr />
@@ -1982,36 +2296,66 @@ approaches that were rejected</h2>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Bare FR4 as the resistive plate</td>
-<td>~10¹⁴–10¹⁵ Ω·cm, 100–10,000× too resistive; charges up</td>
+<td>One 1 m² module from four 47 × 50 cm tiles (the previous version of
+this design)</td>
+<td>One-piece 1 m bakelite sheets and a two-piece spacer made the gas
+gap; four readout tiles and four HV boards sat outside it, joined by
+cables. It cost less per m² (~$330–480), but needed big hand-cut sheets
+and more parts that JLCPCB couldn't make whole</td>
 </tr>
 <tr class="even">
+<td>HV supply on the outer face under a snap-on cover</td>
+<td>A child could pop the cover off a running unit; the plane's end of
+the 10 MΩ string holds more charge than IEC 61010-1 allows to be
+touchable</td>
+</tr>
+<tr class="odd">
+<td>Wires between units for sync and data</td>
+<td>Each unit already has a Wi-Fi radio; the shared Wi-Fi clock is good
+to tens of µs, which a ~100 µs window covers</td>
+</tr>
+<tr class="even">
+<td>Cable between the HV board and the readout board</td>
+<td>A standard 2.54 mm header in a pocket plugs itself in as the stack
+closes</td>
+</tr>
+<tr class="odd">
+<td>A microcontroller on the HV board</td>
+<td>The readout board's RP2040 can run the supply through the header; a
+comparator on the HV board is enough as a hardware limit</td>
+</tr>
+<tr class="even">
+<td>Bare FR4 as the resistive plate</td>
+<td>~10¹⁴–10¹⁵ Ω·cm, 100–10,000× too resistive; each hit would leave its
+spot dead for seconds to minutes, and it changes as the board dries</td>
+</tr>
+<tr class="odd">
 <td>Glass electrodes</td>
 <td>Excellent resistivity, but fragile</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Room air instead of R134a</td>
 <td>Unproven for muons; air avalanches are prone to runaway discharges;
 humidity and acid by-products</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>THGEM (drilled PCB)</td>
 <td>Needs Ar/CO₂ cylinders and real preamplifiers</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Geiger tubes</td>
 <td>Sealed and reliable, but ~1 × 9 cm each: hundreds needed per m²</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Plastic scintillator + SiPM</td>
 <td>Works well, but even at ~$13–18 per SiPM in volume, a 2 cm X-Y plane
 needs ~$1,300–1,800 of sensors per m² (§14)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Silicon PIN diodes or camera sensors</td>
 <td>Work, but only mm² each, so far too costly per m²</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Solar cells</td>
 <td>Huge capacitance: a muon's signal is nanovolts</td>
 </tr>
@@ -2111,7 +2455,7 @@ href="https://www.maths.tcd.ie/~oisin/labs/alpha.pdf">https://www.maths.tcd.ie/~
 <li>Electron ranges: NIST ESTAR. <a
 href="https://physics.nist.gov/PhysRefData/Star/Text/ESTAR-t.html">https://physics.nist.gov/PhysRefData/Star/Text/ESTAR-t.html</a></li>
 </ul>
-<p><strong>Manufacturing and parts</strong></p>
+<p><strong>Manufacturing, parts and safety</strong></p>
 <ul>
 <li>JLCPCB board dimensions: <a
 href="https://jlcpcb.com/help/article/pcb-dimensions">https://jlcpcb.com/help/article/pcb-dimensions</a></li>
@@ -2123,6 +2467,16 @@ href="https://jlcpcb.com/partdetail/C3013923">https://jlcpcb.com/partdetail/C301
 <li>LPS22HH pressure sensor (260–1260 hPa absolute; 2 MPa overload on
 distributor listings). <a
 href="https://www.st.com/en/mems-and-sensors/lps22hh.html">https://www.st.com/en/mems-and-sensors/lps22hh.html</a></li>
+<li>Wi-Fi TSF timers are kept in step by the access point's beacons,
+assumed to agree within ~25 µs. <a
+href="https://www.wikipedia.org/wiki/Timing_synchronization_function">https://www.wikipedia.org/wiki/Timing_synchronization_function</a></li>
+<li>OpenWiFiSync on ESP32: synchronization within ±30 µs. <a
+href="https://arxiv.org/pdf/2511.14457">https://arxiv.org/pdf/2511.14457</a></li>
+<li>ESP-NOW time synchronization (Espressif). <a
+href="https://docs.espressif.com/projects/esp-now/en/latest/esp32/api-reference/time/espnow_time.html">https://docs.espressif.com/projects/esp-now/en/latest/esp32/api-reference/time/espnow_time.html</a></li>
+<li>IEC 61010-1's 45 µC limit for touchable stored charge, as discussed
+by safety engineers. <a
+href="https://www.mail-archive.com/emc-pstc@listserv.ieee.org/msg65766.html">https://www.mail-archive.com/emc-pstc@listserv.ieee.org/msg65766.html</a></li>
 <li>JLCPCB volume pricing: <a
 href="https://jlcpcb.com/blog/jlcpcb-discounts-for-large-pcb-orders">https://jlcpcb.com/blog/jlcpcb-discounts-for-large-pcb-orders</a></li>
 <li>JLCCNC materials (includes bakelite): <a

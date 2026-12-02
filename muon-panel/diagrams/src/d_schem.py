@@ -65,7 +65,7 @@ with Drawing(show=False) as d:
 # ---------------- 08: HV supply ----------------
 with Drawing(show=False) as d:
     d.config(fontsize=12.5, font="Inter", unit=2.4, lw=1.5)
-    elm.Label().at((-1.2, 5.6)).label("HV supply on each HV board (+10 to 12 kV, microamps)", fontsize=17, halign="left")
+    elm.Label().at((-1.2, 5.6)).label("HV supply on the HV board (+10 to 12 kV, microamps)", fontsize=17, halign="left")
     v12 = elm.Dot(open=True).at((-1, 4)).label("+12 V", loc="left", fontsize=13)
     L1 = elm.Inductor2().right(2.6).at(v12.end).label("L1 470 \u00b5H")
     SW = L1.end
@@ -75,7 +75,7 @@ with Drawing(show=False) as d:
     q = elm.NFet().theta(0).reverse().anchor("drain").at(dl.end)
     elm.Ground().at(q.source)
     gl = elm.Line().left(1.0).at(q.gate)
-    elm.Dot(open=True).label("gate driver\n(PWM from CH32V003)", loc="left", fontsize=12)
+    elm.Dot(open=True).label("gate driver\n(PWM from the RP2040,\nthrough the header)", loc="left", fontsize=12)
     elm.Label().at((q.gate[0] - 0.1, q.gate[1] - 0.85)).label("Q1: 800 V MOSFET", fontsize=12, halign="right")
     # TVS
     t0 = elm.Line().right(1.9).at(SW)
@@ -119,7 +119,7 @@ with Drawing(show=False) as d:
     HVn = r10.end
     elm.Dot().at(HVn)
     elm.Capacitor().down(2.0).at(HVn).linestyle("--")
-    elm.Label().at((HVn[0] + 0.45, HVn[1] - 1.0)).label("~4.5 nF:\nthe HV board\nitself", halign="left", fontsize=12.5)
+    elm.Label().at((HVn[0] + 0.45, HVn[1] - 1.0)).label("~4.3 nF:\nthe HV board\nitself", halign="left", fontsize=12.5)
     elm.Ground()
     up = elm.Line().up(2.6).at(HVn)
     elm.Dot(open=True).label("HV plane", loc="top", fontsize=13.5, color="#c0392b")
@@ -131,10 +131,11 @@ with Drawing(show=False) as d:
     elm.Resistor().down(2.0).at(FB).label("220 kΩ", loc="bottom")
     elm.Ground()
     elm.Line().right(1.6).at(FB)
-    elm.Dot(open=True).label("to ADC\n(2.3 V at 10.5 kV)", loc="right", fontsize=12)
+    elm.Dot(open=True).label("V_MON to the\nRP2040 ADC\n(2.3 V at 10.5 kV)", loc="right", fontsize=12)
     elm.Label().at((-1.2, -4.8)).label(
-        "Not shown: the ladder's ground return passes through 100 k\u03a9 to a second ADC pin (current monitor).\n"
-        "HV_EN from the master, wired through the lid reed switch, must be on before the driver can switch.",
+        "Not shown: the ladder's ground return passes through 100 k\u03a9 to I_MON, a second ADC pin.\n"
+        "HV_EN, wired through the rail-4 reed switch, must be on before the driver can switch, and a comparator\n"
+        "on V_MON cuts the driver above ~13 kV. Every signal reaches the readout board through the 2 \u00d7 5 header.",
         fontsize=11.5, color="#555555", halign="left")
     save(d, "12-hv-supply-schematic")
 print("ok")

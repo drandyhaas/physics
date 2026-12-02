@@ -1,13 +1,16 @@
 # Muon Panel
 
-A design for a square-metre cosmic-muon detector that a 12-year-old can put
-together at home in about ten minutes of hands-on work, and that then runs for
-years with no maintenance beyond a ten-second top-up of gas. It is a sealed
-resistive plate chamber: one 2 mm gas gap between two bakelite sheets, filled
-from a can of car-AC refrigerant (R134a) like pumping up a basketball, and read
-out by bare copper diamond pads on JLCPCB-assembled boards. Each panel records
-the position (~6 mm rms) and time of the ~170 muons per second that cross it and
-shows them live over Wi-Fi. Parts come to roughly $330–480 per m².
+A design for a cosmic-muon detector that a 12-year-old can put together at
+home in about five minutes of hands-on work, and that then runs for years with
+no maintenance beyond a five-second top-up of gas. Each unit is one sealed
+resistive plate chamber, 47 × 50 cm, the largest board JLCPCB will assemble:
+a 2 mm gas gap between two bakelite sheets, filled from a can of car-AC
+refrigerant (R134a) like pumping up a basketball, with the HV board flat on
+the bottom and the readout board on top. Copper diamond pads read X and Y
+from the one gap, and 462 LEDs on top light where each of the ~31 muons per
+second went through. Units talk to each other over Wi-Fi, share a clock to
+tens of microseconds, and can light only the hits they see together; a
+computer connects over Wi-Fi too. Parts come to roughly $145–220 per unit.
 
 📄 **[Read it online](https://drandyhaas.github.io/physics/muon-panel/)** ·
 **[PDF](muon_panel_design.pdf)** · **[Markdown](muon-panel-design.md)**
@@ -40,10 +43,11 @@ Sections 14 and 15, which compare the design with published detectors and go
 through the other radiation it responds to, quote published figures with
 their sources. The arithmetic done on them, such as costs per square metre,
 the electron energy needed to reach the gas, and the rough rate budget, is in
-`derived_numbers.py`; run it to check them. The same script sizes the fill
-port's flow limiter and relief valves in §4.5, checks the HV ladder's loaded
-output and stored energy in §4.4, works out the gap volume, and estimates how
-far the sheets bow in §12.
+`derived_numbers.py`; run it to check them. The same script works out
+the unit's areas, cost and assembly time, sizes the fill port's flow limiter
+and relief valves in §4.5, checks the HV ladder's loaded output and stored
+charge in §4.4, works out the gap volume, estimates how far the sheets bow in
+§12, and gives the random-coincidence rate between units in §2.12.
 
 ## Files
 
@@ -54,7 +58,7 @@ far the sheets bow in §12.
 | `muon_panel_design.pdf` | the same, built for print |
 | `diagrams/` | the 13 figures, as PNG and SVG |
 | `diagrams/src/` | the Python that draws them (matplotlib and schemdraw) |
-| `derived_numbers.py` | the arithmetic behind §4.5 (gas-port sizing), §14 and §15 |
+| `derived_numbers.py` | the arithmetic behind §1, §2.12, §4.4, §4.5, §10, §12, §14 and §15 |
 | `build.sh` | redraws the figures and rebuilds the page and the PDF |
 
 ## Rebuilding

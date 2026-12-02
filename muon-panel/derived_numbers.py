@@ -1,7 +1,9 @@
-"""Derived numbers for sections 2.5, 4.4, 4.5, 7, 10, 12, 14 and 15 of muon-panel-design.md.
+"""Derived numbers for sections 2.5, 4.2-4.5, 7, 10, 12, 14 and 15 of muon-panel-design.md.
 
-Section 4.4 checks the HV ladder, 4.5 sizes the fill port's flow limiter and relief valves,
-7 works out the gap volume, and
+The design is one 470 x 500 mm unit (JLCPCB's largest assembled board) with
+one sealed gas gap. Section 4.4 checks the HV ladder and the potted pocket,
+4.3 the LED display's dead time, 4.5 sizes the fill port's flow limiter and
+relief valves, 7 works out the gap volume, and
 section 12 estimates how far the gas pressure bows the sheets; sections 14 (comparison with
 other designs) and 15 (response to other radiation) quote published figures
 and then do some arithmetic on them. The arithmetic lives here, so anyone can
@@ -23,18 +25,42 @@ def rng(lo, hi, fmt="{:,.0f}"):
 
 
 # --------------------------------------------------------------------------
+# The unit (sections 1, 3.3, 4.1-4.2): every layer is 470 x 500 mm. A 45 mm
+# service band runs along one 470 mm edge; the gas region sits inside a 15 mm
+# frame on the other three sides and a 15 mm wall on the band side.
+# --------------------------------------------------------------------------
+UNIT_W, UNIT_L = 0.470, 0.500                   # m
+GAS_W, GAS_L = 0.440, 0.425                     # gas region inside the walls, m
+PAD_W, PAD_L = 0.440, 0.420                     # 22 X x 21 Y channels at 20 mm
+RIB_FRAC = 5 / 55                               # 7 ribs, 5 mm wide, on a 55 mm pitch
+unit_m2 = UNIT_W * UNIT_L
+gas_m2 = GAS_W * GAS_L
+sens_m2 = PAD_W * PAD_L
+print("UNIT GEOMETRY")
+print(f"  unit {unit_m2:.3f} m^2; gas region {gas_m2:.3f} m^2; pads over gas {sens_m2:.3f} m^2"
+      f" ({sens_m2 / unit_m2 * 100:.0f} % of the unit; ribs take another {RIB_FRAC * 100:.0f} % of that)")
+print(f"  units per m^2: {1 / sens_m2:.1f} of sensitive area, {1 / unit_m2:.1f} of floor")
+
+# --------------------------------------------------------------------------
 # Section 10: the parts total is the sum of the cost table's rows
 # --------------------------------------------------------------------------
-COST_ROWS = {  # USD per m^2, (low, high)
-    "4 readout PCBs": (60, 100), "readout electronics + assembly": (35, 50),
-    "4 HV boards + supply + pressure sensor + assembly": (80, 120), "2 bakelite sheets": (70, 70),
-    "2 spacer boards": (30, 50), "edge rails": (10, 30),
-    "gas fittings (port + two 426 valves)": (40, 50), "epoxy and gloves": (5, 10),
-    "R134a per fill": (2, 2),
+COST_ROWS = {  # USD per unit, (low, high)
+    "readout PCB": (15, 25), "readout parts + LED grid + assembly": (30, 45),
+    "HV board + HV parts + pressure sensor + assembly": (25, 40), "2 bakelite pieces": (15, 25),
+    "spacer board": (10, 15), "edge rails": (5, 15),
+    "gas fittings (port + two 426 valves)": (40, 45), "epoxy, potting silicone, gloves": (5, 10),
+    "R134a per fill": (0.5, 0.5),
 }
-lo = sum(v[0] for v in COST_ROWS.values())
-hi = sum(v[1] for v in COST_ROWS.values())
-print(f"SECTION 10: PARTS TOTAL  USD {lo}-{hi} per m^2")
+lo_u = sum(v[0] for v in COST_ROWS.values())
+hi_u = sum(v[1] for v in COST_ROWS.values())
+lo, hi = lo_u / sens_m2, hi_u / sens_m2          # per m^2 of sensitive area
+print(f"\nSECTION 10: PARTS TOTAL  USD {lo_u:.0f}-{hi_u:.0f} per unit;"
+      f" USD {lo:,.0f}-{hi:,.0f} per m^2 of sensitive area; USD {lo_u / unit_m2:,.0f}-{hi_u / unit_m2:,.0f} per m^2 of floor")
+print(f"  gas fittings alone: USD {40 / sens_m2:.0f}-{45 / sens_m2:.0f} per m^2 of sensitive area")
+# Hands-on assembly per unit (section 6), seconds.
+STEPS = [30, 10, 10, 60, 10, 20, 30, 20, 15, 30, 30, 30]
+t_unit = sum(STEPS) / 60
+print(f"  assembly ~{t_unit:.1f} min per unit -> ~{t_unit / sens_m2:.0f} min per m^2 of sensitive area")
 
 # --------------------------------------------------------------------------
 # Section 14: cost per square metre
@@ -89,8 +115,8 @@ FR4 = dict(name="FR4", ZA=0.519, I=106.0, rho=1.85, Z=8.0)        # glass-epoxy 
 PHEN = dict(name="phenolic", ZA=0.530, I=70.0, rho=1.35, Z=6.0)   # paper-phenolic "bakelite"
 CU = dict(name="copper", ZA=29 / 63.546, I=322.0, rho=8.96, Z=29.0)
 
-top = [(FR4, 0.16), (PHEN, 0.20)]                 # HV board, then sheet B (cm)
-bottom = [(FR4, 0.16), (CU, 0.0035), (PHEN, 0.20)]  # readout board, pads, sheet A
+top = [(FR4, 0.16), (CU, 0.0035), (PHEN, 0.20)]     # readout board, pads, sheet A (cm)
+bottom = [(FR4, 0.16), (PHEN, 0.20)]                # HV board, then sheet B
 for label, stack in (("from above", top), ("from below", bottom)):
     gcm2 = sum(m["rho"] * t for m, t in stack)
     print(f"  {label:11s} {gcm2:.2f} g/cm^2 ({' + '.join(m['name'] for m, _ in stack)})")
@@ -169,6 +195,31 @@ print(f"  fast neutrons, if as many as muons: ~{mu_rate * 6.3e-4:.2f} /s")
 # Random coincidences between two stacked panels in a 1 us window.
 r1 = r2 = mu_rate * (1 + e_over_mu) + g_hi
 print(f"  two panels, 1 us window, worst case above: ~{2 * r1 * r2 * 1e-6:.1f} /s random, before matching X-Y positions")
+print(f"  per unit ({sens_m2:.3f} m^2): muons ~{mu_rate * sens_m2:.0f} /s, all singles"
+      f" ~{(mu_rate * (1 + e_over_mu) + g_lo) * sens_m2:.0f}-{(mu_rate * (1 + e_over_mu) + g_hi) * sens_m2:.0f} /s")
+r1u = r2u = (mu_rate * (1 + e_over_mu) + g_hi) * sens_m2
+print(f"  two stacked units, 1 us window: ~{2 * r1u * r2u * 1e-6:.3f} /s random vs ~{mu_rate * sens_m2:.0f} /s muons")
+# Wireless coincidences (section 2.12): the units share the Wi-Fi beacon
+# clock to ~10-30 us, and hits are sampled every ~5 us, so the window is
+# ~100 us. Stacked units can also require matching X-Y cells (+-1 channel).
+TAU_W = 100e-6
+acc = 2 * r1u * r2u * TAU_W
+match = (3 * 3) / (22 * 21)
+print(f"  two units, wireless 100 us window: ~{acc:.1f} /s random in time; ~{acc * match:.2f} /s if stacked"
+      f" units also require matching cells (+-1 channel)")
+print(f"  one unit's hit messages: ~{(mu_rate * (1 + e_over_mu) + g_hi) * sens_m2:.0f} /s x ~16 bytes"
+      f" = ~{(mu_rate * (1 + e_over_mu) + g_hi) * sens_m2 * 16 / 1e3:.1f} kB/s")
+
+# --------------------------------------------------------------------------
+# Section 4.3: the LED display's cost in dead time
+# --------------------------------------------------------------------------
+print("\nSECTION 4.3: LED DISPLAY")
+# Each hit turns its LEDs on and, ~50 ms later, off: two updates. The
+# comparators are ignored for ~20 us after each update, because the LED lines
+# run over the pads and their edges couple into them.
+hits_hi = (mu_rate * (1 + e_over_mu) + g_hi) * sens_m2
+print(f"  {22 * 21} LEDs; up to ~{hits_hi:.0f} hits/s -> ~{2 * hits_hi:.0f} updates/s x 20 us"
+      f" = {2 * hits_hi * 20e-6 * 100:.1f} % dead time")
 
 # --------------------------------------------------------------------------
 # Section 4.5: sizing the flow limiter in the fill port
@@ -181,7 +232,8 @@ print("\nSECTION 4.5: FLOW LIMITER (ONE ROUND HOLE OF DIAMETER d)")
 # bound: liquid that flashes as it passes flows less).
 R134A_R = 8.314 / 0.10203     # J/(kg K)
 GAMMA = 1.12
-FILL_G = 20.0                 # grams per fill (section 7)
+GAP_L = gas_m2 * (1 - RIB_FRAC) * 2.0          # litres (2 mm gap)
+FILL_G = 3 * GAP_L * 4.24                        # three gap volumes of R134a, grams
 P_OUT = 1.013e5 + 0.103e5     # gap at ~1.5 psi, Pa
 
 
@@ -198,11 +250,12 @@ def liquid_flow(d_mm, p_abs, rho, cd=0.6):
     return 1e3 * cd * A * math.sqrt(2 * rho * (p_abs - P_OUT))
 
 
+print(f"  one fill = 3 gap volumes = {3 * GAP_L:.2f} L = {FILL_G:.1f} g; a 340 g can holds ~{340 / FILL_G:.0f} fills")
 print("  d (mm)   upright can, 20 C: fill time   upside down, 35 C: gas the relief valves must pass")
 for d in (0.30, 0.45, 0.62, 0.70, 0.83):
     mv = vapour_flow(d, 5.7e5)
     ml = liquid_flow(d, 8.9e5, 1168)
-    print(f"  {d:5.2f}    {mv:4.2f} g/s -> {FILL_G / mv:4.0f} s for {FILL_G:.0f} g"
+    print(f"  {d:5.2f}    {mv:4.2f} g/s -> {FILL_G / mv:4.0f} s for {FILL_G:.1f} g"
           f"        {ml:4.1f} g/s -> {ml / 4.24 * 60:5.0f} L/min")
 print("  (a 0.70 mm plated hole from JLCPCB finishes at 0.62-0.83 mm: +0.13/-0.08 mm)")
 
@@ -231,7 +284,7 @@ for psi in (1.0, 1.5, 2.0, 3.0):
 # Section 12: how far the gas pressure bows the sheets between ribs
 # --------------------------------------------------------------------------
 print("\nSECTION 12: SHEETS BOWING BETWEEN RIBS")
-# Each sheet spans the 65 mm between ribs (70 mm pitch less a 5 mm rib) and
+# Each sheet spans the 50 mm between ribs (55 mm pitch less a 5 mm rib) and
 # is glued to the ribs, so treat a strip of it as a beam clamped at both
 # ends under uniform pressure: deflection at mid-span = q L^4 / (384 D),
 # with plate stiffness D = E t^3 / (12 (1 - nu^2)). Assumed moduli: paper
@@ -243,7 +296,7 @@ def plate_D(E, t, nu=0.3):
     return E * t ** 3 / (12 * (1 - nu ** 2))
 
 
-SPAN = 0.065
+SPAN = 0.050
 D_SHEET = plate_D(8e9, 0.002)
 D_BOARD = plate_D(20e9, 0.0016)
 for psi in (1.5, 2.0, 3.0):
@@ -256,11 +309,12 @@ for psi in (1.5, 2.0, 3.0):
 # --------------------------------------------------------------------------
 # Section 7 and 13: gas volume of the gap
 # --------------------------------------------------------------------------
-print("\nSECTIONS 7, 13: GAP VOLUME")
-inner = (0.95 - 0.04) * (1.00 - 0.04)          # inside the 20 mm frame
-gas_m2 = inner * (1 - 5 / 70)                  # less the 5 mm ribs on a 70 mm pitch
-print(f"  gas area ~{gas_m2:.2f} m^2 -> gap volume ~{gas_m2 * 2.0:.1f} L;"
-      f" a 20 g fill is ~{20 / 4.24:.1f} L of gas, ~{20 / 4.24 / (gas_m2 * 2.0):.1f} gap volumes")
+print("\nSECTIONS 4.2, 7, 13: GAP VOLUME AND GLUE")
+print(f"  gas area ~{gas_m2:.3f} m^2, less ribs -> gap volume ~{GAP_L:.2f} L")
+force = 0.103e5 * gas_m2
+glue_m2 = 2 * (GAS_W + GAS_L) * 0.015 + 7 * GAS_L * 0.005   # frame + 7 ribs
+print(f"  1.5 psi on the gas area: {force / 1e3:.1f} kN (~{force / 9.81:.0f} kg);"
+      f" glued area ~{glue_m2:.3f} m^2 -> {force / glue_m2 / 1e6:.2f} MPa")
 
 # --------------------------------------------------------------------------
 # Section 4.4: Cockcroft-Walton ladder on each HV board
@@ -272,9 +326,10 @@ print("\nSECTION 4.4: HV LADDER")
 VPP, C_ST, F_DRV = 400.0, 2.2e-9, 100e3
 R_DIV = 1.0e9
 EPS0 = 8.854e-12
-# The HV plane overlaps the outer ground plane through 1.6 mm of FR4
-# (er ~4.5): both pulled back from the edges, less the supply corner.
-c_plane = EPS0 * 4.5 * ((0.47 - 0.05) * (0.50 - 0.05) - 0.06 * 0.12) / 1.6e-3
+# The HV plane (over the gas region, x 15-455 mm, y 60-485 mm) overlaps the
+# outer ground plane (pulled back 25 mm from every edge) through 1.6 mm of
+# FR4 (er ~4.5): an overlap of 420 x 415 mm.
+c_plane = EPS0 * 4.5 * (0.420 * 0.415) / 1.6e-3
 for n in (30, 36):
     r_out = (2 * n ** 3 / 3 + n ** 2 / 2 - n / 6) / (F_DRV * C_ST)
     v0 = n * VPP
@@ -291,6 +346,11 @@ print(f"  field in the FR4 at 12 kV: {12 / 1.6:.1f} kV/mm")
 for kv in (10.5, 12):
     print(f"  stored in one board's plane at {kv} kV: ~{0.5 * c_plane * (kv * 1e3) ** 2:.2f} J")
 print(f"  bleed-down time constant with the divider: ~{R_DIV * c_plane:.0f} s")
+print(f"  charge on the plane at 12 kV: {c_plane * 12e3 * 1e6:.0f} uC (IEC 61010-1 hazardous-live line: 45 uC)")
+# The potted pocket: the ladder's top sits ~6 mm below the readout board's
+# ground pour (sheet B + spacer + sheet A deep).
+print(f"  pocket 6 mm deep: 12 kV is {12 / 6:.0f} kV/mm through silicone (rated ~20 kV/mm),"
+      f" or ~{12 / 0.6:.0f} kV/cm on average if it were air (air breaks down near 30)")
 for kv in (10.5, 12.0, 13.0):
     print(f"  divider output at {kv} kV: {kv * 1e3 * 220e3 / (R_DIV + 220e3):.2f} V")
 
@@ -301,7 +361,7 @@ print("\nSECTION 4.4: GAP PRESSURE SENSOR")
 for room in (980, 1013, 1040):
     print(f"  room {room} hPa: sealed gap ~{room + 103:.0f} hPa; while venting a worst-case fill"
           f" ~{room + 103 + 2.1 * 68.95:.0f} hPa (range ends at 1260)")
-print(f"  in the port during a fill: can at 5.7-8.9 bar abs vs 20 bar overload rating")
+print("  the sensor sits in the gas, downstream of the flow limiter, so it never sees the can's 5.7-8.9 bar")
 print(f"  density from P/T: 1 C of error reads as {100 / 293:.2f} % of density;"
       f" the 1.5 psi cushion is {103 / 1116 * 100:.0f} % of the gap's pressure")
 
@@ -315,9 +375,9 @@ MA, MB = 58.12, 102.03
 VA = 4 * 15.9 + 10 * 2.31                 # C4H10 diffusion volume
 VB = 2 * 15.9 + 2 * 2.31 + 4 * 14.7       # C2H2F4
 D = 1e-3 * T ** 1.75 * math.sqrt(1 / MA + 1 / MB) / (P_ATM * (VA ** (1 / 3) + VB ** (1 / 3)) ** 2)
-# Path: ribs on a 70 mm pitch across ~1 m, channels ~0.45 m long, both halves in series.
-path_cm = 2 * (1000 / 70) * 45
+# Path: 8 channels 50 mm wide across 440 mm, each ~41 cm long, in series.
+path_cm = 8 * 41
 tau = path_cm ** 2 / (math.pi ** 2 * D)
-print(f"  D ~{D:.3f} cm^2/s; path ~{path_cm / 100:.0f} m; slowest mixing time ~{tau / 86400:.0f} days"
-      f" (3 of these to even out to ~5 %: ~{3 * tau / 86400 / 30:.0f} months)")
-print(f"  5 % isobutane in a {1.6:.1f} L gap: ~{0.05 * 1.6 * 1000:.0f} mL of gas, ~{0.05 * 1.6 * 2.42:.2f} g")
+print(f"  D ~{D:.3f} cm^2/s; path ~{path_cm / 100:.1f} m; slowest mixing time ~{tau / 86400:.1f} days"
+      f" (3 of these to even out to ~5 %: ~{3 * tau / 86400:.0f} days)")
+print(f"  5 % isobutane in a {GAP_L:.2f} L gap: ~{0.05 * GAP_L * 1000:.0f} mL of gas, ~{0.05 * GAP_L * 2.42:.3f} g")
