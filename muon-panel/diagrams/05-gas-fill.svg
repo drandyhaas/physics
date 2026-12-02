@@ -353,7 +353,7 @@ z
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(95.516641 104.740625)">and click-on coupler</text>
    </g>
    <g id="text_6">
-    <text style="font-size: 12px; font-family: 'Inter'; text-anchor: middle; fill: #555555" x="511.2" y="360.765234" transform="rotate(-0 511.2 360.765234)">gas gap: serpentine path (~1.6 L per m²)</text>
+    <text style="font-size: 12px; font-family: 'Inter'; text-anchor: middle; fill: #555555" x="511.2" y="360.765234" transform="rotate(-0 511.2 360.765234)">gas gap: serpentine path (~0.34 L per unit)</text>
    </g>
    <g id="text_7">
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #191919" transform="translate(286.971992 105.226074)">fill port</text>
@@ -378,7 +378,7 @@ z
     <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="288" y="436.547119" transform="rotate(-0 288 436.547119)">1  Click the hose onto the fill port.</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="604.8" y="436.547119" transform="rotate(-0 604.8 436.547119)">2  Hold the trigger ~30 s (it hisses).</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="604.8" y="436.547119" transform="rotate(-0 604.8 436.547119)">2  Hold the trigger ~10 s (it hisses).</text>
    </g>
    <g id="text_14">
     <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="288" y="481.187119" transform="rotate(-0 288 481.187119)">3  Let go and unclick. The valves seal.</text>

@@ -4,64 +4,61 @@ import numpy as np
 LV = "#2f6db5"   # low-voltage links
 HVC = HV
 
-# =============== 09: system block diagram (mirrors the physical stack) ===============
-fig = plt.figure(figsize=(13.6, 9.4))
+# =============== 07: system block diagram (mirrors the physical stack) ===============
+fig = plt.figure(figsize=(13.6, 8.4))
 ax = fig.add_axes([0, 0, 1, 1])
 ax.set_xlim(0, 136)
-ax.set_ylim(-14, 86)
+ax.set_ylim(14, 98)
 ax.axis("off")
-label(ax, 2, 83, "System overview: what connects to what", size=18, weight="semibold")
-label(ax, 2, 79, "Drawn in stack order: HV boards on top, the shared gas gap, readout tiles underneath.",
+label(ax, 2, 95, "System overview: one unit", size=18, weight="semibold")
+label(ax, 2, 91, "Drawn in stack order: readout board on top, the gas gap, the HV board underneath.",
       size=12.5, color=TEXT2)
 
-cols = [16, 44, 72, 100]
-bw = 24
-for k, cx in enumerate(cols):
-    sub = "CH32V003, boost, ladder\n+ gap pressure sensor" if k == 0 else "CH32V003, boost,\nladder → HV plane"
-    box(ax, cx - bw / 2, 60, bw, 13, f"HV board {k + 1}", sub,
-        fc="#fdecec", ec="#d98c8c", tsize=13, ssize=11)
-# gas gap band
-rect(ax, 3, 50, 122, 6, GAS, GAS_D, lw=1, z=7)
-label(ax, 64, 53, "one shared gas gap between bakelite sheets A and B  (R134a, +1.5 psi)", size=12.5,
+# readout board (top)
+box(ax, 3, 60, 88, 15, "Readout board (top, parts facing up)",
+    "43 channels: pads → LM339 comparators → 74HC165s → RP2040\n"
+    "ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C PD  ·  reed switch  ·  462-LED hit grid",
+    fc="#eef5e6", ec="#8fb06a", tsize=13.5, ssize=11.5)
+# gas gap band (the service band, where the header passes, is outside it)
+rect(ax, 3, 50, 70, 6, GAS, GAS_D, lw=1, z=7)
+label(ax, 38, 53, "one sealed gas gap between bakelite sheets A and B  (R134a, +1.5 psi)", size=12,
       ha="center", z=8)
-for k, cx in enumerate(cols):
-    name = "Tile 1 (master)" if k == 0 else f"Tile {k + 1}"
-    sub = "RP2040, 44 channels\n+ ESP32-C3, BME280,\nreed switch" if k == 0 else "RP2040, 44 channels"
-    box(ax, cx - bw / 2, 22 if k == 0 else 27, bw, 24 if k == 0 else 19, name, sub,
-        fc="#eef5e6", ec="#8fb06a", tsize=13, ssize=11)
-# LV cables tile -> HV board (run past the gas gap on the right side of each column)
-for k, cx in enumerate(cols):
-    x = cx + bw / 2 - 2.5
-    ax.plot([x, x], [46, 60], color=LV, lw=2.2, zorder=6)
-    arrow(ax, x, 57, x, 59.6, color=LV, lw=0, ms=14, z=9)
-label(ax, cols[3] + bw / 2 - 1, 75.5, "4-pin cable per tile:\n12 V, GND, HV_EN, UART", size=11.5,
-      color=LV, ha="right")
-# board-to-board links
-for k in range(3):
-    x0 = cols[k] + bw / 2
-    x1 = cols[k + 1] - bw / 2
-    ax.plot([x0, x1], [37, 37], color=LV, lw=2.2, zorder=5)
-    ax.plot([x0, x1], [34, 34], color=LV, lw=2.2, zorder=5)
-label(ax, (cols[1] + cols[2]) / 2, 25.5, "board-to-board links: 12 V, UART, SYNC, HV_EN", size=11.5, color=LV,
-      ha="center", va="top")
-# USB-C and phone
-box(ax, -1 + 3, -1, 22, 11, "USB-C charger", "12 V via USB-PD", fc="#f4f6f8", tsize=12.5, ssize=11)
-arrow(ax, 13, 10, 13, 21.6, color=LV, lw=2.2, ms=14)
-box(ax, 44 - 12, -1, 30, 11, "Phone or laptop", "live hit map, rates, logs", fc="#f4f6f8", tsize=12.5, ssize=11)
-ax.annotate("", xy=(36, 10.3), xytext=(22, 21.6), arrowprops=dict(arrowstyle="-|>", color=VIOLET, lw=1.6,
+rect(ax, 75, 50, 16, 6, "#f1f1f1", "#b9b9b9", lw=1, z=7)
+label(ax, 80.8, 53, "service\nband", size=10, ha="center", color=TEXT2, z=8)
+# HV board (bottom)
+box(ax, 3, 31, 88, 15, "HV board (bottom, grounded face down)",
+    "in a silicone-filled pocket: gate driver, 800 V MOSFET, 36-stage ladder → HV plane\n"
+    "over-voltage comparator  ·  LPS22HH gap pressure sensor (in the gas)",
+    fc="#fdecec", ec="#d98c8c", tsize=13.5, ssize=11.5)
+# the header between the boards, through the service band
+for x in (87, 89):
+    ax.plot([x, x], [46, 60], color=LV, lw=2.4, zorder=8)
+label(ax, 95, 53, "2 × 5 pin header, 2.54 mm\n12 V, 3.3 V, GND, GATE, HV_EN,\nV_MON, I_MON, SDA, SCL",
+      size=11.5, color=LV)
+ax.annotate("", xy=(89.6, 53), xytext=(94.4, 53), arrowprops=dict(arrowstyle="-", color=LV, lw=1),
+            zorder=8)
+# outside world
+box(ax, 98, 79, 34, 9, "USB-C charger", "12 V via USB-PD", tsize=12.5, ssize=11)
+arrow(ax, 98, 84, 91.4, 72.5, color=LV, lw=2.2, ms=14)
+box(ax, 98, 64, 34, 10, "Phone or computer", "dashboard, merged hits, data stream", tsize=12.5, ssize=11)
+ax.annotate("", xy=(97.6, 68), xytext=(91.4, 66.5), arrowprops=dict(arrowstyle="-|>", color=VIOLET, lw=1.6,
             ls=(0, (4, 3)), mutation_scale=14), zorder=6)
-label(ax, 30, 17.5, "Wi-Fi", size=11.5, color=VIOLET, weight="semibold")
-# reed switch / magnet note
-box(ax, 66, -1, 34, 11, "Rail 4 magnet", "closes reed switch → HV allowed", fc="#fff4d6", ec="#d9b44a",
-    tsize=12.5, ssize=11)
-ax.annotate("", xy=(27.6, 24.5), xytext=(66, 5), arrowprops=dict(arrowstyle="-|>", color="#b38600", lw=1.4,
+label(ax, 93, 62.5, "Wi-Fi", size=11, color=VIOLET, weight="semibold")
+box(ax, 3, 80, 36, 8, "Rail 4 magnet", "closes the reed switch → HV allowed", fc="#fff4d6", ec="#d9b44a",
+    tsize=12, ssize=10.5)
+ax.annotate("", xy=(21, 75.4), xytext=(21, 80), arrowprops=dict(arrowstyle="-|>", color="#b38600", lw=1.4,
             ls=(0, (2, 2)), mutation_scale=12), zorder=6)
+box(ax, 45, 80, 46, 8, "Other units", "ESP-NOW hit lists + shared Wi-Fi clock → coincidences",
+    tsize=12, ssize=10.5)
+ax.annotate("", xy=(68, 75.4), xytext=(68, 79.8), arrowprops=dict(arrowstyle="<|-|>", color=VIOLET, lw=1.6,
+            ls=(0, (4, 3)), mutation_scale=12), zorder=6)
 # legend
-ax.plot([104, 112], [4.5, 4.5], color=LV, lw=2.2)
-label(ax, 113.5, 4.5, "low-voltage power and data", size=11.5)
-ax.plot([104, 112], [0, 0], color=VIOLET, lw=1.6, ls=(0, (4, 3)))
-label(ax, 113.5, 0, "wireless", size=11.5)
-label(ax, 104, -6, "High voltage exists only between\neach HV board and its plane.", size=11.5, color=HVC)
+ax.plot([4, 12], [24, 24], color=LV, lw=2.2)
+label(ax, 13.5, 24, "low-voltage power and data", size=11.5)
+ax.plot([4, 12], [19.5, 19.5], color=VIOLET, lw=1.6, ls=(0, (4, 3)))
+label(ax, 13.5, 19.5, "wireless", size=11.5)
+label(ax, 50, 22, "High voltage exists only inside the HV board's potted pocket\nand on its plane, "
+      "under the gas gap. Nothing outside the stack is above 12 V.", size=11.5, color=HVC)
 
 save(fig, "07-system-overview")
 
@@ -74,8 +71,8 @@ ax.axis("off")
 label(ax, 2, 55, "From discharge to dot on the screen", size=18, weight="semibold")
 row1 = [("Pad", "induced pulse,\n~0.1–1 V"), ("Clamp", "100 kΩ bleed,\n1 kΩ + BAV99"),
         ("Comparator", "¼ LM339 vs\nshared threshold"), ("Shift registers", "6 × 74HC165,\nsnapshot every 5 µs")]
-row2 = [("RP2040", "which X and Y fired,\ntimestamp"), ("Master tile", "ESP32-C3 merges 4 tiles,\nsets HV, reads weather"),
-        ("Wi-Fi", "dashboard served\nby the panel"), ("Phone or laptop", "live hit map,\nrates, logs")]
+row2 = [("RP2040", "which X and Y fired;\nlights the LED grid"), ("ESP32-C3", "same board: dashboard,\nself-test, health"),
+        ("Wi-Fi", "dashboard served\nby the unit"), ("Phone or laptop", "live hit map,\nrates, logs")]
 bw, bh = 26, 14
 xs1 = [3 + i * 32 for i in range(4)]
 for i, ((t, s_), x) in enumerate(zip(row1, xs1)):
@@ -90,8 +87,8 @@ ax.add_patch(FancyArrowPatch((xs1[3] + bw / 2, 31.6), (xs2[0] + bw / 2, 20.4), a
              mutation_scale=14, color=TEXT2, lw=1.8, zorder=8))
 for i in range(3):
     arrow(ax, xs2[i] - 0.4, 13, xs2[i + 1] + bw + 0.4, 13, color=TEXT2, lw=1.8)
-label(ax, 3, 49.5, "Analog front end: one per channel (44 per tile)", size=12, color=FR4_D, weight="semibold")
-label(ax, 3, 24.5, "Digital: per tile, then per panel", size=12, color="#2f6db5", weight="semibold")
+label(ax, 3, 49.5, "Analog front end: one per channel (43 per unit)", size=12, color=FR4_D, weight="semibold")
+label(ax, 3, 24.5, "Digital: one of each per unit", size=12, color="#2f6db5", weight="semibold")
 save(fig, "04-signal-chain")
 
 # =============== 11: gas fill path ===============
@@ -131,7 +128,7 @@ for i in range(7):
 pts += [(99.5, pts[-1][1]), (99.5, 37)]
 px, py = zip(*pts)
 ax.plot(px, py, color=BLUE, lw=1.8, zorder=4)
-label(ax, 71, 14.5, "gas gap: serpentine path (~1.6 L per m²)", size=12, ha="center", color=TEXT2)
+label(ax, 71, 14.5, "gas gap: serpentine path (~0.34 L per unit)", size=12, ha="center", color=TEXT2)
 # fill port + limiter
 rect(ax, 40.8, 40, 3.4, 6, "#d4b13c", "#8a6d0f", z=5)
 ax.plot([35, 40.8], [41, 43], color="#333", lw=3, zorder=3)
@@ -149,22 +146,24 @@ label(ax, 104.5, 44, "2 relief valves\nopen at ~1.5 psi", size=11.5)
 label(ax, 104.5, 52, "air, then extra gas,\nhisses out", size=11.5, color=BLUE)
 label(ax, 71, 43.8, "gap held at ~1.5 psi above room pressure", size=12, ha="center", color=TEXT)
 # steps
-steps = ["1  Click the hose onto the fill port.", "2  Hold the trigger ~30 s (it hisses).",
+steps = ["1  Click the hose onto the fill port.", "2  Hold the trigger ~10 s (it hisses).",
          "3  Let go and unclick. The valves seal.", "4  Plug in USB-C; wait for green."]
 for i, t in enumerate(steps):
     label(ax, 40 + (i % 2) * 44, 4 - (i // 2) * 6.2, t, size=12.5)
 save(fig, "05-gas-fill")
 
-# =============== 12: exploded assembly ===============
-fig = plt.figure(figsize=(12.5, 13))
+# =============== 13: exploded assembly ===============
+POT, POT_D = "#e6def5", "#8f7fb8"
+fig = plt.figure(figsize=(12.5, 14.6))
 ax = fig.add_axes([0, 0, 1, 1])
 ax.set_xlim(-8, 128)
-ax.set_ylim(-10, 132)
+ax.set_ylim(-10, 147)
 ax.axis("off")
-label(ax, -6, 129, "Assembly order (bottom to top)", size=18, weight="semibold")
-label(ax, -6, 124.5, "Exploded view. Everything drops over keyed alignment pins.", size=12.5, color=TEXT2)
+label(ax, -6, 144, "Assembly order (bottom to top)", size=18, weight="semibold")
+label(ax, -6, 139.5, "Exploded view of one unit. Every layer drops over the same keyed pins. "
+      "Service band at the front (drawn wider than it is).", size=12.5, color=TEXT2)
 
-def slab(y, fc, ec, w=62, d=26, x=4, h=1.6, alpha=1.0, z=2):
+def slab(y, fc, ec, w=62, d=32, x=4, h=1.6, alpha=1.0, z=2):
     dx, dy = d * 0.55, d * 0.32
     top = [(x, y + h), (x + w, y + h), (x + w + dx, y + h + dy), (x + dx, y + h + dy)]
     front = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
@@ -174,87 +173,150 @@ def slab(y, fc, ec, w=62, d=26, x=4, h=1.6, alpha=1.0, z=2):
     ax.add_patch(Polygon(top, facecolor=fc, edgecolor=ec, lw=1, zorder=z + 0.1, alpha=alpha))
     return (x, y + h, w, dx, dy)
 
-def on_top(base, u, v):
-    x, yt, w, dx, dy = base
+# real mm -> slab coordinates; the 60 mm front strip (band + frame) is stretched so it shows
+def U(xmm):
+    return xmm / 470
+def V(ymm):
+    return ymm * 0.005 if ymm <= 60 else 0.30 + (ymm - 60) * 0.70 / 440
+
+def P(b, xmm, ymm):
+    x, yt, w, dx, dy = b
+    u, v = U(xmm), V(ymm)
     return (x + u * w + v * dx, yt + v * dy)
 
-def tiles_grid(base, fc, ec, z):
-    for (u0, v0) in [(0, 0), (0.505, 0), (0, 0.505), (0.505, 0.505)]:
-        pts = [on_top(base, u0 + a, v0 + b) for a, b in [(0.01, 0.01), (0.485, 0.01), (0.485, 0.485), (0.01, 0.485)]]
-        ax.add_patch(Polygon(pts, facecolor=fc, edgecolor=ec, lw=0.9, zorder=z))
+def quad(b, x0, x1, y0, y1, fc, ec, z, lw=0.7, **kw):
+    pts = [P(b, x0, y0), P(b, x1, y0), P(b, x1, y1), P(b, x0, y1)]
+    ax.add_patch(Polygon(pts, facecolor=fc, edgecolor=ec, lw=lw, zorder=z, **kw))
 
-layers = []
-# 1: rails tray + readout tiles
+def hole(b, xmm, ymm, r=1.3, fc="white", ec=BAKE_D, z=4):
+    px_, py_ = P(b, xmm, ymm)
+    ax.add_patch(Ellipse((px_, py_), 2 * r, 0.9 * r, facecolor=fc, edgecolor=ec, lw=0.8, zorder=z))
+    return px_, py_
+
+HVP = (115, 385, 8, 40)       # HV pocket, x0 x1 y0 y1 (mm)
+HDP = (88, 110, 8, 36)        # header pocket
+FILLP, SENSP = (40, 28), (40, 50)
+VALVP = [(415, 28), (445, 28)]
+
+def pockets(b, pot=False, z=4):
+    quad(b, *HVP, POT if pot else "white", POT_D if pot else "#888888", z, lw=0.9)
+    quad(b, *HDP, "white", "#888888", z, lw=0.9)
+
+steps = []
+# 1-2: tray + HV board (parts up), epoxy ring round the sensor
 y = 4
 b = slab(y, "#d7dbe0", RAIL_D, h=1.2)
-tiles_grid(b, "#f6d3ad", COPPER_D, 3)
-layers.append((y + 6, "1", "Rails 1–3 as a tray; 4 readout tiles, pads up; click tiles together"))
-# 2: sheet A
-y = 20
-slab(y, BAKE, BAKE_D, h=1.4)
-layers.append((y + 6, "2", "Bakelite sheet A (sticker side up)"))
-# 3-4: spacer halves with glue: open frame + ribs, sheet A visible through the channels
-y = 36
-b = slab(y, "#f3e6d8", FR4_D, h=1.2)
-def strip(u0, u1, v0, v1, fc, ec, z):
-    pts = [on_top(b, u, v) for u, v in [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]]
-    ax.add_patch(Polygon(pts, facecolor=fc, edgecolor=ec, lw=0.6, zorder=z))
-FW_U, FW_V = 0.025, 0.06
-for (u0, u1, v0, v1) in [(0, 1, 0, FW_V), (0, 1, 1 - FW_V, 1), (0, FW_U, 0, 1), (1 - FW_U, 1, 0, 1),
-                         (0.4975, 0.5025, 0, 1)]:
-    strip(u0, u1, v0, v1, FR4, FR4_D, 3)
-for i in range(12):
-    u = 0.07 + i * 0.075
-    if abs(u - 0.5) < 0.03:
-        continue
-    v0, v1 = (FW_V, 0.86) if i % 2 == 0 else (0.14, 1 - FW_V)
-    strip(u - 0.006, u + 0.006, v0, v1, FR4, FR4_D, 3)
-    p0, p1 = on_top(b, u, v0 + 0.02), on_top(b, u, v1 - 0.02)
-    ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color=GLUE, lw=1.6, zorder=4)
-for (u0, v0, u1, v1) in [(0.012, 0.03, 0.988, 0.03), (0.012, 0.97, 0.988, 0.97)]:
-    p0, p1 = on_top(b, u0, v0), on_top(b, u1, v1)
-    ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color=GLUE, lw=1.6, zorder=4)
-layers.append((y + 6, "3–4", "Two serpentine spacer halves (frame + ribs), epoxy rolled on both faces"))
-# 5: sheet B with port holes
-y = 52
+quad(b, 4, 466, 4, 496, "#e7f0dc", FR4_D, 3, lw=0.9)
+quad(b, 20, 450, 62, 482, HV_L, HV, 3.2, lw=0.8)                  # HV plane
+quad(b, *HVP, POT, POT_D, 3.3, lw=0.8)                             # where the HV parts sit
+for i in range(9):
+    xm = 128 + i * 28
+    quad(b, xm, xm + 12, 16 if i % 2 else 26, (16 if i % 2 else 26) + 8, PART, PART, 3.5, lw=0.4)
+quad(b, 92, 106, 14, 30, PART, PART, 3.5, lw=0.4)                  # header socket
+sx, sy = P(b, *SENSP)
+rect(ax, sx - 0.7, sy - 0.25, 1.4, 0.6, PART, PART, z=3.6)          # pressure sensor
+ax.add_patch(Ellipse((sx, sy), 4.6, 1.9, facecolor="none", edgecolor=GLUE, lw=2.6, zorder=3.7))
+label(ax, 24, y - 4.5, "rails 1–3 (tray)", size=11, color=TEXT2)
+steps.append((7, "1", "Rails 1–3 as a tray; HV board in it, parts up"))
+steps.append((16, "2", "Epoxy ring round the pressure sensor"))
+
+# 3: sheet B, sensor hole + pocket cut-outs
+y = 22
 b = slab(y, BAKE, BAKE_D, h=1.4)
-for (u, v) in [(0.05, 0.85), (0.05, 0.12), (0.1, 0.12)]:
-    px_, py_ = on_top(b, u, v)
-    ax.add_patch(Ellipse((px_, py_), 2.6, 1.2, facecolor="white", edgecolor=BAKE_D, zorder=4))
-layers.append((y + 6, "5", "Bakelite sheet B (sticker side down)"))
-# 6: relief valves into their holes; epoxy ring around the fill hole
-y = 66
-for (u, v) in [(0.05, 0.12), (0.1, 0.12)]:
-    px_, py_ = on_top(b, u, v)
-    rect(ax, px_ - 1, y - 2, 2, 5, "#d4b13c", "#8a6d0f", z=6)
-    ax.plot([px_, px_], [py_ + 0.8, y - 2], color="#8a6d0f", lw=0.8, ls=(0, (2, 2)), zorder=5)
-px_, py_ = on_top(b, 0.05, 0.85)
-ax.add_patch(Ellipse((px_, py_), 5.2, 2.4, facecolor="none", edgecolor=GLUE, lw=3, zorder=5))
-layers.append((y + 2, "6", "Push in the 2 relief valves (dab of epoxy); ring of epoxy around the fill hole"))
-# 7: HV boards, then the fill port glued on HV board 1 over its via
-y = 78
+hole(b, *SENSP)
+pockets(b)
+steps.append((28, "3", "Bakelite sheet B (sticker up)"))
+
+# 4: spacer with glue
+y = 39
+b = slab(y, "#f3e6d8", FR4_D, h=1.2)
+quad(b, 0, 470, 0, 60, FR4, FR4_D, 3, lw=0.6)          # solid front strip
+quad(b, 0, 470, 485, 500, FR4, FR4_D, 3, lw=0.6)       # back frame
+quad(b, 0, 15, 0, 500, FR4, FR4_D, 3, lw=0.6)
+quad(b, 455, 470, 0, 500, FR4, FR4_D, 3, lw=0.6)
+quad(b, 34, 46, 22, 62, "#f3e6d8", FR4_D, 3.2, lw=0.5)  # side channel to fill hole + sensor
+quad(b, 405, 455, 22, 34, "#f3e6d8", FR4_D, 3.2, lw=0.5) # side channel to the valves
+quad(b, 425, 437, 30, 62, "#f3e6d8", FR4_D, 3.2, lw=0.5)
+pockets(b)
+for k in range(7):
+    xr = 67.5 + 55 * k
+    y0, y1 = (60, 470) if k % 2 == 0 else (75, 485)
+    quad(b, xr - 2.5, xr + 2.5, y0, y1, FR4, FR4_D, 3.4, lw=0.5)
+    p0, p1 = P(b, xr, y0 + 6), P(b, xr, y1 - 6)
+    ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color=GLUE, lw=1.5, zorder=4)
+for (x0, y0_, x1, y1_) in [(8, 492, 462, 492), (8, 66, 462, 66), (8, 8, 8, 492), (462, 8, 462, 492)]:
+    p0, p1 = P(b, x0, y0_), P(b, x1, y1_)
+    ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color=GLUE, lw=1.5, zorder=4)
+steps.append((45, "4", "Serpentine spacer, epoxy rolled on both faces"))
+
+# 5: sheet A with fill hole, valve holes, pocket cut-outs
+y = 56
+bA = slab(y, BAKE, BAKE_D, h=1.4)
+hole(bA, *FILLP)
+for vp in VALVP:
+    hole(bA, *vp)
+pockets(bA, pot=True)
+fx, fy = P(bA, *FILLP)
+ax.add_patch(Ellipse((fx, fy), 4.6, 1.9, facecolor="none", edgecolor=GLUE, lw=2.6, zorder=5))
+steps.append((61, "5", "Bakelite sheet A (sticker down)"))
+
+# 6: relief valves dropping into sheet A; 7: the pocket already shown potted (lavender)
+for vp in VALVP:
+    px_, py_ = P(bA, *vp)
+    rect(ax, px_ - 0.9, 70, 1.8, 4.6, "#d4b13c", "#8a6d0f", z=6)
+    ax.plot([px_, px_], [py_ + 0.5, 70], color="#8a6d0f", lw=0.8, ls=(0, (2, 2)), zorder=5)
+cx, cy = P(bA, 250, 24)
+label(ax, cx + 6, 73.5, "silicone fills the HV pocket;\nthe header pocket stays empty",
+      size=11, color=POT_D, ha="center")
+leader(ax, cx, cy + 0.3, cx + 1, 71.4)
+steps.append((70, "6", "Relief valves into sheet A; epoxy ring round the fill hole"))
+steps.append((79, "7", "Fill the HV pocket with silicone"))
+
+# 8: readout board, parts and LEDs up; header pins hang down into the header pocket
+y = 84
 b = slab(y, "#e7f0dc", FR4_D, h=1.4)
-tiles_grid(b, "#c9ced4", "#7d858e", 3)
-px_, py_ = on_top(b, 0.05, 0.85)
+for i in range(22):
+    for j in range(21):
+        px_, py_ = P(b, 25 + i * 20, 72 + j * 20)
+        lit = (i, j) in {(5, 12), (6, 12), (14, 4), (15, 16), (15, 17), (3, 7)}
+        ax.add_patch(Circle((px_, py_), 0.42 if lit else 0.2, facecolor="#ff3b30" if lit else "#8a1c1c",
+                            edgecolor="none", zorder=4))
+for (x0, x1, y0, y1) in [(140, 175, 14, 34), (200, 230, 16, 32), (250, 300, 12, 36), (320, 360, 16, 30)]:
+    quad(b, x0, x1, y0, y1, PART, PART, 4, lw=0.4)
+for i in range(6):
+    quad(b, 30 + 60 * i, 44 + 60 * i, 46, 54, PART, PART, 4, lw=0.3)   # 74HC595 row (stylised)
+quad(b, 92, 106, 14, 30, PART, PART, 4, lw=0.4)                        # header body on top
+for vp in VALVP:
+    hole(b, *vp, ec=FR4_D)
+hx, hy = P(b, 99, 22)
+for dxp in (-0.7, 0.0, 0.7):
+    ax.plot([hx + dxp, hx + dxp], [y - 0.2, y - 3.2], color="#b8962a", lw=1.3, zorder=1.9)
+label(ax, hx + 2, y - 4.6, "header pins", size=10.5, color=TEXT2)
+steps.append((89, "8", "Readout board, parts up; the header plugs itself in"))
+
+# 9: fill port glued on the readout board over its via
+px_, py_ = P(b, *FILLP)
 ax.add_patch(Circle((px_, py_), 0.35, facecolor="white", edgecolor=COPPER_D, lw=0.8, zorder=5))
 rect(ax, px_ - 1, py_ + 0.2, 2, 5, "#d4b13c", "#8a6d0f", z=6)
 rect(ax, px_ - 1.3, py_ + 5.2, 2.6, 1.2, "#b8962a", "#8a6d0f", z=6)
-layers.append((y + 6, "7", "4 HV boards, ground side up; plug in each 4-pin cable; glue the fill port over the via"))
-# 8: rail 4 + books
-y = 98
-slab(y, "#d7dbe0", RAIL_D, w=62, d=3, h=2.4)
-label(ax, 4, y - 3.2, "rail 4 (with magnet)", size=11.5, color=TEXT2)
-for k, (bx, bwid, col) in enumerate([(30, 22, "#6a8caf"), (31, 20, "#b05a5a"), (33, 17, "#7a9a6a")]):
-    slab(y + 8 + k * 3.2, col, "#333333", w=bwid, d=12, x=bx, h=2.6, z=5 + k)
-label(ax, 58, y + 18, "books on top\nwhile the glue cures", size=11.5, color=TEXT2)
-layers.append((y + 6, "8", "Slide on rail 4 (magnet), clip covers, books on top overnight"))
+steps.append((98, "9", "Glue the fill port over its via"))
 
-for (yy, n, t) in layers:
+# 10: rail 4, flat board, books
+y = 102
+slab(y, "#d7dbe0", RAIL_D, w=62, d=3, h=2.4)
+label(ax, 4, y - 2.6, "rail 4 (magnet, USB-C opening)", size=11, color=TEXT2)
+slab(y + 6, "#e8d9b5", "#9b8456", w=62, d=26, h=0.9, z=3)
+for k, (bx, bwid, col) in enumerate([(26, 22, "#6a8caf"), (27, 20, "#b05a5a"), (29, 17, "#7a9a6a")]):
+    slab(y + 17 + k * 3.2, col, "#333333", w=bwid, d=12, x=bx, h=2.6, z=5 + k)
+label(ax, 57, y + 25, "flat board + books\nwhile it cures", size=11, color=TEXT2)
+steps.append((114, "10", "Slide on rail 4; flat board and books on top overnight"))
+
+for (yy, n, t) in steps:
     ax.add_patch(Circle((88, yy), 3.2, facecolor=TEXT, edgecolor=TEXT, zorder=8))
     label(ax, 88, yy, n, size=11 if len(n) > 1 else 13, ha="center", color="white", weight="semibold", z=9)
     label(ax, 93, yy, t, size=12, va="center", z=9, wrap=True)
 
-label(ax, -6, -6, "Then: cure overnight → fill with R134a (~30 s) → plug in USB-C → wait for green.",
+label(ax, -6, -6, "Then: cure overnight → fill with R134a (hold ~10 s) → plug in USB-C → wait for green.",
       size=12.5, weight="semibold")
 save(fig, "13-assembly-exploded")
 print("ok")

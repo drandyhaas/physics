@@ -164,22 +164,22 @@ z
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="806.4" y="315.625004" transform="rotate(-0 806.4 315.625004)">RP2040</text>
    </g>
    <g id="text_10">
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(754.036562 341.50668)">which X and Y fired,</text>
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(779.241172 354.81625)">timestamp</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(753.961797 341.50668)">which X and Y fired;</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(758.94875 354.81625)">lights the LED grid</text>
    </g>
    <g id="text_11">
-    <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="576" y="315.625004" transform="rotate(-0 576 315.625004)">Master tile</text>
+    <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="576" y="315.625004" transform="rotate(-0 576 315.625004)">ESP32-C3</text>
    </g>
    <g id="text_12">
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(509.12 341.50668)">ESP32-C3 merges 4 tiles,</text>
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(515.985547 354.81625)">sets HV, reads weather</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(512.798125 341.50668)">same board: dashboard,</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(535.296563 354.81625)">self-test, health</text>
    </g>
    <g id="text_13">
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="345.6" y="315.625004" transform="rotate(-0 345.6 315.625004)">Wi-Fi</text>
    </g>
    <g id="text_14">
     <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(298.462422 341.50668)">dashboard served</text>
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(313.598594 354.81625)">by the panel</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(318.264141 354.81625)">by the unit</text>
    </g>
    <g id="text_15">
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="115.2" y="315.625004" transform="rotate(-0 115.2 315.625004)">Phone or laptop</text>
@@ -262,10 +262,10 @@ z
     <text style="font-weight: 600; font-size: 18px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="14.4" y="28.147852" transform="rotate(-0 14.4 28.147852)">From discharge to dot on the screen</text>
    </g>
    <g id="text_18">
-    <text style="font-weight: 600; font-size: 12px; font-family: 'Inter'; text-anchor: start; fill: #5f7f3d" x="21.6" y="65.565234" transform="rotate(-0 21.6 65.565234)">Analog front end: one per channel (44 per tile)</text>
+    <text style="font-weight: 600; font-size: 12px; font-family: 'Inter'; text-anchor: start; fill: #5f7f3d" x="21.6" y="65.565234" transform="rotate(-0 21.6 65.565234)">Analog front end: one per channel (43 per unit)</text>
    </g>
    <g id="text_19">
-    <text style="font-weight: 600; font-size: 12px; font-family: 'Inter'; text-anchor: start; fill: #2f6db5" x="21.6" y="245.565234" transform="rotate(-0 21.6 245.565234)">Digital: per tile, then per panel</text>
+    <text style="font-weight: 600; font-size: 12px; font-family: 'Inter'; text-anchor: start; fill: #2f6db5" x="21.6" y="245.565234" transform="rotate(-0 21.6 245.565234)">Digital: one of each per unit</text>
    </g>
   </g>
  </g>

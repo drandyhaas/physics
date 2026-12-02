@@ -3650,13 +3650,13 @@ z
     <text style="font-size: 12px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="534.857143" y="121.048326" transform="rotate(-0 534.857143 121.048326)">Y channel m+1</text>
    </g>
    <g id="text_7">
-    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="72" y="615.004262" transform="rotate(-0 72 615.004262)">X diamonds, joined left-right by copper necks (top layer)</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="72" y="615.004262" transform="rotate(-0 72 615.004262)">X diamonds, joined left-right by copper necks (pad layer, facing the bakelite)</text>
    </g>
    <g id="text_8">
-    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="72" y="659.232833" transform="rotate(-0 72 659.232833)">Y diamonds (also top layer; both are bare copper, coloured here by role)</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="72" y="659.232833" transform="rotate(-0 72 659.232833)">Y diamonds (same layer; both are bare copper, coloured here by role)</text>
    </g>
    <g id="text_9">
-    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="72" y="703.461405" transform="rotate(-0 72 703.461405)">Y bridges: vias down to short traces on the bottom layer, passing under each X neck</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="72" y="703.461405" transform="rotate(-0 72 703.461405)">Y bridges: vias up to short traces on the other layer, passing over each X neck</text>
    </g>
    <g id="text_10">
     <text style="font-size: 12px; font-family: 'Inter'; text-anchor: start; fill: #555555" x="10.285714" y="743.393806" transform="rotate(-0 10.285714 743.393806)">The whole top face is bare (no solder mask) and presses directly against bakelite sheet A.</text>
