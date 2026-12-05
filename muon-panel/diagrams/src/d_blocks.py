@@ -98,7 +98,7 @@ ax.set_xlim(0, 130)
 ax.set_ylim(-10, 64)
 ax.axis("off")
 label(ax, 2, 61, "Filling: like pumping up a basketball", size=18, weight="semibold")
-label(ax, 2, 57, "The flow limiter and relief valves make over-filling impossible.", size=12.5, color=TEXT2)
+label(ax, 2, 57, "Vent open while the gas sweeps the air out; then vent closed, and taps set the pressure.", size=12.5, color=TEXT2)
 
 # can
 rect(ax, 5, 10, 13, 26, "#e8eef5", "#5d6670", lw=1.4, z=3)
@@ -137,17 +137,17 @@ ax.add_patch(Polygon([(41.3, 37.6), (43.7, 37.6), (42.9, 36.5), (43.7, 35.4), (4
              facecolor="#555", edgecolor="#222", zorder=6))
 label(ax, 36.5, 30.5, "flow\nlimiter", size=11.5, ha="right")
 leader(ax, 41, 36.5, 37, 31.5)
-# relief valves
-for k, x in enumerate((97.6, 101.6)):
-    rect(ax, x - 1.4, 40, 2.8, 5, "#d4b13c", "#8a6d0f", z=5)
-    for j in range(3):
-        arrow(ax, x, 45.5 + j * 2.2, x + (j - 1) * 1.2, 47.5 + j * 2.2, color=BLUE, lw=1.2, ms=8)
-label(ax, 104.5, 44, "2 relief valves\nopen at ~1.5 psi", size=11.5)
-label(ax, 104.5, 52, "air, then extra gas,\nhisses out", size=11.5, color=BLUE)
-label(ax, 71, 43.8, "gap held at ~1.5 psi above room pressure", size=12, ha="center", color=TEXT)
+# vent port + vent coupler (open only while filling)
+rect(ax, 98.1, 40, 2.8, 5, "#e46a6a", "#a32627", z=5)
+rect(ax, 97.4, 45, 4.2, 4, "#c9ccd1", "#5d6670", z=5)
+for j in range(3):
+    arrow(ax, 99.5, 49.5 + j * 2.0, 99.5 + (j - 1) * 1.2, 51.3 + j * 2.0, color=BLUE, lw=1.2, ms=8)
+label(ax, 104.5, 43, "vent port + vent coupler\n(open only while filling)", size=11.5)
+label(ax, 104.5, 51.5, "air, then gas,\nhisses out", size=11.5, color=BLUE)
+label(ax, 71, 43.8, "then sealed at ~1.5 psi above room pressure", size=12, ha="center", color=TEXT)
 # steps
-steps = ["1  Click the hose onto the fill port.", "2  Hold the trigger ~10 s (it hisses).",
-         "3  Let go and unclick. The valves seal.", "4  Plug in USB-C; wait for green."]
+steps = ["1  USB-C in; vent coupler on, knob down.", "2  Hose on the fill port; hold ~1 min.",
+         "3  Vent coupler off. Tap to green.", "4  Unclick; wait for the scan."]
 for i, t in enumerate(steps):
     label(ax, 40 + (i % 2) * 44, 4 - (i // 2) * 6.2, t, size=12.5)
 save(fig, "05-gas-fill")
@@ -196,7 +196,7 @@ def hole(b, xmm, ymm, r=1.3, fc="white", ec=BAKE_D, z=4):
 HVP = (115, 385, 8, 40)       # HV pocket, x0 x1 y0 y1 (mm)
 HDP = (88, 110, 8, 36)        # header pocket
 FILLP, SENSP = (40, 28), (40, 50)
-VALVP = [(415, 28), (445, 28)]
+VENTP = (425, 28)
 
 def pockets(b, pot=False, z=4):
     quad(b, *HVP, POT if pot else "white", POT_D if pot else "#888888", z, lw=0.9)
@@ -235,8 +235,7 @@ quad(b, 0, 470, 485, 500, FR4, FR4_D, 3, lw=0.6)       # back frame
 quad(b, 0, 15, 0, 500, FR4, FR4_D, 3, lw=0.6)
 quad(b, 455, 470, 0, 500, FR4, FR4_D, 3, lw=0.6)
 quad(b, 34, 46, 22, 62, "#f3e6d8", FR4_D, 3.2, lw=0.5)  # side channel to fill hole + sensor
-quad(b, 405, 455, 22, 34, "#f3e6d8", FR4_D, 3.2, lw=0.5) # side channel to the valves
-quad(b, 425, 437, 30, 62, "#f3e6d8", FR4_D, 3.2, lw=0.5)
+quad(b, 419, 431, 22, 62, "#f3e6d8", FR4_D, 3.2, lw=0.5)  # side channel to the vent hole
 pockets(b)
 for k in range(7):
     xr = 67.5 + 55 * k
@@ -249,27 +248,23 @@ for (x0, y0_, x1, y1_) in [(8, 492, 462, 492), (8, 66, 462, 66), (8, 8, 8, 492),
     ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color=GLUE, lw=1.5, zorder=4)
 steps.append((45, "4", "Serpentine spacer, epoxy rolled on both faces"))
 
-# 5: sheet A with fill hole, valve holes, pocket cut-outs
+# 5: sheet A with fill and vent holes, pocket cut-outs; 6: epoxy rings round both
 y = 56
 bA = slab(y, BAKE, BAKE_D, h=1.4)
 hole(bA, *FILLP)
-for vp in VALVP:
-    hole(bA, *vp)
+hole(bA, *VENTP)
 pockets(bA, pot=True)
-fx, fy = P(bA, *FILLP)
-ax.add_patch(Ellipse((fx, fy), 4.6, 1.9, facecolor="none", edgecolor=GLUE, lw=2.6, zorder=5))
+for hp in (FILLP, VENTP):
+    fx, fy = P(bA, *hp)
+    ax.add_patch(Ellipse((fx, fy), 4.6, 1.9, facecolor="none", edgecolor=GLUE, lw=2.6, zorder=5))
 steps.append((61, "5", "Bakelite sheet A (sticker down)"))
 
-# 6: relief valves dropping into sheet A; 7: the pocket already shown potted (lavender)
-for vp in VALVP:
-    px_, py_ = P(bA, *vp)
-    rect(ax, px_ - 0.9, 70, 1.8, 4.6, "#d4b13c", "#8a6d0f", z=6)
-    ax.plot([px_, px_], [py_ + 0.5, 70], color="#8a6d0f", lw=0.8, ls=(0, (2, 2)), zorder=5)
+# 7: the pocket already shown potted (lavender)
 cx, cy = P(bA, 250, 24)
 label(ax, cx + 6, 73.5, "silicone fills the HV pocket;\nthe header pocket stays empty",
       size=11, color=POT_D, ha="center")
 leader(ax, cx, cy + 0.3, cx + 1, 71.4)
-steps.append((70, "6", "Relief valves into sheet A; epoxy ring round the fill hole"))
+steps.append((70, "6", "Epoxy rings round the fill hole and the vent hole"))
 steps.append((79, "7", "Fill the HV pocket with silicone"))
 
 # 8: readout board, parts and LEDs up; header pins hang down into the header pocket
@@ -286,20 +281,19 @@ for (x0, x1, y0, y1) in [(140, 175, 14, 34), (200, 230, 16, 32), (250, 300, 12, 
 for i in range(6):
     quad(b, 30 + 60 * i, 44 + 60 * i, 46, 54, PART, PART, 4, lw=0.3)   # 74HC595 row (stylised)
 quad(b, 92, 106, 14, 30, PART, PART, 4, lw=0.4)                        # header body on top
-for vp in VALVP:
-    hole(b, *vp, ec=FR4_D)
 hx, hy = P(b, 99, 22)
 for dxp in (-0.7, 0.0, 0.7):
     ax.plot([hx + dxp, hx + dxp], [y - 0.2, y - 3.2], color="#b8962a", lw=1.3, zorder=1.9)
 label(ax, hx + 2, y - 4.6, "header pins", size=10.5, color=TEXT2)
 steps.append((89, "8", "Readout board, parts up; the header plugs itself in"))
 
-# 9: fill port glued on the readout board over its via
-px_, py_ = P(b, *FILLP)
-ax.add_patch(Circle((px_, py_), 0.35, facecolor="white", edgecolor=COPPER_D, lw=0.8, zorder=5))
-rect(ax, px_ - 1, py_ + 0.2, 2, 5, "#d4b13c", "#8a6d0f", z=6)
-rect(ax, px_ - 1.3, py_ + 5.2, 2.6, 1.2, "#b8962a", "#8a6d0f", z=6)
-steps.append((98, "9", "Glue the fill port over its via"))
+# 9: fill port over its via and vent port over the vent hole, glued on the readout board
+for pp, fc, ec, cap in ((FILLP, "#d4b13c", "#8a6d0f", "#2f6db5"), (VENTP, "#d4b13c", "#8a6d0f", "#c0392b")):
+    px_, py_ = P(b, *pp)
+    ax.add_patch(Circle((px_, py_), 0.35, facecolor="white", edgecolor=COPPER_D, lw=0.8, zorder=5))
+    rect(ax, px_ - 1, py_ + 0.2, 2, 5, fc, ec, z=6)
+    rect(ax, px_ - 1.3, py_ + 5.2, 2.6, 1.2, cap, ec, z=6)
+steps.append((98, "9", "Glue on the fill port (blue cap) and the vent port (red cap)"))
 
 # 10: rail 4, flat board, books
 y = 102
@@ -316,7 +310,7 @@ for (yy, n, t) in steps:
     label(ax, 88, yy, n, size=11 if len(n) > 1 else 13, ha="center", color="white", weight="semibold", z=9)
     label(ax, 93, yy, t, size=12, va="center", z=9, wrap=True)
 
-label(ax, -6, -6, "Then: cure overnight → fill with R134a (hold ~10 s) → plug in USB-C → wait for green.",
+label(ax, -6, -6, "Then: cure overnight → plug in USB-C → fill with R134a (§7) → wait for green.",
       size=12.5, weight="semibold")
 save(fig, "13-assembly-exploded")
 print("ok")

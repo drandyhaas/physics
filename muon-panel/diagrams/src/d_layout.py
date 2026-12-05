@@ -14,7 +14,7 @@ HVP = (115, 8, 270, 32)                         # HV pocket x, y, w, h
 HDP = (88, 8, 22, 28)                           # header pocket
 FILL = (CH_X[0], 28)
 SENS = (CH_X[0], 50)
-VALVES = [(415, 28), (445, 28)]
+VENT = (CH_X[7], 28)
 GOLD, GOLD_D = "#d4b13c", "#8a6d0f"
 
 
@@ -76,14 +76,13 @@ rect(ax, 145, -4, 10, 8, PART, PART, lw=0, z=8)                  # USB-C
 rect(ax, 300, 4, 8, 4, "#9aa3ad", "#5d6670", lw=0.6, z=6)        # reed switch
 ax.add_patch(Circle(FILL, 8, facecolor=GOLD, edgecolor=GOLD_D, lw=1.5, zorder=9))
 ax.add_patch(Circle(FILL, 3, facecolor="white", edgecolor=GOLD_D, lw=1, zorder=10))
-for v in VALVES:
-    ax.add_patch(Circle(v, 11, facecolor="#9aa0a6", edgecolor="#5f6368", lw=1.5, zorder=9))
-    ax.add_patch(Circle(v, 4.5, facecolor="white", edgecolor="#5f6368", lw=1, zorder=10))
+ax.add_patch(Circle(VENT, 10, facecolor="#e46a6a", edgecolor="#a32627", lw=1.5, zorder=9))
+ax.add_patch(Circle(VENT, 3.5, facecolor="white", edgecolor="#a32627", lw=1, zorder=10))
 
 # labels
 label(ax, -260, 175, "Pressure sensor, in the gas,\non the HV board underneath", size=12.5)
 leader(ax, SENS[0] - 3, SENS[1] + 2, -40, 170)
-label(ax, -260, 95, "Fill port (IN), glued over\nthe 0.7 mm flow-limiter via", size=12.5, weight="semibold")
+label(ax, -260, 95, "Fill port (IN, low side), glued\nover the 0.3 mm flow-limiter via", size=12.5, weight="semibold")
 leader(ax, FILL[0] - 7, FILL[1] + 4, -40, 90)
 label(ax, -260, -45, "2 × 5 header; its pocket\nbelow (dashed grey)", size=12.5)
 leader(ax, 92, 18, -60, -40)
@@ -94,8 +93,8 @@ label(ax, 250, -78, "HV supply, potted in a pocket underneath (dashed red);\n"
 leader(ax, 250, HVP[1], 250, -60)
 label(ax, 330, -30, "reed switch", size=11, color=TEXT2)
 leader(ax, 305, 4, 328, -26)
-label(ax, 490, 75, "2 relief valves (OUT)", size=12.5, weight="semibold")
-leader(ax, 452, 36, 486, 72)
+label(ax, 490, 75, "Vent port (OUT,\nhigh side), open\nonly while filling", size=12.5, weight="semibold")
+leader(ax, VENT[0] + 8, VENT[1] + 6, 486, 72)
 label(ax, 490, 395, "462 LEDs, one per\n2 × 2 cm cell; the\nbright ones are hits", size=12.5)
 leader(ax, PX0 + 10 + 20 * 11, PY0 + 10 + 20 * 17, 486, 390)
 label(ax, 490, 250, "spacer ribs inside\nthe gap (dashed blue)", size=12.5, color="#2a7bd4")
@@ -128,9 +127,8 @@ for k, xr in enumerate(RIB_X):
         rect(ax, xr - 2.5, GY0 + 15, 5, GY1 - GY0 - 15, FR4, FR4_D, lw=0.8, z=3)
 # side channels (gas) into the service band
 rect(ax, 36, 22, 8, GY0 - 22, GAS, GAS_D, lw=0.8, z=2)
-rect(ax, CH_X[7] - 4, 35, 8, GY0 - 35, GAS, GAS_D, lw=0.8, z=2)
-rect(ax, 404, 20, 52, 15, GAS, GAS_D, lw=0.8, z=2)
-for xx, yy, ww, hh in [(36.8, GY0 - 1, 6.4, 2), (CH_X[7] - 3.2, GY0 - 1, 6.4, 2), (CH_X[7] - 3.2, 34, 6.4, 2)]:
+rect(ax, CH_X[7] - 4, 22, 8, GY0 - 22, GAS, GAS_D, lw=0.8, z=2)
+for xx, yy, ww, hh in [(36.8, GY0 - 1, 6.4, 2), (CH_X[7] - 3.2, GY0 - 1, 6.4, 2)]:
     rect(ax, xx, yy, ww, hh, GAS, GAS, lw=0, z=2.5)
 # pocket cut-outs
 for (x, y, w, h), name in [(HVP, "HV pocket (cut through)"), (HDP, "")]:
@@ -140,8 +138,7 @@ label(ax, HVP[0] + HVP[2] / 2, HVP[1] + HVP[3] / 2, "HV pocket (cut through all 
 # holes in the sheets above and below, shown for reference
 ax.add_patch(Circle(FILL, 3, facecolor=GOLD, edgecolor=GOLD_D, lw=1, zorder=8))
 ax.add_patch(Rectangle((SENS[0] - 2.5, SENS[1] - 2.5), 5, 5, facecolor="#2b2d42", edgecolor="none", zorder=8))
-for v in VALVES:
-    ax.add_patch(Circle(v, 5, facecolor="#9aa0a6", edgecolor="#5f6368", lw=1, zorder=8))
+ax.add_patch(Circle(VENT, 3, facecolor="#e46a6a", edgecolor="#a32627", lw=1, zorder=8))
 # alignment-pin holes in the border
 for (px, py) in [(7, 7), (W - 7, 7), (7, L - 7), (W - 7, L - 7), (W / 2, L - 7), (7, L / 2), (W - 7, L / 2)]:
     ax.add_patch(Circle((px, py), 3, facecolor="white", edgecolor=FR4_D, lw=0.8, zorder=4))
@@ -161,14 +158,12 @@ for k in range(1, len(pts) - 1):
     (xa, ya), (xb, yb) = pts[k], pts[k + 1]
     if abs(yb - ya) > 200:
         arrow(ax, xa, ya, xa, ya + (yb - ya) * 0.55, color=BLUE, lw=0.01, ms=18, z=7)
-for v in VALVES:
-    arrow(ax, CH_X[7], 28, v[0] + (5 if v[0] < CH_X[7] else -5), 28, color=BLUE, lw=1.6, ms=12, z=7)
 
 label(ax, -155, 120, "IN: fill hole (in sheet A\nabove) and pressure\nsensor (on the HV board\nbelow)", size=12.5,
       weight="semibold")
 leader(ax, SENS[0] - 4, SENS[1], -20, 105)
-label(ax, 485, 110, "OUT: two relief\nvalves (in sheet A)", size=12.5, weight="semibold")
-leader(ax, 452, 30, 481, 105)
+label(ax, 485, 110, "OUT: vent hole\n(in sheet A above)", size=12.5, weight="semibold")
+leader(ax, VENT[0] + 4, VENT[1] + 2, 481, 105)
 label(ax, -155, 0, "header pocket", size=12.5, color=TEXT2)
 leader(ax, HDP[0], HDP[1] + 10, -40, 2)
 label(ax, 485, 300, "8 channels\n~50 mm wide", size=12.5, color=TEXT2)
@@ -179,7 +174,7 @@ dim_v(ax, 600, 0, L, "500\nmm", size=13, color=TEXT, off=10)
 label(ax, -155, -105, "Frame 15 mm wide. Ribs 5 mm wide. Each rib is joined to the frame at one end and stops\n"
       "15 mm short of the other side, alternating, so the gas has only one way through. With 8\n"
       "channels the path starts and ends on the service edge, where the side channels lead\n"
-      "to the fill hole, the pressure sensor and the relief valves.", size=12.5, linespacing=1.5)
+      "to the fill hole, the pressure sensor and the vent hole.", size=12.5, linespacing=1.5)
 
 save(fig, "10-serpentine-spacer")
 print("ok")

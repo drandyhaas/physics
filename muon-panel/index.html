@@ -197,8 +197,8 @@ boards, bakelite sheet, epoxy and a can of car-AC refrigerant, one 47 ×
 <p><strong>Status: untested concept.</strong> Each building block has a
 track record in particle physics, but this exact combination has never
 been built: generic bakelite, pure R134a, diamond-pad PCB readout, a
-sealed gap with relief valves, and a home-made HV supply potted inside
-the stack. Build the 10 × 10 cm test cells in <a
+sealed gap filled through two service ports, and a home-made HV supply
+potted inside the stack. Build the 10 × 10 cm test cells in <a
 href="#11-test-plan-before-you-scale-up">section 11</a> before ordering
 full-size parts. Numbers marked <em>(est.)</em> are engineering
 estimates, not measurements.</p>
@@ -215,7 +215,7 @@ behind the numbers is in <code>derived_numbers.py</code>.</p>
 diagrams</a></li>
 <li><a href="#4-detailed-design">Detailed design</a></li>
 <li><a href="#5-ordering-the-parts">Ordering the parts</a></li>
-<li><a href="#6-assembly-instructions">Assembly instructions (about 5
+<li><a href="#6-assembly-instructions">Assembly instructions (about 6
 minutes per unit)</a></li>
 <li><a href="#7-filling-and-first-power-up">Filling and first
 power-up</a></li>
@@ -239,13 +239,13 @@ approaches that were rejected</a></li>
 <hr />
 <h2 id="1-what-it-does">1. What it does</h2>
 <p>A Muon Panel unit is a flat, rigid slab 47 × 50 cm and about 1 cm
-thick, with a fill port and two relief valves standing up along one
-edge. It records the position and time of every cosmic-ray muon passing
-through it, lights an LED where each one went through, and shows the
-hits live over Wi-Fi.</p>
+thick, with a fill port and a vent port standing up along one edge. It
+records the position and time of every cosmic-ray muon passing through
+it, lights an LED where each one went through, and shows the hits live
+over Wi-Fi.</p>
 <p>Every board is one piece that JLCPCB can make and assemble, so a unit
 needs no seams and no cables. It is stacked and glued by a child in
-about 5 minutes of hands-on work, then filled once from a can of car-AC
+about 6 minutes of hands-on work, then filled once from a can of car-AC
 refrigerant. For more area, lay units side by side; for muon directions,
 stack two. Units find each other over the air, keep a shared clock, and
 can light only the hits they see together.</p>
@@ -308,16 +308,17 @@ V</td>
 </tr>
 <tr class="even">
 <td>Hands-on assembly</td>
-<td>~5 min per unit (glue and potting cure overnight, not counted)</td>
+<td>~6 min per unit, including the first fill (glue and potting cure
+overnight, not counted)</td>
 </tr>
 <tr class="odd">
 <td>Maintenance</td>
-<td>A 5-second spray when the status light turns amber <em>(interval
+<td>A half-minute top-up when the status light turns amber <em>(interval
 unknown, see §12)</em></td>
 </tr>
 <tr class="even">
 <td>Parts cost</td>
-<td>~$145–220 per unit, ~$790–1,190 per m² of sensitive area
+<td>~$120–195 per unit, ~$660–1,060 per m² of sensitive area
 <em>(est.)</em></td>
 </tr>
 </tbody>
@@ -514,28 +515,37 @@ any part at high voltage you would have to take the unit apart
 (§9).</li>
 </ul>
 <h3 id="210-keeping-the-gas-in">2.10 Keeping the gas in</h3>
-<p>The gas gap is glued shut. Its only openings are:</p>
+<p>The gas gap is glued shut. Its only openings are two self-sealing,
+click-on valves like a car's AC service ports, both on top along the
+unit's service edge:</p>
 <ul>
-<li>a <strong>fill port</strong>: the same self-sealing, click-on valve
-as a car's AC low-side port,</li>
-<li><strong>two relief valves</strong> that open at about 1.5 psi (the
-second is a backup in case one sticks).</li>
+<li>a <strong>fill port</strong>, the low-side kind, at one end of the
+gas path,</li>
+<li>a <strong>vent port</strong>, the high-side kind, at the other end.
+It is a different size, so the can's hose only fits the fill port.</li>
 </ul>
-<p>Both sit on top, along the unit's service edge. A pressure sensor on
-the HV board sits in the gas at the end of a short side channel (§2.11,
-§4.4).</p>
-<p>Spraying R134a in pushes the air out through the relief valves. The
-gas fills the gap in a single winding path (see §4.2), so it sweeps the
-air ahead of it rather than mixing. When you stop, the relief valves
-close and leave the gap sealed slightly <strong>above</strong> room
-pressure. Small leaks then push gas <em>out</em> rather than letting air
-<em>in</em>. A flow limiter (a 0.7 mm via through the readout board,
-under the fill port) means even a careless child holding the trigger
-forever can't push gas in faster than the relief valves let it out.</p>
+<p>A pressure sensor on the HV board sits in the gas at the end of a
+short side channel (§2.11, §4.4).</p>
+<p>To fill, a <strong>vent coupler</strong> clicked onto the vent port
+holds it open while R134a goes in at the fill port. The gas fills the
+gap in a single winding path (see §4.2), so it sweeps the air ahead of
+it out of the vent rather than mixing. Then the vent coupler comes off,
+and a few taps on the trigger raise the gap to about 1.5 psi (100 mbar)
+<strong>above</strong> room pressure while the LED grid shows the
+pressure as a gauge. Small leaks then push gas <em>out</em> rather than
+letting air <em>in</em>.</p>
+<p>A flow limiter (a 0.3 mm via through the readout board, under the
+fill port) keeps the flow slow: a fill takes about a minute, and with
+the vent closed each second of trigger adds only about 0.1 bar, slow
+enough to stop on the gauge. There is no relief valve, so nothing caps
+the pressure if the trigger is held with the vent closed. The rule is:
+<strong>tap, don't hold</strong> (§7, §9).</p>
 <p><img src="diagrams/05-gas-fill.png"
 alt="Filling a unit from an R134a can" /></p>
-<p><em>Figure 5. Filling. The flow limiter and the 1.5 psi relief valves
-make over-filling impossible: extra gas just hisses out.</em></p>
+<p><em>Figure 5. Filling. The vent coupler holds the vent port open
+while the gas sweeps the air out; then, with the vent closed, taps on
+the trigger bring the gap to ~1.5 psi above the room, read off the LED
+grid.</em></p>
 <h3 id="211-self-correction-and-self-test">2.11 Self-correction and
 self-test</h3>
 <p>Gas gain depends on the field <strong>divided by the gas
@@ -549,15 +559,14 @@ sensor in the gas (§4.4) reads the gap's pressure P, and the density is
 proportional to P/T. The density changes in only a few ways, and the
 sensor sees each one:</p>
 <ul>
-<li><strong>A fill or top-up</strong> pushes the gap up to the relief
-valves' cracking pressure while the gas hisses through. The unit
-re-scans afterwards.</li>
-<li><strong>The relief valves vent</strong> on a warm or low-pressure
-day, when the inside climbs past 1.5 psi above the room. Gas leaves, the
-density drops and the gain goes <em>up</em>.</li>
+<li><strong>A fill or top-up</strong> flushes the gap and sets its
+pressure on the gauge. The unit re-scans afterwards.</li>
+<li><strong>The weather</strong> changes the gap's pressure but not its
+density, because nothing vents: there is no relief valve. A warm day
+just raises the pressure, ~3.9 mbar per °C.</li>
 <li><strong>Gas leaks out</strong> slowly through imperfect glue joints,
-and the density creeps down with no valve opening. The sensor measures
-the leak rate within days.</li>
+and the density creeps down. The sensor measures the leak rate within
+days.</li>
 </ul>
 <p>When the density drops, the firmware lowers the HV in proportion,
 which keeps E/N where the last scan put it. The readout board's BME280
@@ -647,9 +656,9 @@ muon crosses all layers vertically. Only the 2 mm gas gap is
 <p><img src="diagrams/09-module-layout.png"
 alt="Top view of one unit" /></p>
 <p><em>Figure 9. Looking down on a unit. The 45 mm service band along
-the front edge holds the electronics, the fill port and the relief
-valves on top, and the potted HV pocket and header underneath. The rest
-is the pad area with its LED grid.</em></p>
+the front edge holds the electronics, the fill and vent ports on top,
+and the potted HV pocket and header underneath. The rest is the pad area
+with its LED grid.</em></p>
 <p>Every layer is 470 × 500 mm, the largest board size JLCPCB will
 assemble, so each layer is one piece and the gas never has to cross a
 seam.</p>
@@ -658,8 +667,8 @@ seam.</p>
 alt="Serpentine spacer with the gas path" /></p>
 <p><em>Figure 10. The spacer. Ribs alternate which side they leave a gap
 on, so the gas must snake back and forth (blue arrows) and pushes the
-air out ahead of it to the relief valves. Side channels lead to the fill
-hole, the pressure sensor and the valves in the service band; the two
+air out ahead of it to the vent. Side channels lead to the fill hole,
+the pressure sensor and the vent hole in the service band; the two
 cut-outs make the HV pocket and the header pocket.</em></p>
 <p>The frame and ribs are a <strong>single routed 2.0 mm PCB</strong>,
 with no copper. The ribs set the 2 mm gap, take the glue that holds the
@@ -706,9 +715,8 @@ border. In the service band:
 <ul>
 <li><strong>Both sheets</strong> get the two pocket cut-outs: the HV
 pocket (~30 × 270 mm) and the header pocket (~20 × 25 mm).</li>
-<li><strong>Sheet A</strong> (top) gets a Ø6 mm fill hole and two holes
-sized to grip the tips of the relief valves' 3/8" barbs (about Ø10 mm;
-check against the valves).</li>
+<li><strong>Sheet A</strong> (top) gets a Ø6 mm fill hole and a Ø6 mm
+vent hole.</li>
 <li><strong>Sheet B</strong> (bottom) gets a Ø6 mm hole over the
 pressure sensor.</li>
 </ul></li>
@@ -735,14 +743,15 @@ channels ~50 mm wide. Each rib is joined to the frame at one end and
 stops 15 mm short of the other side, alternating.</li>
 <li><strong>Side channels</strong> (~8 mm wide) lead from the first
 channel's end to the fill hole and the pressure sensor's hole, and from
-the last channel's end to the two relief-valve holes.</li>
+the last channel's end to the vent hole.</li>
 <li><strong>Thickness tolerance:</strong> the board will be about 2.0 mm
 ±10 %, which makes the gap, and therefore efficiency, vary a little
 across the unit. Streamer mode tolerates this, and each unit sets its
 own working point.</li>
-<li><strong>Strength check:</strong> 1.5 psi over the gas region is
-about 1.9 kN (~200 kg). The glued rib and frame area is about 0.04 m²,
-so the glue sees ~0.05 MPa, under 1 % of what epoxy holds.</li>
+<li><strong>Strength check:</strong> the 1.5 psi fill target over the
+gas region is about 1.9 kN (~200 kg). The glued rib and frame area is
+about 0.04 m², so the glue sees ~0.05 MPa, under 1 % of what epoxy
+holds.</li>
 <li><strong>Bowing:</strong> the same pressure bows the sheets outward
 between ribs, by an estimated ~0.03 mm at mid-span, about 1 % of the
 gap, well inside the working point's ~5 % margin (§2.11, §12).</li>
@@ -767,8 +776,8 @@ Y channels</strong>.</li>
 <li>Under the service band: a <strong>solid ground pour</strong>. It
 shields the pads from the HV supply's switching underneath, and the
 potting touches it.</li>
-<li>A ring of bare copper around the fill via, where the epoxy seal ring
-lands.</li>
+<li>Rings of bare copper around the fill via and the vent hole, where
+the epoxy seal rings land.</li>
 </ul></li>
 <li><strong>Top layer:</strong> the Y bridges, the channel traces, the
 LED grid, and a <strong>45 mm service band</strong> along the front edge
@@ -1093,68 +1102,59 @@ found in November 2026; any equivalent that meets the same numbers will
 do.</p>
 <p><strong>Per unit</strong></p>
 <ul>
-<li><strong>Fill port.</strong> An R134a <em>low-side</em> service port
-(13 mm) with a Schrader core and a cap. Only a low-side coupler fits it.
+<li><strong>Two service ports.</strong> R134a A/C service ports, each
+with a Schrader core and a cap, epoxied by their rims onto the readout
+board's top face. They are different sizes on purpose: the can's hose (a
+low-side coupler) only fits the fill port, and the vent coupler
+(high-side) only fits the vent port.
 <ul>
-<li>Buy: <a
+<li><strong>Fill port (IN):</strong> low side, 13 mm, blue cap, over the
+flow-limiter via. Buy: <a
+href="https://www.summitracing.com/search?keyword=vintage%20air%20service%20port%20high%20side%20r134a">Vintage
+Air 34902-VUG</a>, aluminium braze-on, cap and core included, $7.99 from
+Summit Racing. Or <a
 href="https://coldhose.com/products/low-side-r-134a-13mm-charge-port-aluminum-weld-on-uses-v101-valve-core">Cold
-Hose #4053</a>, an aluminium weld-on low-side port with V101 core and
-cap, about $5. Or <a
-href="https://vintageair.com/weld-in-aluminum-service-port-fitting-for-low-side-no-10-line">Vintage
-Air 34902-VUG</a>, about $7.</li>
-<li>These are made to be welded into an A/C line. Here the base is
-epoxied by its rim onto the readout board's top face, over the
-flow-limiter via.</li>
+Hose #4053</a>, about $5.</li>
+<li><strong>Vent port (OUT):</strong> high side, 16 mm, red cap, over a
+Ø3 mm plated hole in the readout board. Buy: <a
+href="https://www.summitracing.com/part/vintage-air/34903-vug/1610060">Vintage
+Air 34903-VUG</a>, aluminium braze-on, cap and Schrader core included,
+$7.99 from Summit Racing. Amazon doesn't carry either Vintage Air port;
+skip generic "welding valve" listings with threaded bases or two caps of
+one size.</li>
+<li>These are made to be brazed or welded into an A/C line, and have a
+short stub under the shoulder that goes into a hole in the line.
+<strong>An adult saws or files the stub off flush</strong> before
+assembly (the aluminium is soft; about a minute a port), so the port
+stands flat and is glued by its rim. On the fill port this matters: a
+stub through the readout board would bypass the flow limiter. Check the
+fit on the test cell (§11).</li>
+<li>Both holes line up with sheet A's by themselves, because every layer
+drops over the same keyed pins. The readout board otherwise just lies on
+sheet A, so gas could leak sideways between the two: a <strong>ring of
+epoxy</strong> around each of sheet A's two holes, put down before the
+readout board, seals that joint.</li>
 </ul></li>
-<li><strong>Flow limiter.</strong> A single hole of about 0.7 mm between
-the port and the gap: a plated via in the readout board, under the port.
-It costs nothing and lines up with sheet A's fill hole by itself,
-because every layer drops over the same keyed pins.
+<li><strong>Flow limiter.</strong> A single hole of about <strong>0.3
+mm</strong> between the fill port and the gap: a plated via in the
+readout board, under the port. It costs nothing.
 <ul>
 <li>JLCPCB's plated-hole tolerance is <a
-href="https://jlcpcb.com/capabilities/Capabilities">+0.13 / −0.08
-mm</a>, so the via finishes between 0.62 and 0.83 mm.</li>
-<li>The readout board otherwise just lies on sheet A, so gas coming out
-of the via could leak sideways between the two. A <strong>ring of
-epoxy</strong> around sheet A's fill hole, put down before the readout
-board, seals that joint.</li>
+href="https://jlcpcb.com/capabilities/pcb-capabilities">+0.13 / −0.08
+mm</a>, so the via finishes between 0.22 and 0.43 mm.</li>
+<li>JLCPCB drills 2-layer boards down to 0.15 mm, but recommends plated
+holes of at least 0.5 mm so that solder mask and tin don't stick in
+them. So draw it as a pad with the <strong>solder mask opened on both
+sides</strong>; the ENIG finish has no tin. Blow through each board's
+via before assembly to check it is open.</li>
 <li>It can't be built into the spacer instead: the spacer only makes
 channels the full 2 mm height of the gap, and to throttle as much as a
-0.7 mm hole a routable 1 mm slot would have to be metres long, with glue
+0.3 mm hole a routable 1 mm slot would have to be metres long, with glue
 squeezing into it.</li>
-<li>Fallbacks, if the via comes out wrong on the test cell: a precision
-orifice from <a
+<li>Fallback, if the via comes out wrong on the test cell: a 0.012"
+(0.30 mm) precision orifice from <a
 href="https://datasheets.globalspec.com/ds/1969/OKeefeControls/pg12">O'Keefe
-Controls</a> (sizes from 0.004" to 0.125"), or a 1–2 cm stub of <a
-href="https://www.zoro.com/jb-industries-cap-tube-026-id-x-072-od-x-16-ft-tc-26-16/i/G0380992/">JB
-Industries TC-26-16</a> refrigeration capillary (0.026" = 0.66 mm bore),
-glued under the port.</li>
-</ul></li>
-<li><strong>Two relief valves.</strong> Check valves that crack at about
-<strong>1.5 psi</strong>, with a flow coefficient Cv of about 1, barbed
-so that one barb can be epoxied into sheet A's hole, through a clearance
-hole in the readout board, with the flow arrow pointing out.
-<ul>
-<li>Buy: <strong>Specialty Mfg. 426-series</strong>, gray PVC, 3/8" hose
-barbs, EPDM seals, with the <strong>1.5 psi</strong> stainless spring
-(<a
-href="https://specialtymfg.com/wp-content/uploads/426-Series-Check-Valve.pdf">datasheet</a>).
-It has Cv 1.18, and is made with springs of 1/3, 1, 1.5, 3, 5, 7, 10, 12
-and 15 psi. Distributors stock the standard 1 psi version, for example
-<a
-href="https://freshwatersystems.com/products/check-valve-426-series-pvc-gray-fkm-seals-3-8-hb-3-8-hb">Fresh
-Water Systems, $17.15 with 3/8" barbs</a>; ask the maker or a
-distributor for the 1.5 psi spring.</li>
-<li>Fallback: <strong>SMC NAK4000-N03</strong>, a metal pneumatic check
-valve that cracks at 3 psi, $19.05 from <a
-href="https://www.smcpneumatics.com/nak-series.html">SMC's online
-store</a>. It is rated for air, has threaded (3/8" NPT) ports, so each
-needs a brass NPT-to-barb adapter to glue into the sheet, and SMC
-doesn't publish its flow coefficient.</li>
-<li>Also suitable: McMaster-Carr <strong>1357N62</strong> (303
-stainless, 3/8" barbs, 2 psi, Cv 0.9, listed on McMaster's <a
-href="https://www.mcmaster.com/check-valves/connection-style~barbed">barbed
-check valves</a> page). Its price isn't shown there.</li>
+Controls</a> (sizes from 0.004" to 0.125"), glued under the port.</li>
 </ul></li>
 <li><strong>Potting silicone.</strong> About 40 mL per unit of two-part,
 addition-cure electronics potting silicone, ideally 1:1 in a dual
@@ -1163,8 +1163,8 @@ syringe or cartridge with a mixing nozzle. Not ordinary acetoxy
 </ul>
 <p><strong>Fill kit (one per household or school)</strong></p>
 <ul>
-<li><strong>R134a.</strong> A 12 oz can of <em>pure</em> R134a (no
-stop-leak, no dye, no oil) with the EPA self-sealing valve.
+<li><p><strong>R134a.</strong> A 12 oz can of <em>pure</em> R134a (no
+stop-leak, no dye, no oil) with the EPA self-sealing valve.</p>
 <ul>
 <li>Buy: <a href="https://www.walmart.com/ip/100977940">Super Tech
 R-134a 12 oz</a>, about $10. Or <a
@@ -1179,9 +1179,10 @@ of Johnsen's</a>, sold as 100 % pure.</li>
 href="https://oreillyauto.com/detail/c/b-laster/b-laster-r134a-refrigerant-12-ounce/pbb0/bla107">B'laster
 BLA107</a>. The sealer would coat the inside of the gap.</li>
 </ul></li>
-<li><strong>Charging hose.</strong> For self-sealing cans, with an R134a
-low-side quick coupler and a trigger. The gauge on most of them isn't
-needed here.
+<li><p><strong>Charging hose.</strong> For self-sealing cans, with an
+R134a low-side quick coupler and a trigger. It only fits the fill port.
+The gauge on most of them isn't needed here: the LED grid is the
+gauge.</p>
 <ul>
 <li>Buy: <a href="https://www.acehardware.com/p/8027421">A/C Pro
 Professional Gauge &amp; Hose</a> (trigger, 24" hose, fits sealed and
@@ -1189,68 +1190,102 @@ self-sealing cans). Or <a
 href="https://www.napaonline.com/en/p/NFRR134AHG">Weitron R-134a Hose
 and Gauge</a>, which has a built-in backflow preventer.</li>
 </ul></li>
+<li><p><strong>Vent coupler.</strong> An R134a
+<strong>high-side</strong> manual quick coupler (16 mm, red, with a
+knob). Clicked onto the vent port with its knob screwed down, it holds
+the port's core open, and the gap vents through the coupler's open 1/4"
+flare outlet. <strong>Never cap that outlet.</strong> Tie the coupler to
+the charging hose with a short cord, so the two always come out
+together.</p>
+<ul>
+<li>Buy: <a href="https://www.amazon.com/dp/B0FNCCMGKZ">3DSKY R134A
+quick coupler, "High Pressure"</a>, $9.99 on Amazon. Pick the High
+Pressure style. It comes with a brass flare adapter and a cap: the
+adapter is harmless, but throw the cap away. Or <a
+href="https://www.amazon.com/dp/B004SG51LU">FJC 6003</a> (~$20), or <a
+href="https://www.tequipment.net/Mastercool/82834-E/HVAC-Accessories/">Mastercool
+82834-E</a> (~$32).</li>
+<li>Check it on the test cell: clicked on and opened, it should bring
+the gap to room pressure on the gauge.</li>
+</ul></li>
 </ul>
-<p><strong>Sizing the flow limiter and the relief valves.</strong> The
-hole sets how fast gas goes in. The relief valves must let gas out as
-fast as it can come in, even in the worst case: the can held upside down
-on a hot day, so that liquid goes through the hole. A unit's gap holds
-~0.34 L, so a fill of three gap volumes is ~1 L, or ~4.3 g.
-<code>derived_numbers.py</code> works it through:</p>
+<p><strong>Sizing the flow limiter.</strong> The hole sets how fast gas
+goes in. A unit's gap holds ~0.34 L, so flushing it with three gap
+volumes takes ~1 L, or ~4.3 g. The vent coupler holds a Schrader core
+open, which passes gas easily at the flow an upright can pushes through
+a small hole. <code>derived_numbers.py</code> works it through, for the
+smallest, nominal and largest via JLCPCB may deliver:</p>
 <table>
 <thead>
 <tr class="header">
-<th>Hole</th>
-<th>Fill time, can upright, 20 °C</th>
-<th>Worst case, can upside down, 35 °C</th>
+<th>Via</th>
+<th>Three gap volumes, can upright, 20 °C</th>
+<th>Gap while venting, can upright, 35 °C <em>(est.)</em></th>
+<th>Rise with the vent closed</th>
+<th>Held trigger to reach 20 psi, vent closed</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>0.45 mm</td>
-<td>~15 s</td>
-<td>~58 L/min of gas</td>
+<td>0.22 mm</td>
+<td>~61 s</td>
+<td>~4 mbar above the room</td>
+<td>~50 mbar/s</td>
+<td>~28 s</td>
 </tr>
 <tr class="even">
-<td>0.62 mm</td>
-<td>~8 s</td>
-<td>~110 L/min</td>
+<td><strong>0.30 mm (nominal)</strong></td>
+<td><strong>~33 s</strong></td>
+<td><strong>~12 mbar</strong></td>
+<td><strong>~90 mbar/s</strong></td>
+<td><strong>~15 s</strong></td>
 </tr>
 <tr class="odd">
-<td><strong>0.70 mm (nominal)</strong></td>
-<td><strong>~6 s</strong></td>
-<td><strong>~140 L/min</strong></td>
-</tr>
-<tr class="even">
-<td>0.83 mm</td>
-<td>~4 s</td>
-<td>~195 L/min</td>
+<td>0.43 mm</td>
+<td>~16 s</td>
+<td>~50 mbar</td>
+<td>~190 mbar/s</td>
+<td>~7 s</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>With two 426 valves (Cv 1.18), even 195 L/min lifts the gap only
-about 2 psi above the cracking pressure. With the common small 1/4"
-valves (Cv ≈ 0.3) it would rise 15–30 psi, so the valves' Cv matters
-more than their size.</li>
+<li><strong>A minute of trigger</strong> fills even the smallest via
+three times over. It uses ~4–16 g, ~8 g at the nominal size, so a 340 g
+can covers about 40 fills.</li>
+<li><strong>Setting the pressure</strong> with the vent closed takes
+0.5–2 s of trigger for the 1.5 psi (103 mbar) target, so it is done in
+half-second taps.</li>
+<li><strong>Holding the trigger with the vent closed</strong> is the one
+way to hurt a unit. At 10 psi the sheets bow by ~8 % of the gap; at 20
+psi, ~17 %, the bare sheets see ~43 MPa of bending stress (paper
+phenolic breaks near 100 MPa) and the glue ~0.6 MPa. The gauge flashes
+red long before that, but it can't stop the gas: the adult holding the
+can must let go.</li>
+<li><strong>The can stays upright.</strong> Upside down, liquid comes
+through the via and boils into 14–53 L/min of gas, more than an open
+Schrader core passes: even with the vent open, the gap could reach
+~0.3–4 bar <em>(est.)</em>.</li>
 <li><strong>Why 1.5 psi.</strong> A higher pressure keeps air out
 longer. The gap is sealed and rigid, so its pressure falls ~3.9 mbar for
 every °C the room cools, and its lead over the room also shrinks by
 every mbar the weather's pressure rises. Sealed at 1.5 psi (103 mbar),
 it stays above room pressure through about 27 °C of cooling, or about 21
 °C if the barometer also rises 20 mbar. That covers a heated home or
-classroom (1 psi allows only ~18 °C, 2 psi ~35 °C, 3 psi ~53 °C). With
-ribs 55 mm apart the sheets bow by only ~1 % of the gap at 1.5 psi and
-~3 % at 3 psi (§12), so a stiffer spring is an option if the test units
-show air getting in.</li>
+classroom (1 psi allows only ~18 °C, 2 psi ~35 °C, 3 psi ~53 °C). The
+target is a number in the firmware, so it can be raised if the test
+units show air getting in: the sheets bow by only ~1 % of the gap at 1.5
+psi and ~3 % at 3 psi (§12).</li>
+<li><strong>No relief needed for the weather.</strong> With nothing
+venting, a warm day just raises the pressure: 15 °C warmer takes 103
+mbar to ~160 mbar, trivial for the stack and inside the pressure
+sensor's range (§4.4).</li>
 </ul>
-<p><strong>Seals.</strong> Seal makers sell <a
-href="https://www.trelleborg.com/seals/Products-and-Solutions/Latest-Innovations/refrigerant-ready-elastomers">HNBR,
-EPDM, neoprene and special FKM grades</a> for refrigerant service. The
-426 valve can be ordered with EPDM seals, one of those; the fallbacks
-have fluoroelastomer or nitrile seals. At 1.5 psi and with no oil they
-will probably all hold, but the test cells (<a
-href="#11-test-plan-before-you-scale-up">§11</a>) should confirm it: a
-leaking seal shows up on the pressure sensor within days.</p>
+<p><strong>Seals.</strong> The ports' Schrader cores and caps are made
+for R134a service, so their seals suit the gas, and a core can be
+replaced with a standard valve-core tool. The only other seals are the
+epoxy rings. A leaking core, cap or ring shows up on the pressure sensor
+within days.</p>
 <h3 id="46-edge-rails-and-interlock">4.6 Edge rails and interlock</h3>
 <ul>
 <li><strong>Four U-channel rails</strong> per unit (3D-printed nylon or
@@ -1293,8 +1328,14 @@ so it can report every hit on the shared clock.</li>
 </ul>
 <p><strong>ESP32-C3 (Wi-Fi and the slow logic):</strong></p>
 <ol type="1">
-<li><strong>Start-up:</strong> check the interlock, then ramp the
-HV.</li>
+<li><strong>Start-up:</strong> check the interlock, then ramp the HV.
+<strong>Fill mode</strong> instead, with the HV off, if the gap has
+never been filled or its pressure jumps (a vent coupler going on): the
+LED grid becomes a gauge of the gap's lead over room pressure, rows
+lighting from the front, green at the ~1.5 psi target and the whole grid
+flashing red above ~3 psi or when the sensor reads off its scale. Fill
+mode ends once the pressure has sat in the green for a minute; a re-scan
+follows.</li>
 <li><strong>First fill: plateau scan.</strong> Step the HV in 100 V
 increments and measure the hit rate. Find the knee (95 % of the plateau
 rate) and set the HV ~500 V above it.</li>
@@ -1313,7 +1354,7 @@ or top-up (the sensor sees them).
 <ul>
 <li><strong>Amber</strong> if the knee has moved up by more than ~300 V,
 the rate has dropped &gt;10 % from its usual level, or the gap has lost
-its lead over room pressure for a day. Amber means "spray 5 s".</li>
+its lead over room pressure for a day. Amber means "top up" (§7).</li>
 <li><strong>Red</strong> on faults (no HV, over-current, interlock
 open).</li>
 </ul></li>
@@ -1348,7 +1389,8 @@ computer.</li>
 <td>Readout board</td>
 <td>JLCPCB PCB + Economic PCBA</td>
 <td>470×500, 2L, 1.6 mm, ENIG, no bottom mask over pads, top-side
-assembly; 0.7 mm via under the fill port</td>
+assembly; 0.3 mm via under the fill port (a pad, mask opened both
+sides); Ø3 mm plated vent hole</td>
 </tr>
 <tr class="even">
 <td>HV board</td>
@@ -1371,9 +1413,9 @@ assembly; 0.7 mm via under the fill port</td>
 <td>MJF nylon or machined, with pins and magnet pocket</td>
 </tr>
 <tr class="even">
-<td>Gas fittings: fill port, 2 relief valves</td>
-<td>A/C parts shop, McMaster-Carr</td>
-<td>Part numbers and links in §4.5</td>
+<td>Gas fittings: fill port (low side) and vent port (high side)</td>
+<td>Summit Racing (Vintage Air)</td>
+<td>Part numbers and links in §4.5; saw the stubs off</td>
 </tr>
 <tr class="odd">
 <td>Slow epoxy (~30 min), foam roller, nitrile gloves</td>
@@ -1391,6 +1433,11 @@ assembly; 0.7 mm via under the fill port</td>
 <td>No sealer, oil or dye; examples in §4.5</td>
 </tr>
 <tr class="even">
+<td>Vent coupler: R134a high-side manual quick coupler</td>
+<td>Amazon or a tool supplier</td>
+<td>One per fill kit; §4.5</td>
+</tr>
+<tr class="odd">
 <td>USB-C PD power supply, 12 V capable, ≥20 W</td>
 <td>Anywhere</td>
 <td></td>
@@ -1466,10 +1513,9 @@ down</em>.</td>
 </tr>
 <tr class="even">
 <td>6</td>
-<td><strong>Relief valves and fill seal.</strong> Dab epoxy on each
-relief valve's barb and push it firmly into its hole. Squeeze a ring of
-epoxy around the fill hole.</td>
-<td>20 s</td>
+<td><strong>Port seals.</strong> Squeeze a ring of epoxy around sheet
+A's fill hole, and another around its vent hole.</td>
+<td>15 s</td>
 </tr>
 <tr class="odd">
 <td>7</td>
@@ -1481,15 +1527,16 @@ header pocket.</td>
 <tr class="even">
 <td>8</td>
 <td><strong>Readout board.</strong> Lower it onto the pins, <em>parts
-up</em>, guiding the relief valves through their holes. The header plugs
-itself in.</td>
+up</em>. The header plugs itself in.</td>
 <td>20 s</td>
 </tr>
 <tr class="odd">
 <td>9</td>
-<td><strong>Fill port.</strong> Dab epoxy on the <em>rim</em> of its
-base and press it onto the silkscreen circle over the via.</td>
-<td>15 s</td>
+<td><strong>Ports.</strong> Dab epoxy on the <em>rim</em> of each port's
+base (stubs already cut off, §4.5) and press it onto its silkscreen
+circle: the blue-capped fill port over the via, the red-capped vent port
+over the vent hole.</td>
+<td>20 s</td>
 </tr>
 <tr class="even">
 <td>10</td>
@@ -1506,7 +1553,7 @@ counted).</em></td>
 <tr class="even">
 <td>11</td>
 <td><strong>Fill</strong> (see §7).</td>
-<td>30 s</td>
+<td>1.5 min</td>
 </tr>
 <tr class="odd">
 <td>12</td>
@@ -1516,7 +1563,7 @@ counted).</em></td>
 <tr class="even">
 <td></td>
 <td><strong>Total hands-on</strong></td>
-<td><strong>~5 min per unit</strong></td>
+<td><strong>~6 min per unit</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1535,18 +1582,26 @@ of epoxy.</li>
 <hr />
 <h2 id="7-filling-and-first-power-up">7. Filling and first power-up</h2>
 <ol type="1">
-<li><strong>An adult screws the charging hose onto the can.</strong>
-Keep the can upright.</li>
-<li><strong>Click</strong> the hose coupler onto the fill port (it only
-fits one way).</li>
-<li><strong>Hold the trigger for about 10 seconds.</strong> You'll hear
-the relief valves hiss: first air, then extra gas. The flow limiter
-makes overfilling impossible. The gap holds about 0.34 L, and a fill
-uses ~1 L of gas (~4.3 g, about three gap volumes), so one 12 oz can
-covers about 75 fills.</li>
-<li><strong>Let go and unclick.</strong> The relief valves close and the
-gap stays at about 1.5 psi.</li>
-<li><strong>Plug in USB-C.</strong>
+<li><strong>An adult screws the charging hose onto the can</strong> and
+holds the can from here on. Keep it upright, valve up.</li>
+<li><strong>Plug in USB-C.</strong> A new unit wakes in fill mode, with
+the HV off: the LED grid shows the gap's pressure as a gauge.</li>
+<li><strong>Vent on.</strong> Click the vent coupler (red, high side)
+onto the vent port and screw its knob down. Leave its outlet open.</li>
+<li><strong>Click</strong> the hose coupler onto the fill port (only it
+fits).</li>
+<li><strong>Hold the trigger for about a minute.</strong> You'll hear
+the vent coupler hiss: first air, then gas. The gap holds about 0.34 L;
+a minute pushes through three to eleven gap volumes, depending on how
+the via came out, so one 12 oz can covers about 40 fills.</li>
+<li><strong>Let go. Vent off:</strong> unscrew the knob and unclick the
+vent coupler.</li>
+<li><strong>Tap the trigger</strong>, half a second at a time, watching
+the gauge, until it turns green (~1.5 psi). <strong>Never hold it
+now</strong>: with the vent off, each second adds ~0.1 bar, and nothing
+else stops it.</li>
+<li><strong>Unclick the hose.</strong> The gauge holds green for a
+minute, then:
 <ul>
 <li><strong>Blue blinking:</strong> the HV ramps up and the plateau scan
 runs (~10–20 min).</li>
@@ -1556,7 +1611,9 @@ map.</li>
 </ul></li>
 </ol>
 <p>The first fill flushes out the air. If the first scan can't find a
-plateau, the light goes amber: spray once more for 10 seconds.</p>
+plateau, the light goes amber: top up.</p>
+<p><strong>Top-up:</strong> steps 3–8, with about 30 seconds of trigger
+in step 5.</p>
 <hr />
 <h2 id="8-everyday-use-and-top-ups">8. Everyday use and top-ups</h2>
 <table>
@@ -1581,7 +1638,7 @@ plateau, the light goes amber: spray once more for 10 seconds.</p>
 <tr class="odd">
 <td>Amber</td>
 <td>Gas getting diluted, or the gap has lost its overpressure</td>
-<td>Click on the can, spray 5 s</td>
+<td>Top up (§7)</td>
 </tr>
 <tr class="even">
 <td>Red</td>
@@ -1599,7 +1656,7 @@ unit, so it sparkles constantly. A tall stack of books on one corner
 makes almost no difference: muons go straight through.</li>
 <li>Fun experiments:
 <ul>
-<li>Stack two units (with a shelf between them, because of the valves)
+<li>Stack two units (with a shelf between them, because of the ports)
 and switch the LEDs to <strong>coincidences only</strong>: what's left
 on the grid is muons, and the offset between the two units' spots gives
 each one's direction (see <a
@@ -1635,6 +1692,10 @@ first.</li>
 <ul>
 <li>An adult handles the can and hose: liquid sprayed on skin causes
 frostbite. Never heat or puncture the can.</li>
+<li><strong>Never hold the trigger with the vent coupler off.</strong>
+Nothing else limits the gap's pressure: held for 7–30 s it reaches ~20
+psi, enough to crack a sheet or a glue joint. Tap, and watch the gauge.
+Keep the can upright.</li>
 <li>Fill near an open window. The gas is heavier than air and displaces
 it in closed, low spaces.</li>
 <li>It is not flammable, but flames and sparks break it down into small
@@ -1688,9 +1749,8 @@ ESP32-C3, USB-C)</td>
 <td>$5–15</td>
 </tr>
 <tr class="odd">
-<td>Gas fittings (port, 2 relief valves; the limiter is a via)</td>
-<td>$40–45 (two 426 valves at ~$17–20 plus the port)
-<em>(est.)</em></td>
+<td>Gas fittings (fill and vent ports; the limiter is a via)</td>
+<td>$16–20 (two Vintage Air ports at $7.99, plus shipping)</td>
 </tr>
 <tr class="even">
 <td>Epoxy, potting silicone, gloves</td>
@@ -1702,22 +1762,17 @@ ESP32-C3, USB-C)</td>
 </tr>
 <tr class="even">
 <td><strong>Total</strong></td>
-<td><strong>~$145–220 per unit</strong></td>
+<td><strong>~$120–195 per unit</strong></td>
 </tr>
 </tbody>
 </table>
-<p>That is ~$790–1,190 per m² of sensitive area, about 5.4 units.</p>
-<p><strong>One-time:</strong> R134a can (~$10) plus charging hose
-(~$10–20).</p>
-<p><strong>Assembly time:</strong> ~5 min hands-on per unit (~27 min per
+<p>That is ~$660–1,060 per m² of sensitive area, about 5.4 units.</p>
+<p><strong>One-time:</strong> R134a can (~$10), charging hose (~$10–20)
+and vent coupler (~$10).</p>
+<p><strong>Assembly time:</strong> ~6 min hands-on per unit (~32 min per
 m²), plus an overnight cure.</p>
 <p><strong>Where to save:</strong></p>
 <ol type="1">
-<li><strong>The relief valves are now a quarter of the cost.</strong> A
-smaller flow-limiter via (0.45 mm: a ~15 s fill, ~58 L/min in the worst
-case) would let much cheaper, smaller check valves do the job, once one
-with a specified ~1.5 psi cracking pressure turns up. That would save
-~$30 per unit.</li>
 <li><strong>Order several units at once.</strong> JLCPCB's setup and
 extended-part fees are per order, not per board.</li>
 <li><strong>Try kitchen countertop laminate (HPL) instead of phenolic
@@ -1747,6 +1802,12 @@ kitchen HPL, and any other candidate.</li>
 steps 3–4 with R134a + ~5 % isobutane, mixed beforehand (§2.5).</li>
 <li><strong>Pot a small HV supply</strong> in a test pocket and run it
 at 12 kV for a few weeks, watching the current monitor for leakage.</li>
+<li><strong>Try the gas handling on one cell</strong>, with the real
+ports and a 0.3 mm via: cut the ports' stubs and check they sit flat;
+blow through the via; time a fill against the table in §4.5; check that
+the vent coupler brings the gap to room pressure; and measure how fast
+taps raise it with the vent closed. Leave it sealed for weeks to see the
+ports' leak rate.</li>
 </ol>
 <p><strong>Phase 2: one full unit</strong></p>
 <ul>
@@ -1880,18 +1941,26 @@ at 1.5 psi, <code>derived_numbers.py</code>)</td>
 <td>Well inside the ~5 % working-point margin</td>
 </tr>
 <tr class="odd">
-<td>Relief valves dominate the cost</td>
-<td>~$40 of every unit</td>
-<td>The bill</td>
-<td>A smaller via and cheaper valves, once one is specified (§10)</td>
+<td>Trigger held with the vent coupler off</td>
+<td>Gap overpressure: ~20 psi after 7–30 s can crack a sheet or a glue
+joint</td>
+<td>The LED gauge flashes red</td>
+<td>Tap, don't hold; the vent coupler tied to the hose; an adult holds
+the can</td>
 </tr>
 <tr class="even">
+<td>The 0.3 mm via comes out blocked (mask, epoxy) or far off size</td>
+<td>No fill, or a slow or fast one</td>
+<td>Blowing through it; the gauge during the first fill</td>
+<td>Mask-free pad, ENIG, keep epoxy off it; fallback orifice (§4.5)</td>
+</tr>
+<tr class="odd">
 <td>Sourcing (bakelite sheet, gas fittings, potting)</td>
 <td>Not all from JLC</td>
 <td>Ordering</td>
 <td>Stock phenolic; auto-parts fittings</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>R134a sales restrictions</td>
 <td>Some states</td>
 <td>Before buying</td>
@@ -1931,77 +2000,84 @@ at 1.5 psi, <code>derived_numbers.py</code>)</td>
 </tr>
 <tr class="even">
 <td>One fill</td>
-<td>~1 L ≈ 4.3 g ≈ 3 gap volumes; a 340 g can ≈ 75 fills</td>
+<td>about a minute of trigger: ~8 g (4–16 g) ≈ 3–11 gap volumes; a 340 g
+can ≈ 40 fills</td>
 </tr>
 <tr class="odd">
-<td>Relief pressure</td>
-<td>~1.5 psi ≈ 100 mbar ≈ 1.9 kN on the gas area</td>
+<td>Flow limiter</td>
+<td>0.3 mm via (0.22–0.43 mm as made); vent closed, the gap rises
+~50–190 mbar per second of trigger</td>
 </tr>
 <tr class="even">
+<td>Fill target</td>
+<td>~1.5 psi ≈ 100 mbar above the room ≈ 1.9 kN on the gas area; set on
+the LED gauge, no relief valve</td>
+</tr>
+<tr class="odd">
 <td>Gap pressure sensor</td>
 <td>LPS22HH, 260–1260 hPa absolute; gap ~1,116 hPa at sea level</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Glue stress at 1.5 psi</td>
 <td>~0.05 MPa (epoxy holds ~10+ MPa)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Sheet bowing between ribs at 1.5 psi</td>
 <td>gap ~0.03 mm (~1 %) wider at mid-span <em>(est.)</em></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Pressure change per 10 °C</td>
 <td>~39 mbar</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Bakelite recovery time τ</td>
 <td>4 ms – 0.4 s (10¹⁰–10¹² Ω·cm)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>HV working point</td>
 <td>~10–12 kV <em>(est.)</em>, ~500 V above the knee; supply max ~12.6
 kV loaded (36 stages, 100 kHz); hardware cap ~13 kV</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>HV stored charge</td>
 <td>~52 µC, ~0.3 J at 12 kV (plane to ground ~4.3 nF)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>HV divider at 10.5 kV</td>
 <td>2.31 V at ADC (1 GΩ : 220 kΩ)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Potting</td>
 <td>~40 mL silicone; 12 kV across 6 mm is ~2 kV/mm</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Channel pitch</td>
 <td>20 mm → ~6 mm rms resolution</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Channels</td>
 <td>43 per unit (22 X + 21 Y)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>LEDs</td>
 <td>462 per unit, one per 2 × 2 cm cell; lines slowed to 1 ms edges, ≤3
 mV on the pads, no dead time</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Wireless sync</td>
 <td>Shared Wi-Fi beacon clock, ~10–30 µs; coincidence window ~100
 µs</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Chance coincidences, two stacked units</td>
 <td>~2 /s in time alone, ~0.05 /s with matching X-Y cells; ~30 /s real
 muons</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Pulse hold time</td>
 <td>~5–20 µs (100 kΩ × pad capacitance)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Dead area</td>
 <td>~9 % ribs; the 45 mm service band and 15 mm frame are outside the
 sensitive area</td>
@@ -2028,8 +2104,8 @@ this document. This design's own figures are estimates.</p>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>Sealed bakelite RPC, 47 × 50 cm units (this document)</td>
-<td><strong>~$790–1,190</strong> of sensitive area <em>(est.)</em>;
-~$145–220 per unit</td>
+<td><strong>~$660–1,060</strong> of sensitive area <em>(est.)</em>;
+~$120–195 per unit</td>
 </tr>
 <tr class="even">
 <td>CMS endcap RPCs (RE4 station, built 2010–13)</td>
@@ -2133,7 +2209,7 @@ Hz/cm²</td>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>A child at home; no soldering</td>
-<td><strong>~5 min per unit, ~27 min per m²</strong> hands-on
+<td><strong>~6 min per unit, ~32 min per m²</strong> hands-on
 <em>(est.)</em></td>
 </tr>
 <tr class="even">
@@ -2155,7 +2231,7 @@ Hz/cm²</td>
 </table>
 <p><strong>What the comparison says</strong></p>
 <ul>
-<li><strong>Cost.</strong> The parts cost per m² is about 9–25 times
+<li><strong>Cost.</strong> The parts cost per m² is about 10–30 times
 lower than CMS's most recent bakelite RPC station, and well below the
 cheapest school detector or any scintillator plane of the same area and
 resolution. The CERN comparison is not like for like: CMS chambers have
@@ -2165,7 +2241,7 @@ cavern. The saving here comes from having no gas system, using a
 comparator per channel instead of a custom front-end chip, and letting
 JLCPCB assemble every board. Units cost about twice as much per m² as
 one big square-metre module would, because every unit carries its own
-valves, port, Wi-Fi and power; in exchange, each is a complete detector
+gas ports, Wi-Fi and power; in exchange, each is a complete detector
 made from parts JLCPCB can build whole. It is still a parts-list
 estimate, not the cost of a built unit, and it counts no labour.</li>
 <li><strong>Efficiency.</strong> Every piece has a precedent: sealed

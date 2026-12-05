@@ -3,7 +3,7 @@
 The design is one 470 x 500 mm unit (JLCPCB's largest assembled board) with
 one sealed gas gap. Section 4.4 checks the HV ladder and the potted pocket,
 4.3 how much the LED lines kick the pads, 4.5 sizes the fill port's flow limiter and
-relief valves, 7 works out the gap volume, and
+works out how fast the gap fills and pressurizes, 7 works out the gap volume, and
 section 12 estimates how far the gas pressure bows the sheets; sections 14 (comparison with
 other designs) and 15 (response to other radiation) quote published figures
 and then do some arithmetic on them. The arithmetic lives here, so anyone can
@@ -48,7 +48,7 @@ COST_ROWS = {  # USD per unit, (low, high)
     "readout PCB": (15, 25), "readout parts + LED grid + assembly": (30, 45),
     "HV board + HV parts + pressure sensor + assembly": (25, 40), "2 bakelite pieces": (15, 25),
     "spacer board": (10, 15), "edge rails": (5, 15),
-    "gas fittings (port + two 426 valves)": (40, 45), "epoxy, potting silicone, gloves": (5, 10),
+    "gas fittings (fill port + vent port)": (16, 20), "epoxy, potting silicone, gloves": (5, 10),
     "R134a per fill": (0.5, 0.5),
 }
 lo_u = sum(v[0] for v in COST_ROWS.values())
@@ -56,9 +56,10 @@ hi_u = sum(v[1] for v in COST_ROWS.values())
 lo, hi = lo_u / sens_m2, hi_u / sens_m2          # per m^2 of sensitive area
 print(f"\nSECTION 10: PARTS TOTAL  USD {lo_u:.0f}-{hi_u:.0f} per unit;"
       f" USD {lo:,.0f}-{hi:,.0f} per m^2 of sensitive area; USD {lo_u / unit_m2:,.0f}-{hi_u / unit_m2:,.0f} per m^2 of floor")
-print(f"  gas fittings alone: USD {40 / sens_m2:.0f}-{45 / sens_m2:.0f} per m^2 of sensitive area")
+gf = COST_ROWS["gas fittings (fill port + vent port)"]
+print(f"  gas fittings alone: USD {gf[0] / sens_m2:.0f}-{gf[1] / sens_m2:.0f} per m^2 of sensitive area")
 # Hands-on assembly per unit (section 6), seconds.
-STEPS = [30, 10, 10, 60, 10, 20, 30, 20, 15, 30, 30, 30]
+STEPS = [30, 10, 10, 60, 10, 15, 30, 20, 20, 30, 90, 30]
 t_unit = sum(STEPS) / 60
 print(f"  assembly ~{t_unit:.1f} min per unit -> ~{t_unit / sens_m2:.0f} min per m^2 of sensitive area")
 
@@ -262,7 +263,7 @@ R134A_R = 8.314 / 0.10203     # J/(kg K)
 GAMMA = 1.12
 GAP_L = gas_m2 * (1 - RIB_FRAC) * 2.0          # litres (2 mm gap)
 FILL_G = 3 * GAP_L * 4.24                        # three gap volumes of R134a, grams
-P_OUT = 1.013e5 + 0.103e5     # gap at ~1.5 psi, Pa
+P_OUT = 1.013e5 + 0.103e5     # gap at its ~1.5 psi target, Pa
 
 
 def vapour_flow(d_mm, p_abs, T=293.0, cd=0.8):
@@ -280,33 +281,55 @@ def liquid_flow(d_mm, p_abs, rho, cd=0.6):
 
 print(f"  one fill = 3 gap volumes = {3 * GAP_L:.2f} L = {FILL_G:.1f} g; a 340 g can holds ~{340 / FILL_G:.0f} fills")
 print("  d (mm)   upright can, 20 C: fill time   upside down, 35 C: gas the relief valves must pass")
-for d in (0.30, 0.45, 0.62, 0.70, 0.83):
+for d in (0.22, 0.30, 0.43):
     mv = vapour_flow(d, 5.7e5)
     ml = liquid_flow(d, 8.9e5, 1168)
     print(f"  {d:5.2f}    {mv:4.2f} g/s -> {FILL_G / mv:4.0f} s for {FILL_G:.1f} g"
           f"        {ml:4.1f} g/s -> {ml / 4.24 * 60:5.0f} L/min")
-print("  (a 0.70 mm plated hole from JLCPCB finishes at 0.62-0.83 mm: +0.13/-0.08 mm)")
+print("  (a 0.30 mm plated hole from JLCPCB finishes at 0.22-0.43 mm: +0.13/-0.08 mm)")
 
-# How far over its cracking pressure each of two relief valves must open to
-# pass the worst case. Standard valve-sizing formula for gas at a low
-# pressure drop: Q[scfm] = 22.67 Cv sqrt(dP * P2 / (G * T)), with dP and P2 in
-# psi(a), T in Rankine, G = 102/29 for R134a.
-per_cv = 22.67 * math.sqrt(14.7 / (102 / 29 * 528)) * 28.3  # L/min per Cv at dP = 1 psi
-for d in (0.70, 0.83):
-    q = liquid_flow(d, 8.9e5, 1168) / 4.24 * 60
-    for cv in (0.3, 1.18):
-        dp = (q / (2 * per_cv * cv)) ** 2
-        print(f"  hole {d:.2f} mm, upside down at 35 C, two valves of Cv {cv:.2f}: "
-              f"gap rises ~{dp:4.1f} psi above cracking")
+# There is no relief valve. While filling, the vent port is held open by a
+# high-side coupler, so the gas leaves through a depressed Schrader core.
+# Assume that open core acts like a sharp-edged hole of ~2 mm^2 effective
+# area (an assumption: the test cell's pressure sensor measures it).
+RHO_GAS = 4.4                 # kg/m^3, R134a gas at ~1.1 bar, 20 C
+VENT_CDA = 2e-6               # m^2, effective flow area of the open vent
+
+
+def vent_rise(lpm):
+    """Pressure the gap sits above the room while venting, mbar."""
+    v = lpm / 60e3 / VENT_CDA
+    return 0.5 * RHO_GAS * v ** 2 / 100
+
+
+for d in (0.22, 0.30, 0.43):
+    up = vapour_flow(d, 8.9e5, T=308.0) / 4.24 * 60
+    down = liquid_flow(d, 8.9e5, 1168) / 4.24 * 60
+    print(f"  hole {d:.2f} mm, vent open: can upright at 35 C, {up:3.1f} L/min, gap ~{vent_rise(up):3.0f} mbar"
+          f" above the room; can upside down at 35 C, {down:2.0f} L/min, ~{vent_rise(down) / 1e3:.1f} bar (est.)")
+
+# Once the vent coupler is off, every second of trigger adds gas to a sealed,
+# rigid gap: its pressure climbs by (mass flow / gas mass in the gap) x P.
+M_GAP = GAP_L * 4.24          # g of R134a in the gap at room pressure
+for d in (0.22, 0.30, 0.43):
+    rate = vapour_flow(d, 5.7e5) / M_GAP * 1013          # mbar per second, can upright, 20 C
+    print(f"  hole {d:.2f} mm, vent closed: gap rises ~{rate:3.0f} mbar/s; the 103 mbar target in"
+          f" ~{103 / rate:.1f} s; 20 psi (1,380 mbar) after ~{1380 / rate:2.0f} s of held trigger")
+# The fill is timed: a minute fills even the smallest hole three times over.
+for d in (0.22, 0.30, 0.43):
+    g_min = vapour_flow(d, 5.7e5) * 60
+    print(f"  hole {d:.2f} mm: one minute of trigger is {g_min:4.1f} g ({g_min / M_GAP:4.1f} gap volumes),"
+          f" so a 340 g can holds ~{340 / g_min:.0f} fills")
 
 # The gap is rigid and sealed, so the gas density inside stays fixed unless
-# the relief valves vent. The overpressure falls ~3.9 mbar per C of cooling
+# a fill or top-up adds gas. The overpressure falls ~3.9 mbar per C of cooling
 # (section 13) and by every mbar the weather's air pressure rises. How much
 # swing it absorbs before the gap reaches room pressure:
 for psi in (1.0, 1.5, 2.0, 3.0):
     print(f"  sealed at {psi:.1f} psi ({psi * 68.95:.0f} mbar): stays above room pressure for"
           f" ~{psi * 68.95 / 3.9:.0f} C of cooling, or ~{(psi * 68.95 - 20) / 3.9:.0f} C if the"
           f" weather's pressure also rises 20 mbar")
+print(f"  and it rises ~3.9 mbar per C of warming: sealed at 103 mbar, +15 C takes it to ~{103 + 15 * 3.9:.0f} mbar")
 
 # --------------------------------------------------------------------------
 # Section 12: how far the gas pressure bows the sheets between ribs
@@ -333,6 +356,13 @@ for psi in (1.5, 2.0, 3.0):
     backed = q * SPAN ** 4 / (384 * (D_SHEET + D_BOARD))
     print(f"  {psi:.1f} psi: gap grows ~{2 * backed * 1e3:.2f} mm (~{2 * backed / 0.002 * 100:.0f} %) mid-span"
           f" with the boards behind the sheets; ~{2 * bare * 1e3:.2f} mm (~{2 * bare / 0.002 * 100:.0f} %) if the sheets bowed alone")
+# If the trigger is held with the vent closed, the pressure keeps climbing.
+# Peak bending stress at a clamped edge of a bare sheet strip, q L^2 / (2 t^2).
+for psi in (10.0, 20.0):
+    q = psi * 6895
+    print(f"  held trigger, vent closed, {psi:.0f} psi: gap ~{2 * q * SPAN ** 4 / (384 * (D_SHEET + D_BOARD)) / 0.002 * 100:.0f} %"
+          f" wider mid-span; bare-sheet bending stress ~{q * SPAN ** 2 / (2 * 0.002 ** 2) / 1e6:.0f} MPa"
+          f" (paper phenolic breaks near 100); glue {q * gas_m2 / (2 * (GAS_W + GAS_L) * 0.015 + 7 * GAS_L * 0.005) / 1e6:.2f} MPa")
 
 # --------------------------------------------------------------------------
 # Section 7 and 13: gas volume of the gap
@@ -387,8 +417,8 @@ for kv in (10.5, 12.0, 13.0):
 # --------------------------------------------------------------------------
 print("\nSECTION 4.4: GAP PRESSURE SENSOR")
 for room in (980, 1013, 1040):
-    print(f"  room {room} hPa: sealed gap ~{room + 103:.0f} hPa; while venting a worst-case fill"
-          f" ~{room + 103 + 2.1 * 68.95:.0f} hPa (range ends at 1260)")
+    print(f"  room {room} hPa: sealed gap ~{room + 103:.0f} hPa, ~{room + 103 + 15 * 3.9:.0f} hPa 15 C warmer;"
+          f" the gauge reads to {1260 - room} mbar above the room (range ends at 1260)")
 print("  the sensor sits in the gas, downstream of the flow limiter, so it never sees the can's 5.7-8.9 bar")
 print(f"  density from P/T: 1 C of error reads as {100 / 293:.2f} % of density;"
       f" the 1.5 psi cushion is {103 / 1116 * 100:.0f} % of the gap's pressure")

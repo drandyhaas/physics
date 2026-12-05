@@ -6459,30 +6459,17 @@ z
 " clip-path="url(#p1d56da7dc5)" style="fill: #d4b13c; stroke: #8a6d0f; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_506">
-    <path d="M 645.059686 618.68733 
-C 647.786918 618.68733 650.402817 617.603789 652.331261 615.675345 
-C 654.259705 613.746901 655.343246 611.131002 655.343246 608.40377 
-C 655.343246 605.676538 654.259705 603.060639 652.331261 601.132194 
-C 650.402817 599.20375 647.786918 598.120209 645.059686 598.120209 
-C 642.332454 598.120209 639.716555 599.20375 637.788111 601.132194 
-C 635.859666 603.060639 634.776126 605.676538 634.776126 608.40377 
-C 634.776126 611.131002 635.859666 613.746901 637.788111 615.675345 
-C 639.716555 617.603789 642.332454 618.68733 645.059686 618.68733 
+    <path d="M 654.408377 617.752461 
+C 656.887679 617.752461 659.265769 616.767424 661.0189 615.014293 
+C 662.772031 613.261161 663.757068 610.883071 663.757068 608.40377 
+C 663.757068 605.924468 662.772031 603.546378 661.0189 601.793247 
+C 659.265769 600.040116 656.887679 599.055079 654.408377 599.055079 
+C 651.929075 599.055079 649.550985 600.040116 647.797854 601.793247 
+C 646.044723 603.546378 645.059686 605.924468 645.059686 608.40377 
+C 645.059686 610.883071 646.044723 613.261161 647.797854 615.014293 
+C 649.550985 616.767424 651.929075 617.752461 654.408377 617.752461 
 z
-" clip-path="url(#p1d56da7dc5)" style="fill: #9aa0a6; stroke: #5f6368; stroke-width: 1.5; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_507">
-    <path d="M 673.105759 618.68733 
-C 675.832991 618.68733 678.44889 617.603789 680.377334 615.675345 
-C 682.305779 613.746901 683.389319 611.131002 683.389319 608.40377 
-C 683.389319 605.676538 682.305779 603.060639 680.377334 601.132194 
-C 678.44889 599.20375 675.832991 598.120209 673.105759 598.120209 
-C 670.378527 598.120209 667.762628 599.20375 665.834184 601.132194 
-C 663.90574 603.060639 662.822199 605.676538 662.822199 608.40377 
-C 662.822199 611.131002 663.90574 613.746901 665.834184 615.675345 
-C 667.762628 617.603789 670.378527 618.68733 673.105759 618.68733 
-z
-" clip-path="url(#p1d56da7dc5)" style="fill: #9aa0a6; stroke: #5f6368; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p1d56da7dc5)" style="fill: #e46a6a; stroke: #a32627; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="line2d_9">
     <path d="M 291.679162 585.966911 
@@ -6570,15 +6557,15 @@ L 563.726073 658.886702
     </g>
    </g>
    <g id="line2d_21">
-    <path d="M 679.649843 600.924817 
+    <path d="M 661.88733 602.794555 
 L 711.435393 567.269529 
 " clip-path="url(#p1d56da7dc5)" style="fill: none; stroke: #555555; stroke-width: 0.9; stroke-linecap: square"/>
    </g>
    <g id="line2d_22">
-    <path d="M 679.649843 600.924817 
+    <path d="M 661.88733 602.794555 
 " clip-path="url(#p1d56da7dc5)" style="fill: none; stroke: #555555; stroke-width: 1.5; stroke-linecap: square"/>
     <g clip-path="url(#p1d56da7dc5)">
-     <use xlink:href="#mb9a052da92" x="679.649843" y="600.924817" style="fill: #555555; stroke: #555555"/>
+     <use xlink:href="#mb9a052da92" x="661.88733" y="602.794555" style="fill: #555555; stroke: #555555"/>
     </g>
    </g>
    <g id="line2d_23">
@@ -6605,7 +6592,7 @@ L 711.435393 400.862827
      <use xlink:href="#mb9a052da92" x="628.699476" y="400.862827" style="fill: #555555; stroke: #555555"/>
     </g>
    </g>
-   <g id="patch_508">
+   <g id="patch_507">
     <path d="M 693.469952 129.750785 
 Q 476.782025 129.750785 260.094098 129.750785 
 " style="fill: none; stroke: #191919; stroke-width: 0.9; stroke-linecap: round"/>
@@ -6620,7 +6607,7 @@ L 264.094098 127.750785
 z
 " style="fill: #191919; stroke: #191919; stroke-width: 0.9; stroke-linecap: round"/>
    </g>
-   <g id="patch_509">
+   <g id="patch_508">
     <path d="M 855.405236 170.152442 
 Q 855.405236 400.863558 855.405236 631.574673 
 " style="fill: none; stroke: #191919; stroke-width: 0.9; stroke-linecap: round"/>
@@ -6641,7 +6628,7 @@ z
    <g id="text_3">
     <text style="font-size: 13px; font-family: 'Inter'; text-anchor: start; fill: #555555" x="14.023037" y="67.169213" transform="rotate(-0 14.023037 67.169213)">Readout board on top, parts and LEDs facing up. Dashed: what lies underneath.</text>
    </g>
-   <g id="patch_510">
+   <g id="patch_509">
     <path d="M 294.48377 611.208377 
 C 295.22756 611.208377 295.940987 610.912866 296.466926 610.386926 
 C 296.992866 609.860987 297.288377 609.14756 297.288377 608.40377 
@@ -6654,39 +6641,26 @@ C 293.026552 610.912866 293.739979 611.208377 294.48377 611.208377
 z
 " clip-path="url(#p1d56da7dc5)" style="fill: #ffffff; stroke: #8a6d0f; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_511">
-    <path d="M 645.059686 612.610681 
-C 646.175372 612.610681 647.245512 612.167414 648.034421 611.378505 
-C 648.82333 610.589596 649.266597 609.519455 649.266597 608.40377 
-C 649.266597 607.288084 648.82333 606.217943 648.034421 605.429034 
-C 647.245512 604.640125 646.175372 604.196859 645.059686 604.196859 
-C 643.944 604.196859 642.87386 604.640125 642.084951 605.429034 
-C 641.296042 606.217943 640.852775 607.288084 640.852775 608.40377 
-C 640.852775 609.519455 641.296042 610.589596 642.084951 611.378505 
-C 642.87386 612.167414 643.944 612.610681 645.059686 612.610681 
+   <g id="patch_510">
+    <path d="M 654.408377 611.675812 
+C 655.276133 611.675812 656.108464 611.331049 656.72206 610.717453 
+C 657.335656 610.103857 657.680419 609.271525 657.680419 608.40377 
+C 657.680419 607.536014 657.335656 606.703683 656.72206 606.090087 
+C 656.108464 605.476491 655.276133 605.131728 654.408377 605.131728 
+C 653.540621 605.131728 652.70829 605.476491 652.094694 606.090087 
+C 651.481098 606.703683 651.136335 607.536014 651.136335 608.40377 
+C 651.136335 609.271525 651.481098 610.103857 652.094694 610.717453 
+C 652.70829 611.331049 653.540621 611.675812 654.408377 611.675812 
 z
-" clip-path="url(#p1d56da7dc5)" style="fill: #ffffff; stroke: #5f6368; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_512">
-    <path d="M 673.105759 612.610681 
-C 674.221445 612.610681 675.291585 612.167414 676.080494 611.378505 
-C 676.869403 610.589596 677.31267 609.519455 677.31267 608.40377 
-C 677.31267 607.288084 676.869403 606.217943 676.080494 605.429034 
-C 675.291585 604.640125 674.221445 604.196859 673.105759 604.196859 
-C 671.990073 604.196859 670.919933 604.640125 670.131024 605.429034 
-C 669.342115 606.217943 668.898848 607.288084 668.898848 608.40377 
-C 668.898848 609.519455 669.342115 610.589596 670.131024 611.378505 
-C 670.919933 612.167414 671.990073 612.610681 673.105759 612.610681 
-z
-" clip-path="url(#p1d56da7dc5)" style="fill: #ffffff; stroke: #5f6368; stroke-linejoin: miter"/>
+" clip-path="url(#p1d56da7dc5)" style="fill: #ffffff; stroke: #a32627; stroke-linejoin: miter"/>
    </g>
    <g id="text_4">
     <text style="font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(14.023037 467.962874)">Pressure sensor, in the gas,</text>
     <text style="font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(14.023037 483.087385)">on the HV board underneath</text>
    </g>
    <g id="text_5">
-    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(14.023037 542.752403)">Fill port (IN), glued over</text>
-    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(14.023037 557.876914)">the 0.7 mm flow-limiter via</text>
+    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(14.023037 542.752403)">Fill port (IN, low side), glued</text>
+    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(14.023037 557.876914)">over the 0.3 mm flow-limiter via</text>
    </g>
    <g id="text_6">
     <text style="font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(14.023037 673.634078)">2 × 5 header; its pocket</text>
@@ -6696,14 +6670,16 @@ z
     <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="397.319372" y="676.521988" transform="rotate(-0 397.319372 676.521988)">USB-C</text>
    </g>
    <g id="text_8">
-    <text style="font-size: 12.5px; font-family: 'Inter'; fill: #a32627" transform="translate(326.941048 704.484759)">HV supply, potted in a pocket underneath (dashed red);</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; fill: #a32627" transform="translate(326.788705 704.484759)">HV supply, potted in a pocket underneath (dashed red);</text>
     <text style="font-size: 12.5px; font-family: 'Inter'; fill: #a32627" transform="translate(384.46058 719.60927)">the band's readout parts sit above it</text>
    </g>
    <g id="text_9">
     <text style="font-size: 11px; font-family: 'Inter'; text-anchor: start; fill: #555555" x="565.595812" y="666.627643" transform="rotate(-0 565.595812 666.627643)">reed switch</text>
    </g>
    <g id="text_10">
-    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="715.174869" y="569.012041" transform="rotate(-0 715.174869 569.012041)">2 relief valves (OUT)</text>
+    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(715.174869 553.887529)">Vent port (OUT,</text>
+    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(715.174869 569.012041)">high side), open</text>
+    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(715.174869 584.136552)">only while filling</text>
    </g>
    <g id="text_11">
     <text style="font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(715.174869 254.729414)">462 LEDs, one per</text>
@@ -6725,7 +6701,7 @@ z
     <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #555555" x="14.023037" y="770.008899" transform="rotate(-0 14.023037 770.008899)">Service band: 45 mm along the front. Everything else above the gas is pad area.</text>
    </g>
    <g id="text_16">
-    <g id="patch_513">
+    <g id="patch_511">
      <path d="M 402.026137 374.398864 
 L 551.540355 374.398864 
 Q 556.090355 374.398864 556.090355 369.848864 

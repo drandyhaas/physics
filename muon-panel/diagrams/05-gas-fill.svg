@@ -223,20 +223,20 @@ z
 " clip-path="url(#p7b4e17d8f5)" style="fill: #d4b13c; stroke: #8a6d0f; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
-    <path d="M 692.64 172.8 
-L 712.8 172.8 
-L 712.8 136.8 
-L 692.64 136.8 
+    <path d="M 706.32 172.8 
+L 726.48 172.8 
+L 726.48 136.8 
+L 706.32 136.8 
 z
-" clip-path="url(#p7b4e17d8f5)" style="fill: #d4b13c; stroke: #8a6d0f; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p7b4e17d8f5)" style="fill: #e46a6a; stroke: #a32627; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
-    <path d="M 721.44 172.8 
-L 741.6 172.8 
-L 741.6 136.8 
-L 721.44 136.8 
+    <path d="M 701.28 136.8 
+L 731.52 136.8 
+L 731.52 108 
+L 701.28 108 
 z
-" clip-path="url(#p7b4e17d8f5)" style="fill: #d4b13c; stroke: #8a6d0f; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p7b4e17d8f5)" style="fill: #c9ccd1; stroke: #5d6670; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; fill: #191919" transform="translate(64.351758 284.622607)">R134a</text>
@@ -254,62 +254,32 @@ z
 " clip-path="url(#p7b4e17d8f5)" style="fill: #555555; stroke: #222222; stroke-linejoin: miter"/>
    </g>
    <g id="patch_18">
-    <path d="M 702.72 133.2 
-Q 698.4 126 694.770268 119.950447 
+    <path d="M 716.4 104.4 
+Q 712.08 97.92 708.504208 92.556313 
 " clip-path="url(#p7b4e17d8f5)" style="fill: none; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
-    <path d="M 695.044666 123.517618 
-L 694.770268 119.950447 
-L 697.788644 121.871232 
+    <path d="M 708.947969 96.106394 
+L 708.504208 92.556313 
+L 711.61053 94.331353 
 z
 " clip-path="url(#p7b4e17d8f5)" style="fill: #257de0; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="patch_19">
-    <path d="M 702.72 117.36 
-Q 702.72 110.16 702.72 104.301641 
+    <path d="M 716.4 90 
+Q 716.4 83.52 716.4 78.381641 
 " clip-path="url(#p7b4e17d8f5)" style="fill: none; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
-    <path d="M 701.12 107.501641 
-L 702.72 104.301641 
-L 704.32 107.501641 
+    <path d="M 714.8 81.581641 
+L 716.4 78.381641 
+L 718 81.581641 
 z
 " clip-path="url(#p7b4e17d8f5)" style="fill: #257de0; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="patch_20">
-    <path d="M 702.72 101.52 
-Q 707.04 94.32 710.669732 88.270447 
+    <path d="M 716.4 75.6 
+Q 720.72 69.12 724.295792 63.756313 
 " clip-path="url(#p7b4e17d8f5)" style="fill: none; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
-    <path d="M 707.651356 90.191232 
-L 710.669732 88.270447 
-L 710.395334 91.837618 
-z
-" clip-path="url(#p7b4e17d8f5)" style="fill: #257de0; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
-   </g>
-   <g id="patch_21">
-    <path d="M 731.52 133.2 
-Q 727.2 126 723.570268 119.950447 
-" clip-path="url(#p7b4e17d8f5)" style="fill: none; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
-    <path d="M 723.844666 123.517618 
-L 723.570268 119.950447 
-L 726.588644 121.871232 
-z
-" clip-path="url(#p7b4e17d8f5)" style="fill: #257de0; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
-   </g>
-   <g id="patch_22">
-    <path d="M 731.52 117.36 
-Q 731.52 110.16 731.52 104.301641 
-" clip-path="url(#p7b4e17d8f5)" style="fill: none; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
-    <path d="M 729.92 107.501641 
-L 731.52 104.301641 
-L 733.12 107.501641 
-z
-" clip-path="url(#p7b4e17d8f5)" style="fill: #257de0; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
-   </g>
-   <g id="patch_23">
-    <path d="M 731.52 101.52 
-Q 735.84 94.32 739.469732 88.270447 
-" clip-path="url(#p7b4e17d8f5)" style="fill: none; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
-    <path d="M 736.451356 90.191232 
-L 739.469732 88.270447 
-L 739.195334 91.837618 
+    <path d="M 721.18947 65.531353 
+L 724.295792 63.756313 
+L 723.852031 67.306394 
 z
 " clip-path="url(#p7b4e17d8f5)" style="fill: #257de0; stroke: #257de0; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
@@ -342,14 +312,14 @@ z
     <text style="font-weight: 600; font-size: 18px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="14.4" y="28.147852" transform="rotate(-0 14.4 28.147852)">Filling: like pumping up a basketball</text>
    </g>
    <g id="text_3">
-    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #555555" x="14.4" y="54.947119" transform="rotate(-0 14.4 54.947119)">The flow limiter and relief valves make over-filling impossible.</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #555555" x="14.4" y="54.947119" transform="rotate(-0 14.4 54.947119)">Vent open while the gas sweeps the air out; then vent closed, and taps set the pressure.</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(41.075664 414.826074)">~5–7 bar inside</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(41.160117 414.826074)">~5–7 bar inside</text>
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(43.793437 428.740625)">(adult holds it)</text>
    </g>
    <g id="text_5">
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(105.253906 90.826074)">hose with trigger</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(105.287148 90.826074)">hose with trigger</text>
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(95.516641 104.740625)">and click-on coupler</text>
    </g>
    <g id="text_6">
@@ -364,27 +334,27 @@ z
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #191919" transform="translate(229.687187 252.340625)">limiter</text>
    </g>
    <g id="text_9">
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #191919" transform="translate(752.4 141.226074)">2 relief valves</text>
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #191919" transform="translate(752.4 155.140625)">open at ~1.5 psi</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #191919" transform="translate(752.4 148.426074)">vent port + vent coupler</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #191919" transform="translate(752.4 162.340625)">(open only while filling)</text>
    </g>
    <g id="text_10">
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #257de0" transform="translate(752.4 83.626074)">air, then extra gas,</text>
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #257de0" transform="translate(752.4 97.540625)">hisses out</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #257de0" transform="translate(752.4 87.226074)">air, then gas,</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #257de0" transform="translate(752.4 101.140625)">hisses out</text>
    </g>
    <g id="text_11">
-    <text style="font-size: 12px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="511.2" y="149.805234" transform="rotate(-0 511.2 149.805234)">gap held at ~1.5 psi above room pressure</text>
+    <text style="font-size: 12px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="511.2" y="149.805234" transform="rotate(-0 511.2 149.805234)">then sealed at ~1.5 psi above room pressure</text>
    </g>
    <g id="text_12">
-    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="288" y="436.547119" transform="rotate(-0 288 436.547119)">1  Click the hose onto the fill port.</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="288" y="436.547119" transform="rotate(-0 288 436.547119)">1  USB-C in; vent coupler on, knob down.</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="604.8" y="436.547119" transform="rotate(-0 604.8 436.547119)">2  Hold the trigger ~10 s (it hisses).</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="604.8" y="436.547119" transform="rotate(-0 604.8 436.547119)">2  Hose on the fill port; hold ~1 min.</text>
    </g>
    <g id="text_14">
-    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="288" y="481.187119" transform="rotate(-0 288 481.187119)">3  Let go and unclick. The valves seal.</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="288" y="481.187119" transform="rotate(-0 288 481.187119)">3  Vent coupler off. Tap to green.</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="604.8" y="481.187119" transform="rotate(-0 604.8 481.187119)">4  Plug in USB-C; wait for green.</text>
+    <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="604.8" y="481.187119" transform="rotate(-0 604.8 481.187119)">4  Unclick; wait for the scan.</text>
    </g>
   </g>
  </g>
