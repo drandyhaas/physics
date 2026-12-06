@@ -70,6 +70,11 @@ if [ $ROUTE = 1 ]; then
       > "$W/route.log" 2>&1
   grep '^AUTOROUTE_SUMMARY' "$W/route.log" | cut -c1-300
   cp "$W/routed.kicad_pcb" "$K/readout/readout.kicad_pcb"
+
+  # The band's two ground pours meet only at a few through-hole pins otherwise; the inner one is the shield
+  # between the comparators and the HV supply. Re-run stitch.py after any hand routing.
+  step "readout board: stitch the band's two ground pours"
+  "$KPY" stitch.py 2>&1 | grep -v wxApp
 fi
 
 step "DRC (zones refilled and saved)"

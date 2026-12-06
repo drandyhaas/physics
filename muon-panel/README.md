@@ -10,7 +10,7 @@ the bottom and the readout board on top. Copper diamond pads read X and Y
 from the one gap, and 462 LEDs on top light where each of the ~28 muons per
 second went through. Units talk to each other over Wi-Fi, share a clock to
 tens of microseconds, and can light only the hits they see together; a
-computer connects over Wi-Fi too. Parts come to roughly $155–280 per unit.
+computer connects over Wi-Fi too. Parts come to roughly $190–330 per unit.
 
 📄 **[Read it online](https://drandyhaas.github.io/physics/muon-panel/)** ·
 **[PDF](muon_panel_design.pdf)** · **[Markdown](muon-panel-design.md)**

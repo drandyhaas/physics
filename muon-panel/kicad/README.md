@@ -4,7 +4,7 @@ The three PCBs of one Muon Panel unit (`../muon-panel-design.md`):
 
 | Project | Board | What it is |
 |---|---|---|
-| `readout/` | 450 × 480 mm, 2 layers, 1.6 mm | diamond pad array (inner face), LED grid and all the electronics (outer face) |
+| `readout/` | 450 × 480 mm, 4 layers, 1.6 mm | diamond pad array (inner face), LED grid and all the electronics (outer face); a GND and a 3.3 V plane under the electronics only |
 | `hv/` | 450 × 480 mm, 2 layers, 1.6 mm | HV plane and the potted 36-stage HV supply (inner face), ground plane (outer face) |
 | `spacer/` | 450 × 480 mm, 2.0 mm FR4, no copper | the serpentine gas path, the HV pocket and the header pocket |
 | `bakelite/` | 450 × 480 mm, 2.0 mm bakelite (sheets A and B) | not PCBs: outline-only boards, so KiCad can write each sheet's STEP, DXF and drawing for a CNC shop |
@@ -50,6 +50,7 @@ ignores.
 | `gen/hv_pcb.py` | the HV board: HV plane, outer ground, and the HV supply **placed and routed** (ladder, divider meander, filter block, plane feed), low-voltage parts placed; every part and all of that copper **locked** |
 | `gen/readout_pcb.py` | the readout board: pad array, strip ties and descents, LED grid, margin buses, the 43 comparator cells and LM339s, and the parts whose place is mechanical, all **locked**; the other band parts left in a pile |
 | `gen/readout_groups.py` | the functional groups and keep-outs for KiCadRoutingTools' placer |
+| `gen/stitch.py` | GND vias on a 6 mm grid across the readout's band, wherever one fits, tying its two ground pours and its In1 ground plane together; run after routing (`build.sh` does) |
 | `gen/parts.py` | (shared) the LCSC number for every assembled part, filled into the schematics' `LCSC` field |
 | `gen/sync_board.py` | updates a placed board from its schematic: links, values, fields, footprints, pad nets |
 | `gen/fab.py` | `fab/<board>/`: Gerber + drill zip; for the readout and HV boards the JLC BOM and CPL, and a list of parts to fit by hand. `fab/bakelite/`: each sheet's STEP, DXF and drawing PDF, and `ORDER.txt` |
@@ -79,6 +80,31 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   left bus's innermost trace is Y00, so where it turns along the band, Y20
   is nearest the cells and leaves first. Each LM339 sits under its four
   cells with their pull-ups.
+- **Inner layers (In1, In2).** The board is 4 layers, JLC's standard 1.6 mm
+  stack (JLC04161H-7628: F.Cu, 0.21 mm, In1, 1.065 mm core, In2, 0.21 mm,
+  B.Cu). In1 is a GND plane and In2 a +3V3 plane, under the band only
+  (y < 42.7): a plane 0.21 mm from the pad array would add ~700 pF to every
+  channel, one under the Y bus ~37 pF. Each pour is drawn over the whole
+  board and cut back by the rule area "no inner copper over the pads and
+  buses", because `autoroute.py` keeps a planned plane as drawn only if it
+  covers half the board (a smaller one it redraws to the edges); its dry run
+  plans GND on In1 and +3V3 on In2, "kept as drawn". The rule area "inner
+  layers: planes only" keeps tracks off both, so the planes stay whole, and
+  the ESP32's antenna keep-out is extended to them (its footprint's covers
+  F.Cu and B.Cu only).
+- **Noise rules.** The strip y = 24–44 mm is the comparator row: the placer
+  keeps every other part out of it (`readout_groups.py`), so the logic, LED
+  drivers and buck sit below y = 24. Each LM339 has a 100 nF on VTH just
+  below it (y = 25.3). U40, nearest the ESP32's antenna, has four unfitted
+  10 pF pads on its inputs, two above it and two below. The buck (U2) and its
+  inductor are locked at (47, 9), beside the USB-C. `readout.kicad_dru` checks
+  three rules:
+  - no CIN_ track or via on B.Cu at all, and no PAD_ track on B.Cu inside
+    the rule area "analog band" (the band below y = 42.7);
+  - 1 mm between the fast nets (HIT_, SR_, the 74HC165 and 74HC595 chains,
+    LED_CLK/DATA/LATCH, the 74HC595 outputs LQ_, BUCK_SW, HV_GATE) and the
+    PAD_, CIN_ and VTH nets;
+  - at most 6 mm of track on BUCK_SW.
 - **The RP2040 is fixed** at `geometry.MCU`, with its pins on the 0.05 mm
   routing grid. No other part may come within 2 mm of its pins
   (`MCU_RING`), so its 0.4 mm-pitch pins have room to fan out:
@@ -105,13 +131,17 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   layout it routed every band net but three, ESP_BOOT, HV_EN_MCU and RP_RX
   (all at the RP2040), with no DRC errors. It has not been run on this
   layout yet; route what it leaves by hand.
-  Review the placement too: it is an annealed placement, new with this
-  layout. Look at the buck converter loop (U2, L1, C5–C9), the crystal, the
-  USB data pairs, R199 (0R, +12V to the CH224A's pin 8), and the ESP32's
-  strap resistors and decaps (C29–C31, R22–R25), which now sit beside it.
-  TP5, TP6 and TP8 were moved by hand into a row with TP7 behind it, 8–16 mm
-  in from the left edge, where JLC's rail attaches (the placer had put TP6
-  0.3 mm from it).
+  Review the placement too: it is an annealed placement (place_simple,
+  seed 0), redone with the noise rules (comparator row kept clear, buck
+  locked by the USB-C). Look at the buck loop (U2 and L1 are fixed; C5–C9
+  are placed), the crystal, the USB data pairs, R199 (0R, +12V to the
+  CH224A's pin 8), and the ESP32's strap resistors and decaps (C29–C31,
+  R22–R25). Keep-outs now hold every placed part 8 mm in from the side
+  edges, where JLC's rails attach, and off the FILL, VENT and magnet
+  labels.
+  After routing (by hand or by `autoroute.py`), run `gen/stitch.py` again: it
+  removes its own vias and re-places them around the new copper, and
+  `build.sh`'s DRC step refills the pours.
 - **Route on a machine with 16 GB.** On a 16 GB Apple M4 the readout's
   `autoroute.py` step took about 1 h 50 min and peaked at about 10 GB of
   memory (470 × 500 mm layout: a 0.05 mm grid over the whole board, which
@@ -120,7 +150,7 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   095bba30e or later, with its fixes for boards with heavy copper art
   (December 2026): before them a full pass over this board took hours, the
   pad array being ~89,000 graphic segments.
-- **Silkscreen** is clean. The USB-C (J1) overhangs the front edge and the
+- **Silkscreen** is clean (0 DRC items). The USB-C (J1) overhangs the front edge and the
   ESP32's antenna outline (U6) reaches it on purpose, so a rule in
   `readout.kicad_dru` (written by `readout_sch.py`) lets their silkscreen
   touch the edge.
@@ -145,7 +175,7 @@ Run `python3 gen/fab.py` and upload from `fab/<board>/`:
 
 | Board | Upload | Settings |
 |---|---|---|
-| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
+| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, stackup **JLC04161H-7628** (the default), ENIG; via covering Plugged (the only choice at 4 layers; the fill port's 0.3 mm hole is a pad, not a via, so it stays open); remark: *no copper thieving or balancing on any layer: the inner layers are empty over the pads on purpose*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
 | hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB** |
 | spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper; no assembly. Ask for no solder mask if the option is offered |
 | bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$71 for the pair plus shipping (quote for 460 × 480 mm sheets, December 2026; the 450 mm ones a little less). The DXFs are for cutting them yourself or at a local router shop |
@@ -174,6 +204,11 @@ Run `python3 gen/fab.py` and upload from `fab/<board>/`:
 These came out of the layout and the datasheet checks, and are now in
 `muon-panel-design.md`:
 
+- **Readout board: 4 layers** (December 2026), for a GND plane under the
+  comparators that no routing can break, between them and the HV supply
+  below. The planes stop at the band. JLC's quote for 460 × 480 mm with
+  rails, ENIG: \$364 / \$583 / \$1,020 for 5 / 10 / 20 boards, against
+  \$314 / \$502 / \$880 at 2 layers.
 - **BAV99: one per channel (43).** Each channel clamps to both rails.
 - **441 jumpers.** Rows enter from the right, so column 0 is never crossed.
 - **Gap pressure sensor at (40, 38)**, at the end of the fill-side channel,

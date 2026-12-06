@@ -13,6 +13,7 @@ pico_sdk_init()
 add_executable(muon_rp2040
     src/main.c
     src/sampler.c
+    src/evbuild.c
     src/leds.c
     src/sensors.c
     src/chanmap.c

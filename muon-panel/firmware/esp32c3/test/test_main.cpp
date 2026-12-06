@@ -157,6 +157,8 @@ TEST(proto_parse_lines) {
         m.hit.n == 3);
   CHECK(parse(framed("H 1 7fffff ffffff 1"), m) == mp::ParseResult::Ok);  // stray high bits masked
   CHECK(m.hit.x == 0x3FFFFF && m.hit.y == 0x1FFFFF);
+  CHECK(parse(framed("H 5 20 400 3 0 1ffbff"), m) == mp::ParseResult::Ok);  // crosstalk fields: read past
+  CHECK(m.hit.t == 5 && m.hit.x == 0x20 && m.hit.y == 0x400 && m.hit.n == 3);
 
   CHECK(parse(framed("S 18446744073709551615"), m) == mp::ParseResult::Ok);
   CHECK(m.kind == mp::MsgKind::Sync && m.sync.t == 18446744073709551615ull);

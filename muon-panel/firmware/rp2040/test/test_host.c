@@ -5,6 +5,7 @@
 
 #include "../src/bme280_comp.h"
 #include "../src/chanmap.h"
+#include "../src/evbuild.h"
 #include "../src/hvctl.h"
 #include "../src/proto.h"
 
@@ -167,8 +168,65 @@ static void test_hvctl(void) {
     CHECK(h.state == HV_FAULT && strcmp(h.fault, "PG") == 0);
 }
 
+// Band index of X strip k and of Y strip m (band order: X00, Y20, X01, Y19, ...).
+static uint64_t bx(int k) { return 1ull << (2 * k); }
+static uint64_t by(int m) { return 1ull << (2 * (NY - 1 - m) + 1); }
+
+// Feed snapshots 10 us apart, then idle ones until the event closes; returns how many events closed.
+static int feed(const uint64_t *snaps, int n, hit_event_t *ev) {
+    evbuild_t b = {0};
+    int got = 0;
+    hit_event_t e;
+    for (int i = 0; i < n + 1; i++) {
+        if (evbuild_step(&b, i < n ? snaps[i] : 0, 1000 + 10 * (uint64_t)i, &e)) ev[got++] = e;
+    }
+    return got;
+}
+
+static void test_evbuild(void) {
+    uint64_t all_y = 0;
+    for (int m = 0; m < NY; m++) all_y |= by(m);
+    hit_event_t ev[4];
+
+    // a plain hit: X05 and Y10 for 3 snapshots
+    uint64_t s1[] = {bx(5) | by(10), bx(5) | by(10), bx(5)};
+    CHECK(feed(s1, 3, ev) == 1);
+    CHECK(ev[0].band == (bx(5) | by(10)) && ev[0].xtalk == 0 && ev[0].nsnap == 3 && ev[0].t_us == 1000);
+
+    // a big X05 hit: its first snapshot also fires every Y strip (crosstalk), the real Y10 stays on
+    uint64_t s2[] = {bx(5) | all_y, bx(5) | by(10), bx(5)};
+    CHECK(feed(s2, 3, ev) == 1);
+    CHECK(ev[0].band == (bx(5) | by(10)) && ev[0].xtalk == (all_y & ~by(10)));
+
+    // the same, but Y10 lasted only the flooded snapshot: Y can't be told apart, so all of it is kept
+    uint64_t s3[] = {bx(5) | all_y, bx(5), bx(5)};
+    CHECK(feed(s3, 3, ev) == 1);
+    CHECK(ev[0].band == (bx(5) | all_y) && ev[0].xtalk == 0);
+
+    // a one-snapshot hit with a small cluster: kept whole
+    uint64_t s4[] = {bx(4) | bx(5) | bx(6) | by(9) | by(10)};
+    CHECK(feed(s4, 1, ev) == 1);
+    CHECK(ev[0].band == s4[0] && ev[0].nsnap == 1);
+
+    // a flood that lasts two snapshots is kept (the limit of this test)
+    uint64_t s5[] = {bx(5) | all_y, bx(5) | all_y};
+    CHECK(feed(s5, 2, ev) == 1);
+    CHECK(ev[0].band == (bx(5) | all_y));
+
+    // a channel on for 10 snapshots: closed after EV_MAX_SNAPS, then a second event
+    uint64_t s6[10];
+    for (int i = 0; i < 10; i++) s6[i] = bx(0);
+    CHECK(feed(s6, 10, ev) == 2);
+    CHECK(ev[0].nsnap == EV_MAX_SNAPS && ev[1].nsnap == 10 - EV_MAX_SNAPS && ev[1].t_us == 1000 + 10 * EV_MAX_SNAPS);
+
+    // idle snapshots alone make no event
+    uint64_t s7[] = {0, 0};
+    CHECK(feed(s7, 2, ev) == 0);
+}
+
 int main(void) {
     test_chanmap();
+    test_evbuild();
     test_proto();
     test_bme280();
     test_hvctl();

@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pcbnew  # noqa: E402
 import geometry as G  # noqa: E402
-from pcb_common import Board, F_Cu, B_Cu, rect_pts, circle_pts, header_pin  # noqa: E402
+from pcb_common import Board, F_Cu, B_Cu, In1_Cu, In2_Cu, D as to_design, rect_pts, circle_pts, header_pin  # noqa: E402
 from readout_sch import channels  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "readout")
@@ -38,6 +38,7 @@ BUS_P, BUS_W = 0.65, 0.25                     # margin bus pitch and width
 JOG = 0.75                                    # half-length of a bus jog: shallow, so the diagonals keep the pitch
 LED_W = 0.25
 Y_VIA = 43.5                                  # descents come up to F here
+Y_PLANE = Y_VIA - 0.8                         # the inner planes, and the band's analog rules, end here
 Y_CELL = 40.6                                 # comparator cell row
 Y_LM = 30.5                                   # LM339 row
 X_TIE = G.PX0 - 0.6                            # left margin: Y tie bars, innermost bus trace
@@ -47,7 +48,11 @@ X_COL = G.PX0 + 2 * D                          # LED column i runs at X_COL + i 
 Y_XTIE = G.PY0 - 1.0                           # X strip ties, just below the array
 PORT_R = {"fill": 9.5, "vent": 11.0}          # keep parts off the ports' rims
 MECH = {"USB": (69.0, 3.9, 0), "ESP": (17.0, 13.1, 180), "REED": (240.0, 2.6, 0),
-        "MCU": G.MCU}
+        "MCU": G.MCU,
+        # the 3.3 V buck and its inductor beside the power input, >30 mm from any comparator and off the HV pocket
+        "BUCK": (47.0, 9.0, 180), "BUCK_L": (52.6, 9.0, 0)}   # buck SW pin faces L
+VTH_DX = [5.6] + [3.3] * 10                   # VTH 100n below each LM339 (chip 0's spot holds U40's 10p pads)
+
 
 
 def xchain_poly(xc):
@@ -73,7 +78,8 @@ def ydiamond_poly(xc, yc, xl, xr):
 
 
 def build():
-    b = Board(os.path.join(OUT, "readout.kicad_sch"), os.path.join(OUT, "readout.kicad_pcb"))
+    # 4 layers, JLC's default 1.6 mm stack (JLC04161H-7628): F.Cu, 0.21 mm, In1, 1.065 mm core, In2, 0.21 mm, B.Cu
+    b = Board(os.path.join(OUT, "readout.kicad_sch"), os.path.join(OUT, "readout.kicad_pcb"), layers=4)
     b.silk_refs = False
     b.lock_copper = True
     chans = channels()
@@ -201,13 +207,23 @@ def build():
         chip, unit = divmod(n, 4)
         dx = (-7.3, -5.5, 5.5, 7.3)[unit]
         b.place(b.by_nets("+3V3", hit, value="10k"), lm_x[chip] + dx, Y_LM, 90, lock=True)
-    fe_caps = sorted((r for r, c in b.comps.items()
-                      if c["sheetfile"] == "frontend.kicad_sch" and c["value"] == "100n"), key=lambda r: int(r[1:]))
-    assert len(fe_caps) == 11
+    def fe_100n(net):
+        return sorted((r for r, c in b.comps.items() if c["sheetfile"] == "frontend.kicad_sch"
+                       and c["value"] == "100n" and net in b.nets_of(r)), key=lambda r: int(r[1:]))
+    fe_caps, vth_caps = fe_100n("+3V3"), fe_100n("VTH")
+    assert len(fe_caps) == len(vth_caps) == 11
     for j in range(11):
         b.place("U%d" % (40 + j), lm_x[j], Y_LM, 90, lock=True)
         dx, dy, rot = cap_at[j]
         b.place(fe_caps[j], lm_x[j] + dx, Y_LM + dy, rot, lock=True)
+        b.place(vth_caps[j], lm_x[j] + VTH_DX[j], Y_LM - 5.2, 0, lock=True)
+    # U40's 10p RF-filter pads (not fitted), each beside its comparator input: X00 and Y20 come in on the
+    # bottom pin row, X01 and Y19 on the top row
+    for ch, (dx, dy) in (("X00", (0.0, -5.9)), ("Y20", (2.54, -5.9)), ("X01", (1.27, 5.9)), ("Y19", (3.81, 5.9))):
+        r = b.by_nets("CIN_" + ch, "GND", value="10p")
+        b.place2(r, lm_x[0] + dx, Y_LM + dy, "CIN_" + ch if dy > 0 else "GND", "v")   # CIN end toward the chip
+        b.fps[r].SetLocked(True)
+        b.fps[r].SetDNP(True)          # as in the schematic: fab.py's placement file leaves it out
 
     # pre-routed hops: X descents and the Y bus into the cells
     for n, ch in enumerate(chans):
@@ -253,6 +269,8 @@ def build():
     b.place("U6", *MECH["ESP"], lock=True)
     b.place("SW3", *MECH["REED"], lock=True)
     b.place("U3", *MECH["MCU"], lock=True)
+    b.place("U2", *MECH["BUCK"], lock=True)
+    b.place(b.by_nets("BUCK_SW", "+3V3", value="2.2u"), *MECH["BUCK_L"], lock=True)
     # On the inner face (mirrored); pick the turn that puts each pin over hv_pcb's socket contact.
     for rot in (0, 90, 180, 270):
         if "J2" in b.fps:
@@ -276,6 +294,28 @@ def build():
     b.zone(rect_pts(0.5, 0.5, G.W - 0.5, 60.0), F_Cu, net="GND", clearance=0.3, name="band ground (outer face)",
            solid=True)
     b.rect(G.PX0, G.PY0, G.PX1, G.PY1, pcbnew.B_Mask, width=0, filled=True)     # pads bare
+    # Names the inner face under the band for readout.kicad_dru: no PAD_ or CIN_ copper there, so the
+    # ground pour between the comparators and the HV supply below stays whole where it matters. It forbids
+    # nothing itself (the X descents start at y = 43.5, above it).
+    b.keepout(rect_pts(0.5, 0.5, G.W - 0.5, Y_PLANE), [B_Cu], tracks=False, vias=False, pads=False, pours=False,
+              name="analog band")
+    # Inner layers: a GND plane (In1, 0.21 mm under the parts) and a +3V3 plane (In2) under the band only, the
+    # shield between the comparators and the HV supply 6 mm below. Nothing on them above Y_PLANE: a plane
+    # 0.21 mm under the pad array would add ~700 pF to every channel, one under the Y bus ~37 pF. Each pour is
+    # drawn over the whole board and cut back by a rule area: autoroute.py keeps a planned plane that covers
+    # half the board as drawn, but would redraw a smaller one out to the board's edges. Tracks stay off both
+    # layers, so the planes stay whole; vias pass through.
+    inner, whole = [In1_Cu, In2_Cu], rect_pts(0.5, 0.5, G.W - 0.5, G.L - 0.5)
+    b.zone(whole, In1_Cu, net="GND", clearance=0.3, name="band ground plane (In1)")
+    b.zone(whole, In2_Cu, net="+3V3", clearance=0.3, name="band 3.3 V plane (In2)")
+    b.keepout(rect_pts(0.5, Y_PLANE, G.W - 0.5, G.L - 0.5), inner, tracks=True, vias=False, pads=False, pours=True,
+              name="no inner copper over the pads and buses")
+    b.keepout(whole, inner, tracks=True, vias=False, pads=False, pours=False, name="inner layers: planes only")
+    for z in b.fps["U6"].Zones():        # the ESP32 antenna's keep-out covers F.Cu and B.Cu only: extend it
+        bb = z.GetBoundingBox()
+        (x0, y1), (x1, y0) = to_design(bb.GetOrigin()), to_design(bb.GetEnd())
+        b.keepout(rect_pts(x0, y0, x1, y1), inner, tracks=True, vias=True, pads=False, pours=True,
+                  name="ESP32 antenna (inner layers)")
     for (x, y) in (G.FILL, G.VENT):
         b.circle(x, y, 5.0, pcbnew.B_Mask, width=3.0)                         # seal rings, r 3.5-6.5
 

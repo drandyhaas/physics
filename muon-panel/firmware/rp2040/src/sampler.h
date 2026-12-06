@@ -3,16 +3,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef struct {
-    uint64_t t_us;     // time of the event's first snapshot (RP2040 us counter)
-    uint64_t band;     // channels that fired, band order (chanmap.h)
-    uint16_t nsnap;    // snapshots it lasted
-} hit_event_t;
+#include "evbuild.h"     // hit_event_t
 
 typedef struct {
     uint32_t snapshots;   // total snapshots read
     uint32_t events;      // events queued
     uint32_t dropped;     // events lost to a full queue
+    uint32_t xtalk;       // events that had crosstalk channels taken out (evbuild.h)
     uint64_t stuck;       // band mask of channels masked as stuck right now
 } sampler_stats_t;
 

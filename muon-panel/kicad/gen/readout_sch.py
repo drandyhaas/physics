@@ -16,6 +16,31 @@ LED0603 = "LED_SMD:LED_0603_1608Metric"
 
 
 
+# Band routing rules (design doc 4.3, kicad/README.md). The comparator inputs are high-impedance nodes:
+# keep them off the inner face, whose ground pour is the only thing between them and the HV supply's
+# 400 V switching 6 mm below, and keep every fast-edged line 1 mm from them.
+_FAST = ["HIT_*", "SR_*", "*SRQ*", "*LQ_*", "*LEDQ*", "LED_CLK", "LED_DATA", "LED_LATCH", "*BUCK_SW", "HV_GATE"]
+_SENS = ["*CIN_*", "PAD_*", "VTH"]
+
+
+def _any(side, pats):
+    return "(" + " || ".join("%s.NetName == '%s'" % (side, q) for q in pats) + ")"
+
+
+NOISE_RULES = (
+    '\n(rule "comparator inputs and pad nets stay off the inner face in the band"\n'
+    '  (layer B.Cu)\n'
+    '  (condition "A.NetName == \'*CIN_*\' || (A.NetName == \'PAD_*\' && A.intersectsArea(\'analog band\'))")\n'
+    '  (constraint disallow track via))\n'
+    '\n(rule "fast lines keep 1 mm from the comparator inputs and VTH"\n'
+    '  (condition "(%s && %s) || (%s && %s)")\n'
+    '  (constraint clearance (min 1mm)))\n'
+    '\n(rule "short buck switch node"\n'
+    '  (condition "A.NetName == \'*BUCK_SW\'")\n'
+    '  (constraint length (max 6mm)))\n'
+) % (_any("A", _FAST), _any("B", _SENS), _any("B", _FAST), _any("A", _SENS))
+
+
 def channels():
     """Band order of the 43 channels, left to right: X00, Y20, X01, Y19, ... X20, Y00, X21.
 
@@ -249,6 +274,16 @@ def build():
         fe.sym("Comparator:LM339", ref="U%d" % (40 + chip), unit=5, value="LM339",
                fp="Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", at=(x, 393.7), conns={3: "+3V3", 12: "GND"})
         cap(fe, "100n", (x + 15.24, 393.7), "+3V3")
+        cap(fe, "100n", (x + 27.94, 393.7), "VTH")
+    fe.text("VTH is one line along all 11 LM339s, fed from the RP2040's PWM through 10k + 1u. The 100n beside each\n"
+            "LM339 holds it there, so one comparator switching can't kick the shared threshold for its neighbours.",
+            (25.4, 411.48))
+    # U40's four channels sit ~25 mm from the ESP32-C3's antenna. Pads for 10 pF on their comparator inputs,
+    # left empty: fit them by hand only if those channels count more noise with Wi-Fi on (design doc 11).
+    for i, ch in enumerate(("X00", "Y20", "X01", "Y19")):
+        fe.sym("Device:C", value="10p", at=(533.4 + 12.7 * i, 393.7), fp=C0603, dnp=True,
+               fields={"Note": "fit only if U40's channels pick up Wi-Fi"}, conns={1: "CIN_" + ch, 2: "GND"})
+    fe.text("10p, not fitted: RF filter pads on the four inputs\nnearest the ESP32's antenna (U40).", (528.32, 406.4))
 
     # ------------------------------------------------------------ shift registers and LED drivers
     sr = Sheet(p, "Shift registers", "shift.kicad_sch", paper="A2",
@@ -377,7 +412,7 @@ def write(out):
                       '  (condition "((A.memberOfFootprint(\'J1\') || A.memberOfFootprint(\'U6\')) && B.Layer == \'Edge.Cuts\')'
                       ' || ((B.memberOfFootprint(\'J1\') || B.memberOfFootprint(\'U6\')) && A.Layer == \'Edge.Cuts\')")\n'
                       '  (constraint silk_clearance)\n'
-                      '  (severity ignore))\n',
+                      '  (severity ignore))\n' + NOISE_RULES,
                   )
     return proj
 

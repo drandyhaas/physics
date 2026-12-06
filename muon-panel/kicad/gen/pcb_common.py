@@ -19,7 +19,7 @@ STD_FP = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ_FP = os.path.join(HERE, "..", "lib")
 
-F_Cu, B_Cu = pcbnew.F_Cu, pcbnew.B_Cu
+F_Cu, B_Cu, In1_Cu, In2_Cu = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu
 
 
 def mm(v):
@@ -78,10 +78,10 @@ def netlist(sch):
 # ---------------------------------------------------------------- board
 
 class Board:
-    def __init__(self, sch_path, pcb_path, thickness=1.6):
+    def __init__(self, sch_path, pcb_path, thickness=1.6, layers=2):
         self.pcb_path = pcb_path
         self.board = pcbnew.NewBoard(pcb_path)
-        self.board.SetCopperLayerCount(2)
+        self.board.SetCopperLayerCount(layers)
         self.board.GetDesignSettings().SetBoardThickness(mm(thickness))
         self.comps, self.nets = netlist(sch_path) if sch_path else ({}, {})
         self.pin_net = {}

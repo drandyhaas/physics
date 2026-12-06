@@ -318,7 +318,7 @@ unknown, see §12)</em></td>
 </tr>
 <tr class="even">
 <td>Parts cost</td>
-<td>~$155–280 per unit, ~$940–1,680 per m² of sensitive area
+<td>~$190–330 per unit, ~$1,150–2,000 per m² of sensitive area
 <em>(est.)</em></td>
 </tr>
 </tbody>
@@ -781,11 +781,12 @@ region.</li>
 </ul>
 <h3 id="43-readout-board-1-per-unit">4.3 Readout board (×1 per
 unit)</h3>
-<p><strong>PCB:</strong> 450 × 480 mm, 2-layer, 1.6 mm,
-<strong>ENIG</strong> finish (flat pads that press evenly onto the
-bakelite). Every part goes on the <strong>top</strong> face, placed by
-JLCPCB's Standard PCBA, which adds its 5 mm edge rails on the 480 mm
-sides. Three fiducials sit well in from the edges (§5).</p>
+<p><strong>PCB:</strong> 450 × 480 mm, 4-layer, 1.6 mm (JLCPCB's
+standard stack, JLC04161H-7628), <strong>ENIG</strong> finish (flat pads
+that press evenly onto the bakelite). Every part goes on the
+<strong>top</strong> face, placed by JLCPCB's Standard PCBA, which adds
+its 5 mm edge rails on the 480 mm sides. Three fiducials sit well in
+from the edges (§5).</p>
 <ul>
 <li><strong>Bottom layer (presses on bakelite sheet A):</strong>
 <ul>
@@ -804,6 +805,31 @@ the epoxy seal rings land.</li>
 <li><strong>Top layer:</strong> the Y bridges, the channel traces, the
 LED grid, and a <strong>45 mm service band</strong> along the front edge
 with all the electronics.</li>
+<li><strong>Inner layers:</strong> a ground plane (In1, 0.21 mm under
+the top layer) and a 3.3 V plane (In2) under the service band only, up
+to y = 42.7 mm, and no copper at all above it. A plane 0.21 mm from the
+pads would add ~700 pF to every channel, and one under the Y bus ~37 pF,
+so the inner layers stay empty over the pads and the buses. Tracks keep
+off them, so the planes stay whole.</li>
+</ul>
+<p><strong>The service band against noise.</strong> The comparator
+inputs are high-impedance nodes, and the HV supply switches ~400 V at
+100 kHz in its pocket 6 mm below them.</p>
+<ul>
+<li><strong>The comparator row is analog only.</strong> The strip from y
+= 24 to 44 mm holds only the 43 cells, the 11 LM339s and their
+capacitors. Logic, LED drivers and the 3.3 V buck sit below it, the buck
+by the USB-C, &gt;30 mm from any comparator and off the HV pocket.</li>
+<li><strong>The inner planes are the shield.</strong> The ground plane
+lies 0.21 mm under every comparator and logic part, with the 3.3 V plane
+and the inner face's ground pour below it. No pad or comparator-input
+trace runs on the inner face in the band, and GND vias on a 6 mm grid
+tie the ground plane and both pours together all along the band
+(<code>kicad/gen/stitch.py</code>).</li>
+<li><strong>Fast lines keep 1 mm from the inputs.</strong> The
+comparator outputs, the shift and LED clocks and the buck's switch node
+stay ≥1 mm from every pad, comparator input and VTH trace.
+<code>readout.kicad_dru</code> checks it.</li>
 </ul>
 <p><strong>Per channel:</strong> 100 kΩ, 1 kΩ, a BAV99 (both its diodes:
 one clamps to ground, the other to 3.3 V), a quarter of an LM339, 10 kΩ
@@ -869,6 +895,18 @@ resistor changes</td>
 <td>Threshold RC (10 kΩ, 1 µF)</td>
 <td>1</td>
 <td>from RP2040 PWM</td>
+</tr>
+<tr class="odd">
+<td>100 nF on VTH beside each LM339</td>
+<td>11</td>
+<td>holds the shared threshold at every chip, so one comparator
+switching can't kick it for its neighbours</td>
+</tr>
+<tr class="even">
+<td>10 pF, <strong>not fitted</strong></td>
+<td>4</td>
+<td>pads on U40's four inputs (X00, Y20, X01, Y19), the ones nearest the
+ESP32's antenna; fit only if they pick up Wi-Fi (§11)</td>
 </tr>
 <tr class="odd">
 <td>0603 LEDs</td>
@@ -1189,11 +1227,11 @@ readout board, under the port. It costs nothing.
 <li>JLCPCB's plated-hole tolerance is <a
 href="https://jlcpcb.com/capabilities/pcb-capabilities">+0.13 / −0.08
 mm</a>, so the via finishes between 0.22 and 0.43 mm.</li>
-<li>JLCPCB drills 2-layer boards down to 0.15 mm, but recommends plated
-holes of at least 0.5 mm so that solder mask and tin don't stick in
-them. So draw it as a pad with the <strong>solder mask opened on both
-sides</strong>; the ENIG finish has no tin. Blow through each board's
-via before assembly to check it is open.</li>
+<li>JLCPCB drills holes down to 0.15 mm, but recommends plated holes of
+at least 0.5 mm so that solder mask and tin don't stick in them. So draw
+it as a pad with the <strong>solder mask opened on both sides</strong>;
+the ENIG finish has no tin. Blow through each board's via before
+assembly to check it is open.</li>
 <li>It can't be built into the spacer instead: the spacer only makes
 channels the full 2 mm height of the gap, and to throttle as much as a
 0.3 mm hole a routable 1 mm slot would have to be metres long, with glue
@@ -1410,6 +1448,13 @@ those snapshots.</p></li>
 snapshot (or the eighth) closes it. The event, its time in µs and the
 channels that fired, goes to the ESP32-C3. A channel that stays on for
 ~10 ms is masked for a second and reported as stuck.</p></li>
+<li><p><strong>Crosstalk.</strong> A big hit kicks every channel through
+the pad array's X–Y capacitance: a step of ~20 % of the hit that dies
+away in ~4 µs, shorter than a snapshot, so a big enough hit fires a
+whole axis for one snapshot. A channel counts only if it was on in two
+snapshots running, or in a snapshot where no more than 6 channels of its
+axis were on. The others are sent apart, so nothing is lost
+(<code>firmware/PROTOCOL.md</code>, <code>H</code>).</p></li>
 <li><p><strong>LED grid:</strong> shifts the hit's X and Y lines into
 the 74HC595s and clears them ~50 ms later. It never ignores the
 comparators: each line's RC makes its edges too slow to trigger them
@@ -1509,10 +1554,11 @@ computer.</li>
 <tr class="odd">
 <td>Readout board</td>
 <td>JLCPCB PCB + Standard PCBA</td>
-<td>450×480, 2L, 1.6 mm, ENIG, no bottom mask over pads, top-side
-assembly, edge rails added by JLCPCB (460×480 with them); 0.3 mm via
-under the fill port (a pad, mask opened both sides); Ø3 mm plated vent
-hole. Solder the 2 × 5 header by hand</td>
+<td>450×480, 4L (JLC04161H-7628), 1.6 mm, ENIG, no copper thieving, no
+bottom mask over pads, top-side assembly, edge rails added by JLCPCB
+(460×480 with them); 0.3 mm via under the fill port (a pad, mask opened
+both sides); Ø3 mm plated vent hole. Solder the 2 × 5 header by
+hand</td>
 </tr>
 <tr class="even">
 <td>HV board</td>
@@ -1880,8 +1926,9 @@ children keep their hands out of the pocket until it has cured.</li>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Readout PCB (450×480, 2L, ENIG)</td>
-<td>$15–25</td>
+<td>Readout PCB (450×480, 4L, ENIG)</td>
+<td>$51–73: JLCPCB's quote for 20 to 5 boards, December 2026 (2 layers
+would be $44–63)</td>
 </tr>
 <tr class="even">
 <td>Readout parts + 462-LED grid + assembly (43 channels, RP2040,
@@ -1923,11 +1970,11 @@ gloves</td>
 </tr>
 <tr class="even">
 <td><strong>Total</strong></td>
-<td><strong>~$155–280 per unit</strong></td>
+<td><strong>~$190–330 per unit</strong></td>
 </tr>
 </tbody>
 </table>
-<p>That is ~$940–1,680 per m² of sensitive area, about 6.0 units.
+<p>That is ~$1,150–2,000 per m² of sensitive area, about 6.0 units.
 Potting from 50 mL cartridges (two a unit, ~$40 each) would add ~$50–70
 a unit <em>(est.)</em>.</p>
 <p><strong>One-time:</strong> R134a can (~$10), charging hose (~$10–20),
@@ -1976,11 +2023,14 @@ in pure R134a, the plateau width, the noise rate and the cluster size.
 7. <strong>Check pulse polarity and amplitude on a scope</strong>, and
 pick the threshold. 8. <strong>Check X and Y:</strong> a hit should give
 both, and flashing the whole LED grid with the HV off should give no
-hits. 9. <strong>If pure R134a fails</strong> on noise or plateau,
-refill with R134a + ~5 % isobutane, mixed beforehand (§2.5), and repeat
-steps 6–7. 10. <strong>Run it for a month:</strong> track the knee
-drift, the noise rate, and the leak rate straight from the gap pressure
-sensor.</p>
+hits. With the HV still off, count each channel's noise with the Wi-Fi
+transmitting and with it off. If U40's four channels (X00, Y20, X01,
+Y19, the nearest the ESP32's antenna) count more with it on, fit the 10
+pF on their pads. 9. <strong>If pure R134a fails</strong> on noise or
+plateau, refill with R134a + ~5 % isobutane, mixed beforehand (§2.5),
+and repeat steps 6–7. 10. <strong>Run it for a month:</strong> track the
+knee drift, the noise rate, and the leak rate straight from the gap
+pressure sensor.</p>
 <p><strong>Second and further units</strong></p>
 <ul>
 <li><strong>Efficiency.</strong> Stack three units: the middle one's
@@ -2276,8 +2326,8 @@ this document. This design's own figures are estimates.</p>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>Sealed bakelite RPC, 45 × 48 cm units (this document)</td>
-<td><strong>~$940–1,680</strong> of sensitive area <em>(est.)</em>;
-~$155–280 per unit</td>
+<td><strong>~$1,150–2,000</strong> of sensitive area <em>(est.)</em>;
+~$190–330 per unit</td>
 </tr>
 <tr class="even">
 <td>CMS endcap RPCs (RE4 station, built 2010–13)</td>
@@ -2587,10 +2637,10 @@ closes</td>
 it unnecessary</td>
 </tr>
 <tr class="even">
-<td>A 4-layer readout board with a ground layer between the LED lines
+<td>A ground layer under the whole readout board, between the LED lines
 and the pads</td>
-<td>Shields completely, but adds over 100 pF to every pad and costs more
-per board</td>
+<td>Shields completely, but adds over 100 pF to every pad. The board is
+4-layer, but its inner planes stop at the service band</td>
 </tr>
 <tr class="odd">
 <td>A microcontroller on the HV board</td>

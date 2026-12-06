@@ -128,8 +128,9 @@ def groups(comps):
     return {"schema": 1, "board": "readout.kicad_pcb", "groups": out}
 
 
-def intent_additions(intent):
-    """The band's keep-outs: parts stay off the pad array and margins, and off the ports' rims."""
+def intent_additions(intent, comps):
+    """The band's keep-outs: parts stay off the pad array and margins, off the ports' rims, and out of the
+    comparator row."""
     x0, y0 = kxy(0, G.L)
     x1, y1 = kxy(G.W, 44.0)
     keep = [
@@ -140,6 +141,27 @@ def intent_additions(intent):
         {"name": "vent-port", "circle": list(kxy(*G.VENT)) + [11.0], "sides": ["F"], "allow": ["H9"],
          "why": "the vent port's base is glued here by its rim (design doc 4.5)"},
     ]
+    # The LM339s (y 30.5), their VTH capacitors (y 25.3) and the comparator cells (y 40.6) have the strip
+    # y 24-44 to themselves: no logic, LED driver or switcher between them, so their fast edges stay
+    # >= ~5 mm from the comparator inputs.
+    fe = sorted(r for r, c in comps.items() if c["sheet"] == "Front end")
+    x0, y0 = kxy(0, 44.0)
+    x1, y1 = kxy(G.W, 24.0)
+    keep.append({"name": "comparator-row", "rect": [x0, y0, x1, y1], "sides": ["F"],
+                 "allow": fe + ["J2", "H*", "FID*"],
+                 "why": "the analog row: only the 43 comparator cells, the 11 LM339s and their capacitors"})
+    # Small parts stay >= 8 mm in from the side edges, where JLC's rails attach and are snapped off, and off
+    # the silkscreen labels readout_pcb.py writes in the band.
+    for name, (ex0, ex1) in (("left-edge", (0.0, 8.0)), ("right-edge", (G.W - 8.0, G.W))):
+        a, b = kxy(ex0, 44.0), kxy(ex1, 0.0)
+        keep.append({"name": name, "rect": [a[0], a[1], b[0], b[1]], "sides": ["F"], "allow": ["U6", "H*", "FID*"],
+                     "why": "JLC's 5 mm rail is attached along this edge and snapped off after assembly"})
+    for name, (cx, cy, hw) in (("label-fill", (G.FILL[0], G.FILL[1] - 10.3, 7.5)),
+                               ("label-vent", (G.VENT[0], G.VENT[1] - 11.8, 7.0)),
+                               ("label-magnet", (240.0, 6.0, 12.5))):
+        a, b = kxy(cx - hw, cy + 1.2), kxy(cx + hw, cy - 1.2)
+        keep.append({"name": name, "rect": [a[0], a[1], b[0], b[1]], "sides": ["F"], "allow": ["SW3", "H*", "FID*"],
+                     "why": "a silkscreen label of readout_pcb.py's"})
     half = 3.9 + G.MCU_RING                  # QFN-56 7x7: pins reach 3.9 mm from the centre
     cx, cy = kxy(*G.MCU[:2])
     keep.append({"name": "mcu-escape", "rect": [cx - half, cy - half, cx + half, cy + half], "sides": ["F"],
@@ -156,7 +178,8 @@ def intent_additions(intent):
 
 if __name__ == "__main__":
     board, gpath, ipath = sys.argv[1:4]
-    json.dump(groups(components()), open(gpath, "w"), indent=1)
+    comps = components()
+    json.dump(groups(comps), open(gpath, "w"), indent=1)
     intent = json.load(open(ipath))
-    json.dump(intent_additions(intent), open(ipath, "w"), indent=1)
+    json.dump(intent_additions(intent, comps), open(ipath, "w"), indent=1)
     print("wrote", gpath, "and updated", ipath)

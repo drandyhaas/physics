@@ -3,3 +3,16 @@
   (condition "((A.memberOfFootprint('J1') || A.memberOfFootprint('U6')) && B.Layer == 'Edge.Cuts') || ((B.memberOfFootprint('J1') || B.memberOfFootprint('U6')) && A.Layer == 'Edge.Cuts')")
   (constraint silk_clearance)
   (severity ignore))
+
+(rule "comparator inputs and pad nets stay off the inner face in the band"
+  (layer B.Cu)
+  (condition "A.NetName == '*CIN_*' || (A.NetName == 'PAD_*' && A.intersectsArea('analog band'))")
+  (constraint disallow track via))
+
+(rule "fast lines keep 1 mm from the comparator inputs and VTH"
+  (condition "((A.NetName == 'HIT_*' || A.NetName == 'SR_*' || A.NetName == '*SRQ*' || A.NetName == '*LQ_*' || A.NetName == '*LEDQ*' || A.NetName == 'LED_CLK' || A.NetName == 'LED_DATA' || A.NetName == 'LED_LATCH' || A.NetName == '*BUCK_SW' || A.NetName == 'HV_GATE') && (B.NetName == '*CIN_*' || B.NetName == 'PAD_*' || B.NetName == 'VTH')) || ((B.NetName == 'HIT_*' || B.NetName == 'SR_*' || B.NetName == '*SRQ*' || B.NetName == '*LQ_*' || B.NetName == '*LEDQ*' || B.NetName == 'LED_CLK' || B.NetName == 'LED_DATA' || B.NetName == 'LED_LATCH' || B.NetName == '*BUCK_SW' || B.NetName == 'HV_GATE') && (A.NetName == '*CIN_*' || A.NetName == 'PAD_*' || A.NetName == 'VTH'))")
+  (constraint clearance (min 1mm)))
+
+(rule "short buck switch node"
+  (condition "A.NetName == '*BUCK_SW'")
+  (constraint length (max 6mm)))

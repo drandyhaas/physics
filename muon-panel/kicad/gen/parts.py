@@ -10,7 +10,8 @@ READOUT = {
     ("100n", "C_0603_1608Metric"): "C14663",
     ("1u", "C_0603_1608Metric"): "C15849",        # 50 V X5R
     ("1n", "C_0603_1608Metric"): "C1588",
-    ("15p", "C_0603_1608Metric"): "C1644",        # crystal load: the ABM8-272-T3 is CL = 10 pF
+    ("15p", "C_0603_1608Metric"): "C1644",
+    ("10p", "C_0603_1608Metric"): "C1634",        # 50 V C0G; not fitted (DNP)        # crystal load: the ABM8-272-T3 is CL = 10 pF
     ("10u", "C_0805_2012Metric"): "C440198",      # 50 V X5R
     ("22u", "C_1206_3216Metric"): "C12891",       # 25 V X5R; 1206 so two still give ~20 uF at 3.3 V
     ("0R", "R_0603_1608Metric"): "C21189",

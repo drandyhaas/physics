@@ -247,8 +247,8 @@ static void send_p(bool to_link) {
 static void print_stat(void) {
     sampler_stats_t s;
     sampler_stats(&s);
-    printf("snapshots %lu  events %lu  dropped %lu  stuck mask %012llx  LED mode %c  kp %g ki %g\n",
-           (unsigned long)s.snapshots, (unsigned long)s.events, (unsigned long)s.dropped,
+    printf("snapshots %lu  events %lu  dropped %lu  crosstalk cut %lu  stuck mask %012llx  LED mode %c  kp %g ki %g\n",
+           (unsigned long)s.snapshots, (unsigned long)s.events, (unsigned long)s.dropped, (unsigned long)s.xtalk,
            (unsigned long long)s.stuck, leds_mode(), hv.kp, hv.ki);
 }
 
@@ -393,9 +393,11 @@ int main(void) {
         // hits
         hit_event_t ev;
         for (int n = 0; n < 32 && sampler_get(&ev); n++) {
-            uint32_t x, y;
+            uint32_t x, y, cx, cy;
             band_to_xy(ev.band, &x, &y);
-            send("H %llu %lx %lx %u", (unsigned long long)ev.t_us, (unsigned long)x, (unsigned long)y, ev.nsnap);
+            band_to_xy(ev.xtalk, &cx, &cy);
+            send("H %llu %lx %lx %u %lx %lx", (unsigned long long)ev.t_us, (unsigned long)x, (unsigned long)y,
+                 ev.nsnap, (unsigned long)cx, (unsigned long)cy);
             leds_hit(x, y, now);
         }
         uint64_t st;

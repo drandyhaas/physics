@@ -23,6 +23,7 @@ especially the polarised ones (LEDs, diodes, the ICs' pin 1).
 """
 import csv
 import io
+import re
 import subprocess
 import sys
 import tempfile
@@ -43,8 +44,11 @@ def cli(*args):
 
 
 def gerbers(board, pcb, out):
+    # the board's inner copper layers too (the readout is 4 layers), from its layer table
+    inner = re.findall(r'\(\d+ "(In\d+\.Cu)" (?:signal|power|mixed)', pcb.read_text()[:20000])
+    layers = LAYERS.replace("F.Cu,B.Cu", ",".join(["F.Cu"] + inner + ["B.Cu"]))
     with tempfile.TemporaryDirectory() as t:
-        cli("pcb", "export", "gerbers", "-o", t + "/", "--layers", LAYERS, "--subtract-soldermask", str(pcb))
+        cli("pcb", "export", "gerbers", "-o", t + "/", "--layers", layers, "--subtract-soldermask", str(pcb))
         cli("pcb", "export", "drill", "-o", t + "/", "--format", "excellon", "--excellon-units", "mm",
             "--excellon-separate-th", "--excellon-zeros-format", "decimal", str(pcb))
         files = sorted(p for p in Path(t).iterdir() if p.is_file())

@@ -2,28 +2,29 @@
 
 #include "board.h"
 #include "chanmap.h"
+#include "evbuild.h"
 #include "hardware/pio.h"
 #include "pico/multicore.h"
 #include "pico/stdlib.h"
 #include "pico/util/queue.h"
 #include "sr165.pio.h"
 
-// A hit lasts 1-4 snapshots (the pad pulse is 5-20 us); an event closes on the first idle
-// snapshot, or after EVENT_MAX_SNAPS so that a noisy channel can't hold one open.
-#define EVENT_MAX_SNAPS   8
+// A hit lasts 1-4 snapshots (the pad pulse is 5-20 us). evbuild.c turns snapshots into events:
+// one closes on the first idle snapshot, or after EV_MAX_SNAPS so that a noisy channel can't hold
+// one open, and leaves out the channels only the pad array's crosstalk fired.
 // A channel low in every snapshot for ~10 ms is stuck: mask it for 1 s and report it.
 #define STUCK_SNAPS       1700
 #define STUCK_MASK_US     1000000
 
 static queue_t evq, stuckq;
-static volatile uint32_t n_snap, n_ev, n_drop;
+static volatile uint32_t n_snap, n_ev, n_drop, n_xtalk;
 static volatile uint64_t stuck_now;
 static PIO pio = pio0;
 static uint sm;
 
 static void core1_main(void) {
-    bool open = false;
-    hit_event_t ev = {0};
+    evbuild_t eb = {0};
+    hit_event_t ev;
     uint64_t still = 0, stuck = 0, stuck_until = 0;
     uint32_t run = 0;
     for (;;) {
@@ -54,21 +55,10 @@ static void core1_main(void) {
             stuck = 0;
             stuck_now = 0;
         }
-        uint64_t active = raw & ~stuck;
-        if (active) {
-            if (!open) {
-                open = true;
-                ev.t_us = now;
-                ev.band = 0;
-                ev.nsnap = 0;
-            }
-            ev.band |= active;
-            ev.nsnap++;
-        }
-        if (open && (!active || ev.nsnap >= EVENT_MAX_SNAPS)) {
+        if (evbuild_step(&eb, raw & ~stuck, now, &ev)) {
+            if (ev.xtalk) n_xtalk++;
             if (queue_try_add(&evq, &ev)) n_ev++;
             else n_drop++;
-            open = false;
         }
     }
 }
@@ -90,5 +80,6 @@ void sampler_stats(sampler_stats_t *s) {
     s->snapshots = n_snap;
     s->events = n_ev;
     s->dropped = n_drop;
+    s->xtalk = n_xtalk;
     s->stuck = stuck_now;
 }
