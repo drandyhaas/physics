@@ -92,8 +92,9 @@ void onRecv(const uint8_t* mac, const uint8_t* data, int len) {
   memcpy(p.mac, mac, 6);
   p.len = (uint8_t)len;
   memcpy(p.data, data, len);
-  if (xQueueSend(rxQueue, &p, 0) == pdTRUE) ++nowRxCount;
-  else ++nowRxDrop;
+  // (one writer each: the Wi-Fi task here, the sync interrupt below)
+  if (xQueueSend(rxQueue, &p, 0) == pdTRUE) nowRxCount = nowRxCount + 1;
+  else nowRxDrop = nowRxDrop + 1;
 }
 
 void nowStop() {
@@ -168,8 +169,8 @@ void syncCb(void*) {
   p.source = s1;
   p.valid = s0 == s1 && t1 >= t0 && t1 - t0 <= cfg::kSyncMaxBracketUs;
   xQueueOverwrite(pulseBox, &p);
-  ++pulseCount;
-  if (!p.valid) ++pulseBad;
+  pulseCount = pulseCount + 1;
+  if (!p.valid) pulseBad = pulseBad + 1;
   lastSource = s1;
   esp_rom_delay_us(cfg::kSyncPulseUs);
   gpio_set_level((gpio_num_t)cfg::kSyncGpio, 0);

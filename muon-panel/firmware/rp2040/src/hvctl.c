@@ -33,7 +33,7 @@ void hvctl_init(hvctl_t *h) {
     h->state = HV_OFF;
 }
 
-static bool supply_ok(const hv_meas_t *m) { return m->pg && m->vbus >= VBUS_MIN_V; }
+static bool supply_ok(const hv_meas_t *m) { return m->v12 >= V12_MIN_V; }
 
 const char *hvctl_set_target(hvctl_t *h, float target, const hv_meas_t *m) {
     if (target <= 0) {

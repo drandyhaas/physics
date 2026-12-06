@@ -166,7 +166,7 @@ ParseResult parseLine(const char* line, size_t len, Message& out) {
   char buf[kMaxLine + 1];
   memcpy(buf, line, bodyLen);
   buf[bodyLen] = 0;
-  constexpr int kMaxTok = 16;
+  constexpr int kMaxTok = 20;
   char* tok[kMaxTok];
   size_t tokPos[kMaxTok];  // offset of each token in the body (for free text)
   int nt = 0;
@@ -216,6 +216,9 @@ ParseResult parseLine(const char* line, size_t len, Message& out) {
       m.hit.x &= (1u << 22) - 1;
       m.hit.y &= (1u << 21) - 1;
       m.hit.n = n64 > 0xFFFFFFFFull ? 0xFFFFFFFFu : (uint32_t)n64;
+      // tok[5], tok[6]: crosstalk (not used here); tok[7]: the chain clock, in a chain
+      m.hit.chained = nt > 7 && parseU64(tok[7], m.hit.ct);
+      if (!m.hit.chained) m.hit.ct = 0;
       break;
     }
     case 'S': {
@@ -238,9 +241,19 @@ ParseResult parseLine(const char* line, size_t len, Message& out) {
       int32_t pg;
       if (!parseI32(tok[3], t.set) || !parseI32(tok[4], t.ramp) || !parseI32(tok[5], t.hv) ||
           !parseI32(tok[6], t.i_na) || !parseI32(tok[7], t.duty) || !parseI32(tok[8], t.vth) ||
-          !parseI32(tok[9], t.vbus) || !parseI32(tok[10], pg) || !parseI32(tok[12], t.sparks))
+          !parseI32(tok[9], t.v12) || !parseI32(tok[10], pg) || !parseI32(tok[12], t.sparks))
         return ParseResult::BadFields;
       t.pg = pg != 0;
+      t.inOk = false;                              // older RP2040 firmware ends at sparks
+      t.vin = t.iin = 0;
+      t.v5 = -1;
+      if (nt >= 16) {
+        if (!isDash(tok[13]) || !isDash(tok[14])) {
+          if (!parseI32(tok[13], t.vin) || !parseI32(tok[14], t.iin)) return ParseResult::BadFields;
+          t.inOk = true;
+        }
+        if (!parseI32(tok[15], t.v5)) return ParseResult::BadFields;
+      }
       if (isDash(tok[11])) t.fault[0] = 0;
       else copyStr(t.fault, sizeof t.fault, tok[11]);
       break;
@@ -260,6 +273,36 @@ ParseResult parseLine(const char* line, size_t len, Message& out) {
       p.rhOk = !isDash(tok[6]);
       p.roomRh100 = 0;
       if (p.rhOk && !parseI32(tok[6], p.roomRh100)) return ParseResult::BadFields;
+      break;
+    }
+    case 'W': {
+      if (nt < 6) return ParseResult::BadFields;
+      m.kind = MsgKind::Chain;
+      int32_t v[5];
+      for (int k = 0; k < 5; ++k)
+        if (!parseI32(tok[k + 1], v[k])) return ParseResult::BadFields;
+      if (v[0] < 0 || v[1] < 1) return ParseResult::BadFields;
+      m.chain.pos = v[0];
+      m.chain.panels = v[1];
+      m.chain.in = v[2] != 0;
+      m.chain.out = v[3] != 0;
+      m.chain.clk = v[4] != 0;
+      break;
+    }
+    case 'N': {
+      if (nt != 3) return ParseResult::BadFields;
+      m.kind = MsgKind::Net;
+      uint32_t unit;
+      size_t hl = strlen(tok[2]);
+      if (!parseHex32(tok[1], unit) || unit > 0xFFFF || hl == 0 || hl % 2 || hl / 2 > kNetMax)
+        return ParseResult::BadFields;
+      m.net.unit = (uint16_t)unit;
+      m.net.len = (uint8_t)(hl / 2);
+      for (size_t i = 0; i < m.net.len; ++i) {
+        int hi = hexVal(tok[2][2 * i]), lo = hexVal(tok[2][2 * i + 1]);
+        if (hi < 0 || lo < 0) return ParseResult::BadFields;
+        m.net.data[i] = (uint8_t)(hi * 16 + lo);
+      }
       break;
     }
     case 'F': {
@@ -354,6 +397,19 @@ size_t cmdC(char* out, size_t cap, const char* colour, bool blink) {
 size_t cmdQ(char* out, size_t cap) {
   int n = snprintf(out, cap, "Q");
   return (n > 0 && (size_t)n < cap) ? (size_t)n : 0;
+}
+
+size_t cmdN(char* out, size_t cap, const uint8_t* data, size_t len) {
+  static const char hx[] = "0123456789abcdef";
+  if (len == 0 || len > kNetMax || cap < 3 + 2 * len) return 0;
+  out[0] = 'N';
+  out[1] = ' ';
+  for (size_t i = 0; i < len; ++i) {
+    out[2 + 2 * i] = hx[data[i] >> 4];
+    out[3 + 2 * i] = hx[data[i] & 15];
+  }
+  out[2 + 2 * len] = 0;
+  return 2 + 2 * len;
 }
 
 }  // namespace mp

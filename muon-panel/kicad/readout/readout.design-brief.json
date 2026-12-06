@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "design-brief",
+  "units": "mm",
+  "board": "readout.kicad_pcb",
+  "keep_away": [
+    {
+      "rule": "/Power/BOOST_SW,/Power/BUCK_SW,/Power/IN_BOOST_SW:/MCU/XIN,/MCU/XTAL_O:3",
+      "why": "the switch nodes are the datasheets' SW pins (TPS563201 pin 2, MT3608 pin 1, TPS61089 pin 11); kept off the RP2040's 12 MHz crystal nets. No datasheet gives a gap: 3 mm is the toolchain's default (twice route.py's keep-away-free radius). readout_pcb.py locks all three converters over 30 mm from the MCU, so this holds with room to spare"
+    }
+  ]
+}

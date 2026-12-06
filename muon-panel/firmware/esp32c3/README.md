@@ -46,10 +46,25 @@ described in [../PROTOCOL.md](../PROTOCOL.md). This side:
     - `SN` waits for the sensor.
     - `ST` is only logged.
 - **Saved in NVS** (Preferences namespace `muon`): the fill and scan state,
-  the curve, the settings and the Wi-Fi credentials.
+  the curve, the settings, the Wi-Fi credentials, and how many times the
+  ESP32 has restarted after a brownout or a crash.
 - **Reboot handling:** if the RP2040 reboots (an `I` line it wasn't asked
   for, or `T`'s clock going backwards), the ESP32 re-sends everything. A
-  scan in progress starts again.
+  scan in progress starts again. The dashboard keeps the cause (`I`'s
+  reset field: `wdt`, `run`, `dbg` or `por`) and how long ago.
+- **Restarts of its own:** at boot the ESP32 reads `esp_reset_reason()`:
+  power on, brownout (or a power glitch), crash (a panic or any watchdog),
+  restart (its own: the dashboard's Restart, new Wi-Fi settings), or reset
+  by the RP2040 (`espreset`, `espflash`). It counts brownouts and crashes in
+  NVS.
+- **Dead and noisy strips:** in run mode the ESP32 counts the hits on each
+  strip over windows of 3000 hits (~1.5 min, ~140 a strip), whether the
+  other layer fired or not. After each window, a strip under a quarter of
+  the median strip is "not firing", and one over four times the median is
+  "noisy". The median is the busier layer's, so a whole dead layer shows
+  too. A window with fewer than 32 hits on the median strip judges nothing.
+  Each window's verdict stands until the next, and a change goes in the
+  event log.
 - **Wi-Fi, in order:**
   1. The configured network.
   2. Otherwise, the strongest existing `MuonPanel-XXXX`.
@@ -78,6 +93,22 @@ described in [../PROTOCOL.md](../PROTOCOL.md). This side:
     for stacked units.
   - In LED mode `c` each local hit is held 20 ms for the others' hits to
     arrive. If it matched, `L <x> <y> 50` lights it.
+- **A wired chain** (PROTOCOL.md "The chain"), when the RP2040's `W` lines
+  say a panel is on either USB-C port:
+  - Hits whose `H` line carries `ct` take the chain clock as their `tsf`,
+    flagged `kHitChain`. They go to the RP2040 as `N <hex>` lines (this
+    unit's MAC, then the usual hits packet, up to 5 hits) every 20 ms, which
+    carries them to every other panel of the chain; they don't go over
+    ESP-NOW. Status packets go both ways; they carry the unit's input
+    voltage and current, so the dashboard's units table shows the whole
+    chain's.
+  - `N <unit> <hex>` lines from the RP2040 are the other panels' packets:
+    they feed the same coincidence engine as ESP-NOW's, keyed by the MAC
+    inside. An ESP-NOW packet from a unit heard on the chain in the last 3 s
+    is dropped as a duplicate.
+  - Hits on the chain clock match only hits on the chain clock, within
+    ±20 µs, each held 100 ms (packets wait up to ~5 ms a hop for a turn on
+    the wire). Wi-Fi hits still match Wi-Fi hits by the TSF.
 - **Dashboard** on port 80 and a **live stream** on TCP port 2323 (see
   below).
 
@@ -106,11 +137,13 @@ kept thin.
 
 ## Build
 
-Arduino ESP32 core **3.x** (ESP-IDF 5.x).
+Arduino ESP32 core **3.x** (ESP-IDF 5.x) or **4.0**. Both build with no
+warnings under arduino-cli's `--warnings all`: 3.3.13 at 1.14 MB (87 % of
+the default app partition), 4.0.0 at 1.19 MB (91 %).
 
 ### Arduino IDE
 
-1. Boards Manager: install "esp32" by Espressif, version 3.x.
+1. Boards Manager: install "esp32" by Espressif, version 3.x or 4.0.
 2. Open `muon_esp/muon_esp.ino`.
 3. Choose these settings:
    - Board: **ESP32C3 Dev Module**
@@ -124,14 +157,18 @@ Arduino ESP32 core **3.x** (ESP-IDF 5.x).
 ### arduino-cli
 
 ```sh
-arduino-cli core install esp32:esp32          # 3.x
+arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core update-index
+arduino-cli core install esp32:esp32          # the latest (4.0.0); esp32:esp32@3.3.13 for 3.x
 arduino-cli compile \
   --fqbn esp32:esp32:esp32c3:CDCOnBoot=default,DebugLevel=none,PartitionScheme=default \
   --output-dir build muon_esp
 ```
 
 `CDCOnBoot=default` means Disabled. If the build is too big, use
-`PartitionScheme=huge_app`.
+`PartitionScheme=huge_app`. arduino-cli keeps one version of a core at a
+time; to keep both, give the second its own data folder with
+`--config-file` (a YAML file setting `directories.data`).
 
 The build writes these to `build/`:
 
@@ -197,13 +234,24 @@ console.
   ID in lower case), or the IP shown by your router. On a unit's own
   network it is `http://192.168.4.1/`.
   - Hit map (22 × 21, row 0 at the bottom, by the service edge): live,
-    since reset, or coincident hits only.
-  - Rates, HV, current, threshold and USB power.
+    since reset, or coincident hits only, with a histogram of hits on each
+    X strip under its columns and on each Y strip beside its rows (these
+    count a hit whether the other layer fired or not). Strips the strip
+    check flags are amber and named.
+  - Rates, HV, current, threshold, the 12 V rail, the input's voltage and
+    current, and the 5.2 V rail. The health list turns amber (the status
+    light doesn't change) when the input falls below 4.0 V (the cable to
+    this unit loses too much), its current passes 2.7 A (near a 3 A
+    charger's limit), or the 5.2 V rail falls under 5.0 V (the boost at its
+    limit).
   - Gap and room pressure, the lead and the leak rate.
   - Health, the scan curve with its knee and working point, and 7 days of
-    history (CSV download).
-  - A table and hit maps for every unit on the network, merged and one per
-    unit, plus the coincidence time-difference histogram.
+    history (CSV download). The health list also turns amber for a day
+    after the ESP32 restarts from a brownout or a crash, or the RP2040
+    restarts on its own (not from its RESET button), and while any strip
+    is flagged.
+  - A table and hit maps for every unit on the network (each with its
+    input's voltage and current), merged and one per unit, plus the coincidence time-difference histogram.
   - Settings and actions.
 - **Settings:**
   - LED grid: all hits, coincidences only, or off.
@@ -229,9 +277,9 @@ console.
 
 ```
 {"type":"hello","unit":"3F2A","fw":"esp-0.1","columns":22,"rows":21,"note":"..."}
-{"type":"hit","unit":"3F2A","tsf":1733412345123456,"t":98765432,"x":4096,"y":256,"n":3,"synced":true,"ownClock":false,"coinc":false}
+{"type":"hit","unit":"3F2A","tsf":1733412345123456,"t":98765432,"x":4096,"y":256,"n":3,"synced":true,"chain":false,"ownClock":false,"coinc":false}
 {"type":"env","up":1234.5,"gapPa":112600,"gapC":22.41,"roomPa":101280,"roomC":22.10,"rh":41.2,"leadPa":11320,"mode":"run"}
-{"type":"hv","up":1234.6,"state":"on","set":10760,"hv":10755,"i_nA":1830,"target":10760,"fault":"","sparks":0,"mode":"run"}
+{"type":"hv","up":1234.6,"state":"on","set":10760,"hv":10755,"i_nA":1830,"vin_mV":4930,"iin_mA":410,"v5_mV":5208,"target":10760,"fault":"","sparks":0,"mode":"run"}
 {"type":"log","up":1200,"text":"scan done: knee 10250 V ..."}
 {"type":"lost","hits":120}
 ```
@@ -239,10 +287,11 @@ console.
 - **Hits:** every unit's hits appear, each with its `unit` ID.
   - `x` is the X bit mask (bit k = column k, left to right).
   - `y` is the Y bit mask (bit k = row k, row 0 at the service edge).
-  - `tsf` is µs on the shared Wi-Fi clock when `synced` is true.
+  - `tsf` is µs on a shared clock when `synced` is true: the Wi-Fi TSF,
+    or with `chain`, the wired chain's (the head panel's RP2040 counter).
   - `t` (this unit only) is the RP2040's raw counter.
-  - A local hit shows up about 20 ms late, once its coincidence is
-    decided.
+  - A local hit shows up about 20 ms late (100 ms in a chain), once its
+    coincidence is decided.
 - **`env` and `hv`** follow the `P` and `T` lines (1 and 2 per second).
 - **`lost`** means the reader fell more than 512 hits behind.
 - **Limits:** up to 3 clients at once.
@@ -264,9 +313,9 @@ The same data as JSON; see `web.h` for the list.
 
 | Request | Returns |
 |---|---|
-| `GET /api/status` | the state, readings, health, units, events and settings |
+| `GET /api/status` | the state, readings, health, units, the chain, events and settings |
 | `GET /api/live?since=N` | hits after sequence number N |
-| `GET /api/map` | the hit map |
+| `GET /api/map` | the hit map, and the hits on each X and Y strip, since the last reset |
 | `GET /api/scan` | the scan curve |
 | `GET /api/history` | CSV of 10-minute records |
 | `POST /api/set`, `POST /api/do` | settings and actions |
@@ -300,6 +349,11 @@ builder is most likely to touch:
 | `kSyncPulseUs`, `kFitPairs`, `kFitOutlierUs` | 100 µs, 10, 500 µs | clock sync |
 | `kCoincWindowUs`, `kCoincHoldMs`, `kXYTolChannels`, `kCoincLedHoldMs` | 100 µs, 20 ms, 1, 50 ms | coincidences |
 | `kNowBatchMs` | 10 ms | ESP-NOW batching |
+| `kChainBatchMs`, `kChainHitsPerPkt` | 20 ms, 5 | hits along a wired chain |
+| `kCoincWindowChainUs`, `kCoincHoldChainMs`, `kChainStaleMs` | 20 µs, 100 ms, 3 s | coincidences in a chain; a chain not heard of for 3 s is gone |
+| `kVinLowMv`, `kIinHighMa`, `kV5LowMv` | 4000 mV, 2700 mA, 5000 mV | the dashboard warns when the input falls below, or its current rises above, these, or the 5.2 V rail falls below |
+| `kStripWindowHits`, `kStripMinMedian`, `kStripQuietDiv`, `kStripNoisyMul` | 3000, 32, 4, 4 | the dead and noisy strip check |
+| `kRestartAmberS` | 24 h | how long the dashboard shows a brownout, crash or watchdog restart as amber |
 | `kStreamPort`, `kMaxStreamClients` | 2323, 3 | live stream |
 
 ## Host tests
@@ -327,7 +381,9 @@ The tests cover:
   cases.
 - **TSF fit:** slope and offset, outliers, jumps.
 - **Coincidences:** ESP-NOW packet round trip, X-Y cell matching, and the
-  engine, including two simulated units end to end.
+  engine, including two simulated units end to end; the chain clock flag,
+  and chain hits never matching Wi-Fi hits.
+- **Chain lines:** `H` with `ct`, `W`, `N` both ways, and the size limits.
 - **Controller:**
   - first fill → scan → run;
   - over-pressure and a bad sensor in fill mode;
@@ -341,10 +397,14 @@ The tests cover:
   - the coincidence LED mode and the settings;
   - the weekly re-scan;
   - amber health, and a failed scan;
-  - error acks.
+  - error acks;
+  - the strip check (dead strips, a noisy one, a dead layer, too few hits)
+    and the per-strip totals;
+  - the brownout and crash counts.
 
 The Arduino glue (`app`, `net`, `web`, `store`, the `.ino`) is not covered
-by these tests and has not been compiled against the real core.
+by these tests; it compiles against the real cores (above) but has not run
+on hardware.
 
 ## Notes on the protocol as used here
 

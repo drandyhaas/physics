@@ -14,7 +14,7 @@ import symlib
 from sexpr import dump, q
 
 GRID = 1.27
-POWER_NETS = {"GND": "power:GND", "+3V3": "power:+3V3", "+12V": "power:+12V"}
+POWER_NETS = {"GND": "power:GND", "+3V3": "power:+3V3", "+5V": "power:+5V", "+12V": "power:+12V"}
 
 
 _NS = _uuid.UUID("6f1d2c1e-5b0a-4c47-9a53-6d75f0e3a7b1")   # the Muon Panel generators' namespace

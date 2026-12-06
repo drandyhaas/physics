@@ -167,7 +167,16 @@ TEST(proto_parse_lines) {
   CHECK(parse(framed("T 5000000 on 10500 10500 10498 11850 412000 100 12010 1 - 0"), m) == mp::ParseResult::Ok);
   CHECK(m.kind == mp::MsgKind::Telemetry && m.tel.state == mp::HvState::On && m.tel.set == 10500 &&
         m.tel.ramp == 10500 && m.tel.hv == 10498 && m.tel.i_na == 11850 && m.tel.duty == 412000 && m.tel.vth == 100 &&
-        m.tel.vbus == 12010 && m.tel.pg && m.tel.fault[0] == 0 && m.tel.sparks == 0);
+        m.tel.v12 == 12010 && m.tel.pg && m.tel.fault[0] == 0 && m.tel.sparks == 0 && !m.tel.inOk && m.tel.v5 == -1);
+  // the input (INA226) and the 5.2 V rail
+  CHECK(parse(framed("T 5000000 on 10500 10500 10498 11850 412000 100 12010 1 - 0 4330 2600 5208"), m) ==
+        mp::ParseResult::Ok);
+  CHECK(m.tel.inOk && m.tel.vin == 4330 && m.tel.iin == 2600 && m.tel.v5 == 5208 && m.tel.sparks == 0);
+  CHECK(parse(framed("T 5000000 on 10500 10500 10498 11850 412000 100 12010 1 - 0 - - 5208"), m) ==
+        mp::ParseResult::Ok);
+  CHECK(!m.tel.inOk && m.tel.v5 == 5208);
+  CHECK(parse(framed("T 5000000 on 10500 10500 10498 11850 412000 100 12010 1 - 0 4.3 2600 5208"), m) ==
+        mp::ParseResult::BadFields);
   CHECK(parse(framed("T 1 fault 10500 0 12 -3 0 100 12010 0 OC 2"), m) == mp::ParseResult::Ok);
   CHECK(m.tel.state == mp::HvState::Fault && !strcmp(m.tel.fault, "OC") && m.tel.i_na == -3 && !m.tel.pg);
   CHECK(parse(framed("T 1 sideways 0 0 0 0 0 100 12010 0 - 0"), m) == mp::ParseResult::BadFields);
@@ -649,11 +658,18 @@ TEST(coinc_packets) {
   s.ip = 0x0104A8C0;
   s.leadPa = -1234;
   s.unitId = 0x3F2A;
+  s.vinMv = 4330;
+  s.iinMa = 2600;
   len = mp::encodeStatus(7, s, buf, sizeof buf);
-  CHECK(len == 32);
+  CHECK(len == 36);
   CHECK(mp::decodePacket(buf, len, seq, out, n, st) == mp::kPktStatus);
   CHECK(seq == 7 && st.mode == 3 && st.light == 1 && st.flags == 5 && st.hvV == 10520 && st.rateHz == 47.25f &&
-        st.coincHz == 3.5f && st.ip == 0x0104A8C0 && st.leadPa == -1234 && st.unitId == 0x3F2A);
+        st.coincHz == 3.5f && st.ip == 0x0104A8C0 && st.leadPa == -1234 && st.unitId == 0x3F2A && st.vinMv == 4330 &&
+        st.iinMa == 2600);
+  // a unit on the older firmware sends 24 bytes: still read, its input unknown
+  CHECK(mp::decodePacket(buf, len - 4, seq, out, n, st) == mp::kPktStatus);
+  CHECK(st.unitId == 0x3F2A && st.leadPa == -1234 && st.vinMv == 0 && st.iinMa == 0);
+  CHECK(mp::decodePacket(buf, len - 5, seq, out, n, st) == 0);
 }
 
 TEST(coinc_cells) {
@@ -715,6 +731,99 @@ TEST(coinc_engine) {
   for (int i = 0; i < 6; ++i) CHECK(e.peerFor(macs[i], now + 200, 10000) == i + 2);
   CHECK(e.peerFor(macs[6], now + 200, 10000) == -1);  // all 8 in use
   CHECK(e.peerFor(macs[6], now + 20000, 10000) >= 0);  // after the timeout
+}
+
+// The wired chain's lines (PROTOCOL.md "The chain").
+TEST(proto_chain_lines) {
+  mp::Message m;
+  // H with the chain clock after the crosstalk fields; without it, not chained
+  CHECK(parse(framed("H 1000 3f 1 2 0 0 123456789012"), m) == mp::ParseResult::Ok);
+  CHECK(m.kind == mp::MsgKind::Hit && m.hit.t == 1000 && m.hit.chained && m.hit.ct == 123456789012ull);
+  CHECK(parse(framed("H 1000 3f 1 2 0 0"), m) == mp::ParseResult::Ok && !m.hit.chained && m.hit.ct == 0);
+  CHECK(parse(framed("H 1000 3f 1 2"), m) == mp::ParseResult::Ok && !m.hit.chained);
+  // W <pos> <panels> <in> <out> <clk>
+  CHECK(parse(framed("W 1 3 1 1 1"), m) == mp::ParseResult::Ok);
+  CHECK(m.kind == mp::MsgKind::Chain && m.chain.pos == 1 && m.chain.panels == 3 && m.chain.in && m.chain.out &&
+        m.chain.clk);
+  CHECK(parse(framed("W 0 1 0 0 0"), m) == mp::ParseResult::Ok && !m.chain.in && !m.chain.out && !m.chain.clk);
+  CHECK(parse(framed("W -1 3 1 1 1"), m) == mp::ParseResult::BadFields);
+  CHECK(parse(framed("W 0 0 0 0 0"), m) == mp::ParseResult::BadFields);
+  CHECK(parse(framed("W 0 1 0 0"), m) == mp::ParseResult::BadFields);
+  // N <unit> <hex>
+  CHECK(parse(framed("N 1a2b 00ff10"), m) == mp::ParseResult::Ok);
+  CHECK(m.kind == mp::MsgKind::Net && m.net.unit == 0x1a2b && m.net.len == 3 && m.net.data[0] == 0 &&
+        m.net.data[1] == 0xff && m.net.data[2] == 0x10);
+  CHECK(parse(framed("N 1a2b 0f1"), m) == mp::ParseResult::BadFields);      // odd
+  CHECK(parse(framed("N 1a2b 0g"), m) == mp::ParseResult::BadFields);       // not hex
+  CHECK(parse(framed("N 1a2b"), m) == mp::ParseResult::BadFields);
+  CHECK(parse(framed("N 12345 00"), m) == mp::ParseResult::BadFields);     // unit > 16 bits
+  // the longest the RP2040 sends: "N xxxx " and 188 digits, framed, within a line
+  std::string big(2 * mp::kNetMax, 'a');
+  CHECK(framed("N abcd " + big).size() <= mp::kMaxLine + 1);
+  CHECK(parse(framed("N abcd " + big), m) == mp::ParseResult::Ok && m.net.len == mp::kNetMax);
+  CHECK(parse(framed("N abcd " + big + "aa"), m) == mp::ParseResult::BadFields);
+  // our N: lower-case hex, no checksum (frameLine adds it)
+  char b[256];
+  const uint8_t d[3] = {0xde, 0xad, 0x01};
+  CHECK(mp::cmdN(b, sizeof b, d, 3) == 8 && std::string(b) == "N dead01");
+  uint8_t full[mp::kNetMax + 1] = {};
+  CHECK(mp::cmdN(b, sizeof b, full, mp::kNetMax) == 2 + 2 * mp::kNetMax);
+  CHECK(mp::cmdN(b, sizeof b, full, mp::kNetMax + 1) == 0 && mp::cmdN(b, sizeof b, full, 0) == 0);
+  CHECK(mp::cmdN(b, 9, d, 3) == 8 && mp::cmdN(b, 8, d, 3) == 0);  // room for the NUL
+  // a chain packet of hits (MAC + header + kChainHitsPerPkt hits) fits in one N
+  CHECK(6 + mp::kPktHeader + cfg::kChainHitsPerPkt * mp::kPktHitSize <= mp::kNetMax);
+  CHECK(6 + mp::kPktHeader + mp::kPktStatusBody <= mp::kNetMax);
+}
+
+// Hits on the chain clock match only hits on the chain clock.
+TEST(coinc_chain_clock) {
+  mp::NetHit h{5000, 1u, 1u, 2, (uint8_t)(mp::kHitSynced | mp::kHitChain | mp::kHitCoinc)};
+  uint8_t buf[mp::kPktMax];
+  size_t len = mp::encodeHits(1, &h, 1, buf, sizeof buf);
+  uint16_t seq;
+  mp::NetHit out[mp::kHitsPerPkt];
+  size_t n;
+  mp::UnitStatus st;
+  CHECK(mp::decodePacket(buf, len, seq, out, n, st) == mp::kPktHits && n == 1);
+  CHECK(out[0].flags == (mp::kHitSynced | mp::kHitChain));  // the clock travels, the coincidence flag doesn't
+
+  mp::CoincEngine e;
+  mp::CoincOptions o;
+  o.windowUs = cfg::kCoincWindowChainUs;
+  o.holdMs = cfg::kCoincHoldChainMs;
+  e.setOptions(o);
+  const uint8_t macC[6] = {2, 0, 0, 0, 0, 1}, macW[6] = {2, 0, 0, 0, 0, 2};
+  uint64_t now = 1000;
+  int pc = e.peerFor(macC, now, 10000), pw = e.peerFor(macW, now, 10000);
+  e.noteChain(pc, now);
+  CHECK(e.peer(pc).chainMs == now && e.peer(pw).chainMs == 0);
+  CHECK(e.peerWithMac(macC) == pc && e.peerWithMac(macW) == pw);
+  const uint8_t other[6] = {7, 7, 7, 7, 7, 7};
+  CHECK(e.peerWithMac(other) == -1);
+  mp::UnitStatus us;
+  us.unitId = 0x4B11;
+  e.setStatus(pc, us, now);
+  CHECK(e.peerWithUnit(0x4B11, now, 10000) == pc && e.peerWithUnit(0x4B12, now, 10000) == -1);
+  CHECK(e.peerWithUnit(0x4B11, now + 20000, 10000) == -1);  // timed out
+
+  const int64_t T = 123456789;
+  const uint8_t CH = mp::kHitSynced | mp::kHitChain;
+  // the Wi-Fi unit's hit at the very same time is on another clock: no match
+  e.addRemote(pw, {T, 1u, 1u, 1, mp::kHitSynced}, now);
+  e.addLocal({T, 1u, 1u, 1, CH}, now);
+  mp::CoincEngine::Decided d[8];
+  CHECK(e.poll(now + o.holdMs, d, 8) == 1 && !(d[0].hit.flags & mp::kHitCoinc));
+  // the chain unit's, 15 us later, matches; 25 us is outside the chain's window
+  e.addRemote(pc, {T + 15, 1u, 1u, 1, CH}, now + 30);
+  e.addLocal({T, 1u, 1u, 1, CH}, now + 30);
+  CHECK(e.poll(now + 30 + o.holdMs, d, 8) == 1 && (d[0].hit.flags & mp::kHitCoinc) && d[0].peer == pc &&
+        d[0].dtUs == 15);
+  e.addLocal({T + 40, 1u, 1u, 1, CH}, now + 200);
+  CHECK(e.poll(now + 200 + o.holdMs, d, 8) == 1 && !(d[0].hit.flags & mp::kHitCoinc));
+  // and a Wi-Fi hit never matches a chain hit either way round
+  e.addRemote(pc, {T + 1000, 1u, 1u, 1, CH}, now + 400);
+  e.addLocal({T + 1000, 1u, 1u, 1, mp::kHitSynced}, now + 400);
+  CHECK(e.poll(now + 400 + o.holdMs, d, 8) == 1 && !(d[0].hit.flags & mp::kHitCoinc));
 }
 
 TEST(coinc_two_units_end_to_end) {
@@ -804,6 +913,11 @@ TEST(coinc_logs) {
   m.add(0x3, 0x1);  // a 2 x 1 patch
   m.add(1u << 21, 1u << 20);
   CHECK(m.at(0, 0) == 1 && m.at(0, 1) == 1 && m.at(1, 0) == 0 && m.at(20, 21) == 1 && m.total() == 2);
+  m.add(1u << 5, 0);  // only an X strip fired: on the X histogram, not the map
+  CHECK(m.onX(0) == 1 && m.onX(1) == 1 && m.onX(21) == 1 && m.onX(5) == 1 && m.onY(0) == 1 && m.onY(20) == 1 &&
+        m.onY(1) == 0 && m.at(0, 5) == 0 && m.total() == 3);
+  m.clear();
+  CHECK(m.onX(5) == 0 && m.onY(0) == 0 && m.total() == 0);
 
   mp::RateMeter r;
   r.tick(0);
@@ -1056,6 +1170,54 @@ struct Sim {
     return false;
   }
 };
+
+// Muons spread evenly: hit i fires X strip i % 22 and Y strip (i * 5) % 21.
+static void evenHits(mp::StripWatch& w, uint32_t n, uint32_t deadX = 0, uint32_t deadY = 0, uint32_t extraX = 0) {
+  for (uint32_t i = 0; i < n; ++i) {
+    uint32_t x = (1u << (i % 22)) & ~deadX, y = (1u << ((i * 5) % 21)) & ~deadY;
+    if (extraX && i % 4 == 0) x = extraX;  // a noisy strip: a quarter of all hits, alone
+    w.add(x, y);
+  }
+}
+
+TEST(strip_watch) {
+  mp::StripWatch w;
+  CHECK(!w.judged() && w.windows() == 0);
+  evenHits(w, cfg::kStripWindowHits - 1);
+  CHECK(w.windows() == 0 && w.count() == cfg::kStripWindowHits - 1);
+  evenHits(w, 1);
+  CHECK(w.windows() == 1 && w.count() == 0 && w.judged());
+  CHECK(w.median() >= 130 && w.median() <= 145);
+  CHECK(!w.quietX() && !w.quietY() && !w.noisyX() && !w.noisyY());
+  // two dead strips and a noisy one
+  evenHits(w, cfg::kStripWindowHits, 1u << 7, 1u << 12, 1u << 3);
+  CHECK(w.windows() == 2 && w.quietX() == (1u << 7) && w.quietY() == (1u << 12) && w.noisyX() == (1u << 3) &&
+        !w.noisyY());
+  char b[64];
+  CHECK(mp::stripNames(w.quietX(), w.quietY(), b, sizeof b) == 8 && strcmp(b, "X07, Y12") == 0);
+  CHECK(mp::stripNames(0, 0, b, sizeof b) == 0 && b[0] == 0);
+  CHECK(mp::stripNames(0x3, 0, b, 6) == 5 && strcmp(b, "X00, ") == 0);  // cut to fit
+  // a dead layer: the other one is the yardstick
+  evenHits(w, cfg::kStripWindowHits, 0, cfg::kAllRows);
+  CHECK(w.judged() && w.quietY() == cfg::kAllRows && !w.quietX());
+  // a partial window is dropped when the unit leaves run mode; the verdict stands
+  evenHits(w, 100);
+  w.restartWindow();
+  CHECK(w.count() == 0 && w.quietY() == cfg::kAllRows && w.windows() == 3);
+  // too few strips fired to judge (hits with no strip): no verdict
+  for (uint32_t i = 0; i < cfg::kStripWindowHits; ++i) w.add(0, 0);
+  CHECK(w.windows() == 4 && !w.judged() && !w.quietX() && !w.quietY());
+}
+
+TEST(start_kinds) {
+  mp::Persist p;
+  CHECK(!mp::countStart(p, mp::StartKind::PowerOn) && !mp::countStart(p, mp::StartKind::Restart));
+  CHECK(mp::countStart(p, mp::StartKind::Brownout) && mp::countStart(p, mp::StartKind::Brownout));
+  CHECK(mp::countStart(p, mp::StartKind::Crash));
+  CHECK(p.brownouts == 2 && p.crashes == 1);
+  CHECK(strcmp(mp::startName(mp::StartKind::Brownout), "brownout") == 0 &&
+        strcmp(mp::startName(mp::StartKind::Reset), "reset by the RP2040") == 0);
+}
 
 TEST(ctl_first_fill_scan_run) {
   Sim s;
@@ -1326,6 +1488,8 @@ TEST(ctl_link_watchdog_and_reboot) {
   s.rp.reply("I rp-0.1 wdt 0123456789ABCDEF");
   s.run(1000);
   CHECK(s.ctl.rpReboots() == 1);
+  CHECK(strcmp(s.ctl.rpRebootWhy(), "wdt") == 0);
+  CHECK(s.ctl.rpRebootAgoMs(s.now) >= 900 && s.ctl.rpRebootAgoMs(s.now) <= 1100);
   CHECK(s.rp.set == s.ctl.hvTarget() && s.rp.set > 0);
   CHECK(s.rp.colour != "off");
 }
@@ -1460,6 +1624,7 @@ int main() {
   RUN(proto_rejects);
   RUN(proto_line_assembler);
   RUN(proto_commands);
+  RUN(proto_chain_lines);
   RUN(gas_density_and_scaling);
   RUN(gas_gauge);
   RUN(gas_jump_detector);
@@ -1477,8 +1642,11 @@ int main() {
   RUN(coinc_packets);
   RUN(coinc_cells);
   RUN(coinc_engine);
+  RUN(coinc_chain_clock);
   RUN(coinc_two_units_end_to_end);
   RUN(coinc_logs);
+  RUN(strip_watch);
+  RUN(start_kinds);
   RUN(ctl_first_fill_scan_run);
   RUN(ctl_fill_overpressure_and_bad_sensor);
   RUN(ctl_boot_straight_to_run_and_density_scaling);

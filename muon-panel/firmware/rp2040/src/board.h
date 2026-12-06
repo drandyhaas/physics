@@ -32,11 +32,20 @@
 #define PIN_STAT_G      17
 #define PIN_STAT_B      18
 #define PIN_SYNC        19   // <- ESP32-C3 IO4, once-a-second sync pulse
-#define PIN_PD_PG       20   // CH224A PG: low = the charger gave the requested voltage
+
+// The chain link (src/link.h): J1's D+/D- through U7 (IN, the panel before this one, or a computer's USB)
+// and J3's through U8 (OUT, the next panel). SP3485s, receivers always on; DE has a 100k pull-down.
+#define PIN_LINK_IN_TX  20   // PIO1 -> U7 DI
+#define PIN_LINK_IN_RX  21   // UART1 RX <- U7 RO
+#define PIN_LINK_IN_DE  22   // PIO1 side-set -> U7 DE
+#define PIN_LINK_OUT_TX 23   // PIO1 -> U8 DI
+#define PIN_LINK_OUT_RX 24   // PIO1 <- U8 RO
+#define PIN_LINK_OUT_DE 25   // PIO1 side-set -> U8 DE
 
 #define ADC_V_MON       0    // GP26: V_MON through 1k/1nF
 #define ADC_I_MON       1    // GP27: I_MON
-#define ADC_VBUS        2    // GP28: VBUS through 100k/22k
+#define ADC_V12         2    // GP28: the 12 V rail (the readout's boost, for the HV board) through 100k/22k
+#define ADC_V5          3    // GP29: the 5.2 V rail (U9's output: this board and J3) through 100k/22k
 
 // --- analogue scale factors -------------------------------------------------
 #define ADC_VREF        3.3f
@@ -50,8 +59,10 @@
 // ~2.1 V at 12 uA, 0 V at 33 uA. The ADC's reference is the same 3.3 V, so the reading is
 // ratiometric: I = (4096 - code) / 4096 x 3.3 V / 100k.
 #define I_MON_OHM       100e3f
-// VBUS divider 100k / 22k.
-#define VBUS_PER_V      ((100e3f + 22e3f) / 22e3f)
+// 12 V rail divider 100k / 22k: the boost's 11.9 V reads 2.15 V.
+#define V12_PER_V       ((100e3f + 22e3f) / 22e3f)
+// 5.2 V rail divider R206/R207, also 100k / 22k: 5.2 V reads 0.94 V.
+#define V5_PER_V        ((100e3f + 22e3f) / 22e3f)
 
 // --- channels -----------------------------------------------------------------
 #define NX              22   // X strips (LED columns)
@@ -70,7 +81,8 @@
 #define HV_NR_MIN_V         300.0f
 #define HV_SPARK_DROP       0.05f      // fractional drop within 10 ms
 #define HV_SPARK_MAX        5          // per 60 s
-#define VBUS_MIN_V          10.5f
+#define V12_MIN_V           10.5f      // the HV board's 12 V rail; the boost makes 11.9 V from USB's 5 V
+#define V5_LOW_V            5.0f       // the 5.2 V rail: below this the boost is at its current limit
 
 #define VTH_DEFAULT_MV      100
 #define LED_HOLD_MS         50

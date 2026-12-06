@@ -290,7 +290,9 @@ hit</td>
 <tr class="even">
 <td>Several units</td>
 <td>Wireless: shared clock to ~10–30 µs, hits swapped over ESP-NOW, LEDs
-can show coincidences only</td>
+can show coincidences only. Or chained by USB-C cables, up to 4 on one 3
+A charger: the cable carries the power, a clock good to ~2 µs and the
+hits</td>
 </tr>
 <tr class="odd">
 <td>Computer link</td>
@@ -299,7 +301,9 @@ logging</td>
 </tr>
 <tr class="even">
 <td>Power</td>
-<td>USB-C, 12 V via USB Power Delivery, a few watts</td>
+<td>USB-C, 5 V from any charger, power bank or computer port; ~2 W at
+most. A boost makes 5.2 V for the board, and a second USB-C port passes
+that on to the next panel</td>
 </tr>
 <tr class="odd">
 <td>Operating voltage</td>
@@ -487,8 +491,8 @@ USB</h3>
 <p>The full schematic is Figure 12 in <a
 href="#36-hv-supply-on-the-hv-board">§3.6</a>. In short:</p>
 <ul>
-<li>12 V from USB-C PD → MOSFET + 470 µH inductor → switch node swinging
-0 to ~400 V at ~100 kHz</li>
+<li>5 V from USB-C → 12 V (a small boost on the readout board) → MOSFET
++ 470 µH inductor → switch node swinging 0 to ~400 V at ~100 kHz</li>
 <li>→ Cockcroft–Walton ladder (~36 stages) → 10 MΩ → HV plane (~10–12
 kV)</li>
 <li>→ 1 GΩ : 220 kΩ divider back to the RP2040's ADC for regulation</li>
@@ -591,8 +595,8 @@ alt="Plateau scan curves for fresh and diluted gas" /></p>
 <p><em>Figure 6. The plateau scan a unit runs on itself. As air leaks
 in, the whole curve slides to higher voltage; when the knee has moved
 too far, the light turns amber.</em></p>
-<h3 id="212-several-units-without-wires">2.12 Several units, without
-wires</h3>
+<h3 id="212-several-units-over-wi-fi-or-in-a-chain">2.12 Several units:
+over Wi-Fi, or in a chain</h3>
 <p>Every unit already has a Wi-Fi radio in its ESP32-C3, so units work
 together over the air:</p>
 <ul>
@@ -629,6 +633,79 @@ analysis.</li>
 how well the clocks agree: a muon crosses both in about a nanosecond, so
 the width of that peak <em>is</em> the sync error. Measure it once two
 units run (§11).</p>
+<p><strong>Or in a chain, by cable.</strong> Each readout board has a
+second USB-C port, OUT (J3), beside the power input, IN (J1). A USB-C
+cable from one unit's OUT to the next one's IN passes the power on, so
+one charger runs a short stack or row, and the cable's unused D+/D- pair
+joins the two units' RP2040s as an RS-485 link (an SP3485 at each end).
+No switches: OUT's VBUS is the board's 5.2 V rail, with 56 kΩ on each CC
+pin saying "a default USB source" to the next unit's 5.1 kΩ; IN's
+transceiver sits on the same D+/D- as the RP2040's own USB, which still
+works with a computer at the head of the chain.</p>
+<ul>
+<li><p><strong>One clock, to ~2 µs.</strong> The first unit (the head)
+is the chain's clock. Ten times a second each unit tells the next the
+chain time at the start bit of a short message; the next one stamps that
+edge with its own counter and fits the two as a line, so the clock
+passes down a hop at a time. Hits carry it, so a chain needs no Wi-Fi
+and its coincidence window narrows from ~100 µs to 20 µs: a fifth of the
+chance coincidences.</p></li>
+<li><p><strong>Swapping hits.</strong> Each unit's ESP32-C3 hands its
+hit packets to its RP2040, which passes them along the chain both ways;
+every other unit gets each one once. A unit waits 100 ms instead of 20
+ms before deciding a hit, since a packet waits a few ms a hop for its
+turn on the cable.</p></li>
+<li><p><strong>Power, a hop at a time.</strong> Each unit's input goes
+through a boost (TPS61089) to a regulated 5.2 V, which runs the whole
+board and goes out on OUT. So every unit starts its hop afresh, and its
+own circuits see 5.2 V whatever its input, down to ~3 V. Every unit can
+take ~2 W at its peak. Four units with ordinary 0.2 Ω cables, from a
+charger at USB's low end (4.85 V), all at their peak at once:</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Unit 1</th>
+<th>Unit 2</th>
+<th>Unit 3</th>
+<th>Unit 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>4.33 V</td>
+<td>4.89 V</td>
+<td>5.01 V</td>
+<td>5.11 V</td>
+</tr>
+<tr class="even">
+<td>Current in</td>
+<td>2.6 A</td>
+<td>1.6 A</td>
+<td>0.9 A</td>
+<td>0.4 A</td>
+</tr>
+</tbody>
+</table>
+<p>The charger supplies ~12.7 W at that peak, 15 % more than the units
+use (each boost loses ~10 %, and the far units' power passes through
+several), so it needs to be a 3 A one (most USB-C chargers of 20 W or
+more). Without the boosts, the fourth unit would get 3.85 V, below what
+its 3.3 V supply is specified for (4.5 V). Five units would need more
+than a 3 A charger gives.</p></li>
+<li><p><strong>Watching it.</strong> An INA226 on each unit's input
+reads the current through a 10 mΩ shunt, and the voltage, averaged over
+a second; the RP2040 also watches the 5.2 V rail. Every unit's dashboard
+lists the chain's inputs, and warns below 4.0 V (the cable loses too
+much), above 2.7 A (near the charger's limit), or when the 5.2 V rail
+falls under 5.0 V (the boost at its limit).</p></li>
+<li><p><strong>Longer rows</strong> are several chains, each with its
+own charger, which find each other over Wi-Fi. A unit on Wi-Fi but
+outside the chain still matches other Wi-Fi units, by the TSF, but not
+the chain's hits.</p></li>
+</ul>
+<p><code>firmware/PROTOCOL.md</code> ("The chain") has the details.</p>
 <hr />
 <h2 id="3-system-overview-and-diagrams">3. System overview and
 diagrams</h2>
@@ -636,9 +713,10 @@ diagrams</h2>
 <p><img src="diagrams/07-system-overview.png"
 alt="System overview of one unit" /></p>
 <p><em>Figure 7. What is in one unit and how it is wired. Only USB-C
-comes in from outside; other units and the computer connect by radio.
-The two boards meet at one 2 × 5 pin, 2.54 mm header, and everything on
-it is low voltage.</em></p>
+comes in from outside, and in a chain goes on to the next unit; other
+units and the computer connect by radio, or along the chain. The two
+boards meet at one 2 × 5 pin, 2.54 mm header, and everything on it is
+low voltage.</em></p>
 <h3 id="32-cross-section-of-the-stack">3.2 Cross-section of the
 stack</h3>
 <p><img src="diagrams/08-stack-cross-section.png"
@@ -818,8 +896,11 @@ inputs are high-impedance nodes, and the HV supply switches ~400 V at
 <ul>
 <li><strong>The comparator row is analog only.</strong> The strip from y
 = 24 to 44 mm holds only the 43 cells, the 11 LM339s and their
-capacitors. Logic, LED drivers and the 3.3 V buck sit below it, the buck
-by the USB-C, &gt;30 mm from any comparator and off the HV pocket.</li>
+capacitors. Logic, LED drivers and the three switching regulators sit
+below it, each between two comparators (27–31 mm from the nearest) and
+off the HV pocket: the 5.2 V boost beside the USB-C ports it joins, the
+12 V boost on their other side by the header it feeds, and the 3.3 V
+buck past the RP2040.</li>
 <li><strong>The inner planes are the shield.</strong> The ground plane
 lies 0.21 mm under every comparator and logic part, with the 3.3 V plane
 and the inner face's ground pour below it. No pad or comparator-input
@@ -827,8 +908,8 @@ trace runs on the inner face in the band, and GND vias on a 6 mm grid
 tie the ground plane and both pours together all along the band
 (<code>kicad/gen/stitch.py</code>).</li>
 <li><strong>Fast lines keep 1 mm from the inputs.</strong> The
-comparator outputs, the shift and LED clocks and the buck's switch node
-stay ≥1 mm from every pad, comparator input and VTH trace.
+comparator outputs, the shift and LED clocks and the regulators' switch
+nodes stay ≥1 mm from every pad, comparator input and VTH trace.
 <code>readout.kicad_dru</code> checks it.</li>
 </ul>
 <p><strong>Per channel:</strong> 100 kΩ, 1 kΩ, a BAV99 (both its diodes:
@@ -871,13 +952,47 @@ MINI-1 version only for Standard); one GPIO carries the sync pulse to
 the RP2040</td>
 </tr>
 <tr class="even">
-<td>USB-C receptacle + USB-PD sink controller (WCH CH224A)</td>
+<td>USB-C receptacle (IN, J1), 5.1 kΩ on each CC pin, 5 V TVS</td>
 <td>1</td>
-<td>requests 12 V (24 kΩ on CFG1); a CH224K fits the same pads with two
-resistor changes</td>
+<td>takes the default 5 V any USB-C source gives, with no Power Delivery
+to negotiate</td>
 </tr>
 <tr class="odd">
-<td>12 V → 3.3 V buck regulator</td>
+<td>Input monitor: INA226, 10 mΩ shunt</td>
+<td>1</td>
+<td>the input's current and voltage over I²C (§2.12)</td>
+</tr>
+<tr class="even">
+<td>Input → 5.2 V boost (TPS61089, 2.2 µH, 3 × 22 µF)</td>
+<td>1</td>
+<td>runs the board and the next unit in a chain from whatever arrives,
+down to ~3 V; current limit ~4.7 A</td>
+</tr>
+<tr class="odd">
+<td>USB-C receptacle (OUT, J3), 56 kΩ on each CC pin</td>
+<td>1</td>
+<td>the 5.2 V on to the next unit in a chain; the 56 kΩ say "default USB
+power" to its 5.1 kΩ (§2.12)</td>
+</tr>
+<tr class="even">
+<td>SP3485 RS-485 transceiver, 100 nF, 100 kΩ on DE</td>
+<td>2</td>
+<td>the chain link on each port's D+/D- (§2.12); OUT's also has 4.7 kΩ
+bias resistors so an idle line reads idle</td>
+</tr>
+<tr class="odd">
+<td>5.2 V → 12 V boost (MT3608, 10 µH, Schottky)</td>
+<td>1</td>
+<td>11.9 V for the HV board's gate driver and inductor, through the
+header</td>
+</tr>
+<tr class="even">
+<td>Sense dividers, 100 kΩ / 22 kΩ + 100 nF</td>
+<td>2</td>
+<td>the RP2040 reads the 12 V rail (GP28) and the 5.2 V rail (GP29)</td>
+</tr>
+<tr class="odd">
+<td>5.2 V → 3.3 V buck regulator</td>
 <td>1</td>
 <td>also feeds the HV board's 3.3 V</td>
 </tr>
@@ -1427,11 +1542,11 @@ itself.</li>
 The top flanges stand ~5 mm above the readout board, clear of its parts,
 so a flat board laid across them can carry weights while the glue
 cures.</li>
-<li><strong>Rail 4</strong>, along the service edge, has an opening for
-the USB-C port and holds a magnet that closes the readout board's reed
-switch. <strong>HV_EN is wired through the reed switch in
-hardware</strong>, so no high voltage can exist until the stack is fully
-closed, whatever the firmware does.</li>
+<li><strong>Rail 4</strong>, along the service edge, has one opening for
+the two USB-C ports (IN and OUT, side by side) and holds a magnet that
+closes the readout board's reed switch. <strong>HV_EN is wired through
+the reed switch in hardware</strong>, so no high voltage can exist until
+the stack is fully closed, whatever the firmware does.</li>
 </ul>
 <h3 id="47-firmware">4.7 Firmware</h3>
 <p>The firmware is in <code>firmware/</code>: one program for each chip,
@@ -1472,7 +1587,8 @@ the divider takes, for half a second;</li>
 for more than 600 V (the header, the reed switch or the ladder);</li>
 <li><strong>SP:</strong> more than five sparks in a minute, a spark
 being a ≥5 % drop within 10 ms;</li>
-<li><strong>PG:</strong> the USB-C charger no longer giving 12 V;</li>
+<li><strong>PG:</strong> the 12 V rail below 10.5 V for 100 ms (the
+boost, or the USB supply, failing);</li>
 <li><strong>SN:</strong> the gap pressure sensor silent for 10 s.</li>
 </ul>
 <p>A fault holds until the ESP32-C3 clears it. If the ESP32-C3 says
@@ -1485,6 +1601,13 @@ once a second.</p></li>
 pulse, so it can report every hit on the shared clock.</p></li>
 <li><p>Its own USB port gives a console with the same commands as the
 link, and passes a firmware update through to the ESP32-C3.</p></li>
+<li><p><strong>The chain (§2.12):</strong> runs the RS-485 links on its
+two USB-C ports' D+/D-, 1 Mbaud, half duplex, the upstream end of each
+cable granting the downstream end a turn every 5 ms. Works out the
+unit's place in the chain, keeps the chain clock fitted against its own,
+adds the chain time to every hit, and passes the ESP32-C3s' packets
+along. A unit with another unit on its IN port leaves USB, whose D+/D-
+the cable is then using.</p></li>
 </ul>
 <p><strong>ESP32-C3 (Wi-Fi and the slow logic,
 <code>firmware/esp32c3/</code>):</strong></p>
@@ -1518,6 +1641,11 @@ or top-up (the sensor sees them).
 <li><strong>Amber</strong> if the knee has moved up by more than ~300 V,
 the rate has dropped &gt;10 % from its usual level, or the gap has lost
 its lead over room pressure for a day. Amber means "top up" (§7).</li>
+<li><strong>On the dashboard only</strong> (the light doesn't change): a
+strip that has stopped firing or fires far too often, against the median
+strip; a restart after a brownout or a crash, for a day; and the chain's
+power (§2.12). The dashboard also shows the hits on each X and each Y
+strip beside the X×Y map.</li>
 <li><strong>Red</strong> on a fault the RP2040 reports. The ESP32-C3
 retries an over-voltage, over-current or spark fault after 5 minutes, at
 most three times an hour; after that the light stays red until the fault
@@ -1534,6 +1662,9 @@ second of everyone's hits.</li>
 <li>Mark a hit coincident if another unit has one within ~100 µs (and,
 for a stacked partner, at matching X-Y cells, if that option is
 on).</li>
+<li>In a chain, stamp hits with the chain clock instead, send them along
+the chain (not over ESP-NOW), and match them only with the chain's hits,
+within 20 µs, after holding each 100 ms.</li>
 <li>LED mode, set from the dashboard: <strong>all hits</strong>
 (instant) or <strong>coincidences only</strong> (each hit held ~20 ms,
 then lit only if it matched).</li>
@@ -1617,9 +1748,12 @@ several units (§4.5)</td>
 <td>One per fill kit; §4.5</td>
 </tr>
 <tr class="even">
-<td>USB-C PD power supply, 12 V capable, ≥20 W</td>
+<td>USB-C power: any charger or power bank (5 V, ≥0.5 A), or a
+computer's USB port</td>
 <td>Anywhere</td>
-<td></td>
+<td>for a chain of units, a 3 A charger (most of 20 W or more) and a
+USB-C to USB-C cable rated 3 A (USB 2.0 is enough) from each unit to the
+next; up to four units per charger</td>
 </tr>
 </tbody>
 </table>
@@ -2041,7 +2175,8 @@ edges), from the same coincidences.</li>
 <li><strong>Time the full assembly with a stopwatch.</strong></li>
 <li><strong>Histogram the time differences of coincident muons:</strong>
 the width of the peak is the wireless clock error. Narrow the ~100 µs
-window to fit it.</li>
+window to fit it. Chained by cable, the peak should sit within a
+snapshot (~6 µs) of zero; its offset is the chain's per-hop delay.</li>
 <li><strong>Compare surfaces:</strong> smooth untreated phenolic against
 kitchen HPL or any other candidate sheet, a unit each.</li>
 <li><strong>Run for 6+ months</strong> to learn the real top-up interval
@@ -2291,15 +2426,20 @@ is ~2 kV/mm, against ~14 kV/mm</td>
 µs</td>
 </tr>
 <tr class="even">
+<td>Chain sync</td>
+<td>The head unit's clock passed along RS-485 on the USB-C cables, ~1–2
+µs a hop; coincidence window 20 µs</td>
+</tr>
+<tr class="odd">
 <td>Chance coincidences, two stacked units</td>
 <td>~2 /s in time alone, ~0.04 /s with matching X-Y cells; ~28 /s real
 muons</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Pulse hold time</td>
 <td>~5–20 µs (100 kΩ × pad capacitance)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Dead area</td>
 <td>~9 % ribs; the 45 mm service band and 15 mm frame are outside the
 sensitive area</td>
@@ -2622,63 +2762,73 @@ the 10 MΩ string holds more charge than IEC 61010-1 allows to be
 touchable</td>
 </tr>
 <tr class="odd">
-<td>Wires between units for sync and data</td>
-<td>Each unit already has a Wi-Fi radio; the shared Wi-Fi clock is good
-to tens of µs, which a ~100 µs window covers</td>
+<td>A separate cable between units for sync and data</td>
+<td>Each unit already has a Wi-Fi radio, and the shared Wi-Fi clock is
+good to tens of µs, which a ~100 µs window covers. Where units are
+chained for power anyway, the USB-C cable's D+/D- pair carries the link
+(§2.12)</td>
 </tr>
 <tr class="even">
+<td>USB switches on the chain ports (a USB/RS-485 mux on IN, a power
+switch on OUT)</td>
+<td>Not needed: IN's transceiver can listen beside the RP2040's USB (it
+drives only once a unit upstream has spoken), and a USB-C charger
+plugged into OUT sees a source, not a sink, so never turns its 5 V
+on</td>
+</tr>
+<tr class="odd">
 <td>Cable between the HV board and the readout board</td>
 <td>A standard 2.54 mm header in a pocket plugs itself in as the stack
 closes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Ignoring the comparators for ~20 µs after each LED update</td>
 <td>Costs ~0.4 % dead time; slowing the LED lines' edges to ~1 ms makes
 it unnecessary</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>A ground layer under the whole readout board, between the LED lines
 and the pads</td>
 <td>Shields completely, but adds over 100 pF to every pad. The board is
 4-layer, but its inner planes stop at the service band</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>A microcontroller on the HV board</td>
 <td>The readout board's RP2040 can run the supply through the header; a
 comparator on the HV board is enough as a hardware limit</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Bare FR4 as the resistive plate</td>
 <td>~10¹⁴–10¹⁵ Ω·cm, 100–10,000× too resistive; each hit would leave its
 spot dead for seconds to minutes, and it changes as the board dries</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Glass electrodes</td>
 <td>Excellent resistivity, but fragile</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Room air instead of R134a</td>
 <td>Unproven for muons; air avalanches are prone to runaway discharges;
 humidity and acid by-products</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>THGEM (drilled PCB)</td>
 <td>Needs Ar/CO₂ cylinders and real preamplifiers</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Geiger tubes</td>
 <td>Sealed and reliable, but ~1 × 9 cm each: hundreds needed per m²</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Plastic scintillator + SiPM</td>
 <td>Works well, but even at ~$13–18 per SiPM in volume, a 2 cm X-Y plane
 needs ~$1,300–1,800 of sensors per m² (§14)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Silicon PIN diodes or camera sensors</td>
 <td>Work, but only mm² each, so far too costly per m²</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Solar cells</td>
 <td>Huge capacitance: a muon's signal is nanovolts</td>
 </tr>

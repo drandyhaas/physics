@@ -1,6 +1,10 @@
-# RP2040 ↔ ESP32-C3 link
+# RP2040 ↔ ESP32-C3 link, and the chain
 
-The readout board's two processors talk over one UART:
+The readout board's two processors talk over one UART. Panels wired in a
+chain also talk to each other, RP2040 to RP2040, over the USB-C cables'
+D+/D- pairs ([The chain](#the-chain), below).
+
+The UART:
 
 | RP2040 | | ESP32-C3-WROOM-02 |
 |---|---|---|
@@ -36,12 +40,14 @@ Every message is one line of ASCII:
 
 | Line | When | Fields |
 |---|---|---|
-| `I <ver> <reset> <uid>` | at boot, and in reply to `Q` | firmware version (e.g. `rp-0.1`); reset cause `por`, `wdt` or `sw`; the RP2040's flash unique ID (16 hex digits) |
-| `H <t> <x> <y> <n> <cx> <cy>` | every hit | `t` = the RP2040's µs counter at the hit's first snapshot (decimal, 64-bit); `x` = X channels that fired (hex, bit k = X strip k, 22 bits); `y` = Y channels (hex, bit m = Y strip m, 21 bits); `n` = how many ~5 µs snapshots it lasted; `cx`, `cy` = X and Y channels left out of `x` and `y` as crosstalk (hex; see below). A reader may stop after `n` |
+| `I <ver> <reset> <uid>` | at boot, and in reply to `Q` | firmware version (e.g. `rp-0.1`); reset cause: `wdt` (its watchdog: the firmware hung), `run` (the RUN pin: the RESET button), `dbg` (a debugger) or `por` (power on, which includes a brownout); the RP2040's flash unique ID (16 hex digits) |
+| `H <t> <x> <y> <n> <cx> <cy> [<ct>]` | every hit | `t` = the RP2040's µs counter at the hit's first snapshot (decimal, 64-bit); `x` = X channels that fired (hex, bit k = X strip k, 22 bits); `y` = Y channels (hex, bit m = Y strip m, 21 bits); `n` = how many ~5 µs snapshots it lasted; `cx`, `cy` = X and Y channels left out of `x` and `y` as crosstalk (hex; see below); `ct` = the chain clock at `t` (decimal µs), only when the panel is in a chain and has the chain's clock. A reader may stop after `n` |
 | `S <t>` | each rising edge on GP19 | the RP2040's µs counter at the edge |
-| `T <t> <state> <set> <ramp> <hv> <i> <duty> <vth> <vbus> <pg> <fault> <sparks>` | 2 per second | `state` = `off`, `ramp`, `on` or `fault`; `set` = the target (V); `ramp` = the ramping set-point (V); `hv` = measured (V); `i` = ladder current (nA); `duty` = gate duty (ppm); `vth` = comparator threshold (mV); `vbus` = USB VBUS (mV); `pg` = 1 if the USB-PD controller reports 12 V; `fault` = fault code or `-`; `sparks` = sparks counted in the last 60 s |
+| `T <t> <state> <set> <ramp> <hv> <i> <duty> <vth> <v12> <pg> <fault> <sparks> <vin> <iin> <v5>` | 2 per second | `state` = `off`, `ramp`, `on` or `fault`; `set` = the target (V); `ramp` = the ramping set-point (V); `hv` = measured (V); `i` = ladder current (nA); `duty` = gate duty (ppm); `vth` = comparator threshold (mV); `v12` = the HV board's 12 V rail, made from the 5.2 V rail by the readout board's MT3608 (mV); `pg` = 1 if it is at least 10.5 V; `fault` = fault code or `-`; `sparks` = sparks counted in the last 60 s; `vin`, `iin` = the input on J1 from the INA226, averaged over ~1 s (mV, mA; `-` if it doesn't answer); `v5` = the 5.2 V rail the board runs on, the lowest it fell (averaged over ~4 ms) since the last `T` (mV). A reader should accept a line that ends at `sparks` (older RP2040 firmware) |
 | `P <t> <gap_pa> <gap_c> <room_pa> <room_c> <room_rh>` | 1 per second | gap pressure (Pa, from the LPS22HH in the gas) and its chip temperature (0.01 °C); room pressure (Pa), temperature (0.01 °C) and humidity (0.01 %RH) from the BME280. A sensor that does not answer gives `-` in its fields |
 | `F <code> <text...>` | when a fault trips, once | see the fault codes below; free text after the code |
+| `W <pos> <panels> <in> <out> <clk>` | 1 per second, at once when it changes, and in reply to `Q` | the chain: `pos` = this panel's position (0 = the head, the panel with nothing upstream); `panels` = panels in the whole chain, this one included (1 = not in a chain); `in`, `out` = 1 if a panel answers on J1 (upstream) or J3 (downstream); `clk` = 1 if `H` lines carry `ct` |
+| `N <unit> <hex>` | when a packet arrives along the chain | a packet another panel's ESP32 sent with `N`: `unit` = the chain id of the panel it came from (4 hex digits, from its RP2040's flash ID); `hex` = the packet, at most 94 bytes (188 digits) |
 | `A <letter> <ok\|err> [text...]` | in reply to every command | |
 
 **Reading `H`: crosstalk.** A big hit on one strip kicks every other
@@ -73,7 +79,7 @@ read back, so an open interlock shows as `NR` once HV is asked for.
 | `OC` | ladder current more than 8 µA above what the divider draws at the measured voltage, for 0.5 s |
 | `NR` | no response: gate driven for 3 s and the HV still below 300 V. The interlock is open (rail 4 off), the header is unplugged, or the HV board is faulty |
 | `SP` | more than 5 sparks (the HV dropping by >5 % in 10 ms) in 60 s |
-| `PG` | asked for HV without 12 V from the charger (PD power-good off, or VBUS below 10.5 V) |
+| `PG` | the 12 V rail below 10.5 V: asked for HV without it, or it sagged for 100 ms while on (the boost, or the USB supply, failing) |
 | `SN` | no gap pressure sensor: HV refused, the gap can't be monitored |
 | `ST` | a channel stuck on (fired continuously for 10 ms); it is masked for 1 s. Not a trip: HV stays on. The text names the channel |
 
@@ -86,7 +92,8 @@ read back, so an open interlock shows as `NR` once HV is asked for.
 | `M <a\|c\|p\|o>` | LED grid mode: `a` all hits (the RP2040 lights every hit itself, for 50 ms; the default); `c` coincidences (the RP2040 lights nothing itself; the ESP32 sends `L` for hits that matched); `p` pattern (only `L` patterns, e.g. the fill gauge); `o` off. Every `M` clears all `L` patterns |
 | `L <x> <y> <hold_ms> [<blink_ms>]` | light the LEDs where columns `x` (hex, 22 bits) cross rows `y` (hex, 21 bits) for `hold_ms` (0 = until `L 0 0 0`, which clears every pattern). With `blink_ms`, the pattern flashes on and off with that half-period. Up to 16 patterns are shown at once (OR-ed); a 17th replaces the oldest. Ignored in mode `a` and `o` |
 | `C <colour> [blink]` | status LED: `off`, `green`, `blue`, `amber`, `red`; `blink` = 1 to flash at 1 Hz. The RP2040 forces red on any fault it trips itself |
-| `Q` | ask for `I`, `T` and `P` at once |
+| `Q` | ask for `I`, `T`, `P` and `W` at once |
+| `N <hex>` | a packet for every other panel in the chain, at most 94 bytes (188 hex digits). It goes both ways along the chain and reaches each panel's ESP32 once, as `N <unit> <hex>`. Dropped if there is no chain. **No `A` reply** (they come often) |
 
 The ESP32 is the master of the slow logic: fill mode, the plateau scan, the
 density correction, health and the status light (design doc §2.11, §4.7).
@@ -106,3 +113,85 @@ converts each hit's `t` to TSF before it timestamps, logs or shares it.
 With no Wi-Fi, the ESP32 still pulses IO4 once a second from its own clock,
 so hits keep a timestamp. It marks those hits as unsynchronised, and they are
 never matched with another unit's.
+
+In a chain, `H` lines also carry `ct`, the chain's clock, and the ESP32 uses
+that instead: see below.
+
+## The chain
+
+Each panel has two USB-C ports: J1, **IN** (5 V in, from a charger, a
+computer or the panel before it), and J3, **OUT** (5 V straight through to
+the next panel's IN). A cable from one panel's OUT to the next one's IN
+carries the power and, on its D+/D- pair, a half-duplex RS-485 link between
+the two RP2040s. The links are point to point, one per cable, so a chain of
+n panels has n − 1 of them and each RP2040 passes on what isn't its own.
+
+| RP2040 | | |
+|---|---|---|
+| GP20 (PIO1 TX), GP21 (UART1 RX), GP22 (PIO1 side-set) | ↔ | U7, an SP3485 on J1's D+ (A) / D- (B): DI, RO, DE |
+| GP23 (PIO1 TX), GP24 (PIO1 RX), GP25 (PIO1 side-set) | ↔ | U8, an SP3485 on J3's D+ (A) / D- (B): DI, RO, DE |
+
+Both receivers are always on (RE tied low), so each port hears itself while
+it sends; the RP2040 drops those bytes. DE is driven by the PIO program
+itself, so a driver turns off one bit after its last stop bit. U8's side has
+4.7 k bias resistors (A up, B down) so an idle line reads as idle. There is
+no termination: a cable of a metre or two is short against a 1 µs bit, so
+its reflections die away long before the receiver samples.
+
+On a computer's USB, U7 just listens to the USB traffic, which never passes
+for a valid line. A panel whose IN hears a valid `B` (below) knows a panel
+is upstream: it takes its RP2040 off USB (`tud_disconnect`) until the `B`
+lines stop for a second.
+
+**On the wire.** 1 Mbaud, 8N1. The same lines as on the UART (letter,
+fields, `*cs`); a line with a bad checksum is dropped. The panel at the OUT
+end of a cable (upstream) runs the link:
+
+| Line | Way | Meaning |
+|---|---|---|
+| `Y <chain_us>` | down, first in a turn, every 20th turn (100 ms) | the chain clock at the moment this line's first start bit went out |
+| `B <pos> <unit>` | down, last in a turn | "the panel at chain position `pos`, unit `unit`": the line is yours |
+| `U <pos> <unit> <below>` | up, first in a turn | the answering panel's position, unit, and the panels from it to the end of the chain |
+| `N <unit> <hex>` | either way | an ESP32's packet, passed along |
+| `E` | up, last in a turn | the line is yours again |
+
+Every 5 ms the upstream panel sends up to 2.5 ms of lines, ending with `B`.
+The downstream panel waits 20 µs (the other driver turning off), then has up
+to 2 ms for `U`, its own lines and `E`; if it can't start within 300 µs of
+the `B` it skips that turn. The upstream panel takes the line back at `E`,
+or 2.2 ms after its `B` if none comes. With nothing answering on OUT, a
+panel sends a lone `B` every 100 ms to find out if that changes. A port that
+hears nothing valid for 1 s is taken as empty: a panel whose IN goes quiet
+is the head again.
+
+A queue of 16 lines per port, oldest dropped first. Each link carries about
+40 kB/s each way, a few hundred short packets a second.
+
+**Position.** The head (nothing on IN) is position 0. A `B` tells the next
+panel its position (the sender's + 1); a `U` tells the panel before it how
+many panels follow. Every panel knows both within a few turns, and `W` tells
+its ESP32.
+
+**The chain clock** is the head RP2040's µs counter. A panel stamps the
+first start bit of each `Y` it receives with its own counter (UART1's
+receive interrupt, at the top priority and run from RAM, fires 9.5 bit times
+after that edge), and fits chain − local as a straight line in local time
+over the last 16 `Y`s (1.6 s). It sends its own `Y`s from that fit, so the
+clock passes down the chain a hop at a time. A `Y` more than 50 µs off the
+fit is dropped; two in a row (the head changed, or rebooted) restart the
+fit. The host tests simulate three panels with clocks 40 ppm apart: the
+clock holds to the microsecond two hops down. Hardware adds about a
+microsecond of interrupt jitter a hop, which the fit averages.
+
+**The ESP32 in a chain** (esp32c3/README.md):
+
+- Hits whose `H` carries `ct` are stamped with the chain clock and marked
+  as such. They go along the chain as `N` packets (the sender's MAC, then
+  the same 'M' 'P' packet ESP-NOW carries, up to 5 hits), every 20 ms, and
+  not over ESP-NOW.
+- Hits on the chain clock match only hits on the chain clock, within
+  20 µs; each hit waits 100 ms for the others' (a packet can wait ~5 ms a
+  hop for its turn). Units on Wi-Fi outside the chain still match each other
+  by the TSF, not the chain.
+- Status packets go both ways. A unit heard on the chain is taken from the
+  chain only: its ESP-NOW packets are dropped as duplicates.

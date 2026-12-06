@@ -32,6 +32,16 @@ struct LinkStats {
   uint32_t badBy[8] = {};  // by mp::ParseResult
 };
 
+// The wired chain, from the RP2040's W lines (PROTOCOL.md "The chain").
+struct ChainState {
+  bool have = false;      // a W line seen
+  uint64_t lastMs = 0;    // when
+  mp::ChainMsg msg{};
+  uint32_t rx = 0, tx = 0;  // packets in and out along the chain
+  uint32_t bad = 0;         // N lines that did not decode
+  uint32_t dup = 0;         // ESP-NOW packets dropped: that unit is on the chain
+};
+
 struct SyncStats {
   uint8_t source = 0;  // net::kClock*
   uint32_t paired = 0, unpaired = 0, rejected = 0, badEdge = 0;
@@ -43,11 +53,14 @@ extern mp::TsfFit fit;
 extern mp::CoincEngine coinc;
 extern mp::HitLog hits;
 extern mp::HitMap hitMap;
+extern mp::StripWatch strips;   // dead and noisy strips (run mode only)
+extern mp::StartKind espStart;  // why this ESP32 last started
 extern mp::RateMeter rate, coincRate;
 extern mp::History history;
 extern EventLog events;
 extern LinkStats linkStats;
 extern SyncStats syncStats;
+extern ChainState chain;
 extern uint32_t pSeq, tSeq;  // bumped by each P / T line (the stream follows them)
 
 void lock();
@@ -60,6 +73,7 @@ struct Guard {
 };
 
 uint64_t nowMs();
+bool inChain(uint64_t nowMs);         // a panel on IN or OUT, as of the last W line
 void begin();
 void loop();
 

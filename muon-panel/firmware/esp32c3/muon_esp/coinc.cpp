@@ -1,5 +1,7 @@
 #include "coinc.h"
 
+#include "config.h"
+
 #include <string.h>
 
 namespace mp {
@@ -67,7 +69,7 @@ size_t encodeHits(uint16_t seq, const NetHit* h, size_t n, uint8_t* out, size_t 
     put24(p + 8, h[i].x & 0x3FFFFF);
     put24(p + 11, h[i].y & 0x1FFFFF);
     p[14] = h[i].n;
-    p[15] = h[i].flags & (kHitSynced | kHitLocalClock);  // coincidence is the receiver's call
+    p[15] = h[i].flags & kHitClockBits;  // coincidence is the receiver's call
   }
   return len;
 }
@@ -87,6 +89,8 @@ size_t encodeStatus(uint16_t seq, const UnitStatus& s, uint8_t* out, size_t cap)
   putF(p + 12, s.coincHz);
   put32(p + 16, s.ip);
   put32(p + 20, (uint32_t)s.leadPa);
+  put16(p + 24, s.vinMv);
+  put16(p + 26, s.iinMa);
   return len;
 }
 
@@ -103,13 +107,13 @@ int decodePacket(const uint8_t* in, size_t len, uint16_t& seq, NetHit* hits, siz
       hits[i].x = get24(p + 8) & 0x3FFFFF;
       hits[i].y = get24(p + 11) & 0x1FFFFF;
       hits[i].n = p[14];
-      hits[i].flags = p[15] & (kHitSynced | kHitLocalClock);
+      hits[i].flags = p[15] & kHitClockBits;
     }
     nHits = count;
     return kPktHits;
   }
   if (in[3] == kPktStatus) {
-    if (len < kPktHeader + kPktStatusBody) return 0;
+    if (len < kPktHeader + kPktStatusBodyMin) return 0;
     const uint8_t* p = in + kPktHeader;
     st.mode = p[0];
     st.light = p[1];
@@ -120,6 +124,9 @@ int decodePacket(const uint8_t* in, size_t len, uint16_t& seq, NetHit* hits, siz
     st.coincHz = getF(p + 12);
     st.ip = get32(p + 16);
     st.leadPa = (int32_t)get32(p + 20);
+    bool withInput = len >= kPktHeader + kPktStatusBody;  // older firmware stops at leadPa
+    st.vinMv = withInput ? get16(p + 24) : 0;
+    st.iinMa = withInput ? get16(p + 26) : 0;
     return kPktStatus;
   }
   return 0;
@@ -149,6 +156,24 @@ int CoincEngine::peerFor(const uint8_t mac[6], uint64_t nowMs, uint32_t timeoutM
   memcpy(p.mac, mac, 6);
   p.lastMs = nowMs;
   return freeSlot;
+}
+
+int CoincEngine::peerWithMac(const uint8_t mac[6]) const {
+  for (int i = 0; i < kMaxPeers; ++i)
+    if (peers_[i].used && !memcmp(peers_[i].mac, mac, 6)) return i;
+  return -1;
+}
+
+int CoincEngine::peerWithUnit(uint16_t unitId, uint64_t nowMs, uint32_t timeoutMs) const {
+  for (int i = 0; i < kMaxPeers; ++i)
+    if (peerActive(i, nowMs, timeoutMs) && peers_[i].haveStatus && peers_[i].status.unitId == unitId) return i;
+  return -1;
+}
+
+void CoincEngine::noteChain(int peer, uint64_t nowMs) {
+  if (peer < 0 || peer >= kMaxPeers) return;
+  peers_[peer].chainMs = nowMs;
+  peers_[peer].lastMs = nowMs;
 }
 
 void CoincEngine::addRemote(int peer, const NetHit& h, uint64_t nowMs) {
@@ -200,6 +225,7 @@ bool CoincEngine::match(const NetHit& h, int* peerOut, int32_t* dtOut) const {
     for (int j = 0; j < p.n; ++j) {
       const NetHit& r = p.ring[(p.head + kPeerRing - 1 - j) % kPeerRing];
       if (!(r.flags & kHitSynced)) continue;
+      if ((r.flags & kHitChain) != (h.flags & kHitChain)) continue;  // another clock
       int64_t dt = r.tsf - h.tsf;
       int64_t adt = dt < 0 ? -dt : dt;
       if (adt > opt_.windowUs) continue;
@@ -270,8 +296,11 @@ int HitLog::since(uint32_t after, LoggedHit* out, int cap, uint32_t* firstAvail)
 
 void HitMap::add(uint32_t x, uint32_t y) {
   ++total_;
+  for (int c = 0; c < kCols; ++c)
+    if (x & (1u << c)) ++x_[c];
   for (int r = 0; r < kRows; ++r) {
     if (!(y & (1u << r))) continue;
+    ++y_[r];
     for (int c = 0; c < kCols; ++c)
       if (x & (1u << c)) ++c_[r][c];
   }
@@ -279,7 +308,71 @@ void HitMap::add(uint32_t x, uint32_t y) {
 
 void HitMap::clear() {
   memset(c_, 0, sizeof c_);
+  memset(x_, 0, sizeof x_);
+  memset(y_, 0, sizeof y_);
   total_ = 0;
+}
+
+bool StripWatch::add(uint32_t x, uint32_t y) {
+  for (int i = 0; i < kX; ++i)
+    if (x & (1u << i)) ++x_[i];
+  for (int i = 0; i < kY; ++i)
+    if (y & (1u << i)) ++y_[i];
+  if (++n_ < cfg::kStripWindowHits) return false;
+  judge();
+  restartWindow();
+  ++windows_;
+  return true;
+}
+
+void StripWatch::restartWindow() {
+  memset(x_, 0, sizeof x_);
+  memset(y_, 0, sizeof y_);
+  n_ = 0;
+}
+
+static uint32_t medianOf(const uint16_t* v, int n) {
+  uint16_t s[32];
+  memcpy(s, v, n * sizeof *v);
+  for (int i = 1; i < n; ++i)  // insertion sort: 22 values
+    for (int j = i; j > 0 && s[j - 1] > s[j]; --j) {
+      uint16_t t = s[j];
+      s[j] = s[j - 1];
+      s[j - 1] = t;
+    }
+  return s[n / 2];
+}
+
+void StripWatch::judge() {
+  uint32_t mx = medianOf(x_, kX), my = medianOf(y_, kY);
+  med_ = mx > my ? mx : my;  // a dead layer has a median near 0: the other one is the yardstick
+  judged_ = med_ >= cfg::kStripMinMedian;
+  quietX_ = quietY_ = noisyX_ = noisyY_ = 0;
+  if (!judged_) return;
+  auto flag = [this](const uint16_t* v, int n, uint32_t& quiet, uint32_t& noisy) {
+    for (int i = 0; i < n; ++i) {
+      if (v[i] * cfg::kStripQuietDiv < med_) quiet |= 1u << i;
+      else if (v[i] > med_ * cfg::kStripNoisyMul) noisy |= 1u << i;
+    }
+  };
+  flag(x_, kX, quietX_, noisyX_);
+  flag(y_, kY, quietY_, noisyY_);
+}
+
+size_t stripNames(uint32_t xMask, uint32_t yMask, char* out, size_t cap) {
+  if (!cap) return 0;
+  size_t len = 0;
+  out[0] = 0;
+  for (int layer = 0; layer < 2; ++layer) {
+    uint32_t m = layer ? yMask : xMask;
+    for (int i = 0; i < 32; ++i) {
+      if (!(m & (1u << i))) continue;
+      char nm[6] = {',', ' ', layer ? 'Y' : 'X', (char)('0' + i / 10), (char)('0' + i % 10), 0};
+      for (const char* p = len ? nm : nm + 2; *p && len + 1 < cap; ++p) out[len++] = *p;
+      out[len] = 0;
+    }
+  }
+  return len;
 }
 
 void RateMeter::tick(uint64_t nowMs) {

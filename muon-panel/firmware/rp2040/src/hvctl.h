@@ -9,8 +9,7 @@ typedef enum { HV_OFF = 0, HV_RAMP, HV_ON, HV_FAULT } hv_state_t;
 typedef struct {
     float v;        // measured HV (V)
     float i;        // ladder current (A)
-    float vbus;     // USB VBUS (V)
-    bool pg;        // CH224A power-good: the charger gave 12 V
+    float v12;      // the HV board's 12 V rail, from the readout's 5 V -> 12 V boost (V)
     bool gap_ok;    // the gap pressure sensor answers
 } hv_meas_t;
 

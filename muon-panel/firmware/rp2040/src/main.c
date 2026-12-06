@@ -2,8 +2,9 @@
 //
 // Core 1 clocks the 74HC165 chain through the PIO and builds hit events (sampler.c).
 // A 1 kHz timer interrupt runs the HV loop (hvctl.c) from the ADC.
-// Core 0's main loop does everything else: the UART link to the ESP32-C3, the USB console,
-// the LED grid, the sensors, telemetry and the watchdog.
+// Core 0's main loop does everything else: the UART link to the ESP32-C3, the chain link to the
+// panels before and after this one (link.c, linkport.c), the USB console, the LED grid, the sensors,
+// telemetry and the watchdog. Nothing in it may block for long: the chain link answers within 300 us.
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -15,21 +16,27 @@
 #include "hardware/pwm.h"
 #include "hardware/sync.h"
 #include "hardware/uart.h"
+#include "hardware/structs/vreg_and_chip_reset.h"
 #include "hardware/watchdog.h"
 #include "hvctl.h"
 #include "leds.h"
+#include "link.h"
+#include "linkport.h"
 #include "pico/stdio_usb.h"
 #include "pico/stdlib.h"
 #include "pico/unique_id.h"
 #include "proto.h"
 #include "sampler.h"
 #include "sensors.h"
+#include "tusb.h"
 
 #define FW_VERSION "rp-0.1"
 
 // ----------------------------------------------------------------------------- shared state
 static hvctl_t hv;                     // touched by the timer IRQ; core 0 uses it with IRQs off
 static volatile hv_meas_t hv_meas;     // last measurement (for telemetry)
+static volatile float v5_avg;          // the 5.2 V rail averaged over ~4 ms (V)
+static volatile float v5_low = 1e9f;   // and the lowest that average reached since the last T line
 static volatile bool gap_ok;           // from the 1 Hz sensor read
 static volatile uint32_t hv_ticks;
 static volatile bool sync_flag;
@@ -42,6 +49,38 @@ static uint32_t link_last_ms;          // last valid line from the ESP32 (0 = ne
 static bool monitor;                   // console "mon": copy the link's outgoing lines to USB
 static bool from_console;              // the command being handled came from the USB console
 static uint hv_slice, vth_slice;
+static link_t lk;                      // the chain link (core 0 only)
+static bool usb_off;                   // USB disconnected: a panel is upstream on J1's D+/D-
+
+// ----------------------------------------------------------------------------- UART0 TX
+// Lines to the ESP32 go through a ring that UART0's interrupt drains, so the main loop never waits on
+// the UART (a T line takes ~1 ms at 921600 baud).
+#define TXN 4096
+static uint8_t txbuf[TXN];
+static volatile uint32_t tx_head, tx_tail;
+
+static void tx_fill(void) {                    // with interrupts off, or from the interrupt
+    while (tx_tail != tx_head && uart_is_writable(uart0)) {
+        uart_get_hw(uart0)->dr = txbuf[tx_tail];
+        tx_tail = (tx_tail + 1) % TXN;
+    }
+    // The PL011 raises its TX interrupt only as the FIFO drains through its trigger level, so it is
+    // enabled only while the FIFO is full and the ring still holds more.
+    if (tx_tail != tx_head) hw_set_bits(&uart_get_hw(uart0)->imsc, UART_UARTIMSC_TXIM_BITS);
+    else hw_clear_bits(&uart_get_hw(uart0)->imsc, UART_UARTIMSC_TXIM_BITS);
+}
+
+static void tx_write(const char *s, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        uint32_t next = (tx_head + 1) % TXN;
+        while (next == tx_tail) tight_loop_contents();   // full (4 KB behind): the interrupt drains it
+        txbuf[tx_head] = (uint8_t)s[i];
+        tx_head = next;
+    }
+    uint32_t irq = save_and_disable_interrupts();
+    tx_fill();
+    restore_interrupts(irq);
+}
 
 // ----------------------------------------------------------------------------- output
 static void __attribute__((format(printf, 2, 0))) vsend(bool to_link, const char *fmt, va_list ap) {
@@ -49,7 +88,7 @@ static void __attribute__((format(printf, 2, 0))) vsend(bool to_link, const char
     vsnprintf(body, sizeof body, fmt, ap);
     size_t n = proto_frame(line, sizeof line, body);
     if (!n) return;
-    if (to_link) uart_write_blocking(uart0, (const uint8_t *)line, n);
+    if (to_link) tx_write(line, n);
     if ((!to_link || monitor) && stdio_usb_connected()) fputs(line, stdout);
 }
 
@@ -82,7 +121,7 @@ static void __attribute__((format(printf, 1, 2))) reply(const char *fmt, ...) {
 static volatile uint8_t rxbuf[RXN];
 static volatile uint32_t rx_head, rx_tail;
 
-static void on_uart_rx(void) {
+static void on_uart0(void) {
     while (uart_is_readable(uart0)) {
         uint8_t c = (uint8_t)uart_getc(uart0);
         uint32_t n = (rx_head + 1) % RXN;
@@ -91,6 +130,7 @@ static void on_uart_rx(void) {
             rx_head = n;
         }
     }
+    tx_fill();
 }
 
 // ----------------------------------------------------------------------------- HV + threshold
@@ -108,13 +148,16 @@ static bool hv_tick(repeating_timer_t *rt) {
     for (int k = 0; k < 4; k++) sv += adc_read();
     adc_select_input(ADC_I_MON);
     for (int k = 0; k < 4; k++) si += adc_read();
-    adc_select_input(ADC_VBUS);
+    adc_select_input(ADC_V12);
     uint32_t sb = adc_read();
+    adc_select_input(ADC_V5);
+    float v5 = adc_read() * (ADC_VREF / ADC_COUNTS) * V5_PER_V;
+    v5_avg = v5_avg > 0 ? v5_avg + (v5 - v5_avg) * 0.25f : v5;
+    if (v5_avg < v5_low) v5_low = v5_avg;
     hv_meas_t m;
     m.v = (sv / 4.0f) * (ADC_VREF / ADC_COUNTS) * HV_PER_VMON;
     m.i = (ADC_COUNTS - si / 4.0f) / ADC_COUNTS * ADC_VREF / I_MON_OHM;
-    m.vbus = sb * (ADC_VREF / ADC_COUNTS) * VBUS_PER_V;
-    m.pg = !gpio_get(PIN_PD_PG);
+    m.v12 = sb * (ADC_VREF / ADC_COUNTS) * V12_PER_V;
     m.gap_ok = gap_ok;
     hvctl_step(&hv, &m, 1e-3f, (float)(time_us_64() * 1e-6));
     bool en = hvctl_enabled(&hv);
@@ -155,10 +198,7 @@ static void hw_init(void) {
     adc_gpio_init(26);
     adc_gpio_init(27);
     adc_gpio_init(28);
-
-    gpio_init(PIN_PD_PG);
-    gpio_set_dir(PIN_PD_PG, GPIO_IN);          // open drain, 10k pull-up on the board
-    gpio_disable_pulls(PIN_PD_PG);
+    adc_gpio_init(29);
 
     // the ESP32-C3 runs: EN and IO9 high. Their 10k pull-ups fight the RP2040's reset-default
     // pull-downs (to ~2.75 V) until this point; drop those.
@@ -180,9 +220,11 @@ static void hw_init(void) {
     gpio_set_function(PIN_ESP_TX, GPIO_FUNC_UART);
     gpio_set_function(PIN_ESP_RX, GPIO_FUNC_UART);
     uart_set_fifo_enabled(uart0, true);
-    irq_set_exclusive_handler(UART0_IRQ, on_uart_rx);
+    irq_set_exclusive_handler(UART0_IRQ, on_uart0);
     irq_set_enabled(UART0_IRQ, true);
     uart_set_irq_enables(uart0, true, false);
+
+    linkport_init();                           // both DE lines low
 }
 
 // ----------------------------------------------------------------------------- ESP32 helpers
@@ -205,7 +247,10 @@ static void esp_bridge(void) {
     gpio_put(PIN_HV_EN, 0);
     pwm_set_chan_level(hv_slice, PWM_CHAN_A, 0);
     printf("ESP32-C3 bridge at 115200 baud; reset the board to leave.\n");
+    while (tx_tail != tx_head) tight_loop_contents();
+    uart_tx_wait_blocking(uart0);
     uart_set_irq_enables(uart0, false, false);
+    hw_clear_bits(&uart_get_hw(uart0)->imsc, UART_UARTIMSC_TXIM_BITS);
     uart_set_baudrate(uart0, 115200);
     stdio_set_translate_crlf(&stdio_usb, false);
     esp_reset(true);
@@ -218,21 +263,36 @@ static void esp_bridge(void) {
 }
 
 // ----------------------------------------------------------------------------- telemetry
+// Why the RP2040 last started: its watchdog (the firmware hung), the RUN pin (the RESET button), a
+// debugger, or power on (which includes a brownout of its 1.1 V core).
+static const char *reset_cause(void) {
+    if (watchdog_caused_reboot()) return "wdt";
+    uint32_t r = vreg_and_chip_reset_hw->chip_reset;
+    if (r & VREG_AND_CHIP_RESET_CHIP_RESET_HAD_RUN_BITS) return "run";
+    if (r & VREG_AND_CHIP_RESET_CHIP_RESET_HAD_PSM_RESTART_BITS) return "dbg";
+    return "por";
+}
+
 static void send_info(bool to_link) {
     char uid[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
     pico_get_unique_board_id_string(uid, sizeof uid);
-    emit(to_link, "I %s %s %s", FW_VERSION, watchdog_caused_reboot() ? "wdt" : "por", uid);
+    emit(to_link, "I %s %s %s", FW_VERSION, reset_cause(), uid);
 }
 
 static void send_t(bool to_link) {
     uint32_t irq = save_and_disable_interrupts();
     hvctl_t h = hv;
     hv_meas_t m = hv_meas;
+    float v5 = v5_low < 1e8f ? v5_low : v5_avg;
+    v5_low = 1e9f;
     restore_interrupts(irq);
     float now = (float)(time_us_64() * 1e-6);
-    emit(to_link, "T %llu %s %.0f %.0f %.0f %.0f %lu %lu %.0f %d %s %d", (unsigned long long)time_us_64(),
+    char in[24] = "- -";
+    if (sens.in_ok) snprintf(in, sizeof in, "%ld %ld", (long)sens.in_mv, (long)sens.in_ma);
+    emit(to_link, "T %llu %s %.0f %.0f %.0f %.0f %lu %lu %.0f %d %s %d %s %.0f", (unsigned long long)time_us_64(),
          hvctl_state_name(h.state), h.target, h.sp, m.v, m.i * 1e9f, (unsigned long)(h.duty * 1e6f),
-         (unsigned long)vth_mv, m.vbus * 1e3f, m.pg ? 1 : 0, h.fault[0] ? h.fault : "-", hvctl_sparks(&h, now));
+         (unsigned long)vth_mv, m.v12 * 1e3f, m.v12 >= V12_MIN_V ? 1 : 0, h.fault[0] ? h.fault : "-", hvctl_sparks(&h, now),
+         in, v5 * 1e3f);
 }
 
 static void send_p(bool to_link) {
@@ -250,6 +310,71 @@ static void print_stat(void) {
     printf("snapshots %lu  events %lu  dropped %lu  crosstalk cut %lu  stuck mask %012llx  LED mode %c  kp %g ki %g\n",
            (unsigned long)s.snapshots, (unsigned long)s.events, (unsigned long)s.dropped, (unsigned long)s.xtalk,
            (unsigned long long)s.stuck, leds_mode(), hv.kp, hv.ki);
+}
+
+// ----------------------------------------------------------------------------- the chain link
+static int w_last_pos = -1, w_last_panels = -1, w_last_flags = -1;
+
+// W <pos> <panels> <in> <out> <clk>: where this panel is in the chain (PROTOCOL.md "The chain").
+static void send_w(bool to_link) {
+    uint64_t ct;
+    int clk = link_in_chain(&lk) && link_chain_time(&lk, time_us_64(), &ct) ? 1 : 0;
+    emit(to_link, "W %d %d %d %d %d", lk.pos, link_panels(&lk), lk.up ? 1 : 0, lk.down ? 1 : 0, clk);
+    w_last_pos = lk.pos;
+    w_last_panels = link_panels(&lk);
+    w_last_flags = (lk.up ? 1 : 0) | (lk.down ? 2 : 0) | (clk << 2);
+}
+
+static void link_service(void) {
+    char line[PROTO_MAX_LINE + 8];
+    static char turn[1024];
+    uint64_t t0, now = time_us_64();
+    link_tick(&lk, now);
+    for (int k = 0; k < 8 && linkport_line(LINK_IN, line, sizeof line, &t0); k++) {
+        const char *d = link_rx(&lk, LINK_IN, line, t0, time_us_64());
+        if (d) send("%s", d);
+    }
+    for (int k = 0; k < 8 && linkport_line(LINK_OUT, line, sizeof line, &t0); k++) {
+        const char *d = link_rx(&lk, LINK_OUT, line, t0, t0);
+        if (d) send("%s", d);
+    }
+    // our turn on IN, if the panel upstream just handed it over
+    now = time_us_64();
+    if (!linkport_busy(LINK_IN) && link_in_due(&lk, now)) {
+        size_t n = link_in_turn(&lk, now, turn, sizeof turn);
+        linkport_send(LINK_IN, turn, n, 0);
+    }
+    // a turn on OUT
+    now = time_us_64();
+    if (!linkport_busy(LINK_OUT) && link_out_due(&lk, now)) {
+        uint64_t at;
+        size_t n = link_out_turn(&lk, now, turn, sizeof turn, &at);
+        linkport_send(LINK_OUT, turn, n, at);
+    }
+    // A panel upstream owns J1's D+/D-: take this RP2040 off USB until it goes.
+    if (lk.up != usb_off) {
+        usb_off = lk.up;
+        if (usb_off) tud_disconnect();
+        else tud_connect();
+    }
+}
+
+static void print_chain(void) {
+    uint64_t ct;
+    bool clk = link_in_chain(&lk) && link_chain_time(&lk, time_us_64(), &ct);
+    printf("chain: unit %04x  position %d of %d  IN %s  OUT %s  clock %s\n", lk.unit, lk.pos, link_panels(&lk),
+           lk.up ? "panel" : "-", lk.down ? "panel" : "-", clk ? "ok" : "-");
+    if (sens.in_ok)
+        printf("  input %.2f V %.2f A (%.1f W)", sens.in_mv / 1e3, sens.in_ma / 1e3, sens.in_mv * (double)sens.in_ma / 1e6);
+    else
+        printf("  input: no INA226");
+    printf("  5.2 V rail %.2f V%s\n", (double)v5_avg, v5_avg < V5_LOW_V ? " (low: the boost is at its limit)" : "");
+    printf("  lines ok %lu bad %lu  relayed %lu  syncs %lu  clock fit %d pairs, %.2f ppm, resets %lu  turns missed %lu\n",
+           (unsigned long)lk.rx_ok, (unsigned long)lk.rx_bad, (unsigned long)lk.relayed, (unsigned long)lk.syncs,
+           lk.clk.n, lk.clk.slope * 1e6, (unsigned long)lk.clk.resets, (unsigned long)lk.turns_missed);
+    printf("  queued IN %d OUT %d  queue drops IN %lu OUT %lu  rx drops IN %lu OUT %lu\n", lk.q[LINK_IN].n,
+           lk.q[LINK_OUT].n, (unsigned long)lk.q[LINK_IN].dropped, (unsigned long)lk.q[LINK_OUT].dropped,
+           (unsigned long)linkport_dropped(LINK_IN), (unsigned long)linkport_dropped(LINK_OUT));
 }
 
 // ----------------------------------------------------------------------------- commands
@@ -307,7 +432,13 @@ static void handle(const char *line, bool console) {
         send_info(!console);
         send_t(!console);
         send_p(!console);
+        send_w(!console);
         reply("A Q ok");
+        break;
+    case 'N':                                  // a packet for the other panels: no reply (they come often)
+        if (m.nfields != 1 || !link_local(&lk, m.field[0])) {
+            if (console) printf("? N <hex>, up to %d digits\n", LINK_MAX_HEX);
+        }
         break;
     case 'K': {                                // console: loop gains
         float kp, ki;
@@ -324,10 +455,11 @@ static void handle(const char *line, bool console) {
         if (!strcmp(m.field[0], "espflash")) esp_bridge();
         else if (!strcmp(m.field[0], "espreset")) { esp_reset(false); printf("ESP32-C3 reset\n"); }
         else if (!strcmp(m.field[0], "stat")) print_stat();
+        else if (!strcmp(m.field[0], "chain")) print_chain();
         else if (!strcmp(m.field[0], "mon")) { monitor = !monitor; printf("monitor %s\n", monitor ? "on" : "off"); }
         else if (!strcmp(m.field[0], "help"))
             printf("commands: V <volts>  D <mV>  M a|c|p|o  L <x> <y> <ms> [blink]  C <colour> [1]  Q\n"
-                   "          K <kp> <ki>  stat  mon  espreset  espflash   (see firmware/PROTOCOL.md)\n");
+                   "          K <kp> <ki>  stat  chain  mon  espreset  espflash   (see firmware/PROTOCOL.md)\n");
         else printf("? unknown\n");
         break;
     default:
@@ -346,6 +478,13 @@ int main(void) {
     sensors_read(&sens);
     gap_ok = sens.gap_ok;
     sampler_start();
+    {
+        pico_unique_board_id_t id;             // the chain's unit id: the flash ID folded to 16 bits
+        pico_get_unique_board_id(&id);
+        uint16_t u = 0;
+        for (int k = 0; k + 1 < PICO_UNIQUE_BOARD_ID_SIZE_BYTES; k += 2) u ^= (uint16_t)(id.id[k] << 8 | id.id[k + 1]);
+        link_init(&lk, u);
+    }
 
     static repeating_timer_t hv_timer;
     add_repeating_timer_us(-1000, hv_tick, NULL, &hv_timer);
@@ -362,6 +501,8 @@ int main(void) {
             last_ticks = hv_ticks;
             watchdog_update();
         }
+
+        link_service();
 
         // lines from the ESP32-C3
         while (rx_tail != rx_head) {
@@ -390,15 +531,23 @@ int main(void) {
             }
         }
 
-        // hits
+        link_service();
+
+        // hits, with the chain clock in a chain
         hit_event_t ev;
         for (int n = 0; n < 32 && sampler_get(&ev); n++) {
             uint32_t x, y, cx, cy;
             band_to_xy(ev.band, &x, &y);
             band_to_xy(ev.xtalk, &cx, &cy);
-            send("H %llu %lx %lx %u %lx %lx", (unsigned long long)ev.t_us, (unsigned long)x, (unsigned long)y,
-                 ev.nsnap, (unsigned long)cx, (unsigned long)cy);
+            uint64_t ct;
+            if (link_in_chain(&lk) && link_chain_time(&lk, ev.t_us, &ct))
+                send("H %llu %lx %lx %u %lx %lx %llu", (unsigned long long)ev.t_us, (unsigned long)x, (unsigned long)y,
+                     ev.nsnap, (unsigned long)cx, (unsigned long)cy, (unsigned long long)ct);
+            else
+                send("H %llu %lx %lx %u %lx %lx", (unsigned long long)ev.t_us, (unsigned long)x, (unsigned long)y,
+                     ev.nsnap, (unsigned long)cx, (unsigned long)cy);
             leds_hit(x, y, now);
+            link_service();                    // a burst of hits mustn't make the chain miss its turn
         }
         uint64_t st;
         while (sampler_get_stuck(&st)) {
@@ -442,7 +591,15 @@ int main(void) {
             sensors_read(&sens);
             gap_ok = sens.gap_ok;
             send_p(true);
+            send_w(true);
         }
+        {   // the chain changed: say so at once
+            uint64_t ct;
+            int clk = link_in_chain(&lk) && link_chain_time(&lk, time_us_64(), &ct) ? 1 : 0;
+            int flags = (lk.up ? 1 : 0) | (lk.down ? 2 : 0) | (clk << 2);
+            if (lk.pos != w_last_pos || link_panels(&lk) != w_last_panels || flags != w_last_flags) send_w(true);
+        }
+        link_service();
 
         leds_tick(now);
         if (faulted) status_set(STAT_RED, true);

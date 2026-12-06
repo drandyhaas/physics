@@ -604,6 +604,10 @@
     "netclass_patterns": [
       {
         "netclass": "Power",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "Power",
         "pattern": "+12V"
       },
       {
@@ -613,6 +617,18 @@
       {
         "netclass": "Power",
         "pattern": "GND"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*VBUS_IN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*IN_BOOST_VIN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*IN_BOOST_SW"
       },
       {
         "netclass": "Pad",
@@ -796,6 +812,10 @@
     [
       "01da9fb7-e643-5566-9ba6-dda231c1400f",
       "Mechanical"
+    ],
+    [
+      "14bb61bc-e164-57fa-bcdc-901cc31f4a34",
+      "Chain"
     ]
   ],
   "text_variables": {},

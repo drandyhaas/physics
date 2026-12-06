@@ -17,7 +17,7 @@ label(ax, 2, 91, "Drawn in stack order: readout board on top, the gas gap, the H
 # readout board (top)
 box(ax, 3, 60, 88, 15, "Readout board (top, parts facing up)",
     "43 channels: pads → LM339 comparators → 74HC165s → RP2040\n"
-    "ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C PD  ·  reed switch  ·  462-LED hit grid",
+    "ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C in + out, 5.2 V and 12 V boosts  ·  reed switch  ·  462-LED hit grid",
     fc="#eef5e6", ec="#8fb06a", tsize=13.5, ssize=11.5)
 # gas gap band (the service band, where the header passes, is outside it)
 rect(ax, 3, 50, 70, 6, GAS, GAS_D, lw=1, z=7)
@@ -38,7 +38,8 @@ label(ax, 95, 53, "2 × 5 pin header, 2.54 mm\n12 V, 3.3 V, GND, GATE, HV_EN,\nV
 ax.annotate("", xy=(89.6, 53), xytext=(94.4, 53), arrowprops=dict(arrowstyle="-", color=LV, lw=1),
             zorder=8)
 # outside world
-box(ax, 98, 79, 34, 9, "USB-C charger", "12 V via USB-PD", tsize=12.5, ssize=11)
+box(ax, 98, 79, 34, 10, "USB-C in, 5 V", "charger, power bank, computer,\nor the unit before in a chain",
+    tsize=12.5, ssize=11)
 arrow(ax, 98, 84, 91.4, 72.5, color=LV, lw=2.2, ms=14)
 box(ax, 98, 64, 34, 10, "Phone or computer", "dashboard, merged hits, data stream", tsize=12.5, ssize=11)
 ax.annotate("", xy=(97.6, 68), xytext=(91.4, 66.5), arrowprops=dict(arrowstyle="-|>", color=VIOLET, lw=1.6,
@@ -50,6 +51,11 @@ ax.annotate("", xy=(21, 75.4), xytext=(21, 80), arrowprops=dict(arrowstyle="-|>"
             ls=(0, (2, 2)), mutation_scale=12), zorder=6)
 box(ax, 45, 80, 46, 8, "Other units", "ESP-NOW hit lists + shared Wi-Fi clock → coincidences",
     tsize=12, ssize=10.5)
+# the chain: USB-C out to the next unit, round the header's label
+box(ax, 98, 32, 34, 12, "Next unit in a chain", "USB-C out: 5.2 V, and on D+/D-\nan RS-485 link: clock + hits",
+    tsize=12.5, ssize=11)
+ax.plot([91.4, 134.2, 134.2], [59, 59, 38], color=LV, lw=2.2, zorder=6, solid_joinstyle="miter")
+arrow(ax, 134.2, 38, 132.5, 38, color=LV, lw=2.2, ms=14)
 ax.annotate("", xy=(68, 75.4), xytext=(68, 79.8), arrowprops=dict(arrowstyle="<|-|>", color=VIOLET, lw=1.6,
             ls=(0, (4, 3)), mutation_scale=12), zorder=6)
 # legend

@@ -47,10 +47,15 @@ X_DESC = G.PX0 + 1.2 * D                       # X strip k descends at X_DESC + 
 X_COL = G.PX0 + 2 * D                          # LED column i runs at X_COL + i * PITCH (between chains 1 and 2)
 Y_XTIE = G.PY0 - 1.0                           # X strip ties, just below the array
 PORT_R = {"fill": 9.5, "vent": 11.0}          # keep parts off the ports' rims
-MECH = {"USB": (69.0, 3.9, 0), "ESP": (17.0, 13.1, 180), "REED": (240.0, 2.6, 0),
+MECH = {"USB": (66.0, 3.9, 0), "USB_OUT": (77.5, 3.9, 0), "ESP": (17.0, 13.1, 180), "REED": (240.0, 2.6, 0),
         "MCU": G.MCU,
-        # the 3.3 V buck and its inductor beside the power input, >30 mm from any comparator and off the HV pocket
-        "BUCK": (47.0, 9.0, 180), "BUCK_L": (52.6, 9.0, 0)}   # buck SW pin faces L
+        # the three switching chips, off the HV pocket and each between two comparators: the 5.2 V boost
+        # beside the USB-C pair it joins (in, and out to the next panel; 31 mm from the nearest comparator, and
+        # 4 mm right of midway so its third output cap clears the fill port's label), the 12 V boost nearer
+        # the header that takes its 12 V (27 mm), and the 3.3 V buck past the RP2040 (30 mm),
+        # where it only needs its 0.5 A. Their inductors, diodes and caps are placed by their datasheet layouts
+        # (the placer's templates, readout_templates/).
+        "VBOOST": (51.0, 9.0, 180), "BOOST": (95.0, 9.0, 0), "BUCK": (168.0, 7.0, 180)}
 VTH_DX = [5.6] + [3.3] * 10                   # VTH 100n below each LM339 (chip 0's spot holds U40's 10p pads)
 
 
@@ -266,11 +271,13 @@ def build():
 
     # ---------------------------------------------------------- parts whose place is mechanical
     b.place("J1", *MECH["USB"], lock=True)
+    b.place("J3", *MECH["USB_OUT"], lock=True)
     b.place("U6", *MECH["ESP"], lock=True)
     b.place("SW3", *MECH["REED"], lock=True)
     b.place("U3", *MECH["MCU"], lock=True)
     b.place("U2", *MECH["BUCK"], lock=True)
-    b.place(b.by_nets("BUCK_SW", "+3V3", value="2.2u"), *MECH["BUCK_L"], lock=True)
+    b.place("U1", *MECH["BOOST"], lock=True)
+    b.place("U9", *MECH["VBOOST"], lock=True)
     # On the inner face (mirrored); pick the turn that puts each pin over hv_pcb's socket contact.
     for rot in (0, 90, 180, 270):
         if "J2" in b.fps:
@@ -327,6 +334,8 @@ def build():
     b.text("VENT (red)", G.VENT[0], G.VENT[1] - 11.8, s, size=1.2)
     b.text("MUON PANEL READOUT v0.1", G.W / 2 + 15.0, G.L - 8.0, s, size=2.5)     # clear of pin hole H5
     b.text("magnet here (rail 4)", MECH["REED"][0], 6.0, s, size=1.2)
+    b.text("5V IN", MECH["USB"][0], 11.0, s, size=1.2)                          # the chain: IN from the charger or
+    b.text("OUT", MECH["USB_OUT"][0], 11.0, s, size=1.2)                        # the panel before, OUT to the next
 
     b.fill_and_save()
     return b

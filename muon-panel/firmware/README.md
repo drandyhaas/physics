@@ -5,25 +5,39 @@ Two programs, one for each processor on the readout board (design document
 
 | | Runs on | Does |
 |---|---|---|
-| [`rp2040/`](rp2040/) | RP2040 (C, Pico SDK) | everything time-critical or safety-related: samples the 43 channels through the 74HC165s (PIO), drives the LED grid, runs the HV loop with its limits and trips, reads both pressure sensors, sets the comparator threshold, timestamps hits |
-| [`esp32c3/`](esp32c3/) | ESP32-C3-WROOM-02 (C++, Arduino core 3.x) | the slow logic: fill mode and the LED pressure gauge, the plateau scan, the density correction, health and the status light, Wi-Fi, the shared clock, ESP-NOW coincidences, the dashboard and the data stream |
-| [`PROTOCOL.md`](PROTOCOL.md) | | the UART link between them: text lines with a checksum, 921 600 baud |
+| [`rp2040/`](rp2040/) | RP2040 (C, Pico SDK) | everything time-critical or safety-related: samples the 43 channels through the 74HC165s (PIO), drives the LED grid, runs the HV loop with its limits and trips, reads both pressure sensors, sets the comparator threshold, timestamps hits; and the wired chain to the panels before and after it (RS-485 on the USB-C cables' D+/D-, its clock and its relaying) |
+| [`esp32c3/`](esp32c3/) | ESP32-C3-WROOM-02 (C++, Arduino core 3.x or 4.0) | the slow logic: fill mode and the LED pressure gauge, the plateau scan, the density correction, health and the status light, Wi-Fi, the shared clock, coincidences over ESP-NOW or the chain, the dashboard and the data stream |
+| [`PROTOCOL.md`](PROTOCOL.md) | | the UART link between them (text lines with a checksum, 921 600 baud), and the chain between panels |
 
-**Neither has run on hardware yet.** Both have host tests for their logic
-(below). The RP2040 code has been syntax-checked against the Pico SDK's
-headers but not built; the ESP32 code has been checked against stand-in
-headers for the Arduino core, not the real core. Expect a first round of
-fixes when the boards arrive.
+**Neither has run on hardware yet.** Both build with the real toolchains
+with no warnings (the RP2040's with `-Wall -Wextra`, the ESP32's with
+arduino-cli's `--warnings all`), and both have host tests for their logic
+(below). Expect a first round of fixes when the boards arrive.
+
+## Tools
+
+What these builds were checked with, on a Mac (Apple silicon); any recent
+versions of the same should do:
+
+| Tool | Version | Get it |
+|---|---|---|
+| CMake, Ninja | 3.x, 1.13 | `brew install cmake ninja` |
+| Arm GNU Toolchain (`arm-none-eabi-gcc`) | 15.3.Rel2 | the tarball from [developer.arm.com](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads), unpacked anywhere (the Homebrew cask `gcc-arm-embedded` is the same, as a `.pkg` that needs an admin password) |
+| Pico SDK | 2.3.1 | `git clone -b 2.3.1 https://github.com/raspberrypi/pico-sdk` then `git submodule update --init lib/tinyusb` inside it |
+| picotool | 2.3.1 (match the SDK) | `brew install picotool`; without it the SDK fetches and builds one |
+| arduino-cli | 1.6 | `brew install arduino-cli` |
+| ESP32 Arduino core | 3.3.13 or 4.0.0 | `arduino-cli core install esp32:esp32` with Espressif's board index (esp32c3/README.md) |
+
+The host tests need only the system's C and C++ compilers.
 
 ## RP2040
 
-Needs the [Pico SDK](https://github.com/raspberrypi/pico-sdk) (2.x, with
-`PICO_SDK_PATH` set), CMake and the Arm GCC toolchain.
-
 ```sh
 cd firmware/rp2040
-cmake -B build -DPICO_BOARD=pico
-cmake --build build -j
+export PICO_SDK_PATH=/path/to/pico-sdk
+export PICO_TOOLCHAIN_PATH=/path/to/arm-gnu-toolchain-15.3.rel2-darwin-arm64-arm-none-eabi   # if arm-none-eabi-gcc is not on PATH
+cmake -B build -G Ninja -DPICO_BOARD=pico
+cmake --build build
 ```
 
 That writes `build/muon_rp2040.uf2`. To load it, hold the readout board's
@@ -32,11 +46,27 @@ RP2040 shows up as a USB drive; copy the `.uf2` onto it. The board's 12 MHz
 crystal and its W25Q128 flash work with the `pico` board settings.
 
 Once running, its USB port is a console that takes the same commands as the
-link (`V 0`, `Q`, `D 120`, ...) without checksums, and `help`, `stat`, `mon`
-(echo the link traffic), `espreset` and `espflash`.
+link (`V 0`, `Q`, `D 120`, ...) without checksums, and `help`, `stat`,
+`chain` (the panel's place in a chain, its input's voltage and current,
+the 5.2 V rail, its clock fit and the link's counters), `mon` (echo the link traffic), `espreset` and `espflash`. Only
+the head of a chain is on USB: a panel with another panel on its IN port
+takes itself off USB, since the cable's D+/D- then carries the chain.
 
-A computer's USB port gives 5 V, not 12 V: the logic runs from it, and the
-firmware refuses HV (`PG`). That is the safe way to load and test firmware.
+The board runs from USB's 5 V, boosted to a steady 5.2 V, so a computer's
+USB port powers all of it, the 12 V boost for the HV board included. A bare board can't turn the HV on
+all the same: `HV_EN` passes through the reed switch, which only rail 4's
+magnet closes, so with the stack open the firmware's requests get `NR`.
+
+**Chains.** A cable from one panel's OUT port (J3) to the next one's IN
+(J1) passes power on and joins the two RP2040s (PROTOCOL.md "The chain").
+Each panel boosts whatever reaches it to 5.2 V for itself and its OUT port,
+so each hop starts afresh: one 3 A charger runs four panels (design doc
+§2.12). Each RP2040 reads its input's current and voltage from the INA226
+(the `vin` and `iin` fields of `T`) and the 5.2 V rail on GP29 (`v5`); every
+panel's dashboard lists the chain's inputs and warns below 4.0 V, above
+2.7 A, or when the 5.2 V rail sags. More panels than that make several
+chains, each with its own charger; chains find each other over Wi-Fi, as
+single units do.
 
 ## ESP32-C3
 
@@ -60,7 +90,7 @@ Each side's pure logic builds and runs on a Mac or Linux with the system
 compiler, no SDK needed:
 
 ```sh
-make -C firmware/rp2040/test           # channel map, protocol, BME280 maths, HV loop and trips
+make -C firmware/rp2040/test           # channel map, protocol, BME280 and INA226 maths, HV loop and trips, the chain link
 sh firmware/esp32c3/test/run_tests.sh  # protocol, gas, scan, clock fit, coincidences, the state machine
 ```
 
@@ -70,5 +100,14 @@ sh firmware/esp32c3/test/run_tests.sh  # protocol, gas, scan, clock fit, coincid
   than 2 kV (design document §11), and check each trip.
 - Check the channel map: touching one strip's pads (HV off, before
   assembly) should fire that channel and light its column or row.
+- After the first scan, let it run a few minutes: the dashboard's X and Y
+  histograms should be about level, and the health list should say all
+  43 strips fire.
 - Watch `T` on the console during the first scan: `hv` should follow `set`.
 - Confirm the sync pulse: `S` lines once a second, one per pulse.
+- Chain two panels: the head's `chain` shows 2 panels, the other's dashboard
+  shows "chain: panel 2 of 2" and its clock synced within ~2 s. Compare each
+  panel's input reading with a meter on J1 and an ammeter in its cable, and
+  check the 5.2 V rail holds with four chained and the HV on at all of them. Stack the
+  two and check the dashboard's time-difference histogram: muons through
+  both should sit within one snapshot (~6 µs) of zero.

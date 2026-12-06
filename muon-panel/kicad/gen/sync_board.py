@@ -22,7 +22,7 @@ from pcb_common import netlist, STD_FP, PROJ_FP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKIP_FIELDS = ("Footprint", "Datasheet", "Description", "Reference", "Value")
-POWER = {"GND", "+3V3", "+12V", "VBUS"}
+POWER = {"GND", "+3V3", "+5V", "+12V", "VBUS"}
 
 
 def load_fp(fpid):

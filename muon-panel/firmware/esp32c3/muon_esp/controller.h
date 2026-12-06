@@ -51,7 +51,14 @@ struct Persist {
   int32_t thresholdMv = cfg::kThresholdMvDefault;
   char ssid[33] = "";
   char pass[65] = "";
+  // the ESP32's own starts after a brownout or a crash (panic, watchdog), since the last "forget"
+  uint32_t brownouts = 0, crashes = 0;
 };
+
+// Why the ESP32 last started (the glue sorts esp_reset_reason() into these).
+enum class StartKind : uint8_t { PowerOn, Brownout, Crash, Restart, Reset, Other };
+const char* startName(StartKind k);
+bool countStart(Persist& p, StartKind k);  // adds a brownout or crash to the totals; true if it did (save)
 
 class Controller {
  public:
@@ -117,6 +124,9 @@ class Controller {
   uint32_t stuckCount() const { return stuckCount_; }
   const char* lastStuck() const { return lastStuck_; }
   uint32_t rpReboots() const { return rpReboots_; }
+  // The RP2040's last restart that we didn't ask for: its cause, and how long ago (-1: none since we started).
+  const char* rpRebootWhy() const { return rebootWhy_; }
+  int64_t rpRebootAgoMs(uint64_t nowMs) const { return rpReboots_ ? (int64_t)(nowMs - lastRebootMs_) : -1; }
   const Persist& persist() const { return p_; }
 
  private:
@@ -168,6 +178,7 @@ class Controller {
   bool everLinked_ = false;
   bool qPending_ = false;
   uint32_t rpReboots_ = 0;
+  char rebootWhy_[24] = "";
   bool haveInfo_ = false;
   InfoMsg info_ = {};
 

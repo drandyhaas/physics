@@ -1,5 +1,5 @@
 # Muon Panel readout board: RP2040 firmware (Pico SDK 2.x).
-#   export PICO_SDK_PATH=/path/to/pico-sdk
+#   export PICO_SDK_PATH=/path/to/pico-sdk          (and PICO_TOOLCHAIN_PATH, if arm-none-eabi-gcc isn't on PATH)
 #   cmake -B build -DPICO_BOARD=pico && cmake --build build -j
 # then hold BOOTSEL (SW1) while plugging in USB and copy build/muon_rp2040.uf2 to the RPI-RP2 drive.
 cmake_minimum_required(VERSION 3.13)
@@ -20,12 +20,15 @@ add_executable(muon_rp2040
     src/proto.c
     src/hvctl.c
     src/bme280_comp.c
+    src/link.c
+    src/linkport.c
 )
 target_compile_options(muon_rp2040 PRIVATE -Wall -Wextra)
 # The crystal is not the Pico's ABM8-272-T3: give it longer to start (SDK note for 3rd-party crystals).
 target_compile_definitions(muon_rp2040 PRIVATE PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64)
 
 pico_generate_pio_header(muon_rp2040 ${CMAKE_CURRENT_LIST_DIR}/src/sr165.pio)
+pico_generate_pio_header(muon_rp2040 ${CMAKE_CURRENT_LIST_DIR}/src/link.pio)
 
 target_link_libraries(muon_rp2040
     pico_stdlib
@@ -33,6 +36,7 @@ target_link_libraries(muon_rp2040
     pico_unique_id
     pico_util
     hardware_pio
+    hardware_dma
     hardware_pwm
     hardware_adc
     hardware_i2c

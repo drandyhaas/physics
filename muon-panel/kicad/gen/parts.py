@@ -15,26 +15,36 @@ READOUT = {
     ("10u", "C_0805_2012Metric"): "C440198",      # 50 V X5R
     ("22u", "C_1206_3216Metric"): "C12891",       # 25 V X5R; 1206 so two still give ~20 uF at 3.3 V
     ("0R", "R_0603_1608Metric"): "C21189",
-    ("0R", "R_0805_2012Metric"): "C17477",
     ("27", "R_0603_1608Metric"): "C25190",
     ("330", "R_0603_1608Metric"): "C23138",
     ("1k", "R_0603_1608Metric"): "C21190",
+    ("2.7k", "R_0603_1608Metric"): "C13167",
     ("4.7k", "R_0603_1608Metric"): "C23162",
+    ("5.1k", "R_0603_1608Metric"): "C23186",      # USB-C sink pull-downs (Rd) on CC1 and CC2
+    ("56k", "R_0603_1608Metric"): "C23206",       # USB-C source pull-ups (Rp) on the output port's CC pins
+    "SP3485EN": "C8963",                          # SP3485EN-L/TR, 3.3 V RS-485, 10 Mbps: the chain link
     ("10k", "R_0603_1608Metric"): "C25804",
     ("22k", "R_0603_1608Metric"): "C31850",
-    ("24k", "R_0603_1608Metric"): "C23352",
     ("33k", "R_0603_1608Metric"): "C4216",
+    ("51k", "R_0603_1608Metric"): "C23196",
     ("100k", "R_0603_1608Metric"): "C25803",
+    ("220k", "R_0603_1608Metric"): "C22961",      # the 5.2 V boost's FSW and ILIM, and its EN divider
+    ("10n", "C_0603_1608Metric"): "C57112",       # 50 V X7R: the 5.2 V boost's compensation
+    ("10m", "R_1206_3216Metric"): "C844280",      # Vishay WSL1206R0100FEA18, 10 mOhm 1 % 0.5 W: the input shunt
     ("2.2u", "L_APV_ANR4030"): "C167869",         # 2.2 uH, Isat 5.8 A: TI's value for 3.3 V out
+    ("10u", "L_APV_ANR4030"): "C6808095",         # ANR4030T100M, 10 uH, Isat 1.6 A: the 12 V boost's
     # semiconductors and the rest
-    "SMAJ15CA": "C19077536",
+    "SMAJ5.0A": "C3012429",                       # unidirectional, 5 V standoff, 9.2 V clamp
+    "B5819W": "C8598",                            # B5819W SL, 40 V 1 A Schottky: the boost's diode
     "BAV99": "C2500",
     "RGB": "C2843868",                            # XINGLIGHT XL-5050RGBC: cathodes 1 B, 2 R, 3 G
     "BOOTSEL": "C318884",
     "RESET": "C318884",
     "Reed (interlock)": "C315909",                # Littelfuse 59170-1-S-00-D
-    "CH224A": "C42459160",                        # the CH224K (C970725) was out of stock
+    "MT3608": "C84817",                           # 5 V -> 12 V boost for the HV board, 2-24 V in
     "TPS563201": "C116592",
+    "TPS61089": "C165129",                        # TPS61089RNRR: input -> 5.2 V for the panel and the next one
+    "INA226": "C49851",                           # INA226AIDGSR: the input's current and voltage, I2C 0x40
     "W25Q128JVSIQ": "C97521",
     "BME280": "C92489",
     "74HC165": "C80696",

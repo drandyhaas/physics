@@ -50,12 +50,16 @@ ignores.
 | `gen/hv_pcb.py` | the HV board: HV plane, outer ground, and the HV supply **placed and routed** (ladder, divider meander, filter block, plane feed), low-voltage parts placed; every part and all of that copper **locked** |
 | `gen/readout_pcb.py` | the readout board: pad array, strip ties and descents, LED grid, margin buses, the 43 comparator cells and LM339s, and the parts whose place is mechanical, all **locked**; the other band parts left in a pile |
 | `gen/readout_groups.py` | the functional groups and keep-outs for KiCadRoutingTools' placer |
+| `gen/readout_templates/` | the buck's and the boost's layouts, read off their datasheets (TPS563201 Figure 7-18; the MT3608's layout notes), which the placer holds their parts to |
+| `readout/readout.design-brief.json` | the design brief: the crystal's nets kept 3 mm off the two switch nodes (graded on the placement, priced by the router) |
+| `gen/readout_route_chain.txt` | the readout's routing chain (plan-pcb-routing, checked by its `route_plan_check.py`): planes kept as drawn, RP2040 fanout, the two USB pairs, every net, at the board's own rules |
 | `gen/stitch.py` | GND vias on a 6 mm grid across the readout's band, wherever one fits, tying its two ground pours and its In1 ground plane together; run after routing (`build.sh` does) |
 | `gen/parts.py` | (shared) the LCSC number for every assembled part, filled into the schematics' `LCSC` field |
 | `gen/sync_board.py` | updates a placed board from its schematic: links, values, fields, footprints, pad nets |
 | `gen/fab.py` | `fab/<board>/`: Gerber + drill zip; for the readout and HV boards the JLC BOM and CPL, and a list of parts to fit by hand. `fab/bakelite/`: each sheet's STEP, DXF and drawing PDF, and `ORDER.txt` |
-| KiCadRoutingTools `place_simple.py` | places the readout's band parts (power, MCU, radio, shift registers, LED drivers) |
-| KiCadRoutingTools `autoroute.py` | routes both boards at their own rules (`--board-rules`): the HV board's low-voltage nets (complete) and the readout's band (best effort, finished by hand) |
+| KiCadRoutingTools plan-pcb-placement | places the readout's band parts (power, MCU, radio, shift registers, LED drivers): `build.sh` replays its steps (intent, groups, datasheet templates, 12 seeds, the best 6 judged by a fast route with the chain) and keeps the best seed |
+| KiCadRoutingTools plan-pcb-routing | routes the kept seed with `gen/readout_route_chain.txt` at the full level (best effort, finished by hand) |
+| KiCadRoutingTools `autoroute.py` | routes the HV board's low-voltage nets at its own rules (`--board-rules`; complete) |
 
 The scripts run with two Pythons: the schematic scripts with any Python 3,
 the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
@@ -86,71 +90,84 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   (y < 42.7): a plane 0.21 mm from the pad array would add ~700 pF to every
   channel, one under the Y bus ~37 pF. Each pour is drawn over the whole
   board and cut back by the rule area "no inner copper over the pads and
-  buses", because `autoroute.py` keeps a planned plane as drawn only if it
-  covers half the board (a smaller one it redraws to the edges); its dry run
-  plans GND on In1 and +3V3 on In2, "kept as drawn". The rule area "inner
+  buses". The routing chain keeps both as drawn (`route_planes.py
+  --skip-existing-zones`); `autoroute.py`, too, keeps a planned plane as drawn
+  only if it covers half the board (a smaller one it redraws to the edges). The rule area "inner
   layers: planes only" keeps tracks off both, so the planes stay whole, and
   the ESP32's antenna keep-out is extended to them (its footprint's covers
   F.Cu and B.Cu only).
 - **Noise rules.** The strip y = 24–44 mm is the comparator row: the placer
   keeps every other part out of it (`readout_groups.py`), so the logic, LED
-  drivers and buck sit below y = 24. Each LM339 has a 100 nF on VTH just
+  drivers and the three converters sit below y = 24. Each LM339 has a 100 nF on VTH just
   below it (y = 25.3). U40, nearest the ESP32's antenna, has four unfitted
-  10 pF pads on its inputs, two above it and two below. The buck (U2) and its
-  inductor are locked at (47, 9), beside the USB-C. `readout.kicad_dru` checks
+  10 pF pads on its inputs, two above it and two below. The three converter
+  chips sit between comparators, 27–31 mm from the nearest: the 5.2 V
+  boost (U9) locked at (51, 9) beside the USB-C pair (4 mm right of midway,
+  so its third output cap clears the fill port's label), the 12 V boost (U1) at
+  (95, 9) and the 3.3 V buck (U2) at (168, 7), past the RP2040. The placer
+  lays each one's inductor, diode, caps and resistors out as its datasheet
+  shows (`gen/readout_templates/`). `readout.kicad_dru` checks
   three rules:
   - no CIN_ track or via on B.Cu at all, and no PAD_ track on B.Cu inside
     the rule area "analog band" (the band below y = 42.7);
   - 1 mm between the fast nets (HIT_, SR_, the 74HC165 and 74HC595 chains,
-    LED_CLK/DATA/LATCH, the 74HC595 outputs LQ_, BUCK_SW, HV_GATE) and the
+    LED_CLK/DATA/LATCH, the 74HC595 outputs LQ_, the three SW nodes, HV_GATE) and the
     PAD_, CIN_ and VTH nets;
-  - at most 6 mm of track on BUCK_SW.
-- **The RP2040 is fixed** at `geometry.MCU`, with its pins on the 0.05 mm
+  - at most 6 mm of track on BUCK_SW, BOOST_SW and IN_BOOST_SW.
+- **The RP2040 is fixed** at `geometry.MCU`, with its pins on the 0.1 mm
   routing grid. No other part may come within 2 mm of its pins
   (`MCU_RING`), so its 0.4 mm-pitch pins have room to fan out:
-  `autoroute.py` fans all 38 of its signal pins out (`qfn_fanout`) and
-  routes the board on a 0.05 mm grid. The decaps sit 3–5 mm out, so
+  the chain fans all 38 of its signal pins out (`qfn_fanout`) and
+  routes the board on a 0.1 mm grid (off it, a 0.05 mm grid, about twice as slow). The decaps sit 3–5 mm out, so
   check they are close enough.
-- **Mechanical parts.** The USB-C sits at the front edge, under rail 4's
-  opening. The ESP32-C3 sits in the front-left corner with its antenna (and
+- **Mechanical parts.** The two USB-Cs sit side by side at the front edge,
+  under one opening in rail 4: IN (J1, x = 66) and OUT (J3, x = 77.5), labelled
+  "5V IN" and "OUT" on the silkscreen. The ESP32-C3 sits in the front-left corner with its antenna (and
   the footprint's keep-out) at the front edge; the right-hand end has no room
   for it beside the vent port. The reed switch at the front edge, and the
   header on the inner face over the HV board's socket. The header pins are
   checked, pin for pin, against the socket.
 
-## What still needs a human
+## Still to do
 
-- **Route the readout's band.** The board was re-laid out for 450 × 480 mm
-  with a 19 mm pitch (December 2026): the pad array, LED grid and buses were
-  regenerated and the band parts placed afresh (place_simple, seed 0), with
-  the ESP32-C3 moved to the front-left corner. Nothing in the band is routed
-  yet, the RP2040's nets included: DRC lists 499 unconnected items, plus 21
-  dangling tracks (the right-margin LED row bus ends) and 22 dangling vias
-  (the LED column vias at y = 43.5), which the band routing will reach.
-  `build.sh`'s `autoroute.py` step routes the band: on the 470 × 500 mm
-  layout it routed every band net but three, ESP_BOOT, HV_EN_MCU and RP_RX
-  (all at the RP2040), with no DRC errors. It has not been run on this
-  layout yet; route what it leaves by hand.
-  Review the placement too: it is an annealed placement (place_simple,
-  seed 0), redone with the noise rules (comparator row kept clear, buck
-  locked by the USB-C). Look at the buck loop (U2 and L1 are fixed; C5–C9
-  are placed), the crystal, the USB data pairs, R199 (0R, +12V to the
-  CH224A's pin 8), and the ESP32's strap resistors and decaps (C29–C31,
-  R22–R25). Keep-outs now hold every placed part 8 mm in from the side
-  edges, where JLC's rails attach, and off the FILL, VENT and magnet
-  labels.
-  After routing (by hand or by `autoroute.py`), run `gen/stitch.py` again: it
+- **Route the readout's band.** The band parts are placed (December 2026:
+  seed 9 of `build.sh`'s plan-pcb-placement steps, with the 5.2 V boost and
+  the input monitor), but nothing in the band is routed, the RP2040's nets
+  included: DRC lists 499 unconnected items, plus 21 dangling tracks (the
+  right-margin LED row bus ends) and 22 dangling vias (the LED column vias
+  at y = 43.5), which the band routing will reach. This seed's test route
+  (the routing chain at `--quick 2`) left 187 nets blocked and 259 joins
+  needed, so expect a long list after the full route. `build.sh` places 12
+  seeds, test-routes the best 6 one at a time (about 30 min each on this
+  board, nearly all of it the `route.py` step) and fully routes the best;
+  to route this placement alone, run its `judge_seeds.py ... --seeds 9
+  --full` line on `work/ro/`. After routing, run `gen/stitch.py` again: it
   removes its own vias and re-places them around the new copper, and
   `build.sh`'s DRC step refills the pours.
-- **Route on a machine with 16 GB.** On a 16 GB Apple M4 the readout's
-  `autoroute.py` step took about 1 h 50 min and peaked at about 10 GB of
+- **Review the placement.** It is annealed (place_simple, seed 9) under the
+  noise rules. Look at the three converter loops (U9, U1 and U2 are locked;
+  their inductors, diodes, caps and resistors are placed from
+  `readout_templates/`), the input monitor (U10, R208) by J1, the crystal,
+  the USB data pairs, and the ESP32's strap resistors and decaps (C29–C31,
+  R22–R25). Keep-outs hold every placed part 8 mm in from the side edges,
+  where JLC's rails attach, and off the FILL, VENT, magnet and USB labels.
+- **Two DRC errors** besides the unrouted band:
+  - `footprint_type_mismatch` on U9: KiCad's footprint for the TPS61089
+    (`Texas_VQFN-RNR0011A-11`, TI's land pattern) has a 0.2 mm via in its
+    SW pad, so KiCad expects a through-hole part. U9 is SMD, and `fab.py`'s
+    placement file includes it. Exclude the item in KiCad's DRC dialog.
+  - `silk_overlap` between U1's outline and L2's: the 12 V boost's template
+    puts L2 against U1. Nudge L2, or leave it: the fab clips silkscreen
+    off pads and other silkscreen is only cosmetic.
+- **Route on a machine with 16 GB.** On a 16 GB Apple M4 a full route of
+  the readout (the earlier `autoroute.py` step) took about 1 h 50 min and peaked at about 10 GB of
   memory (470 × 500 mm layout: a 0.05 mm grid over the whole board, which
   the RP2040's 0.4 mm pitch asks for), so an 8 GB machine swaps. The HV
   board's step takes about a minute. It needs KiCadRoutingTools `main` at
   095bba30e or later, with its fixes for boards with heavy copper art
   (December 2026): before them a full pass over this board took hours, the
   pad array being ~89,000 graphic segments.
-- **Silkscreen** is clean (0 DRC items). The USB-C (J1) overhangs the front edge and the
+- **Silkscreen** is clean apart from the U1/L2 overlap above. The USB-Cs (J1, J3) overhang the front edge and the
   ESP32's antenna outline (U6) reaches it on purpose, so a rule in
   `readout.kicad_dru` (written by `readout_sch.py`) lets their silkscreen
   touch the edge.
@@ -209,6 +226,33 @@ These came out of the layout and the datasheet checks, and are now in
   below. The planes stop at the band. JLC's quote for 460 × 480 mm with
   rails, ENIG: \$364 / \$583 / \$1,020 for 5 / 10 / 20 boards, against
   \$314 / \$502 / \$880 at 2 layers.
+- **Power: USB-C at 5 V** (December 2026), in place of a CH224A asking the
+  charger for 12 V by USB PD. Chargers needn't offer 12 V and many don't, so
+  the readout board boosts 5 V to 12 V for the HV board itself (MT3608). Any
+  USB-C source now runs the whole panel, HV included.
+- **A chain port** (December 2026): a second USB-C, OUT (J3), passes the 5 V
+  on to the next panel, and the cable's D+/D- pair carries an RS-485 link
+  between the two RP2040s (design doc §2.12, `firmware/PROTOCOL.md`). The
+  `Chain` sheet: J3 with 56k on each CC pin (R200, R201: "default USB
+  power", so the next panel's 5.1k sees a source); U7, an SP3485 on J1's
+  D+/D- beside the RP2040's own USB; U8, an SP3485 on J3's D+/D- with 4.7k
+  bias (R204 A up, R205 B down); 100k on each DE (R202, R203), 100 nF each
+  (C115, C116). No switches: U7 drives only once a panel upstream has spoken,
+  and a charger plugged into OUT sees a source and never turns its 5 V on.
+  RP2040 GP20–GP22 run U7 (TX, RX, DE), GP23–GP25 U8. J1 moved from
+  x = 69 to 66 to make room.
+- **A 5.2 V boost and an input monitor** (December 2026), so four panels
+  run from one 3 A charger (design doc §2.12). J1's VBUS is now its own net,
+  VBUS_IN (the TVS and the bulk caps), and runs through R208 (10 mΩ, the
+  INA226 U10's shunt, I²C 0x40) to U9, a TPS61089 boost set to 5.21 V
+  (33k/10k on FB, 220k on ILIM for ~4.7 A, 220k FSW to SW for ~700 kHz,
+  10k + 10 nF compensation, EN from the input through 100k/220k; L3 2.2 µH,
+  C122 22 µF in, C123–C125 3 × 22 µF out). Its output is +5V, which feeds
+  everything that the USB 5 V fed before, and J3. The RP2040 reads the 5.2 V
+  rail on GP29 through R206/R207 (100k/22k) and C117. The buck moved from
+  (47, 9) to (168, 7) to give the boost a spot by the USB-C pair, (51, 9). New
+  parts take fixed references after the chain's (U9, U10, L3, R206–R215,
+  C117–C126), so no other part's reference moved.
 - **BAV99: one per channel (43).** Each channel clamps to both rails.
 - **441 jumpers.** Rows enter from the right, so column 0 is never crossed.
 - **Gap pressure sensor at (40, 38)**, at the end of the fill-side channel,
@@ -222,10 +266,14 @@ These came out of the layout and the datasheet checks, and are now in
 - **I_MON:** the ladder's DC current flows *into* its cold end, so the 100k
   sense resistor goes to +3V3: I_MON = 3.3 V − I × 100k. To GND, it read
   negative.
-- **USB-PD: CH224A** (the CH224K was out of stock). Pins 1 (VHV) and 8
-  (VBUS) both take +12V, through 0R links R1 and R199; a CH224K fits the
-  same pads with 1k and 10k there. CFG1 = 24k selects 12 V.
-- **Buck:** 2.2 µH (TI's value for 3.3 V), 33k/10k feedback (3.30 V),
+- **Power in: USB-C at 5 V, no Power Delivery.** R1 and R2 (5.1k, one per
+  CC pin) make it a sink that any charger, power bank or computer port feeds
+  5 V; an SMAJ5.0A clamps VBUS spikes. 12 V is optional in USB PD and
+  common chargers (Apple's, Samsung's) don't offer it, so the board makes its
+  own: an MT3608 boost (U1, 10 µH L2, B5819W D46, 51k/2.7k: 11.9 V) feeds
+  the HV board through the header. U1, R1–R3, C4 and R199 were the old
+  CH224A circuit's references, so no other part's moved.
+- **Buck:** 5 V in, 2.2 µH (TI's value for 3.3 V), 33k/10k feedback (3.30 V),
   2 × 22 µF in 1206 so they keep their value at 3.3 V.
 - **Crystal:** Abracon ABM8-272-T3 (CL 10 pF), the one the RP2040 guide's
   15 pF caps and 1 kΩ are for.

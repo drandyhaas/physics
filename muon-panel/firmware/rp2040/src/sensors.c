@@ -3,6 +3,7 @@
 #include "board.h"
 #include "bme280_comp.h"
 #include "hardware/i2c.h"
+#include "ina226.h"
 #include "pico/stdlib.h"
 
 #define I2C            i2c0
@@ -11,7 +12,7 @@
 #define BME280_ADDR    0x76       // SDO tied to GND
 #define LPS22HH_ADDR   0x5C       // SA0 tied to GND
 
-static bool bme_ok, lps_ok;
+static bool bme_ok, lps_ok, ina_ok;
 static bme280_calib_t cal;
 
 static bool wr(uint8_t addr, uint8_t reg, uint8_t val) {
@@ -41,12 +42,27 @@ static bool lps_setup(void) {
     return wr(LPS22HH_ADDR, 0x11, 0x10) && wr(LPS22HH_ADDR, 0x10, (1 << 4) | (1 << 3) | (1 << 1));
 }
 
+static bool rd16(uint8_t addr, uint8_t reg, uint16_t *v) {
+    uint8_t b[2];
+    if (!rd(addr, reg, b, 2)) return false;
+    *v = (uint16_t)((b[0] << 8) | b[1]);   // the INA226 sends the high byte first
+    return true;
+}
+
+static bool ina_setup(void) {
+    uint16_t id;
+    if (!rd16(INA226_ADDR, INA226_REG_MFR_ID, &id) || id != INA226_MFR_TI) return false;
+    uint8_t b[3] = {INA226_REG_CONFIG, (uint8_t)(INA226_CONFIG >> 8), (uint8_t)INA226_CONFIG};
+    return i2c_write_timeout_us(I2C, INA226_ADDR, b, 3, false, I2C_TIMEOUT_US) == 3;
+}
+
 void sensors_init(void) {
     i2c_init(I2C, I2C_HZ);
     gpio_set_function(PIN_I2C_SDA, GPIO_FUNC_I2C);
     gpio_set_function(PIN_I2C_SCL, GPIO_FUNC_I2C);   // pull-ups: 4.7k on the readout board
     bme_ok = bme_setup();
     lps_ok = lps_setup();
+    ina_ok = ina_setup();
 }
 
 void sensors_read(sensors_t *s) {
@@ -72,5 +88,14 @@ void sensors_read(sensors_t *s) {
         s->gap_c100 = (int16_t)(d[3] | (d[4] << 8));             // 0.01 degC per LSB
     } else {
         lps_ok = false;
+    }
+    if (!ina_ok) ina_ok = ina_setup();
+    uint16_t sh, bus;
+    s->in_ok = ina_ok && rd16(INA226_ADDR, INA226_REG_SHUNT, &sh) && rd16(INA226_ADDR, INA226_REG_BUS, &bus);
+    if (s->in_ok) {
+        s->in_ma = ina226_ma(sh);
+        s->in_mv = ina226_mv(bus);
+    } else {
+        ina_ok = false;
     }
 }

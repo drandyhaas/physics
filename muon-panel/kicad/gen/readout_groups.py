@@ -71,8 +71,10 @@ def groups(comps):
         by_sheet.setdefault(c["sheet"], []).append(ref)
     out = []
 
-    def add(name, role, refs, why, anchor=None, near=(), side="F"):
+    def add(name, role, refs, why, anchor=None, near=(), side="F", templates=None):
         g = {"name": name, "role": role, "refs": sorted(refs), "why": why}
+        if templates:
+            g["templates"] = templates
         if side:
             g["side"] = side          # J2 sits on the inner face, so its group declares none
         if anchor:
@@ -86,19 +88,53 @@ def groups(comps):
     add("mechanical", "mechanical", by_sheet["Mechanical"], "pin holes, fiducials, fill via, vent hole: locked")
     add("frontend", "analog front end", by_sheet["Front end"],
         "43 comparator cells and 11 LM339s in a row under the descents, locked by readout_pcb.py")
-    add("power", "power input", by_sheet["Power"],
-        "USB-C (locked at the front edge), PD sink CH224K, TVS, 12 V -> 3.3 V buck and its parts",
-        anchor="J1", near=["mcu"])
-    add("mcu", "core", by_sheet["MCU"],
-        "RP2040 with its flash, 12 MHz crystal, decaps, boot/reset buttons, threshold RC, ADC filters, "
-        "VBUS sense, I2C pull-ups, BME280, status LED and SWD pads",
-        anchor="U3", near=["power", "hvlink", "sr_in"])
+    # The Power sheet holds three functions; split it by its drawn blocks (readout_sch.py).
+    usb_in = ["J1", "R1", "R2", "D1", "C1", "C2", "C3", "R208", "U10", "C126"]
+    vboost = ["U9", "L3", "R209", "R210", "R211", "R212", "R213", "R214", "R215",
+              "C118", "C119", "C120", "C121", "C122", "C123", "C124", "C125"]
+    buck = ["U2", "C5", "C6", "C7", "L1", "R4", "R5", "R6", "C8", "C9"]
+    boost = ["U1", "C4", "L2", "D46", "R3", "R199", "C113", "C114"]
+    assert sorted(usb_in + vboost + buck + boost) == sorted(by_sheet["Power"]), \
+        "Power sheet changed: update readout_groups.py"
+    add("usb_in", "power input", usb_in,
+        "USB-C (locked at the front edge) with its CC pull-downs (Rd), its TVS, the input bulk caps, and the "
+        "input's 10 mOhm shunt with the INA226 that reads it", anchor="J1", near=["core", "vboost"])
+    add("vboost", "power", vboost,
+        "input -> 5.2 V boost (TPS61089, locked beside the USB-C pair, 31 mm from any comparator) with its "
+        "inductor, input and output caps, boot cap, frequency, current-limit, enable and feedback resistors and "
+        "compensation", anchor="U9", near=["usb_in"],
+        templates=[{"chip": "U9", "kind": "switching stage",
+                    "why": "synchronous boost; TI SLVSD38C section 11, Figure 11-1 (readout_templates/U9.json)"}])
+    add("buck", "power", buck,
+        "5.2 V -> 3.3 V buck (TPS563201, locked past the RP2040, 30 mm from any comparator) with its input, boot "
+        "and output caps, inductor, EN pull-up and feedback divider", anchor="U2", near=["core"],
+        templates=[{"chip": "U2", "kind": "switching stage",
+                    "why": "synchronous buck; TI SLVSD90B section 7.4, Figure 7-18 (readout_templates/U2.json)"}])
+    add("boost", "power", boost,
+        "5.2 V -> 12 V boost (MT3608, locked 27 mm from any comparator, by the header it feeds) with its inductor, "
+        "Schottky, input and output caps and feedback divider", anchor="U1", near=["vboost"],
+        templates=[{"chip": "U1", "kind": "switching stage",
+                    "why": "boost; Aerosemi MT3608 layout considerations, text only (readout_templates/U1.json)"}])
+    add("link", "interface", by_sheet["Chain"],
+        "the chain port: USB-C out (locked beside the input) with its Rp pull-ups, and the two SP3485s, one on each port's D+/D- (U7 on the input's, beside the RP2040's USB) with their bias, DE pull-downs and decaps", anchor="J3", near=["usb_in", "core"])
+    # The MCU sheet: split off the user interface and the room sensor.
+    ui = ["D2", "R19", "R20", "R21", "SW1", "R7", "SW2", "R8"]
+    env = ["U5", "C28", "R17", "R18"]
+    core = [r for r in by_sheet["MCU"] if r not in ui + env]
+    assert len(core) + len(ui) + len(env) == len(by_sheet["MCU"]), "MCU sheet changed: update readout_groups.py"
+    add("core", "core", core,
+        "RP2040 with its flash, 12 MHz crystal, decaps, USB series resistors, threshold RC, ADC filters, "
+        "12 V and 5 V sense dividers and SWD pads", anchor="U3", near=["usb_in", "hvlink", "sr_in"])
+    add("ui", "user interface", ui, "the status RGB LED with its three resistors, and the BOOTSEL and RESET "
+        "buttons with theirs", near=["core"])
+    add("env", "sensor", env, "BME280 room sensor with its decap, and the I2C pull-ups it shares with the HV "
+        "board's gap sensor", near=["core"])
     add("wireless", "radio", by_sheet["Wireless"],
         "ESP32-C3 module (locked in the front-left corner, antenna at the front edge) with its strap resistors "
-        "and decaps", anchor="U6", near=["mcu", "power"])
+        "and decaps", anchor="U6", near=["core", "usb_in"])
     add("hvlink", "interface", by_sheet["HV link"],
         "the 2x5 header to the HV board (locked, inner face), the reed interlock (locked) and its pull-down",
-        anchor="J2", near=["mcu"], side=None)
+        anchor="J2", near=["core"], side=None)
     shift = by_sheet["Shift registers"]
     pos = sch_positions("shift.kicad_sch")
     sr165 = ["U%d" % k for k in range(20, 26)]
@@ -116,10 +152,10 @@ def groups(comps):
             u = nearest(ref, pos, sr165 + col595 + row595)
             (sr_in if u in sr165 else cols if u in col595 else rows).append(ref)
     add("sr_in", "logic", sr_in, "six 74HC165s that snapshot the 43 comparator outputs, with their decaps",
-        near=["frontend", "mcu"])
+        near=["frontend", "core"])
     add("led_cols", "driver", cols,
         "74HC595s for the 22 LED columns and each column's 1k + 1u slow-edge RC, near the column descents",
-        near=["frontend", "mcu"])
+        near=["frontend", "core"])
     add("led_rows", "driver", rows,
         "74HC595s for the 21 LED rows and each row's 1k + 1u, under the right-hand row bus (their nets pull "
         "them there)")
@@ -158,7 +194,9 @@ def intent_additions(intent, comps):
                      "why": "JLC's 5 mm rail is attached along this edge and snapped off after assembly"})
     for name, (cx, cy, hw) in (("label-fill", (G.FILL[0], G.FILL[1] - 10.3, 7.5)),
                                ("label-vent", (G.VENT[0], G.VENT[1] - 11.8, 7.0)),
-                               ("label-magnet", (240.0, 6.0, 12.5))):
+                               ("label-magnet", (240.0, 6.0, 12.5)),
+                               ("label-usb-in", (66.0, 11.0, 3.5)),
+                               ("label-usb-out", (77.5, 11.0, 2.5))):
         a, b = kxy(cx - hw, cy + 1.2), kxy(cx + hw, cy - 1.2)
         keep.append({"name": name, "rect": [a[0], a[1], b[0], b[1]], "sides": ["F"], "allow": ["SW3", "H*", "FID*"],
                      "why": "a silkscreen label of readout_pcb.py's"})

@@ -9,9 +9,9 @@
 
 namespace mp {
 
-// A hit on the shared TSF clock.
+// A hit on a shared clock: the Wi-Fi TSF, or (kHitChain) a wired chain's clock.
 struct NetHit {
-  int64_t tsf;    // us
+  int64_t tsf;    // us, on the clock the flags name
   uint32_t x;     // 22 bits
   uint32_t y;     // 21 bits
   uint8_t n;      // snapshots, clamped to 255
@@ -22,12 +22,17 @@ enum : uint8_t {
   kHitSynced = 1,  // tsf is on the shared clock (the fit was ready)
   kHitCoinc = 2,   // matched a hit from another unit
   kHitLocalClock = 4,  // no Wi-Fi TSF: tsf is this unit's own us clock
+  kHitChain = 8,       // tsf is the wired chain's clock (the head panel's RP2040 counter), not the TSF
 };
+// Hits on different clocks are never matched: a chain's units match each other by the chain clock,
+// units on Wi-Fi by the TSF.
+constexpr uint8_t kHitClockBits = kHitSynced | kHitLocalClock | kHitChain;
 
 // ---- ESP-NOW packets ------------------------------------------------------
 // Header (8 bytes): 'M' 'P' version type seq(u16 LE) count reserved.
+// The same packets travel along a wired chain (PROTOCOL.md "The chain"), the sender's MAC first.
 // Hits: 16 bytes each: tsf (i64 LE), x (u24 LE), y (u24 LE), n, flags.
-// Status: one StatusBody.
+// Status: one UnitStatus, 28 bytes (24 before the input's vinMv and iinMa: still read, with both 0).
 
 constexpr uint8_t kPktMagic0 = 'M', kPktMagic1 = 'P', kPktVersion = 1;
 constexpr uint8_t kPktHits = 1, kPktStatus = 2;
@@ -44,8 +49,10 @@ struct UnitStatus {
   float coincHz = 0;
   uint32_t ip = 0;       // IPv4, first octet in the low byte
   int32_t leadPa = 0;
+  uint16_t vinMv = 0;    // the input on J1: mV (0 = not known) and mA
+  uint16_t iinMa = 0;
 };
-constexpr size_t kPktStatusBody = 24;
+constexpr size_t kPktStatusBody = 28, kPktStatusBodyMin = 24;
 
 size_t encodeHits(uint16_t seq, const NetHit* h, size_t n, uint8_t* out, size_t cap);
 size_t encodeStatus(uint16_t seq, const UnitStatus& s, uint8_t* out, size_t cap);
@@ -81,6 +88,7 @@ class CoincEngine {
     NetHit ring[kPeerRing];
     int head = 0, n = 0;
     uint32_t hits = 0, coinc = 0;  // totals (their hits received; our hits matched to them)
+    uint64_t chainMs = 0;  // last packet over the wired chain (0 = never)
     uint16_t lastSeq = 0;
     uint32_t lostPkts = 0;
     bool haveSeq = false;
@@ -98,6 +106,11 @@ class CoincEngine {
 
   // Finds the peer with this MAC, or takes a free / timed-out slot.
   int peerFor(const uint8_t mac[6], uint64_t nowMs, uint32_t timeoutMs);
+  // The peer with this MAC, or -1 (takes no slot).
+  int peerWithMac(const uint8_t mac[6]) const;
+  // The active peer whose status names this unit id, or -1.
+  int peerWithUnit(uint16_t unitId, uint64_t nowMs, uint32_t timeoutMs) const;
+  void noteChain(int peer, uint64_t nowMs);
   void addRemote(int peer, const NetHit& h, uint64_t nowMs);
   void noteSeq(int peer, uint16_t seq);
   void setStatus(int peer, const UnitStatus& s, uint64_t nowMs);
@@ -158,18 +171,51 @@ class HitLog {
 
 // ---- Cumulative hit map: every X-Y crossing of each hit -------------------
 
+// Since the dashboard's last reset: hits in each X x Y cell, and on each strip, whether the other layer
+// fired or not (the X and Y histograms).
 class HitMap {
  public:
   static constexpr int kCols = 22, kRows = 21;
   void add(uint32_t x, uint32_t y);
   void clear();
   uint32_t at(int row, int col) const { return c_[row][col]; }
+  uint32_t onX(int col) const { return x_[col]; }
+  uint32_t onY(int row) const { return y_[row]; }
   uint32_t total() const { return total_; }
 
  private:
   uint32_t c_[kRows][kCols] = {};
+  uint32_t x_[kCols] = {}, y_[kRows] = {};
   uint32_t total_ = 0;
 };
+
+// Strips that stopped firing, or fire far too often: hits on each strip in windows of
+// cfg::kStripWindowHits hits, each strip against the busier layer's median (config.h). The verdict of
+// the last full window stands until the next one.
+class StripWatch {
+ public:
+  static constexpr int kX = HitMap::kCols, kY = HitMap::kRows;
+  bool add(uint32_t x, uint32_t y);  // true when this hit closed a window
+  void restartWindow();              // drop a partial window (the unit left run mode)
+  uint32_t windows() const { return windows_; }
+  uint32_t count() const { return n_; }  // hits in the window so far
+  bool judged() const { return judged_; }  // the last window had enough hits a strip to say
+  uint32_t median() const { return med_; }
+  uint32_t quietX() const { return quietX_; }
+  uint32_t quietY() const { return quietY_; }
+  uint32_t noisyX() const { return noisyX_; }
+  uint32_t noisyY() const { return noisyY_; }
+
+ private:
+  void judge();
+  uint16_t x_[kX] = {}, y_[kY] = {};
+  uint32_t n_ = 0, windows_ = 0, med_ = 0;
+  bool judged_ = false;
+  uint32_t quietX_ = 0, quietY_ = 0, noisyX_ = 0, noisyY_ = 0;
+};
+
+// "X07, Y12": the strips in two masks, X first; writes "" for none. Returns the length.
+size_t stripNames(uint32_t xMask, uint32_t yMask, char* out, size_t cap);
 
 // Rates from 1-second bins over the last minute.
 class RateMeter {

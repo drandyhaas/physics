@@ -1,0 +1,101 @@
+{
+ "anchor": "U1",
+ "kind": "switching stage",
+ "source": "Aerosemi MT3608 datasheet, Application Information: Layout Consideration (text; no layout figure), Typical Application p.1",
+ "members": [
+  {
+   "ref": "D46",
+   "pads": {
+    "D46": [
+     "2"
+    ],
+    "U1": [
+     "1"
+    ]
+   },
+   "note": "Schottky anode on SW 1: the boost's hot loop (SW node kept small)"
+  },
+  {
+   "ref": "C113",
+   "pads": {
+    "C113": [
+     "1",
+     "2"
+    ],
+    "D46": [
+     "1"
+    ],
+    "U1": [
+     "2"
+    ]
+   },
+   "note": "output cap close to the IC: +12V at the diode's cathode, ground at GND 2"
+  },
+  {
+   "ref": "L2",
+   "pads": {
+    "L2": [
+     "2"
+    ],
+    "U1": [
+     "1"
+    ]
+   },
+   "note": "inductor on SW 1"
+  },
+  {
+   "ref": "C4",
+   "pads": {
+    "C4": [
+     "1",
+     "2"
+    ],
+    "U1": [
+     "5",
+     "2"
+    ]
+   },
+   "note": "input cap close to the IC, across IN 5 / GND 2 ('must be locally bypassed')"
+  },
+  {
+   "ref": "R199",
+   "pads": {
+    "R199": [
+     "1"
+    ],
+    "U1": [
+     "3"
+    ]
+   },
+   "note": "lower feedback resistor close to FB 3"
+  },
+  {
+   "ref": "R3",
+   "pads": {
+    "R3": [
+     "2"
+    ],
+    "U1": [
+     "3"
+    ]
+   },
+   "note": "upper feedback resistor close to FB 3"
+  },
+  {
+   "ref": "C114",
+   "pads": {
+    "C114": [
+     "1",
+     "2"
+    ],
+    "C113": [
+     "1"
+    ],
+    "U1": [
+     "2"
+    ]
+   },
+   "note": "the second output cap: +12V beside the first's, ground back at GND 2"
+  }
+ ]
+}

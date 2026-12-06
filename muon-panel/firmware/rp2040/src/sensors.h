@@ -1,4 +1,5 @@
-// Room sensor (BME280, readout board) and gap sensor (LPS22HH, HV board, through the header).
+// Room sensor (BME280, readout board), gap sensor (LPS22HH, HV board, through the header) and the input
+// monitor (INA226, readout board: the current and voltage arriving on J1).
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -11,7 +12,10 @@ typedef struct {
     int32_t room_pa;
     int32_t room_c100;
     int32_t room_rh100;   // 0.01 %RH
+    bool in_ok;           // INA226 answered
+    int32_t in_mv;        // the input's voltage (mV) and current (mA), averaged over ~1.1 s
+    int32_t in_ma;
 } sensors_t;
 
 void sensors_init(void);
-void sensors_read(sensors_t *s);   // ~2 ms of I2C; call once a second
+void sensors_read(sensors_t *s);   // ~3 ms of I2C; call once a second

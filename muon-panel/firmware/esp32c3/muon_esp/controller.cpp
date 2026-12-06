@@ -19,6 +19,25 @@ const char* modeName(Mode m) {
   return "?";
 }
 
+const char* startName(StartKind k) {
+  switch (k) {
+    case StartKind::PowerOn: return "power on";
+    case StartKind::Brownout: return "brownout";
+    case StartKind::Crash: return "crash";
+    case StartKind::Restart: return "restart";
+    case StartKind::Reset: return "reset by the RP2040";
+    case StartKind::Other: break;
+  }
+  return "other";
+}
+
+bool countStart(Persist& p, StartKind k) {
+  if (k == StartKind::Brownout) ++p.brownouts;
+  else if (k == StartKind::Crash) ++p.crashes;
+  else return false;
+  return true;
+}
+
 const char* lightName(Light l) {
   switch (l) {
     case Light::Off: return "off";
@@ -105,7 +124,9 @@ void Controller::onMessage(const Message& m, uint64_t nowMs) {
     case MsgKind::Ack:
       if (!m.ack.ok) notef("RP2040 refused %c: %s", m.ack.letter, m.ack.text);
       break;
-    case MsgKind::Sync:
+    case MsgKind::Sync:   // the clock fit and the chain are app.cpp's
+    case MsgKind::Chain:
+    case MsgKind::Net:
     case MsgKind::None:
       break;
   }
@@ -472,6 +493,7 @@ void Controller::rpRebooted(const char* why, uint64_t nowMs) {
   if (lastRebootMs_ && nowMs - lastRebootMs_ < 3000) return;
   lastRebootMs_ = nowMs;
   ++rpReboots_;
+  copyStr(rebootWhy_, sizeof rebootWhy_, why);
   notef("RP2040 restarted (%s)", why);
   reassert(nowMs);
   if (mode_ == Mode::Scan) scanner_.abort();  // its HV went to 0: start the scan again

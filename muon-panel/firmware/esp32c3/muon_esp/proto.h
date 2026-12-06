@@ -21,7 +21,7 @@ size_t frameLine(const char* body, char* out, size_t cap);
 size_t fmtU64(char* out, size_t cap, uint64_t v);
 size_t fmtI64(char* out, size_t cap, int64_t v);
 
-enum class MsgKind : uint8_t { None, Info, Hit, Sync, Telemetry, Pressure, Fault, Ack };
+enum class MsgKind : uint8_t { None, Info, Hit, Sync, Telemetry, Pressure, Fault, Ack, Chain, Net };
 enum class HvState : uint8_t { Off, Ramp, On, Fault };
 const char* hvStateName(HvState s);
 
@@ -35,6 +35,8 @@ struct HitMsg {
   uint32_t x;  // 22 bits
   uint32_t y;  // 21 bits
   uint32_t n;  // snapshots (~5 us each)
+  bool chained = false;  // ct is valid: the panel is in a wired chain and has its clock
+  uint64_t ct = 0;       // the chain clock (the head panel's RP2040 us counter) at t
 };
 struct SyncMsg {
   uint64_t t;
@@ -46,10 +48,13 @@ struct TelemetryMsg {
   int32_t i_na;           // ladder current, nA
   int32_t duty;           // ppm
   int32_t vth;            // mV
-  int32_t vbus;           // mV
-  bool pg;
+  int32_t v12;            // mV: the HV board's 12 V rail (the readout's boost)
+  bool pg;                // the 12 V rail is up (>= 10.5 V)
   char fault[4];          // "" when the field is '-'
   int32_t sparks;         // in the last 60 s
+  bool inOk;              // the input's voltage and current came (the RP2040's INA226 answered)
+  int32_t vin, iin;       // the input on J1: mV and mA, averaged over ~1 s
+  int32_t v5;             // mV: the 5.2 V rail, its lowest in the last 0.5 s; -1 if the RP2040 doesn't send it
 };
 struct PressureMsg {
   uint64_t t;
@@ -59,6 +64,21 @@ struct PressureMsg {
   int32_t roomPa, roomC100;
   bool rhOk;
   int32_t roomRh100;
+};
+// W: where the panel is in the wired chain (PROTOCOL.md "The chain").
+struct ChainMsg {
+  int pos;      // 0 = the head (no panel on its IN port)
+  int panels;   // in the whole chain, this one included
+  bool in;      // a panel on IN (J1)
+  bool out;     // a panel on OUT (J3)
+  bool clk;     // ct in H lines is valid
+};
+// N <unit> <hex>: a packet another panel's ESP32 put on the chain.
+constexpr size_t kNetMax = 94;  // bytes: the RP2040 carries up to 188 hex digits
+struct NetMsg {
+  uint16_t unit;  // the sending panel's RP2040 (the chain's id, not its MAC)
+  uint8_t len;
+  uint8_t data[kNetMax];
 };
 struct FaultMsg {
   char code[4];
@@ -79,6 +99,8 @@ struct Message {
   PressureMsg pres;
   FaultMsg fault;
   AckMsg ack;
+  ChainMsg chain;
+  NetMsg net;
 };
 
 enum class ParseResult : uint8_t { Ok, Empty, TooLong, NoChecksum, BadChecksum, UnknownLetter, BadFields };
@@ -113,5 +135,7 @@ size_t cmdM(char* out, size_t cap, char mode);  // 'a', 'c', 'p', 'o'
 size_t cmdL(char* out, size_t cap, uint32_t x, uint32_t y, uint32_t holdMs, uint32_t blinkMs);
 size_t cmdC(char* out, size_t cap, const char* colour, bool blink);
 size_t cmdQ(char* out, size_t cap);
+// "N <hex>": a packet for the other panels of the chain (up to kNetMax bytes). The RP2040 sends no A.
+size_t cmdN(char* out, size_t cap, const uint8_t* data, size_t len);
 
 }  // namespace mp

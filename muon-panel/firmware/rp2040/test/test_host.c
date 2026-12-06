@@ -1,5 +1,6 @@
 // Host tests for the RP2040 firmware's pure modules:  make -C firmware/rp2040/test
 #include <math.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -7,6 +8,8 @@
 #include "../src/chanmap.h"
 #include "../src/evbuild.h"
 #include "../src/hvctl.h"
+#include "../src/ina226.h"
+#include "../src/link.h"
 #include "../src/proto.h"
 
 static int fails;
@@ -89,7 +92,7 @@ static void test_bme280(void) {
 }
 
 static hv_meas_t meas(float v) {
-    hv_meas_t m = {.v = v, .i = v / (67 * 15e6f + 220.1e3f), .vbus = 12.0f, .pg = true, .gap_ok = true};
+    hv_meas_t m = {.v = v, .i = v / (67 * 15e6f + 220.1e3f), .v12 = 11.9f, .gap_ok = true};
     return m;
 }
 
@@ -98,7 +101,7 @@ static void test_hvctl(void) {
     hvctl_t h;
     hvctl_init(&h);
     hv_meas_t m = meas(0);
-    m.pg = false;
+    m.v12 = 4.6f;                          // the boost not running: 5 V through its diode
     CHECK(strcmp(hvctl_set_target(&h, 10000, &m), "PG") == 0);
     m = meas(0);
     m.gap_ok = false;
@@ -159,11 +162,11 @@ static void test_hvctl(void) {
         for (int k = 0; k < 20; k++, t += dt) hvctl_step(&h, &m, dt, t);
     }
     CHECK(h.state == HV_FAULT && strcmp(h.fault, "SP") == 0);
-    // charger drops to 5 V while on
+    // the 12 V rail sags while on
     hvctl_init(&h);
     m = meas(10000);
     hvctl_set_target(&h, 10000, &m);
-    m.vbus = 5.0f;
+    m.v12 = 9.0f;
     for (t = 0; t < 1 && h.state != HV_FAULT; t += dt) hvctl_step(&h, &m, dt, t);
     CHECK(h.state == HV_FAULT && strcmp(h.fault, "PG") == 0);
 }
@@ -224,12 +227,191 @@ static void test_evbuild(void) {
     CHECK(feed(s7, 2, ev) == 0);
 }
 
+// ---------------------------------------------------------------- the chain link (link.c)
+
+// INA226 on the input: 10 mOhm shunt, register values as the datasheet scales them
+static void test_ina226(void) {
+    CHECK(INA226_CONFIG == 0x4D27);                 // AVG 512, 1.1 ms bus and shunt, continuous both
+    CHECK(ina226_ma(0) == 0);
+    CHECK(ina226_ma(4) == 1);                       // 4 x 2.5 uV = 10 uV over 10 mOhm = 1 mA
+    CHECK(ina226_ma(10400) == 2600);                // 26 mV: 2.6 A, the first of four panels
+    CHECK(ina226_ma(32767) == 8191);                // full scale, 81.9 mV
+    CHECK(ina226_ma((uint16_t)-400) == -100);       // current back out of the input reads negative
+    CHECK(ina226_mv(4000) == 5000);                 // 4000 x 1.25 mV
+    CHECK(ina226_mv(3464) == 4330);
+}
+
+static void test_link_clock(void) {
+    link_clock_t c;
+    memset(&c, 0, sizeof c);
+    // chain = local * (1 + 100 ppm) + 1e6, read with +-1 us of noise
+    srand(7);
+    uint64_t t = 5000000;
+    for (int k = 0; k < LINK_CLK_PAIRS; k++, t += 100000) {
+        double chain = (double)t * (1 + 100e-6) + 1e6 + (rand() % 3 - 1);
+        CHECK(link_clock_add(&c, t, (uint64_t)chain));
+    }
+    double want = (double)t * 100e-6 + 1e6;   // chain - local at the next t
+    CHECK(fabs((double)link_clock_offset(&c, t) - want) <= 1.5);
+    CHECK(fabs(c.slope - 100e-6) < 5e-6);
+    // one Y far off the line is dropped; the fit stands
+    int64_t before = link_clock_offset(&c, t);
+    CHECK(!link_clock_add(&c, t, t + (uint64_t)before + 500));
+    CHECK(link_clock_offset(&c, t) == before && c.outliers == 1);
+    CHECK(link_clock_add(&c, t, t + (uint64_t)before));          // a good one clears the run
+    // two in a row: the clock jumped (a new head), so the fit starts again from the second
+    t += 100000;
+    CHECK(!link_clock_add(&c, t, t + 7000000));
+    t += 100000;
+    CHECK(link_clock_add(&c, t, t + 7000000) && c.n == 1 && c.resets == 1);
+    CHECK(link_clock_offset(&c, t + 50000) == 7000000);
+}
+
+// A simulated chain: NP panels, each with its own drifting clock, panel i's OUT plugged into panel
+// i+1's IN. Lines are handed over whole, stamped with the times their bytes would take on the wire.
+#define NP 3
+typedef struct { double ppm, off; } sclock_t;
+static link_t P[NP];
+static sclock_t C[NP];
+static bool plugged[NP];                       // plugged[i]: P[i] OUT -> P[i+1] IN
+static int deliv[NP][NP];                      // [at][from]: N packets delivered to a panel's ESP32
+static uint32_t maxturn;                       // the longest turn on the wire (us)
+
+static uint64_t loc(int i, double T) { return (uint64_t)floor(T * (1 + C[i].ppm * 1e-6) + C[i].off); }
+static double tru(int i, uint64_t l) { return ((double)l - C[i].off) / (1 + C[i].ppm * 1e-6); }
+
+static void deliver(const char *buf, size_t n, double T0, int to, link_port_t port) {
+    if ((uint32_t)(n * LINK_US_PER_BYTE) > maxturn) maxturn = (uint32_t)(n * LINK_US_PER_BYTE);
+    size_t at = 0;
+    while (at < n) {
+        const char *nl = memchr(buf + at, '\n', n - at);
+        if (!nl) break;
+        size_t len = (size_t)(nl - (buf + at));
+        char line[PROTO_MAX_LINE + 8];
+        memcpy(line, buf + at, len);
+        line[len] = 0;
+        double ts = T0 + (double)at * LINK_US_PER_BYTE, te = ts + (double)(len + 1) * LINK_US_PER_BYTE;
+        const char *d = link_rx(&P[to], port, line, loc(to, ts), loc(to, te));
+        if (d) {
+            unsigned unit;
+            char hex[PROTO_MAX_LINE];
+            if (sscanf(d, "N %x %s", &unit, hex) == 2 && !strncmp(hex, "c0de0", 5)) deliv[to][hex[5] - '0']++;
+        }
+        at += len + 1;
+    }
+}
+
+static void sim_step(double T) {
+    char buf[1024];
+    for (int i = 0; i < NP; i++) {
+        uint64_t now = loc(i, T);
+        link_tick(&P[i], now);
+        if (link_out_due(&P[i], now)) {
+            uint64_t at;
+            size_t n = link_out_turn(&P[i], now, buf, sizeof buf, &at);
+            if (i + 1 < NP && plugged[i]) deliver(buf, n, at ? tru(i, at) : T, i + 1, LINK_IN);
+        }
+        if (link_in_due(&P[i], now)) {
+            size_t n = link_in_turn(&P[i], now, buf, sizeof buf);
+            if (i > 0 && plugged[i - 1]) deliver(buf, n, T, i - 1, LINK_OUT);
+        }
+    }
+}
+
+static double sim_run(double T, double until) {
+    for (; T < until; T += 10) sim_step(T);
+    return T;
+}
+
+// |chain time at panel i - the head's clock| at true time T
+static double clk_err(int i, int head, double T) {
+    uint64_t ct;
+    if (!link_chain_time(&P[i], loc(i, T), &ct)) return 1e9;
+    return fabs((double)ct - (double)loc(head, T));
+}
+
+static void test_link_chain(void) {
+    C[0] = (sclock_t){0, 1000};
+    C[1] = (sclock_t){+40, 5e6};
+    C[2] = (sclock_t){-35, 123456789};
+    for (int i = 0; i < NP; i++) {
+        link_init(&P[i], (uint16_t)(0x1111 * (i + 1)));
+        plugged[i] = true;
+    }
+    double T = sim_run(0, 4e6);
+    CHECK(P[0].pos == 0 && P[1].pos == 1 && P[2].pos == 2);
+    for (int i = 0; i < NP; i++) CHECK(link_panels(&P[i]) == NP);
+    CHECK(!P[0].up && P[0].down && P[1].up && P[1].down && P[2].up && !P[2].down);
+    // the chain clock: the head's own counter, to a couple of microseconds two hops down
+    uint64_t ct;
+    CHECK(link_chain_time(&P[0], 777, &ct) && ct == 777);
+    printf("  link: clock error 1 hop %.1f us, 2 hops %.1f us; fit %.1f ppm (true -40); %lu syncs; longest turn %u us\n",
+           clk_err(1, 0, T), clk_err(2, 0, T), P[1].clk.slope * 1e6, (unsigned long)P[1].syncs, maxturn);
+    CHECK(clk_err(1, 0, T) <= 2.0);
+    CHECK(clk_err(2, 0, T) <= 3.0);
+    CHECK(fabs(P[1].clk.slope - (-40e-6)) < 3e-6);
+    CHECK(P[1].turns_missed == 0 && P[2].turns_missed == 0 && P[1].rx_bad == 0 && P[0].rx_bad == 0);
+    CHECK(maxturn <= LINK_DOWN_US);
+
+    // packets from each panel's ESP32 reach every other panel once, and never come back
+    CHECK(link_local(&P[0], "c0de00") && link_local(&P[1], "c0de01") && link_local(&P[2], "c0de02"));
+    CHECK(!link_local(&P[0], "xyz"));
+    T = sim_run(T, T + 200000);
+    for (int a = 0; a < NP; a++)
+        for (int f = 0; f < NP; f++) CHECK(deliv[a][f] == (a == f ? 0 : 1));
+
+    // a long line waits for a turn with room for it: one turn carries at most LINK_DOWN_US of bytes
+    char big[LINK_MAX_HEX + 1];
+    memset(big, 'a', LINK_MAX_HEX);
+    big[LINK_MAX_HEX] = 0;
+    for (int k = 0; k < 6; k++) CHECK(link_local(&P[0], big));
+    maxturn = 0;
+    T = sim_run(T, T + 100000);
+    CHECK(maxturn <= LINK_DOWN_US && P[0].q[LINK_OUT].n == 0 && P[0].q[LINK_OUT].dropped == 0);
+
+    // unplug the head: panel 1 becomes the head, panel 2 follows its clock
+    plugged[0] = false;
+    T = sim_run(T, T + 1.5e6);
+    CHECK(!P[1].up && P[1].pos == 0 && P[2].pos == 1);
+    CHECK(link_panels(&P[0]) == 1 && link_panels(&P[1]) == 2 && link_panels(&P[2]) == 2);
+    CHECK(!P[0].down);
+    T = sim_run(T, T + 2.5e6);
+    CHECK(clk_err(2, 1, T) <= 2.0 && P[2].clk.resets >= 1);
+}
+
+static void test_link_turns(void) {
+    link_t l;
+    link_init(&l, 0x2222);
+    char line[64];
+    proto_frame(line, sizeof line, "B 0 1111");
+    line[strlen(line) - 1] = 0;
+    uint64_t t0 = 1000000;
+    link_rx(&l, LINK_IN, line, t0, t0 + 100);
+    uint64_t bend = t0 + (strlen(line) + 1) * LINK_US_PER_BYTE;
+    CHECK(l.up && l.pos == 1 && l.turn_owed && l.b_end_us == bend);
+    CHECK(!link_in_due(&l, bend + LINK_GAP_US - 5));                 // the other driver is still turning off
+    CHECK(link_in_due(&l, bend + LINK_GAP_US + 5));
+    CHECK(!link_in_due(&l, bend + LINK_REACT_US + 5) && l.turns_missed == 1);   // too late: skipped
+    // our own B (an OUT looped into our own IN) is ignored
+    link_init(&l, 0x1111);
+    link_rx(&l, LINK_IN, line, t0, t0);
+    CHECK(!l.up);
+    // a bad checksum is counted and ignored
+    line[2] = '7';
+    link_rx(&l, LINK_IN, line, t0, t0);
+    CHECK(l.rx_bad == 1 && !l.up);
+}
+
 int main(void) {
     test_chanmap();
     test_evbuild();
     test_proto();
     test_bme280();
     test_hvctl();
+    test_ina226();
+    test_link_clock();
+    test_link_chain();
+    test_link_turns();
     printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails != 0;
 }

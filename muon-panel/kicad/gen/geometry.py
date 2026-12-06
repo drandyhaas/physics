@@ -89,8 +89,9 @@ check_keyed()
 
 # Readout: the RP2040 (x, y, KiCad rotation) is fixed where the placer first put it, so a ring of
 # MCU_RING mm round its 0.4 mm-pitch pins can be kept free of other parts for the router to fan out;
-# its centre puts every pin on the 0.05 mm routing grid.
-MCU = (129.45, 12.6, 270)
+# its centre puts every pin on the 0.1 mm routing grid, where autoroute.py fans a locked fine-pitch QFN out
+# and routes the board (off it, a locked part keeps the whole chain on 0.05 mm, about twice as slow).
+MCU = (129.5, 12.6, 270)
 MCU_RING = 2.0
 
 

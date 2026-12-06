@@ -201,8 +201,18 @@ void statusJson(Json& j, uint64_t now) {
   j.num("i", t.i_na);
   j.num("duty", t.duty);
   j.num("vth", t.vth);
-  j.num("vbus", t.vbus);
+  j.num("v12", t.v12);
   j.flag("pg", t.pg);
+  bool in = c.haveTelemetry() && t.inOk;
+  if (in) j.num("vin", t.vin);
+  else j.nul("vin");
+  if (in) j.num("iin", t.iin);
+  else j.nul("iin");
+  if (c.haveTelemetry() && t.v5 >= 0) j.num("v5", t.v5);
+  else j.nul("v5");
+  j.num("vinLow", cfg::kVinLowMv);
+  j.num("iinHigh", cfg::kIinHighMa);
+  j.num("v5Low", cfg::kV5LowMv);
   j.num("sparks", t.sparks);
   j.num("target", c.hvTarget());
   j.close();
@@ -315,6 +325,19 @@ void statusJson(Json& j, uint64_t now) {
   j.unum("pulses", ns.pulses);
   j.close();
 
+  j.obj("chain");  // the wired chain (PROTOCOL.md "The chain")
+  j.flag("on", app::inChain(now));
+  j.num("pos", app::chain.msg.pos);
+  j.num("panels", app::chain.have ? app::chain.msg.panels : 1);
+  j.flag("in", app::chain.msg.in);
+  j.flag("out", app::chain.msg.out);
+  j.flag("clk", app::chain.msg.clk);
+  j.unum("tx", app::chain.tx);
+  j.unum("rx", app::chain.rx);
+  j.unum("bad", app::chain.bad);
+  j.unum("dup", app::chain.dup);
+  j.close();
+
   j.arr("units");
   for (int i = 0; i < mp::CoincEngine::kMaxPeers; ++i) {
     if (!app::coinc.peerActive(i, now, 60000)) continue;
@@ -328,9 +351,15 @@ void statusJson(Json& j, uint64_t now) {
     j.str("mode", pe.haveStatus ? mp::modeName((mp::Mode)pe.status.mode) : "?");
     j.str("light", pe.haveStatus ? mp::lightName((mp::Light)pe.status.light) : "off");
     j.num("hv", pe.haveStatus ? pe.status.hvV : 0);
+    bool in = pe.haveStatus && pe.status.vinMv;
+    if (in) j.num("vin", pe.status.vinMv);
+    else j.nul("vin");
+    if (in) j.num("iin", pe.status.iinMa);
+    else j.nul("iin");
     j.real("rate", pe.haveStatus ? pe.status.rateHz : 0, 2);
     j.real("crate", pe.haveStatus ? pe.status.coincHz : 0, 3);
     j.flag("synced", pe.haveStatus && (pe.status.flags & 1));
+    j.flag("chain", pe.chainMs && now - pe.chainMs <= cfg::kChainStaleMs);
     j.unum("hits", pe.hits);
     j.unum("coinc", pe.coinc);
     j.real("age", (now - pe.lastMs) / 1000.0, 1);
@@ -368,7 +397,31 @@ void statusJson(Json& j, uint64_t now) {
   j.str("reset", c.haveInfo() ? c.info().reset : "");
   j.str("uid", c.haveInfo() ? c.info().uid : "");
   j.unum("reboots", c.rpReboots());
+  int64_t ago = c.rpRebootAgoMs(now);
+  if (ago >= 0) j.unum("rebootAgoS", (unsigned long)(ago / 1000));
+  else j.nul("rebootAgoS");
+  j.str("rebootWhy", c.rpRebootWhy());
   j.unum("stuck", c.stuckCount());
+  j.close();
+
+  j.obj("esp");  // why this ESP32 started, and its brownouts and crashes since the last "forget"
+  j.str("start", mp::startName(app::espStart));
+  j.unum("brownouts", app::persist.brownouts);
+  j.unum("crashes", app::persist.crashes);
+  j.unum("amberS", cfg::kRestartAmberS);
+  j.close();
+
+  const mp::StripWatch& sw = app::strips;
+  j.obj("strips");  // the dead and noisy strip check (config.h)
+  j.unum("window", cfg::kStripWindowHits);
+  j.unum("count", sw.count());
+  j.unum("windows", sw.windows());
+  j.flag("judged", sw.judged());
+  j.unum("median", sw.median());
+  j.unum("quietX", sw.quietX());
+  j.unum("quietY", sw.quietY());
+  j.unum("noisyX", sw.noisyX());
+  j.unum("noisyY", sw.noisyY());
   j.close();
 
   j.arr("log");
@@ -487,6 +540,12 @@ void handleMap() {
       j.close();
     }
     j.close();
+    j.arr("x");  // hits on each strip, the other layer fired or not
+    for (int c = 0; c < mp::HitMap::kCols; ++c) j.unum(nullptr, app::hitMap.onX(c));
+    j.close();
+    j.arr("y");
+    for (int r = 0; r < mp::HitMap::kRows; ++r) j.unum(nullptr, app::hitMap.onY(r));
+    j.close();
     j.close();
   }
   sendJson(b.len());
@@ -566,8 +625,8 @@ void handleSet() {
         strncpy(p.pass, pass.c_str(), sizeof p.pass - 1);
         p.pass[sizeof p.pass - 1] = 0;
       }
-      char msg[80];
-      snprintf(msg, sizeof msg, "Wi-Fi set to \"%s\" from the dashboard; restarting", p.ssid[0] ? p.ssid : "(MuonPanel)");
+      char msg[96];
+      snprintf(msg, sizeof msg, "Wi-Fi set to \"%.32s\" from the dashboard; restarting", p.ssid[0] ? p.ssid : "(MuonPanel)");
       app::events.add((uint32_t)(app::nowMs() / 1000), msg);
       app::settingsChanged();
       app::requestRestart(false);
@@ -687,6 +746,11 @@ void fillStream(StreamClient& sc, Buf& b, uint64_t now) {
     j.num("set", t.set);
     j.num("hv", t.hv);
     j.num("i_nA", t.i_na);
+    if (t.inOk) {
+      j.num("vin_mV", t.vin);
+      j.num("iin_mA", t.iin);
+    }
+    if (t.v5 >= 0) j.num("v5_mV", t.v5);
     j.num("target", app::ctl.hvTarget());
     j.str("fault", t.fault);
     j.num("sparks", t.sparks);
@@ -717,7 +781,8 @@ void fillStream(StreamClient& sc, Buf& b, uint64_t now) {
     j.unum("x", h.x);
     j.unum("y", h.y);
     j.num("n", h.n);
-    j.flag("synced", (h.flags & mp::kHitSynced) != 0);  // on the shared Wi-Fi clock
+    j.flag("synced", (h.flags & mp::kHitSynced) != 0);  // on a shared clock: the Wi-Fi TSF, or with
+    j.flag("chain", (h.flags & mp::kHitChain) != 0);      // chain, the wired chain's
     j.flag("ownClock", (h.flags & mp::kHitLocalClock) != 0);
     j.flag("coinc", (h.flags & mp::kHitCoinc) != 0);
     j.close();
