@@ -13,7 +13,8 @@ The spacer has no copper and no parts: Gerbers only (the outline and the holes).
 For the two bakelite sheets (kicad/bakelite/, from gen/bakelite.py), writes kicad/fab/bakelite/:
     bakelite_sheet_<A|B>.step          the 2.0 mm part, origin at the front-left corner (JLCCNC quotes from it)
     bakelite_sheet_<A|B>.dxf           its cuts (outline, pockets, holes), 1:1, mm, same origin
-    bakelite_sheet_<A|B>_drawing.pdf   dimensions, hole table and machining notes
+    bakelite_sheet_<A|B>.pdf           the drawing: dimensions, hole table and machining notes
+                                       (same name as the STEP: JLCCNC pairs a part's 3D and 2D files by name)
     ORDER.txt                          what to choose and paste when ordering
 
 Order settings (design doc 4.2, 4.4, 4.5): see kicad/README.md, "Ordering".
@@ -118,18 +119,41 @@ def assembly(board, pcb, sch, out):
 
 ORDER_NOTES = """Bakelite sheets for one Muon Panel unit: one sheet A and one sheet B.
 
-JLCCNC (CNC machining), one order line per sheet:
-  - Upload bakelite_sheet_A.step (3D) and bakelite_sheet_A_drawing.pdf (2D drawing); same for B.
-  - Material: Bakelite. Thickness 2.0 mm, cut from 2.0 mm sheet.
-  - Quantity: the number of units. Threads: no. Surface finish: as machined (no finish).
-  - Tolerance: ISO 2768-m (general); the pin holes are called out on the drawing.
-  - Paste into the remarks:
+JLCCNC (jlccnc.com, CNC machining), one order line per sheet:
+  - Upload all four files in one go: bakelite_sheet_A.step with bakelite_sheet_A.pdf, and
+    the same for B. JLCCNC pairs a part's 3D model and 2D drawing by file name, and only
+    when they are uploaded together (the drawing is not shown in the quote, but it doesn't
+    become a part of its own either). It reads each STEP as 500 x 470 x 2 mm. A file name
+    already in the quote is refused: delete that line first to upload it again.
+  - Edit Specifications, for each sheet:
+      Material: Plastic, type Bakelite(Orange) (paper phenolic; Bakelite(Black) is the other).
+      Surface finish: No. Tolerance: ISO 2768 medium (the pin holes are called out on the
+      drawing). Appearance: Standard. Threads: No. Qty: the number of units.
+      Product Desc: Board & Block Category > Plastic Rectangular Plate (HS 392690).
+      CNC Remark: paste
       "Profile cut from 2.0 mm bakelite sheet. Do not face, sand or coat the two large faces:
        they are the walls of a gas gap. Keep them clean, dry and scratch-free, no oil or
-       coolant on them. Pin holes 3.2 +0.1/0, position +/-0.2 mm. Deburr all edges."
-  - If 2.0 mm stock isn't offered, ask before accepting a part machined down from thicker
-    stock: facing changes the surface the gas sees. Order a spare off-cut to measure its
-    resistivity (design document section 11) before buying for many units.
+       coolant on them. Pin holes 3.2 +0.1/0, position +/-0.2 mm (see drawing). Deburr all
+       edges. If 2.0 mm sheet is not available, please contact me before machining from
+       thicker stock."
+  - There is no thickness setting: it comes from the STEP. Whether they cut it from 2.0 mm
+    sheet is settled in their review after you submit (2-4 hours); facing thicker stock
+    down would change the surface the gas sees, so don't accept that without thinking.
+  - Instant quote, December 2026: $36.54 a sheet (material $9.15, engineering $5.66,
+    machining $21.73), 5-day build ($66.58 for both at 10 days); $73.08 for A + B, plus
+    shipping to the US for 1.95 kg: DHL Express (DDP) $39.47, UPS Express Saver (DDP) $40.72,
+    2-4 business days. The cheap postal line is out (1.5 kg and 55 x 40 cm at most).
+  - It gets cheaper in quantity (instant quote, 5-day build; 10-day build is ~10 % less):
+        units (A+B each)   per sheet   A+B per unit   shipping to the US, DDP
+              1             $36.54        $73.08         $39.47 (DHL)
+              5             $28.54        $57.08         $73.11 (UPS)
+             10             $24.36        $48.72        $171.18 (UPS)
+             20             $21.47        $42.94        $317.20 (UPS)
+    Shipping: UPS is the site's default; DHL was $1 less for one unit and $138 more for 20.
+    At 20 a sheet is $6.46 of material and $14.72 of machining. Above 20 of a part the site
+    gives no instant price ("Manual Quote": submit and they reply in 2-4 hours).
+  - Order a spare off-cut to measure its resistivity (design document section 11) before
+    buying for many units.
 
 Cutting it yourself, or at a local CNC router shop: bakelite_sheet_A.dxf / _B.dxf hold every cut,
 1:1 in mm, with the origin at the front-left corner. Paper phenolic chips and dulls cutters; use a
@@ -146,8 +170,8 @@ def bakelite(out):
         cli("pcb", "export", "dxf", "--layers", "Edge.Cuts", "--output-units", "mm", "--use-drill-origin",
             "--mode-single", "-o", f"{stem}.dxf", pcb)
         cli("pcb", "export", "pdf", "--layers", "Edge.Cuts,User.Drawings", "--mode-single", "--scale", "0",
-            "--black-and-white", "-o", f"{stem}_drawing.pdf", pcb)
-        print(f"  {stem.relative_to(ROOT)}: .step, .dxf, _drawing.pdf")
+            "--black-and-white", "-o", f"{stem}.pdf", pcb)
+        print(f"  {stem.relative_to(ROOT)}: .step, .dxf, .pdf")
     (out / "ORDER.txt").write_text(ORDER_NOTES)
     print(f"  {(out / 'ORDER.txt').relative_to(ROOT)}")
 

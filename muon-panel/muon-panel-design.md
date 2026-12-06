@@ -59,7 +59,7 @@ light only the hits they see together.
 | Operating voltage | ~10–12 kV inside *(est.)*; nothing touchable is above 12 V |
 | Hands-on assembly | ~6 min per unit, including the first fill (the glue and the potting cure for two days, not counted) |
 | Maintenance | A half-minute top-up when the status light turns amber *(interval unknown, see §12)* |
-| Parts cost | ~\$145–235 per unit, ~\$790–1,270 per m² of sensitive area *(est.)* |
+| Parts cost | ~\$155–280 per unit, ~\$850–1,520 per m² of sensitive area *(est.)* |
 
 ---
 
@@ -414,9 +414,18 @@ the service edge.
     (34 × 300 mm) and the header pocket (22 × 28 mm).
   - **Sheet A** (top) gets a Ø6 mm fill hole and a Ø6 mm vent hole.
   - **Sheet B** (bottom) gets a Ø6 mm hole over the pressure sensor.
-- **Source:** cut to size by JLCCNC, which lists bakelite as a material, or
-  cut by an adult from stock 48 × 96 in sheet, which yields ten pieces: five
-  units.
+- **Source:** machined by JLCCNC, which offers paper-phenolic "Bakelite
+  (Orange)" and takes the 2.0 mm thickness from the STEP: \$36.54 a sheet
+  for one, \$21.47 a sheet for 20 of each, plus shipping (December 2026
+  instant quote). Whether they cut it from 2 mm sheet shows only in their
+  review after you order. Or an adult cuts them from stock sheet: US paper
+  phenolic comes in inches, and 0.060 in (1.5 mm) XX is the nearest. Two
+  thinner sheets make the header pocket ~5.0 mm deep, the height of the HV
+  board's female header (§4.4), so check that fit or use a shorter header.
+  The spacer board is a ready template: it has the same pin holes and
+  pockets, and its gas channels end where the sheets' holes go. No US
+  online service found in December 2026 machines paper phenolic for less;
+  the shops that route it quote on request.
 - **Files:** `kicad/gen/fab.py` writes, for each sheet, a STEP file (JLCCNC
   quotes from it), a DXF of every cut, and a dimensioned drawing with a hole
   table and the machining notes, into `kicad/fab/bakelite/` (§5). Every cut
@@ -901,7 +910,7 @@ can be watched and typed into by hand.
 | Readout board | JLCPCB PCB + Economic PCBA | 470×500, 2L, 1.6 mm, ENIG, no bottom mask over pads, top-side assembly; 0.3 mm via under the fill port (a pad, mask opened both sides); Ø3 mm plated vent hole. Solder the 2 × 5 header by hand |
 | HV board | JLCPCB PCB + Economic PCBA | 470×500, 2L, 1.6 mm, ENIG; parts on the inner face only |
 | Serpentine spacer | JLCPCB PCB | 2.0 mm FR4, 2-layer with empty copper layers, routed outline |
-| Bakelite pieces ×2 (sheets A and B) | JLCCNC (CNC machining, bakelite) or stock phenolic | 470×500×2 mm, cut from 2 mm sheet; upload each sheet's STEP and drawing PDF from `kicad/fab/bakelite/`, whose `ORDER.txt` lists the settings and the remarks to paste |
+| Bakelite pieces ×2 (sheets A and B) | JLCCNC (CNC machining, Bakelite (Orange)) or stock phenolic | 470×500×2 mm, cut from 2 mm sheet; upload each sheet's STEP and drawing PDF (same name) together from `kicad/fab/bakelite/`, whose `ORDER.txt` lists the settings, the remark to paste and the prices |
 | Edge rails ×4 | JLC3DP / JLCCNC | MJF nylon or machined, with pins and magnet pocket |
 | Gas fittings: fill port (low side) and vent port (high side) | Summit Racing (Vintage Air) | Part numbers and links in §4.5; saw the stubs off |
 | Slow epoxy (~30 min), foam roller, nitrile gloves | Hardware store | ~10 g epoxy per unit *(est.)* |
@@ -1082,15 +1091,15 @@ All costs are estimates; get real quotes.
 | Readout PCB (470×500, 2L, ENIG) | \$15–25 |
 | Readout parts + 462-LED grid + assembly (43 channels, RP2040, ESP32-C3, USB-C) | \$30–45 |
 | HV board incl. HV supply parts (C0G ladder capacitors), pressure sensor + assembly | \$35–55 |
-| 2 bakelite pieces | \$15–25 |
+| 2 bakelite pieces | \$25–70: \$25–45 cut yourself from 0.060 in XX sheet (ePlastics, \$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger sheets); \$59–72 machined by JLCCNC from 2.0 mm sheet, for 5–20 units with shipping (\$113 for one) |
 | Serpentine spacer board | \$10–15 |
 | Edge rails | \$5–15 |
 | Gas fittings (fill and vent ports; the limiter is a via) | \$16–20 (two Vintage Air ports at \$7.99, plus shipping) |
 | Epoxy glue, ~60 mL of potting epoxy (from a 400 mL cartridge), gloves | \$20–35 |
 | R134a per fill | ~\$0.50 |
-| **Total** | **~\$145–235 per unit** |
+| **Total** | **~\$155–280 per unit** |
 
-That is ~\$790–1,270 per m² of sensitive area, about 5.4 units. Potting from
+That is ~\$850–1,520 per m² of sensitive area, about 5.4 units. Potting from
 50 mL cartridges (two a unit, ~\$40 each) would add ~\$50–70 a unit *(est.)*.
 
 **One-time:** R134a can (~\$10), charging hose (~\$10–20), vent coupler (~\$10)
@@ -1227,7 +1236,7 @@ estimates.
 
 | Design | What it is | Cost per m² |
 |---|---|---|
-| **Muon Panel** | Sealed bakelite RPC, 47 × 50 cm units (this document) | **~\$790–1,270** of sensitive area *(est.)*; ~\$145–235 per unit |
+| **Muon Panel** | Sealed bakelite RPC, 47 × 50 cm units (this document) | **~\$850–1,520** of sensitive area *(est.)*; ~\$155–280 per unit |
 | CMS endcap RPCs (RE4 station, built 2010–13) | 144 double-gap bakelite chambers, ~230 m², flowing gas | ~CHF 9,600 for the chambers alone; ~CHF 18,000 for the whole project (CHF 4.2 M). About \$10,000 and \$20,000 |
 | LHCb RPC costing (2001; LHCb used wire chambers instead) | 480 small double-gap bakelite chambers, 207 m² | ~CHF 280 per gas gap; ~CHF 1,250 per chamber; ~CHF 4,400 with electronics, power and gas system |
 | EEE school telescopes | Three glass multigap RPCs of ~1.3 m², flowing gas | ~€10,000–12,500 (a complete telescope is €40–50k for ~4 m²) |

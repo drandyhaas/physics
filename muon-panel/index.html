@@ -318,7 +318,7 @@ unknown, see §12)</em></td>
 </tr>
 <tr class="even">
 <td>Parts cost</td>
-<td>~$145–235 per unit, ~$790–1,270 per m² of sensitive area
+<td>~$155–280 per unit, ~$850–1,520 per m² of sensitive area
 <em>(est.)</em></td>
 </tr>
 </tbody>
@@ -722,9 +722,18 @@ vent hole.</li>
 <li><strong>Sheet B</strong> (bottom) gets a Ø6 mm hole over the
 pressure sensor.</li>
 </ul></li>
-<li><strong>Source:</strong> cut to size by JLCCNC, which lists bakelite
-as a material, or cut by an adult from stock 48 × 96 in sheet, which
-yields ten pieces: five units.</li>
+<li><strong>Source:</strong> machined by JLCCNC, which offers
+paper-phenolic "Bakelite (Orange)" and takes the 2.0 mm thickness from
+the STEP: $36.54 a sheet for one, $21.47 a sheet for 20 of each, plus
+shipping (December 2026 instant quote). Whether they cut it from 2 mm
+sheet shows only in their review after you order. Or an adult cuts them
+from stock sheet: US paper phenolic comes in inches, and 0.060 in (1.5
+mm) XX is the nearest. Two thinner sheets make the header pocket ~5.0 mm
+deep, the height of the HV board's female header (§4.4), so check that
+fit or use a shorter header. The spacer board is a ready template: it
+has the same pin holes and pockets, and its gas channels end where the
+sheets' holes go. No US online service found in December 2026 machines
+paper phenolic for less; the shops that route it quote on request.</li>
 <li><strong>Files:</strong> <code>kicad/gen/fab.py</code> writes, for
 each sheet, a STEP file (JLCCNC quotes from it), a DXF of every cut, and
 a dimensioned drawing with a hole table and the machining notes, into
@@ -1511,10 +1520,11 @@ sides); Ø3 mm plated vent hole. Solder the 2 × 5 header by hand</td>
 </tr>
 <tr class="even">
 <td>Bakelite pieces ×2 (sheets A and B)</td>
-<td>JLCCNC (CNC machining, bakelite) or stock phenolic</td>
+<td>JLCCNC (CNC machining, Bakelite (Orange)) or stock phenolic</td>
 <td>470×500×2 mm, cut from 2 mm sheet; upload each sheet's STEP and
-drawing PDF from <code>kicad/fab/bakelite/</code>, whose
-<code>ORDER.txt</code> lists the settings and the remarks to paste</td>
+drawing PDF (same name) together from <code>kicad/fab/bakelite/</code>,
+whose <code>ORDER.txt</code> lists the settings, the remark to paste and
+the prices</td>
 </tr>
 <tr class="odd">
 <td>Edge rails ×4</td>
@@ -1872,7 +1882,10 @@ sensor + assembly</td>
 </tr>
 <tr class="even">
 <td>2 bakelite pieces</td>
-<td>$15–25</td>
+<td>$25–70: $25–45 cut yourself from 0.060 in XX sheet (ePlastics,
+$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger
+sheets); $59–72 machined by JLCCNC from 2.0 mm sheet, for 5–20 units
+with shipping ($113 for one)</td>
 </tr>
 <tr class="odd">
 <td>Serpentine spacer board</td>
@@ -1897,11 +1910,11 @@ gloves</td>
 </tr>
 <tr class="even">
 <td><strong>Total</strong></td>
-<td><strong>~$145–235 per unit</strong></td>
+<td><strong>~$155–280 per unit</strong></td>
 </tr>
 </tbody>
 </table>
-<p>That is ~$790–1,270 per m² of sensitive area, about 5.4 units.
+<p>That is ~$850–1,520 per m² of sensitive area, about 5.4 units.
 Potting from 50 mL cartridges (two a unit, ~$40 each) would add ~$50–70
 a unit <em>(est.)</em>.</p>
 <p><strong>One-time:</strong> R134a can (~$10), charging hose (~$10–20),
@@ -2250,8 +2263,8 @@ this document. This design's own figures are estimates.</p>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>Sealed bakelite RPC, 47 × 50 cm units (this document)</td>
-<td><strong>~$790–1,270</strong> of sensitive area <em>(est.)</em>;
-~$145–235 per unit</td>
+<td><strong>~$850–1,520</strong> of sensitive area <em>(est.)</em>;
+~$155–280 per unit</td>
 </tr>
 <tr class="even">
 <td>CMS endcap RPCs (RE4 station, built 2010–13)</td>

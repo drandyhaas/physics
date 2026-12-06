@@ -106,9 +106,11 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   Look at the buck converter loop (U2, L1, C5–C9), the crystal, and the USB
   data pairs (routed as single nets, which is fine at 12 Mb/s).
 - **Place the parts the last sync changed** (December 2026, after the
-  datasheet check): R199 (0R, +12V to the CH224A's pin 8) sits beside U1;
-  C8 and C9 grew to 1206 and R1 to 0805, and now overlap their neighbours.
-  DRC lists these as 3 courtyard overlaps and a few silkscreen warnings.
+  datasheet check): C8 and C9 grew to 1206 and R1 to 0805, and now overlap
+  their neighbours (C8 with C9, R1 with J1). DRC lists these as 2 courtyard
+  overlaps and a few silkscreen warnings. R199 (0R, +12V to the CH224A's
+  pin 8) is placed and wired: it stands between U1's pin 8 and C1, which
+  moved up 3.2 mm, so pin 8 → R199 → C1's +12V pad is a straight column.
   The status LED's three cathode nets moved (the XL-5050RGBC's pinout).
   None of the changed pads had copper on them.
 - The HV board and the spacer are complete: 0 DRC violations, 0
@@ -128,7 +130,7 @@ Run `python3 gen/fab.py` and upload from `fab/<board>/`:
 | readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Economic PCBA, top side** (the parts face, F.Cu). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
 | hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Economic PCBA, top side** (the inner face) |
 | spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper; no assembly. Ask for no solder mask if the option is offered |
-| bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A_drawing.pdf`, the same for B | material Bakelite, 2.0 mm, one of each per unit; paste the remarks from `fab/bakelite/ORDER.txt` (leave the faces as supplied). The DXFs are for cutting them yourself or at a local router shop |
+| bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$73 for the pair plus shipping (quote, December 2026). The DXFs are for cutting them yourself or at a local router shop |
 
 - In JLCPCB's assembly preview, check every part's rotation and pin 1,
   above all the polarised ones: the LEDs (462 red, one RGB), the BAV99s and

@@ -46,7 +46,7 @@ print(f"  units per m^2: {1 / sens_m2:.1f} of sensitive area, {1 / unit_m2:.1f} 
 # --------------------------------------------------------------------------
 COST_ROWS = {  # USD per unit, (low, high)
     "readout PCB": (15, 25), "readout parts + LED grid + assembly": (30, 45),
-    "HV board + HV parts (C0G ladder caps) + pressure sensor + assembly": (35, 55), "2 bakelite pieces": (15, 25),
+    "HV board + HV parts (C0G ladder caps) + pressure sensor + assembly": (35, 55), "2 bakelite pieces": (25, 70),
     "spacer board": (10, 15), "edge rails": (5, 15),
     "gas fittings (fill port + vent port)": (16, 20),
     "epoxy, ~60 mL potting epoxy (from a 400 mL cartridge), gloves": (20, 35),
