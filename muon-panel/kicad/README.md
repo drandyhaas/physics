@@ -47,14 +47,14 @@ ignores.
 | `gen/readout_sch.py`, `gen/hv_sch.py`, `spacer.py sch` | the schematics (KiCad 9 format, opened by 10) and the `.kicad_pro`, net classes and `.kicad_dru` |
 | `gen/spacer.py pcb` | the spacer: outline, gas path with filleted corners, pockets, pin holes |
 | `gen/bakelite.py` | the two bakelite sheets: outline, pockets (R1 corners), pin holes, each sheet's own holes, and on User.Drawings the dimensions, hole table and machining notes |
-| `gen/hv_pcb.py` | the HV board: HV plane, outer ground, and the HV supply **placed and routed** (ladder, divider meander, filter block, plane feed), low-voltage parts placed |
+| `gen/hv_pcb.py` | the HV board: HV plane, outer ground, and the HV supply **placed and routed** (ladder, divider meander, filter block, plane feed), low-voltage parts placed; every part and all of that copper **locked** |
 | `gen/readout_pcb.py` | the readout board: pad array, strip ties and descents, LED grid, margin buses, the 43 comparator cells and LM339s, and the parts whose place is mechanical, all **locked**; the other band parts left in a pile |
 | `gen/readout_groups.py` | the functional groups and keep-outs for KiCadRoutingTools' placer |
 | `gen/parts.py` | (shared) the LCSC number for every assembled part, filled into the schematics' `LCSC` field |
 | `gen/sync_board.py` | updates a placed board from its schematic: links, values, fields, footprints, pad nets |
 | `gen/fab.py` | `fab/<board>/`: Gerber + drill zip; for the readout and HV boards the JLC BOM and CPL, and a list of parts to fit by hand. `fab/bakelite/`: each sheet's STEP, DXF and drawing PDF, and `ORDER.txt` |
 | KiCadRoutingTools `place_simple.py` | places the readout's band parts (power, MCU, radio, shift registers, LED drivers) |
-| KiCadRoutingTools `route.py` | routes the HV board's low-voltage nets (complete) and the readout's band (best effort, finished by hand) |
+| KiCadRoutingTools `autoroute.py` | routes both boards at their own rules (`--board-rules`): the HV board's low-voltage nets (complete) and the readout's band (best effort, finished by hand) |
 
 The scripts run with two Pythons: the schematic scripts with any Python 3,
 the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
@@ -81,10 +81,10 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   cells with their pull-ups.
 - **The RP2040 is fixed** at `geometry.MCU`, with its pins on the 0.05 mm
   routing grid. No other part may come within 2 mm of its pins
-  (`MCU_RING`), so its 0.4 mm-pitch pins have room to fan out. Its nets are
-  routed first, at 0.15 mm on a 0.05 mm grid. With the decaps packed
-  against the pins, 17 of its nets could not escape. The decaps now sit
-  3–5 mm out, so check they are close enough.
+  (`MCU_RING`), so its 0.4 mm-pitch pins have room to fan out:
+  `autoroute.py` fans all 38 of its signal pins out (`qfn_fanout`) and
+  routes the board on a 0.05 mm grid. The decaps sit 3–5 mm out, so
+  check they are close enough.
 - **Mechanical parts.** The USB-C sits at the front edge, under rail 4's
   opening. The ESP32-C3 sits in the front-left corner with its antenna (and
   the footprint's keep-out) at the front edge; the right-hand end has no room
@@ -98,13 +98,13 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   with a 19 mm pitch (December 2026): the pad array, LED grid and buses were
   regenerated and the band parts placed afresh (place_simple, seed 0), with
   the ESP32-C3 moved to the front-left corner. Nothing in the band is routed
-  yet, the RP2040's nets included (`build.sh` routes those first, at 0.15 mm
-  on a 0.05 mm grid, if you want the autorouter's start). DRC lists 499
-  unconnected items, plus 21 dangling tracks (the right-margin LED row bus
-  ends) and 22 dangling vias (the LED column vias at y = 43.5), which the
-  band routing will reach. A full `route.py` pass over the band takes
-  hours on this board (the pad array is ~89,000 copper segments the router
-  loads as obstacles).
+  yet, the RP2040's nets included: DRC lists 499 unconnected items, plus 21
+  dangling tracks (the right-margin LED row bus ends) and 22 dangling vias
+  (the LED column vias at y = 43.5), which the band routing will reach.
+  `build.sh`'s `autoroute.py` step routes the band: on the 470 × 500 mm
+  layout it routed every band net but three, ESP_BOOT, HV_EN_MCU and RP_RX
+  (all at the RP2040), with no DRC errors. It has not been run on this
+  layout yet; route what it leaves by hand.
   Review the placement too: it is an annealed placement, new with this
   layout. Look at the buck converter loop (U2, L1, C5–C9), the crystal, the
   USB data pairs, R199 (0R, +12V to the CH224A's pin 8), and the ESP32's
@@ -112,12 +112,27 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   TP5, TP6 and TP8 were moved by hand into a row with TP7 behind it, 8–16 mm
   in from the left edge, where JLC's rail attaches (the placer had put TP6
   0.3 mm from it).
+- **Route on a machine with 16 GB.** On a 16 GB Apple M4 the readout's
+  `autoroute.py` step took about 1 h 50 min and peaked at about 10 GB of
+  memory (470 × 500 mm layout: a 0.05 mm grid over the whole board, which
+  the RP2040's 0.4 mm pitch asks for), so an 8 GB machine swaps. The HV
+  board's step takes about a minute. It needs KiCadRoutingTools `main` at
+  095bba30e or later, with its fixes for boards with heavy copper art
+  (December 2026): before them a full pass over this board took hours, the
+  pad array being ~89,000 graphic segments.
 - **Silkscreen** is clean. The USB-C (J1) overhangs the front edge and the
   ESP32's antenna outline (U6) reaches it on purpose, so a rule in
   `readout.kicad_dru` (written by `readout_sch.py`) lets their silkscreen
   touch the edge.
 - The HV board and the spacer are complete: 0 DRC violations, 0
   unconnected, 0 parity issues. So are the bakelite sheets (0 DRC violations).
+  The committed HV board was routed by the `route.py` step `build.sh` used
+  before. The `autoroute.py` step that replaced it (0 open nets, 0 DRC
+  errors on the 470 × 500 mm layout) leaves two DRC warnings for dangling
+  vias: the GND
+  ties `hv_pcb.py` places at x = 162.5 mm beside the header pocket.
+  `autoroute.py` joins each GND pad to the B.Cu pour by a via of its own,
+  so these two touch only the pour. They stay, as extra stitching.
 - **Run ERC/DRC after any edit.** The readout board ignores one DRC check
   on purpose, `solder_mask_bridge`: the pad array is one bare-copper
   aperture (design doc §4.3), and its via pads sit 0.3 mm from other strips.

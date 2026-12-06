@@ -40,16 +40,16 @@ mkdir -p "$K/work"
 "$KPY" readout_pcb.py 2>&1 | grep -v wxApp
 
 if [ $ROUTE = 1 ]; then
-  [ -f "$KRT/py_router/route.py" ] || { echo "KiCadRoutingTools not found at $KRT (set KRT=...)"; exit 1; }
-  RT="--clearance 0.15 --via-size 0.6 --via-drill 0.3 --fab-tier standard --escalation board --no-fix-drc-settings"
+  [ -f "$KRT/py_router/autoroute.py" ] || { echo "KiCadRoutingTools not found at $KRT (set KRT=...)"; exit 1; }
 
-  step "HV board: route the low-voltage nets (the HV copper is drawn by hv_pcb.py)"
+  # hv_pcb.py draws the HV copper and places every part, all locked, so autoroute.py routes the
+  # low-voltage nets around them at the board's own rules (the HV class and hv.kicad_dru's HV rules).
+  step "HV board: route the low-voltage nets (autoroute.py; the HV copper is drawn and locked by hv_pcb.py)"
   W=$GEN/$K/work/hv; rm -rf "$W"; mkdir -p "$W"
   python3 -X utf8 "$KRT/py_router/copy_board.py" "$K/hv/hv.kicad_pcb" "$W/in.kicad_pcb" >/dev/null
-  python3 -X utf8 "$KRT/py_router/route.py" "$W/in.kicad_pcb" "$W/routed.kicad_pcb" $RT \
-      --nets '*' '!HV_PLANE' '!HV_RAW' '!SW' '!*LAD_*' '!*DIV_*' '!*FLT_*' \
-      --power-nets GND +3V3 +12V --power-nets-widths 0.4 0.3 0.4 > "$W/route.log" 2>&1
-  grep '^JSON_SUMMARY_MIN' "$W/route.log" | cut -c1-300
+  python3 -X utf8 "$KRT/py_router/autoroute.py" "$W/in.kicad_pcb" "$W/routed.kicad_pcb" --board-rules \
+      --keep-placement > "$W/route.log" 2>&1
+  grep '^AUTOROUTE_SUMMARY' "$W/route.log" | cut -c1-300
   cp "$W/routed.kicad_pcb" "$K/hv/hv.kicad_pcb"
 
   step "readout board: place the service band, seed $SEED"
@@ -62,24 +62,13 @@ if [ $ROUTE = 1 ]; then
       --groups "$W/groups.json" --intent "$W/intent.json" --seed "$SEED" --json "$W/placed.json" > "$W/place.log" 2>&1
   grep -E 'floorplan:|assembly:' "$W/place.log"
 
-  # The RP2040 is a 0.4 mm-pitch QFN: a 0.2 mm track cannot leave a pin between its neighbours at 0.15 mm
-  # clearance in the router's grid model, so its nets go first at 0.15 mm on a 0.05 mm grid (autoroute.py
-  # is not used: its planes step would replace the GND pour, which has the pad array cut out).
-  step "readout board: route the RP2040's nets (0.05 mm grid)"
-  U3NETS=$("$KPY" -c "
-import pcbnew
-b = pcbnew.LoadBoard('$W/placed.kicad_pcb')
-print(' '.join(sorted({p.GetNetname() for r in ('U3', 'U5', 'Y1') for p in b.FindFootprintByReference(r).Pads()
-                       if p.GetNetname() and p.GetNetname() not in ('GND', '+3V3')
-                       and not p.GetNetname().startswith('unconnected')})))" 2>/dev/null)
-  python3 -X utf8 "$KRT/py_router/route.py" "$W/placed.kicad_pcb" "$W/mcu.kicad_pcb" $RT --grid-step 0.05 \
-      --track-width 0.15 --nets $U3NETS --power-nets /MCU/DVDD --power-nets-widths 0.3 > "$W/route_mcu.log" 2>&1
-  grep '^JSON_SUMMARY_MIN' "$W/route_mcu.log" | cut -c1-300
-
-  step "readout board: route the rest"
-  python3 -X utf8 "$KRT/py_router/route.py" "$W/mcu.kicad_pcb" "$W/routed.kicad_pcb" $RT --nets '*' \
-      --power-nets GND +3V3 +12V --power-nets-widths 0.3 0.3 0.4 > "$W/route.log" 2>&1
-  grep '^JSON_SUMMARY_MIN' "$W/route.log" | cut -c1-300
+  # autoroute.py plans and runs the whole chain from the board itself, at the board's own rules: it keeps
+  # the GND pours as drawn (the pad array's hole too), fans out the RP2040, routes the USB pairs, then every
+  # net. Its steps and their grades are in $W/routed.kicad_pcb.autoroute/.
+  step "readout board: route (autoroute.py, the board's own rules)"
+  python3 -X utf8 "$KRT/py_router/autoroute.py" "$W/placed.kicad_pcb" "$W/routed.kicad_pcb" --board-rules \
+      > "$W/route.log" 2>&1
+  grep '^AUTOROUTE_SUMMARY' "$W/route.log" | cut -c1-300
   cp "$W/routed.kicad_pcb" "$K/readout/readout.kicad_pcb"
 fi
 

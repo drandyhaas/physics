@@ -39,6 +39,7 @@ HV = Board
 def build():
     b = HV(os.path.join(OUT, "hv.kicad_sch"), os.path.join(OUT, "hv.kicad_pcb"))
     b.silk_refs = False          # too dense for silk references; they are on F.Fab
+    b.lock_copper = True         # the HV copper drawn here is final: a router keeps it
     a_net = ["SW"] + ["LAD_A%02d" % k for k in range(1, STAGES + 1)]
     b_net = ["LADDER_RET"] + ["LAD_B%02d" % k for k in range(1, STAGES)] + ["HV_RAW"]
     ax = [XA0 + P_STAGE * k for k in range(STAGES + 1)]
@@ -196,6 +197,10 @@ def build():
 
     missing = b.unplaced()
     assert not missing, "unplaced: %s" % missing
+    # Every part's place is fixed here (HV spacing, the pockets, the sensor's epoxy ring), so a
+    # router (autoroute.py) routes around them and never moves one.
+    for fp in b.board.GetFootprints():
+        fp.SetLocked(True)
     b.fill_and_save()
     return b
 
