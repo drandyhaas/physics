@@ -27,7 +27,7 @@ rect(ax, 75, 50, 16, 6, "#f1f1f1", "#b9b9b9", lw=1, z=7)
 label(ax, 80.8, 53, "service\nband", size=10, ha="center", color=TEXT2, z=8)
 # HV board (bottom)
 box(ax, 3, 31, 88, 15, "HV board (bottom, grounded face down)",
-    "in a silicone-filled pocket: gate driver, 800 V MOSFET, 36-stage ladder → HV plane\n"
+    "in a potted pocket: gate driver, 800 V MOSFET, 36-stage ladder → HV plane\n"
     "over-voltage comparator  ·  LPS22HH gap pressure sensor (in the gas)",
     fc="#fdecec", ec="#d98c8c", tsize=13.5, ssize=11.5)
 # the header between the boards, through the service band
@@ -193,9 +193,9 @@ def hole(b, xmm, ymm, r=1.3, fc="white", ec=BAKE_D, z=4):
     ax.add_patch(Ellipse((px_, py_), 2 * r, 0.9 * r, facecolor=fc, edgecolor=ec, lw=0.8, zorder=z))
     return px_, py_
 
-HVP = (115, 385, 8, 40)       # HV pocket, x0 x1 y0 y1 (mm)
+HVP = (115, 415, 7, 41)       # HV pocket, x0 x1 y0 y1 (mm): kicad/gen/geometry.py
 HDP = (88, 110, 8, 36)        # header pocket
-FILLP, SENSP = (40, 28), (40, 50)
+FILLP, SENSP = (40, 28), (40, 38)
 VENTP = (425, 28)
 
 def pockets(b, pot=False, z=4):
@@ -259,13 +259,13 @@ for hp in (FILLP, VENTP):
     ax.add_patch(Ellipse((fx, fy), 4.6, 1.9, facecolor="none", edgecolor=GLUE, lw=2.6, zorder=5))
 steps.append((61, "5", "Bakelite sheet A (sticker down)"))
 
-# 7: the pocket already shown potted (lavender)
+# 6: the pocket already shown potted (lavender)
 cx, cy = P(bA, 250, 24)
-label(ax, cx + 6, 73.5, "silicone fills the HV pocket;\nthe header pocket stays empty",
+label(ax, cx + 6, 73.5, "potting fills the HV pocket;\nthe header pocket stays empty",
       size=11, color=POT_D, ha="center")
 leader(ax, cx, cy + 0.3, cx + 1, 71.4)
-steps.append((70, "6", "Epoxy rings round the fill hole and the vent hole"))
-steps.append((79, "7", "Fill the HV pocket with silicone"))
+steps.append((70, "6", "Fill the HV pocket with potting epoxy; let it stand, pop the bubbles"))
+steps.append((79, "7", "Epoxy rings round the fill hole and the vent hole"))
 
 # 8: readout board, parts and LEDs up; header pins hang down into the header pocket
 y = 84
@@ -303,14 +303,14 @@ slab(y + 6, "#e8d9b5", "#9b8456", w=62, d=26, h=0.9, z=3)
 for k, (bx, bwid, col) in enumerate([(26, 22, "#6a8caf"), (27, 20, "#b05a5a"), (29, 17, "#7a9a6a")]):
     slab(y + 17 + k * 3.2, col, "#333333", w=bwid, d=12, x=bx, h=2.6, z=5 + k)
 label(ax, 57, y + 25, "flat board + books\nwhile it cures", size=11, color=TEXT2)
-steps.append((114, "10", "Slide on rail 4; flat board and books on top overnight"))
+steps.append((114, "10", "Slide on rail 4; flat board and books on top while it cures"))
 
 for (yy, n, t) in steps:
     ax.add_patch(Circle((88, yy), 3.2, facecolor=TEXT, edgecolor=TEXT, zorder=8))
     label(ax, 88, yy, n, size=11 if len(n) > 1 else 13, ha="center", color="white", weight="semibold", z=9)
     label(ax, 93, yy, t, size=12, va="center", z=9, wrap=True)
 
-label(ax, -6, -6, "Then: cure overnight → plug in USB-C → fill with R134a (§7) → wait for green.",
+label(ax, -6, -6, "Then: cure for two days → plug in USB-C → fill with R134a (§7) → wait for green.",
       size=12.5, weight="semibold")
 save(fig, "13-assembly-exploded")
 print("ok")

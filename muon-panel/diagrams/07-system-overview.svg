@@ -120,14 +120,14 @@ z
     <text style="font-weight: 600; font-size: 13.5px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="338.4" y="210.470889" transform="rotate(-0 338.4 210.470889)">Readout board (top, parts facing up)</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(157.666719 238.426074)">43 channels: pads → LM339 comparators → 74HC165s → RP2040</text>
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(133.951562 252.340625)">ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C PD  ·  reed switch  ·  462-LED hit grid</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(157.751172 238.426074)">43 channels: pads → LM339 comparators → 74HC165s → RP2040</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(133.984805 252.340625)">ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C PD  ·  reed switch  ·  462-LED hit grid</text>
    </g>
    <g id="text_3">
     <text style="font-weight: 600; font-size: 13.5px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="338.4" y="419.270889" transform="rotate(-0 338.4 419.270889)">HV board (bottom, grounded face down)</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(112.938008 447.226074)">in a silicone-filled pocket: gate driver, 800 V MOSFET, 36-stage ladder → HV plane</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(131.940859 447.226074)">in a potted pocket: gate driver, 800 V MOSFET, 36-stage ladder → HV plane</text>
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(146.976211 461.140625)">over-voltage comparator  ·  LPS22HH gap pressure sensor (in the gas)</text>
    </g>
    <g id="text_5">

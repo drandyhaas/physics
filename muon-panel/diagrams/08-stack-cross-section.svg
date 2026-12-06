@@ -838,7 +838,7 @@ L 38.592 209.702169
     <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="629.658947" y="534.970252" transform="rotate(-0 629.658947 534.970252)">Ground plane: the unit's underside, 0 V</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(23.038273 144.565833)">2 × 5 header, 2.54 mm:</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(23.207179 144.565833)">2 × 5 header, 2.54 mm:</text>
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(6.00839 158.480384)">plugs in as the board goes on</text>
    </g>
    <g id="text_14">
@@ -846,7 +846,7 @@ L 38.592 209.702169
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(157.62161 203.024962)">the service band</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #8f7fb8" transform="translate(83.701016 544.096436)">HV pocket filled with silicone; the ladder</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #8f7fb8" transform="translate(67.167969 544.096436)">HV pocket filled with potting epoxy; the ladder</text>
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #8f7fb8" transform="translate(95.201016 558.010986)">stands on the HV board's inner face</text>
    </g>
    <g id="text_16">

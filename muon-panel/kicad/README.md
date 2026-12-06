@@ -7,6 +7,7 @@ The three PCBs of one Muon Panel unit (`../muon-panel-design.md`):
 | `readout/` | 470 × 500 mm, 2 layers, 1.6 mm | diamond pad array (inner face), LED grid and all the electronics (outer face) |
 | `hv/` | 470 × 500 mm, 2 layers, 1.6 mm | HV plane and the potted 36-stage HV supply (inner face), ground plane (outer face) |
 | `spacer/` | 470 × 500 mm, 2.0 mm FR4, no copper | the serpentine gas path, the HV pocket and the header pocket |
+| `bakelite/` | 470 × 500 mm, 2.0 mm bakelite (sheets A and B) | not PCBs: outline-only boards, so KiCad can write each sheet's STEP, DXF and drawing for a CNC shop |
 
 Every file in `readout/`, `hv/` and `spacer/` is **generated**. Edit the
 scripts in `gen/`, not the KiCad files, and rebuild:
@@ -14,7 +15,24 @@ scripts in `gen/`, not the KiCad files, and rebuild:
 ```bash
 gen/build.sh             # everything: schematics, ERC, boards, placement, routing, DRC (2-3 hours)
 gen/build.sh --no-route  # schematics, ERC and the generated boards only (~1 min)
+python3 gen/fab.py       # Gerbers, drill, BOM and CPL for JLCPCB into fab/ (build.sh's last step)
 ```
+
+**After a schematic change, don't regenerate the readout board**: its band is
+placed and (partly) routed by hand. Regenerate the schematic, then bring the
+board up to date in place, the way KiCad's "Update PCB from Schematic" does:
+
+```bash
+python3 gen/readout_sch.py
+$KPY gen/sync_board.py readout   # $KPY: KiCad's Python, see build.sh
+kicad-cli pcb drc --schematic-parity --refill-zones --save-board readout/readout.kicad_pcb
+```
+
+It lists every footprint it added, swapped or re-netted. The schematic
+generator gives every symbol a UUID derived from its project, sheet and
+reference, so a regenerated schematic still matches the board. A new symbol
+should get a fixed reference (`ref="R199"`): an auto-numbered one would
+renumber the parts after it.
 
 It needs KiCad 10 in `/Applications` (macOS) and
 [KiCadRoutingTools](https://github.com/drandyhaas/KiCadRoutingTools) beside
@@ -28,9 +46,13 @@ ignores.
 | `gen/geometry.py` | (shared) every mechanical position: board, gas region, pad array, ribs, ports, pockets, header, keyed pin holes |
 | `gen/readout_sch.py`, `gen/hv_sch.py`, `spacer.py sch` | the schematics (KiCad 9 format, opened by 10) and the `.kicad_pro`, net classes and `.kicad_dru` |
 | `gen/spacer.py pcb` | the spacer: outline, gas path with filleted corners, pockets, pin holes |
+| `gen/bakelite.py` | the two bakelite sheets: outline, pockets (R1 corners), pin holes, each sheet's own holes, and on User.Drawings the dimensions, hole table and machining notes |
 | `gen/hv_pcb.py` | the HV board: HV plane, outer ground, and the HV supply **placed and routed** (ladder, divider meander, filter block, plane feed), low-voltage parts placed |
 | `gen/readout_pcb.py` | the readout board: pad array, strip ties and descents, LED grid, margin buses, the 43 comparator cells and LM339s, and the parts whose place is mechanical, all **locked**; the other band parts left in a pile |
 | `gen/readout_groups.py` | the functional groups and keep-outs for KiCadRoutingTools' placer |
+| `gen/parts.py` | (shared) the LCSC number for every assembled part, filled into the schematics' `LCSC` field |
+| `gen/sync_board.py` | updates a placed board from its schematic: links, values, fields, footprints, pad nets |
+| `gen/fab.py` | `fab/<board>/`: Gerber + drill zip; for the readout and HV boards the JLC BOM and CPL, and a list of parts to fit by hand. `fab/bakelite/`: each sheet's STEP, DXF and drawing PDF, and `ORDER.txt` |
 | KiCadRoutingTools `place_simple.py` | places the readout's band parts (power, MCU, radio, shift registers, LED drivers) |
 | KiCadRoutingTools `route.py` | routes the HV board's low-voltage nets (complete) and the readout's band (best effort, finished by hand) |
 
@@ -83,47 +105,84 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   Review the placement too: it is an annealed placement.
   Look at the buck converter loop (U2, L1, C5–C9), the crystal, and the USB
   data pairs (routed as single nets, which is fine at 12 Mb/s).
-  The HV board and the spacer are complete: 0 DRC violations, 0
+- **Place the parts the last sync changed** (December 2026, after the
+  datasheet check): R199 (0R, +12V to the CH224A's pin 8) sits beside U1;
+  C8 and C9 grew to 1206 and R1 to 0805, and now overlap their neighbours.
+  DRC lists these as 3 courtyard overlaps and a few silkscreen warnings.
+  The status LED's three cathode nets moved (the XL-5050RGBC's pinout).
+  None of the changed pads had copper on them.
+- The HV board and the spacer are complete: 0 DRC violations, 0
   unconnected, 0 parity issues.
 - **Run ERC/DRC after any edit.** The readout board ignores one DRC check
   on purpose, `solder_mask_bridge`: the pad array is one bare-copper
   aperture (design doc §4.3), and its via pads sit 0.3 mm from other strips.
   No paste goes there, so nothing can bridge. The readout ERC keeps one
   warning: BME280 SDO tied to GND beside a power flag.
-- **Check the parts flagged below against their datasheets** before ordering.
 
-## Changes from the design document, and open questions
+## Ordering (JLCPCB)
 
-Fold these back into `muon-panel-design.md` once they are agreed.
+Run `python3 gen/fab.py` and upload from `fab/<board>/`:
 
-1. **BAV99: one per channel (43), not 22.** Each channel clamps to both
-   rails (GND and 3.3 V), which takes both diodes of a BAV99.
-2. **441 jumpers, not 462.** Rows enter from the right, so column 0 is never
-   crossed.
-3. **Gap pressure sensor moved to (40, 38)**, at the end of the fill-side
-   channel. There it is ≥ 20 mm from the HV plane, the document's own rule
-   for low-voltage copper; at its old place it was not.
-4. **HV pocket enlarged** to x 115–415, y 7–41 (34 × 300 mm) to hold 36
-   stages at 7.2 mm, the divider and the filter with HV spacing.
-5. **Divider:** 67 × 15 MΩ + 30.1k / 191k. V_MON is 2.30 V at 10.5 kV, and
-   the hardware cap trips at ~13.2 kV (OV_TAP 2.5 V).
-6. **Readout header is THT (2 × 5, 2.54 mm) on the inner face.** JLCPCB's
-   Economic PCBA places SMD parts only, so it is hand-soldered (10 joints),
-   or ordered with Standard PCBA.
-7. **Keyed pin holes** are `geometry.PINS`: four corners, (200, 494),
-   (4, 250) and (466, 250). No rotation or flip maps the set onto itself.
-   Check these against the rail drawings.
-8. **Strip naming.** X strips are the vertical chains (they measure x),
-   joined by necks on the inner face. Y strips are horizontal, joined by
-   vias and outer-face bridges. Check the document's Figure 6 wording
-   ("X diamonds join left-to-right") against this.
-9. **To verify against datasheets:** the CH224K's 12 V setting (CFG1 = 24k
-   to GND) and its VDD feed (1k from VBUS); the TPS563201 feedback
-   (33.2k/10k → 3.3 V); the ESP32-C3-WROOM-02 strapping. Only parts whose
-   LCSC numbers are certain carry one in the schematic.
-10. **Spacer:** order as a 2-layer board with no copper (the copper layers
-    are empty) and no solder mask if the fab allows. Its inside corners are
-    filleted at 1 mm for the router bit.
-11. **Port rims:** keep-outs of r = 9.5 mm (fill) and 11 mm (vent) round the
-    ports, and silkscreen circles of Ø16 / Ø19. Measure the Vintage Air
-    bases and adjust `PORT_R` in `readout_pcb.py` and the circles.
+| Board | Upload | Settings |
+|---|---|---|
+| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Economic PCBA, top side** (the parts face, F.Cu). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
+| hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Economic PCBA, top side** (the inner face) |
+| spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper; no assembly. Ask for no solder mask if the option is offered |
+| bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A_drawing.pdf`, the same for B | material Bakelite, 2.0 mm, one of each per unit; paste the remarks from `fab/bakelite/ORDER.txt` (leave the faces as supplied). The DXFs are for cutting them yourself or at a local router shop |
+
+- In JLCPCB's assembly preview, check every part's rotation and pin 1,
+  above all the polarised ones: the LEDs (462 red, one RGB), the BAV99s and
+  US1Ms, the TVS diodes and every IC. The CPL carries KiCad's rotations.
+- Every SMD part has an LCSC number (`gen/parts.py`, picked December 2026,
+  JLC basic parts where there was one). Stock moves: if a part has run out,
+  pick a replacement with the same footprint and update `parts.py`.
+- The ladder's 2.2 nF capacitors are C0G (KEMET, C3849551). Its stock
+  covers only a few boards; the fallback is a 2 kV X7R 1206 2.2 nF
+  (C41018), which costs ~0.4 kV of maximum output (design doc §4.4).
+- The readout's header (C42431818) is through-hole, with 6 mm and 3 mm
+  pins: it goes in from the top, 6 mm end down, so ~4.4 mm sticks out under
+  the board into the HV board's socket (design doc §4.4).
+
+## Changes from the first design
+
+These came out of the layout and the datasheet checks, and are now in
+`muon-panel-design.md`:
+
+- **BAV99: one per channel (43).** Each channel clamps to both rails.
+- **441 jumpers.** Rows enter from the right, so column 0 is never crossed.
+- **Gap pressure sensor at (40, 38)**, at the end of the fill-side channel,
+  ≥ 20 mm from the HV plane.
+- **HV pocket 34 × 300 mm** (x 115–415, y 7–41), to hold 36 stages at
+  7.2 mm, the divider and the filter with HV spacing.
+- **Divider:** 67 × 15 MΩ over 127k + 93.1k. V_MON is 2.30 V at 10.5 kV.
+  The comparator watches the 93.1k tap against a 1.225 V LM4041 (inside the
+  LMV331's input range at 3.3 V, which a 2.5 V reference was not) and trips
+  at ~13.2 kV.
+- **I_MON:** the ladder's DC current flows *into* its cold end, so the 100k
+  sense resistor goes to +3V3: I_MON = 3.3 V − I × 100k. To GND, it read
+  negative.
+- **USB-PD: CH224A** (the CH224K was out of stock). Pins 1 (VHV) and 8
+  (VBUS) both take +12V, through 0R links R1 and R199; a CH224K fits the
+  same pads with 1k and 10k there. CFG1 = 24k selects 12 V.
+- **Buck:** 2.2 µH (TI's value for 3.3 V), 33k/10k feedback (3.30 V),
+  2 × 22 µF in 1206 so they keep their value at 3.3 V.
+- **Crystal:** Abracon ABM8-272-T3 (CL 10 pF), the one the RP2040 guide's
+  15 pF caps and 1 kΩ are for.
+- **Flash:** W25Q128JV (16 MB), in the same footprint.
+- **HV inductor:** Sunlord SWPA5040S, 4.0 mm tall, to sit under the potting.
+- **HV socket:** HCTL PM254-2-05-S-5.0-P-R, 5.0 mm tall with two locating
+  posts (`lib/muon.pretty/PinSocket_2x05_P2.54mm_SMD_PM254-5.0`).
+- **Readout header is THT**, hand-soldered (10 joints).
+- **Keyed pin holes** are `geometry.PINS`: four corners, (200, 494),
+  (4, 250) and (466, 250). No rotation or flip maps the set onto itself.
+  Check these against the rail drawings.
+- **Strip naming.** X strips are the vertical chains, joined by necks on
+  the inner face; Y strips are horizontal, joined by vias and outer-face
+  bridges (design doc Figure 3).
+- **Spacer:** a 2-layer board with no copper; inside corners filleted at
+  1 mm for the router bit.
+- **Port rims:** keep-outs of r = 9.5 mm (fill) and 11 mm (vent) round the
+  ports, and silkscreen circles of Ø16 / Ø19. Measure the Vintage Air
+  bases and adjust `PORT_R` in `readout_pcb.py` and the circles.
+- **Firmware:** the RP2040 disables its reset pull-downs on GP14/GP15
+  (ESP_EN, ESP_BOOT), which otherwise fight the ESP32-C3's 10k pull-ups.

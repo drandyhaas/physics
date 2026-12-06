@@ -276,10 +276,10 @@ z
 " clip-path="url(#pd4ffbf0183)" style="fill: #f3e6d8; stroke: #5f7f3d; stroke-width: 0.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_31">
-    <path d="M 184.461702 946.685277 
-L 420.162578 946.685277 
-L 438.797872 935.715302 
-L 203.096996 935.715302 
+    <path d="M 183.879349 947.028089 
+L 445.769212 947.028089 
+L 465.569212 935.37249 
+L 203.679349 935.37249 
 z
 " clip-path="url(#pd4ffbf0183)" style="fill: #e6def5; stroke: #8f7fb8; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
@@ -420,45 +420,45 @@ z
 " clip-path="url(#pd4ffbf0183)" style="fill: #2f2f2f; stroke: #2f2f2f; stroke-width: 0.4; stroke-linejoin: miter"/>
    </g>
    <g id="patch_49">
-    <path d="M 138.815707 933.96107 
-L 148.080413 933.96107 
-L 148.080413 929.943745 
-L 138.815707 929.943745 
+    <path d="M 131.827472 938.074811 
+L 141.092178 938.074811 
+L 141.092178 934.057486 
+L 131.827472 934.057486 
 z
 " clip-path="url(#pd4ffbf0183)" style="fill: #2f2f2f; stroke: #2f2f2f; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_50">
-    <path d="M 143.44806 938.647949 
-C 147.484607 938.647949 151.356371 937.977739 154.210641 936.784924 
-C 157.064911 935.59211 158.668648 933.974079 158.668648 932.287185 
-C 158.668648 930.60029 157.064911 928.98226 154.210641 927.789445 
-C 151.356371 926.596631 147.484607 925.92642 143.44806 925.92642 
-C 139.411513 925.92642 135.539749 926.596631 132.685479 927.789445 
-C 129.831209 928.98226 128.227472 930.60029 128.227472 932.287185 
-C 128.227472 933.974079 129.831209 935.59211 132.685479 936.784924 
-C 135.539749 937.977739 139.411513 938.647949 143.44806 938.647949 
-L 143.44806 938.647949 
+    <path d="M 136.459825 942.76169 
+C 140.496372 942.76169 144.368136 942.091479 147.222406 940.898665 
+C 150.076676 939.70585 151.680413 938.08782 151.680413 936.400925 
+C 151.680413 934.714031 150.076676 933.096 147.222406 931.903186 
+C 144.368136 930.710371 140.496372 930.040161 136.459825 930.040161 
+C 132.423278 930.040161 128.551514 930.710371 125.697244 931.903186 
+C 122.842974 933.096 121.239237 934.714031 121.239237 936.400925 
+C 121.239237 938.08782 122.842974 939.70585 125.697244 940.898665 
+C 128.551514 942.091479 132.423278 942.76169 136.459825 942.76169 
+L 136.459825 942.76169 
 z
 " clip-path="url(#pd4ffbf0183)" style="fill: none; stroke: #f2c94c; stroke-width: 2.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_51">
-    <path d="M 143.44806 814.345223 
-C 145.729587 814.345223 147.917975 813.932515 149.531258 813.197992 
-C 151.144541 812.463469 152.051001 811.467103 152.051001 810.428331 
-C 152.051001 809.389559 151.144541 808.393193 149.531258 807.658671 
-C 147.917975 806.924148 145.729587 806.511439 143.44806 806.511439 
-C 141.166533 806.511439 138.978145 806.924148 137.364862 807.658671 
-C 135.751579 808.393193 134.845119 809.389559 134.845119 810.428331 
-C 134.845119 811.467103 135.751579 812.463469 137.364862 813.197992 
-C 138.978145 813.932515 141.166533 814.345223 143.44806 814.345223 
+    <path d="M 136.459825 818.458964 
+C 138.741351 818.458964 140.92974 818.046255 142.543023 817.311733 
+C 144.156306 816.57721 145.062766 815.580844 145.062766 814.542072 
+C 145.062766 813.5033 144.156306 812.506934 142.543023 811.772411 
+C 140.92974 811.037889 138.741351 810.62518 136.459825 810.62518 
+C 134.178298 810.62518 131.98991 811.037889 130.376627 811.772411 
+C 128.763344 812.506934 127.856884 813.5033 127.856884 814.542072 
+C 127.856884 815.580844 128.763344 816.57721 130.376627 817.311733 
+C 131.98991 818.046255 134.178298 818.458964 136.459825 818.458964 
 z
 " clip-path="url(#pd4ffbf0183)" style="fill: #ffffff; stroke: #7a5230; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_52">
-    <path d="M 184.461702 824.826423 
-L 420.162578 824.826423 
-L 438.797872 813.856448 
-L 203.096996 813.856448 
+    <path d="M 183.879349 825.169235 
+L 445.769212 825.169235 
+L 465.569212 813.513637 
+L 203.679349 813.513637 
 z
 " clip-path="url(#pd4ffbf0183)" style="fill: #ffffff; stroke: #888888; stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
@@ -471,10 +471,10 @@ z
 " clip-path="url(#pd4ffbf0183)" style="fill: #ffffff; stroke: #888888; stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_54">
-    <path d="M 184.461702 712.341328 
-L 420.162578 712.341328 
-L 438.797872 701.371353 
-L 203.096996 701.371353 
+    <path d="M 183.879349 712.68414 
+L 445.769212 712.68414 
+L 465.569212 701.028541 
+L 203.679349 701.028541 
 z
 " clip-path="url(#pd4ffbf0183)" style="fill: #ffffff; stroke: #888888; stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
@@ -568,10 +568,10 @@ z
 " clip-path="url(#pd4ffbf0183)" style="fill: #ffffff; stroke: #7a5230; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_58">
-    <path d="M 184.461702 597.178016 
-L 420.162578 597.178016 
-L 438.797872 586.208041 
-L 203.096996 586.208041 
+    <path d="M 183.879349 597.520828 
+L 445.769212 597.520828 
+L 465.569212 585.865229 
+L 203.679349 585.865229 
 z
 " clip-path="url(#pd4ffbf0183)" style="fill: #e6def5; stroke: #8f7fb8; stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
@@ -7026,14 +7026,15 @@ z
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #ffffff" x="635.294118" y="520.285692" transform="rotate(-0 635.294118 520.285692)">6</text>
    </g>
    <g id="text_12">
-    <text style="font-size: 12px; font-family: 'Inter'; fill: #191919" transform="translate(668.382353 512.662157)">Epoxy rings round the fill hole and the</text>
-    <text style="font-size: 12px; font-family: 'Inter'; fill: #191919" transform="translate(668.382353 527.181688)">vent hole</text>
+    <text style="font-size: 12px; font-family: 'Inter'; fill: #191919" transform="translate(668.382353 512.662157)">Fill the HV pocket with potting epoxy; let</text>
+    <text style="font-size: 12px; font-family: 'Inter'; fill: #191919" transform="translate(668.382353 527.181688)">it stand, pop the bubbles</text>
    </g>
    <g id="text_13">
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #ffffff" x="635.294118" y="460.025819" transform="rotate(-0 635.294118 460.025819)">7</text>
    </g>
    <g id="text_14">
-    <text style="font-size: 12px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="668.382353" y="459.66205" transform="rotate(-0 668.382353 459.66205)">Fill the HV pocket with silicone</text>
+    <text style="font-size: 12px; font-family: 'Inter'; fill: #191919" transform="translate(668.382353 452.402284)">Epoxy rings round the fill hole and the</text>
+    <text style="font-size: 12px; font-family: 'Inter'; fill: #191919" transform="translate(668.382353 466.921815)">vent hole</text>
    </g>
    <g id="text_15">
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #ffffff" x="635.294118" y="393.070405" transform="rotate(-0 635.294118 393.070405)">8</text>
@@ -7054,7 +7055,7 @@ z
    </g>
    <g id="text_20">
     <text style="font-size: 12px; font-family: 'Inter'; fill: #191919" transform="translate(668.382353 218.058335)">Slide on rail 4; flat board and books on</text>
-    <text style="font-size: 12px; font-family: 'Inter'; fill: #191919" transform="translate(668.382353 232.577866)">top overnight</text>
+    <text style="font-size: 12px; font-family: 'Inter'; fill: #191919" transform="translate(668.382353 232.577866)">top while it cures</text>
    </g>
    <g id="text_21">
     <text style="font-weight: 600; font-size: 18px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="13.235294" y="26.634476" transform="rotate(-0 13.235294 26.634476)">Assembly order (bottom to top)</text>
@@ -7066,7 +7067,7 @@ z
     <text style="font-size: 11px; font-family: 'Inter'; text-anchor: start; fill: #555555" x="211.764706" y="991.593822" transform="rotate(-0 211.764706 991.593822)">rails 1–3 (tray)</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #8f7fb8" transform="translate(280.909888 489.468973)">silicone fills the HV pocket;</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #8f7fb8" transform="translate(282.485123 489.468973)">potting fills the HV pocket;</text>
     <text style="font-size: 11px; font-family: 'Inter'; fill: #8f7fb8" transform="translate(270.81481 502.778543)">the header pocket stays empty</text>
    </g>
    <g id="text_25">
@@ -7080,7 +7081,7 @@ z
     <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(430.147059 144.567078)">while it cures</text>
    </g>
    <g id="text_28">
-    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="13.235294" y="1028.964954" transform="rotate(-0 13.235294 1028.964954)">Then: cure overnight → plug in USB-C → fill with R134a (§7) → wait for green.</text>
+    <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="13.235294" y="1028.964954" transform="rotate(-0 13.235294 1028.964954)">Then: cure for two days → plug in USB-C → fill with R134a (§7) → wait for green.</text>
    </g>
   </g>
  </g>

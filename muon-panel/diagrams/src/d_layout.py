@@ -10,10 +10,10 @@ NX, NY = 22, 21
 PADC = "#f6d3ad"
 CH_X = [GX0 + 25 + 55 * i for i in range(8)]    # channel centres (8 channels)
 RIB_X = [GX0 + 50 + 2.5 + 55 * k for k in range(7)]
-HVP = (115, 8, 270, 32)                         # HV pocket x, y, w, h
+HVP = (115, 7, 300, 34)                         # HV pocket x, y, w, h (kicad/gen/geometry.py)
 HDP = (88, 8, 22, 28)                           # header pocket
 FILL = (CH_X[0], 28)
-SENS = (CH_X[0], 50)
+SENS = (CH_X[0], 38)
 VENT = (CH_X[7], 28)
 GOLD, GOLD_D = "#d4b13c", "#8a6d0f"
 

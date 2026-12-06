@@ -109,7 +109,7 @@ with Drawing(show=False) as d:
     elm.Diode().endpoints(A1, B1)
     elm.Diode().endpoints(B1, A2)
     elm.Diode().endpoints(A2, B2)
-    elm.Label().at(((xs + B2[0]) / 2 + 0.4, 0.35)).label("Cockcroft–Walton ladder: 2 of ~36 stages shown\n(1 kV fast diodes, 2.2 nF 1 kV caps)",
+    elm.Label().at(((xs + B2[0]) / 2 + 0.4, 0.35)).label("Cockcroft–Walton ladder: 2 of ~36 stages shown\n(1 kV fast diodes, 2.2 nF 1 kV C0G caps)",
                                                      fontsize=11.5, color="#555555")
     top = (B2[0] + 2.0, Cy)
     elm.Dot().at(top).label("ladder top", loc="bottom", fontsize=11.5)
@@ -133,7 +133,7 @@ with Drawing(show=False) as d:
     elm.Line().right(1.6).at(FB)
     elm.Dot(open=True).label("V_MON to the\nRP2040 ADC\n(2.3 V at 10.5 kV)", loc="right", fontsize=12)
     elm.Label().at((-1.2, -4.8)).label(
-        "Not shown: the ladder's ground return passes through 100 k\u03a9 to I_MON, a second ADC pin.\n"
+        "Not shown: the ladder's cold end draws its current from 3.3 V through 100 k\u03a9, read as I_MON on a second ADC pin.\n"
         "HV_EN, wired through the rail-4 reed switch, must be on before the driver can switch, and a comparator\n"
         "on V_MON cuts the driver above ~13 kV. Every signal reaches the readout board through the 2 \u00d7 5 header.",
         fontsize=11.5, color="#555555", halign="left")

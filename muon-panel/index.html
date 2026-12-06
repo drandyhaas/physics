@@ -198,9 +198,9 @@ boards, bakelite sheet, epoxy and a can of car-AC refrigerant, one 47 ×
 track record in particle physics, but this exact combination has never
 been built: generic bakelite, pure R134a, diamond-pad PCB readout, a
 sealed gap filled through two service ports, and a home-made HV supply
-potted inside the stack. Build the 10 × 10 cm test cells in <a
-href="#11-test-plan-before-you-scale-up">section 11</a> before ordering
-full-size parts. Numbers marked <em>(est.)</em> are engineering
+potted inside the stack. Build and run one full unit (<a
+href="#11-test-plan-before-you-scale-up">section 11</a>) before ordering
+parts for more. Numbers marked <em>(est.)</em> are engineering
 estimates, not measurements.</p>
 </blockquote>
 <p>All figures are in the <code>diagrams/</code> folder next to this
@@ -308,8 +308,8 @@ V</td>
 </tr>
 <tr class="even">
 <td>Hands-on assembly</td>
-<td>~6 min per unit, including the first fill (glue and potting cure
-overnight, not counted)</td>
+<td>~6 min per unit, including the first fill (the glue and the potting
+cure for two days, not counted)</td>
 </tr>
 <tr class="odd">
 <td>Maintenance</td>
@@ -318,7 +318,7 @@ unknown, see §12)</em></td>
 </tr>
 <tr class="even">
 <td>Parts cost</td>
-<td>~$120–195 per unit, ~$660–1,060 per m² of sensitive area
+<td>~$145–235 per unit, ~$790–1,270 per m² of sensitive area
 <em>(est.)</em></td>
 </tr>
 </tbody>
@@ -398,7 +398,7 @@ That needs a somewhat higher voltage. A bakelite RPC with a 2 mm gap in
 pure R134a reached its plateau at 10.2 kV, using an amplifier; the big
 streamer pulses this design counts without one come a little higher, so
 <em>(est.)</em> 10–12 kV. The plateau, and the noise, have to be checked
-with test cells (§11, §12).</p>
+on the first unit (§11, §12).</p>
 <p><strong>Backup gas.</strong> If pure R134a turns out too noisy or too
 inefficient, the fallback is R134a with ~5 % isobutane, the quencher
 CERN's non-flammable mixtures use. A unit needs only ~17 mL of
@@ -421,8 +421,8 @@ across.</p>
 <p>With the HV plane <strong>positive</strong>, the readout pads are on
 the cathode side. By Shockley–Ramo, a floating pad there should see a
 <strong>positive-going</strong> pulse. <em>Check the polarity on an
-oscilloscope with the first test cell.</em> If it comes out negative,
-reverse the HV polarity.</p>
+oscilloscope on the first unit.</em> If it comes out negative, reverse
+the HV polarity.</p>
 <p><img src="diagrams/02-pad-signal.png"
 alt="A discharge inducing charge on pads, with a pad voltage trace" /></p>
 <p><em>Figure 2. The moving charge in the streamer induces a bell-shaped
@@ -439,10 +439,11 @@ found in phone touchscreens:</p>
 alt="Close-up of interleaved X and Y diamond pads" /></p>
 <p><em>Figure 3. A 40 × 40 mm patch of the readout board's underside,
 the side that presses on the bakelite. Orange X diamonds join
-left-to-right through copper necks on that same layer; blue Y diamonds
-join top-to-bottom through vias and short bridges on the board's top
-layer. The grey circle is a typical induced-charge footprint: it always
-covers both kinds.</em></p>
+top-to-bottom through copper necks on that same layer, so each X chain
+runs up the board and measures x; blue Y diamonds join left-to-right
+through vias and short bridges on the board's top layer. The grey circle
+is a typical induced-charge footprint: it always covers both
+kinds.</em></p>
 <p>Because the diamonds (~5 mm) are about as small as the induced-charge
 footprint, every discharge shares its signal between at least one X
 diamond and one Y diamond. <strong>One gas gap gives both
@@ -510,8 +511,8 @@ and the ladder current through the 2.54 mm header that joins the boards.
 A <strong>comparator on the HV board</strong> cuts the gate driver at
 ~13 kV, whatever the firmware does.</li>
 <li>All of it sits on the HV board's <em>inner</em> face, in a
-<strong>pocket filled with silicone</strong> inside the stack. To reach
-any part at high voltage you would have to take the unit apart
+<strong>pocket filled with potting epoxy</strong> inside the stack. To
+reach any part at high voltage you would have to take the unit apart
 (§9).</li>
 </ul>
 <h3 id="210-keeping-the-gas-in">2.10 Keeping the gas in</h3>
@@ -626,8 +627,8 @@ analysis.</li>
 </ul>
 <p>The time differences of coincident muons in two stacked units show
 how well the clocks agree: a muon crosses both in about a nanosecond, so
-the width of that peak <em>is</em> the sync error. Measure it in phase 3
-(§11).</p>
+the width of that peak <em>is</em> the sync error. Measure it once two
+units run (§11).</p>
 <hr />
 <h2 id="3-system-overview-and-diagrams">3. System overview and
 diagrams</h2>
@@ -646,9 +647,10 @@ alt="Exaggerated cross-section of the detector stack" /></p>
 region, with thicknesses exaggerated about 10×. The HV board is at the
 bottom, its grounded face on the table and its HV plane facing up into
 the stack. Its HV supply sits on that inner face in a pocket cut through
-both bakelite sheets and the spacer, filled with silicone. A second,
-empty pocket holds the 2.54 mm header between the boards. The readout
-board is on top, pads down, with its parts and LEDs facing up.</em></p>
+both bakelite sheets and the spacer, filled with potting epoxy. A
+second, empty pocket holds the 2.54 mm header between the boards. The
+readout board is on top, pads down, with its parts and LEDs facing
+up.</em></p>
 <p>Total thickness is about 9 mm plus the rails, and the parts on top. A
 muon crosses all layers vertically. Only the 2 mm gas gap is
 "active".</p>
@@ -714,7 +716,7 @@ before buying in bulk (§11).</li>
 border. In the service band:
 <ul>
 <li><strong>Both sheets</strong> get the two pocket cut-outs: the HV
-pocket (~30 × 270 mm) and the header pocket (~20 × 25 mm).</li>
+pocket (34 × 300 mm) and the header pocket (22 × 28 mm).</li>
 <li><strong>Sheet A</strong> (top) gets a Ø6 mm fill hole and a Ø6 mm
 vent hole.</li>
 <li><strong>Sheet B</strong> (bottom) gets a Ø6 mm hole over the
@@ -723,6 +725,12 @@ pressure sensor.</li>
 <li><strong>Source:</strong> cut to size by JLCCNC, which lists bakelite
 as a material, or cut by an adult from stock 48 × 96 in sheet, which
 yields ten pieces: five units.</li>
+<li><strong>Files:</strong> <code>kicad/gen/fab.py</code> writes, for
+each sheet, a STEP file (JLCCNC quotes from it), a DXF of every cut, and
+a dimensioned drawing with a hole table and the machining notes, into
+<code>kicad/fab/bakelite/</code> (§5). Every cut goes through the sheet.
+Ask for the two large faces to be left as supplied: no facing, sanding,
+coating, oil or coolant, because they are the walls of the gas gap.</li>
 <li><strong>Surface:</strong> pick the smoothest available grade.
 Bakelite RPC builders have needed silicone treatment of the inner faces,
 but silicone would ruin the glue joints here. Test smooth, untreated
@@ -734,7 +742,8 @@ a sticker on the border.</li>
 board (×1 per unit)</h3>
 <ul>
 <li>2.0 mm FR4, <strong>no copper</strong>, routed outline, 470 × 500
-mm.</li>
+mm. Order it as a 2-layer board whose copper layers are empty. Its
+inside corners are rounded to 1 mm for the router bit.</li>
 <li>Frame 15 mm wide around the gas region (~440 × 425 mm), with
 alignment holes matching the bakelite. On the service side, the 45 mm
 band outside the frame holds the two pocket cut-outs.</li>
@@ -769,10 +778,11 @@ one side of boards 0.8–1.6 mm thick.</p>
 <li><strong>Bottom layer (presses on bakelite sheet A):</strong>
 <ul>
 <li>Diamond pad array covering ~440 × 420 mm, with <strong>no solder
-mask</strong> over it. 5 mm diamonds, 0.3 mm gaps. X diamonds joined by
-necks on this layer; Y diamonds joined through vias to top-layer
-bridges. Four chains ganged per 20 mm channel, giving <strong>22 X + 21
-Y channels</strong>.</li>
+mask</strong> over it. 5 mm diamonds, 0.3 mm gaps. X diamonds are joined
+top-to-bottom by necks on this layer, so the X chains run up the board;
+Y diamonds are joined left-to-right through vias to top-layer bridges.
+Four chains ganged per 20 mm channel, giving <strong>22 X + 21 Y
+channels</strong>.</li>
 <li>Under the service band: a <strong>solid ground pour</strong>. It
 shields the pads from the HV supply's switching underneath, and the
 potting touches it.</li>
@@ -783,8 +793,9 @@ the epoxy seal rings land.</li>
 LED grid, and a <strong>45 mm service band</strong> along the front edge
 with all the electronics.</li>
 </ul>
-<p><strong>Per channel:</strong> 100 kΩ, 1 kΩ, half a BAV99, a quarter
-of an LM339, 10 kΩ pull-up. <strong>Per unit:</strong></p>
+<p><strong>Per channel:</strong> 100 kΩ, 1 kΩ, a BAV99 (both its diodes:
+one clamps to ground, the other to 3.3 V), a quarter of an LM339, 10 kΩ
+pull-up. <strong>Per unit:</strong></p>
 <table>
 <thead>
 <tr class="header">
@@ -801,8 +812,8 @@ of an LM339, 10 kΩ pull-up. <strong>Per unit:</strong></p>
 </tr>
 <tr class="even">
 <td>BAV99</td>
-<td>22</td>
-<td>dual clamp diode</td>
+<td>43</td>
+<td>one per channel, clamping to both rails</td>
 </tr>
 <tr class="odd">
 <td>74HC165</td>
@@ -810,7 +821,7 @@ of an LM339, 10 kΩ pull-up. <strong>Per unit:</strong></p>
 <td>48-bit snapshot</td>
 </tr>
 <tr class="even">
-<td>RP2040 + 2 MB flash + 12 MHz crystal</td>
+<td>RP2040 + 16 MB flash + 12 MHz crystal</td>
 <td>1</td>
 <td>PIO samples the chain; runs the HV and the LEDs</td>
 </tr>
@@ -822,9 +833,10 @@ version needs Standard); one GPIO carries the sync pulse to the
 RP2040</td>
 </tr>
 <tr class="even">
-<td>USB-C receptacle + USB-PD sink controller (e.g. WCH CH224K)</td>
+<td>USB-C receptacle + USB-PD sink controller (WCH CH224A)</td>
 <td>1</td>
-<td>requests 12 V</td>
+<td>requests 12 V (24 kΩ on CFG1); a CH224K fits the same pads with two
+resistor changes</td>
 </tr>
 <tr class="odd">
 <td>12 V → 3.3 V buck regulator</td>
@@ -855,8 +867,9 @@ each</td>
 </tr>
 <tr class="even">
 <td>0 Ω 0603 jumpers</td>
-<td>462</td>
-<td>where the LED rows cross the columns</td>
+<td>441</td>
+<td>where the LED rows cross the columns; the rows come in from the
+right, so column 0 is never crossed</td>
 </tr>
 <tr class="odd">
 <td>74HC595</td>
@@ -870,9 +883,10 @@ each</td>
 them</td>
 </tr>
 <tr class="odd">
-<td>2 × 5 male pin header, 2.54 mm, long pins</td>
+<td>2 × 5 male pin header, 2.54 mm, through-hole</td>
 <td>1</td>
-<td>to the HV board (§4.4)</td>
+<td>to the HV board (§4.4); soldered by hand, because Economic PCBA
+places SMD parts only</td>
 </tr>
 <tr class="even">
 <td>Status LED (RGB)</td>
@@ -892,7 +906,8 @@ later to clear it.</p>
 <ul>
 <li><strong>Crossings:</strong> with the pads on the bottom layer, the
 rows and columns both run on the top layer and cross through a 0 Ω
-jumper at each LED. They thread between the Y bridges.</li>
+jumper at each LED outside the first column. They thread between the Y
+bridges.</li>
 <li><strong>Noise, with no dead time:</strong> those lines run right
 over the pads, about 9 pF onto the channel underneath. Switched straight
 from a 74HC595, a 3.3 V edge would kick that pad by ~110–270 mV, past
@@ -924,28 +939,30 @@ exposed, ~440 × 425 mm, pressed against bakelite sheet B. Pulled back
 <strong>≥15 mm</strong> from the outer edges.</li>
 <li><strong>Inner face, service band:</strong>
 <ul>
-<li><strong>The HV supply</strong> in a strip ~25 × 260 mm, inside the
-HV pocket. The low-voltage end (gate driver, MOSFET, inductor,
-comparator) sits next to the header pocket; the ladder runs away from
-it, and its 10 MΩ end joins the HV plane by a trace that passes under
-the spacer frame. Keep ≥20 mm between the plane's edge and any
-low-voltage copper.</li>
-<li><strong>The pocket is filled with silicone</strong> during assembly.
-Through 6 mm of silicone the full 12 kV is only ~2 kV/mm, against the
-~20 kV/mm silicone holds. Left as air, the same 6 mm would average ~20
-kV/cm, close to the ~30 kV/cm at which air breaks down, and sharp part
-edges would glow (corona) long before that, making noise right under the
-readout.</li>
+<li><strong>The HV supply</strong> fills the 34 × 300 mm HV pocket: 36
+stages at a 7.2 mm pitch, then the divider and the filter. The
+low-voltage end (gate driver, MOSFET, inductor, comparator) sits next to
+the header pocket; the ladder runs away from it, and its 10 MΩ end joins
+the HV plane by a trace that passes under the spacer frame. Keep ≥20 mm
+between the plane's edge and any low-voltage copper.</li>
+<li><strong>The pocket is filled with potting epoxy</strong> during
+assembly (§4.5). Through 6 mm of it the full 12 kV is only ~2 kV/mm,
+against the ~14 kV/mm it holds. Left as air, the same 6 mm would average
+~20 kV/cm, close to the ~30 kV/cm at which air breaks down, and sharp
+part edges would glow (corona) long before that, making noise right
+under the readout.</li>
 <li><strong>The header pocket</strong>: a 2 × 5 female header, 2.54 mm,
-low-profile (~5 mm tall), left empty.</li>
+5 mm tall, left empty.</li>
 <li><strong>The gap pressure sensor</strong>: an
 <strong>LPS22HH</strong> (ST, absolute, 260–1260 hPa, 2 × 2 mm; JLCPCB
 part <a
 href="https://jlcpcb.com/partdetail/LPS22HHTR/C2827824">C2827824</a>,
-about $1.80) under sheet B's Ø6 mm hole, at the end of a spacer side
-channel. It sits in the gas, downstream of the flow limiter, so it reads
-the gap itself: ~1,116 hPa at sea level, and never the can's 5–9 bar. A
-ring of epoxy around the hole seals sheet B to the board.</li>
+about $1.80) under sheet B's Ø6 mm hole, at the end of the fill-side
+channel. There it is ≥20 mm from the HV plane, like every other piece of
+low-voltage copper. It sits in the gas, downstream of the flow limiter,
+so it reads the gap itself: ~1,116 hPa at sea level, and never the can's
+5–9 bar. A ring of epoxy around the hole seals sheet B to the
+board.</li>
 </ul></li>
 <li><strong>HV supply parts:</strong></li>
 </ul>
@@ -959,7 +976,7 @@ ring of epoxy around the hole seals sheet B to the board.</li>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Gate driver (low-side, 12 V, with enable)</td>
+<td>Gate driver (low-side, 12 V, with enable; UCC27511)</td>
 <td>1</td>
 <td>input from the RP2040; enable from HV_EN</td>
 </tr>
@@ -969,9 +986,10 @@ ring of epoxy around the hole seals sheet B to the board.</li>
 <td></td>
 </tr>
 <tr class="odd">
-<td>Inductor 470 µH, ≥0.3 A</td>
+<td>Inductor 470 µH, ≤4.5 mm tall, saturating above ~0.2 A</td>
 <td>1</td>
-<td></td>
+<td>it has to fit under the potting; e.g. Sunlord SWPA5040S471MT (4.0
+mm, 0.37 A). The peak current is ~0.11 A</td>
 </tr>
 <tr class="even">
 <td>TVS ~500 V</td>
@@ -981,28 +999,36 @@ ring of epoxy around the hole seals sheet B to the board.</li>
 <tr class="odd">
 <td>Fast diodes 1 kV (e.g. US1M)</td>
 <td>72</td>
-<td>~36 stages</td>
+<td>36 stages; each diode sees ~400 V, at most ~540 V with the TVS:
+about 2× margin</td>
 </tr>
 <tr class="even">
-<td>MLCC 2.2 nF 1 kV 1206</td>
+<td>MLCC 2.2 nF 1 kV 1206, <strong>C0G</strong></td>
 <td>72</td>
-<td></td>
+<td>an X7R part loses about half its capacitance at 400 V, which would
+cut the loaded maximum to ~11.2 kV; a 2 kV X7R (~12.2 kV) is the cheaper
+fallback <em>(est.)</em></td>
 </tr>
 <tr class="odd">
 <td>Resistor strings, 1206</td>
-<td>~100</td>
-<td>~1 GΩ divider (~70 × 15 MΩ) and 10 MΩ filter (~30 × 330 kΩ); long
-strings so each part sees only a small share of the voltage</td>
+<td>97</td>
+<td>~1 GΩ divider (67 × 15 MΩ) and 10 MΩ filter (30 × 330 kΩ); long
+strings so each part sees only a small share of the voltage. The 15 MΩ
+parts see up to ~200 V each: use a high-voltage grade (500 V
+working)</td>
 </tr>
 <tr class="even">
 <td>100 kΩ current-sense resistor</td>
 <td>1</td>
-<td></td>
+<td>feeds the ladder's cold end from 3.3 V, so I_MON = 3.3 V − 100 kΩ ×
+the ladder current</td>
 </tr>
 <tr class="odd">
-<td>Comparator + reference</td>
+<td>Comparator + reference (LMV331, LM4041 1.225 V)</td>
 <td>1</td>
-<td>cuts the gate driver if the divider passes ~2.9 V (~13 kV)</td>
+<td>the divider's bottom 220 kΩ is 127 kΩ + 93.1 kΩ; the comparator
+watches the 93.1 kΩ tap and cuts the gate driver when it passes 1.225 V:
+V_MON ~2.9 V, ~13.2 kV</td>
 </tr>
 <tr class="even">
 <td>LPS22HH pressure sensor</td>
@@ -1010,9 +1036,10 @@ strings so each part sees only a small share of the voltage</td>
 <td>in the gas, at the end of a side channel</td>
 </tr>
 <tr class="odd">
-<td>2 × 5 female header, 2.54 mm, ~5 mm tall</td>
+<td>2 × 5 female header, 2.54 mm, SMD, 5 mm tall</td>
 <td>1</td>
-<td>to the readout board</td>
+<td>to the readout board; HCTL PM254-2-05-S-5.0-P-R, with two locating
+posts</td>
 </tr>
 </tbody>
 </table>
@@ -1029,13 +1056,16 @@ neighbouring parts differ by only ~400 V.</li>
 time constant of ~4 s, so it is safe a minute after power-off.</li>
 </ul>
 <p><strong>The header between the boards.</strong> A standard 2.54 mm, 2
-× 5 header in the small pocket. On the readout board, a long-pin male
-header sits with its plastic body on top and its pins passing down
-through the board, sticking out ~4.5 mm underneath; on the HV board, a
-~5 mm low-profile female header takes them about 3.5 mm deep. The pocket
-is 6 mm deep (sheet B + spacer + sheet A), and the rails' pins line the
-boards up, so the header plugs itself in when the readout board goes on.
-Check both parts against JLCPCB's catalogue for those heights.</p>
+× 5 header in the small pocket. On the readout board, a through-hole
+male header with 6 mm and 3 mm pins (JLCPCB part C42431818) goes in
+"upside down": its plastic body sits on top and its 6 mm ends pass down
+through the board, sticking out ~4.4 mm underneath. It is soldered by
+hand (10 joints), since Economic PCBA places SMD parts only. On the HV
+board, a 5 mm SMD female header takes the pins about 3.4 mm deep. The
+pocket is 6 mm deep (sheet B + spacer + sheet A), and the rails' pins
+line the boards up, so the header plugs itself in when the readout board
+goes on. The pin lengths come from JLCPCB's catalogue, not a drawing:
+measure the parts that arrive.</p>
 <table>
 <thead>
 <tr class="header">
@@ -1077,7 +1107,7 @@ Check both parts against JLCPCB's catalogue for those heights.</p>
 </tr>
 <tr class="odd">
 <td>8</td>
-<td>I_MON: ladder current, across 100 kΩ</td>
+<td>I_MON: 3.3 V − 100 kΩ × the ladder current (~2.1 V at 12 µA)</td>
 <td>HV board → RP2040 ADC</td>
 </tr>
 <tr class="even">
@@ -1128,7 +1158,12 @@ short stub under the shoulder that goes into a hole in the line.
 assembly (the aluminium is soft; about a minute a port), so the port
 stands flat and is glued by its rim. On the fill port this matters: a
 stub through the readout board would bypass the flow limiter. Check the
-fit on the test cell (§11).</li>
+fit before assembly (§11).</li>
+<li>The readout board keeps its parts and copper clear of each port: 9.5
+mm round the fill port's centre, 11 mm round the vent's, inside
+silkscreen circles of Ø16 and Ø19 mm that mark where the bases go.
+Measure the ports you get and adjust the board (<code>PORT_R</code> in
+<code>kicad/gen/readout_pcb.py</code>) if their bases are bigger.</li>
 <li>Both holes line up with sheet A's by themselves, because every layer
 drops over the same keyed pins. The readout board otherwise just lies on
 sheet A, so gas could leak sideways between the two: a <strong>ring of
@@ -1151,15 +1186,54 @@ via before assembly to check it is open.</li>
 channels the full 2 mm height of the gap, and to throttle as much as a
 0.3 mm hole a routable 1 mm slot would have to be metres long, with glue
 squeezing into it.</li>
-<li>Fallback, if the via comes out wrong on the test cell: a 0.012"
+<li>Fallback, if the via comes out blocked or far off size: a 0.012"
 (0.30 mm) precision orifice from <a
 href="https://datasheets.globalspec.com/ds/1969/OKeefeControls/pg12">O'Keefe
 Controls</a> (sizes from 0.004" to 0.125"), glued under the port.</li>
 </ul></li>
-<li><strong>Potting silicone.</strong> About 40 mL per unit of two-part,
-addition-cure electronics potting silicone, ideally 1:1 in a dual
-syringe or cartridge with a mixing nozzle. Not ordinary acetoxy
-(vinegar-smelling) RTV: its acid corrodes the parts.</li>
+<li><strong>Potting epoxy.</strong> About 60 mL per unit of a
+<strong>flexible</strong> epoxy potting compound, 1:1, from a dual
+cartridge with a static mixing nozzle: e.g. <a
+href="https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/assets/1/26/832FXT_-_Data_Sheet.pdf">MG
+Chemicals 832FXT</a>.
+<ul>
+<li>It holds ~14 kV/mm, about seven times the pocket's ~2 kV/mm. It is
+soft (Shore 80A), so it doesn't crack the 1206 capacitors, and it bonds
+to the readout board's ground pour above it, so no air layer forms where
+the field is highest.</li>
+<li><strong>Why not silicone.</strong> The usual potting silicones
+(platinum, addition-cure) stay gummy wherever they touch wet amine-cured
+epoxy or flux residue, and here the potting goes in while the walls'
+glue is still wet. Acetoxy (vinegar-smelling) RTV corrodes the parts. If
+the walls are glued a day earlier and the board is washed, a 1:1
+platinum silicone such as Chem-Set 412 is the gentler choice for
+children: clear, softer and less hazardous, though without a primer it
+won't bond to the readout board.</li>
+<li><strong>How much.</strong> The pocket holds ~61 mL and the parts
+take ~5 mL (<code>derived_numbers.py</code>). A 50 mL cartridge gives
+~46 mL, less what stays in the mixer, so one unit takes two; for several
+units, buy the 400 mL size (832FXT-400ML) and its gun.</li>
+<li><strong>Clean the board first.</strong> Scrub the flux off the HV
+pocket's parts with 99 % isopropanol and a brush, rinse with fresh
+isopropanol, and let it dry for half an hour.</li>
+<li><strong>Fill without bubbles.</strong> A bubble sees about three
+times the field around it, more than air holds, so it would glow
+(corona). Work at ~25 °C, when the compound runs thinnest. Squeeze until
+both halves flow, fit the mixer and throw away the first 2 cm. Start at
+one end with the tip on the pocket floor and keep it under the surface,
+so one front pushes the air ahead of it along the 300 mm; slow down at
+the inductor and the MOSFET so it flows underneath them. Let it stand 15
+minutes, pop any bubbles on top with a toothpick, and leave it domed ~1
+mm above the top so the readout board squeezes it instead of trapping
+air.</li>
+<li><strong>Cure:</strong> 48 hours, not below 20 °C, before the HV
+comes on. It is black and can't be removed, so the HV board can't be
+repaired afterwards. Keep a cup of the leftover mix to check that it
+cured.</li>
+<li><strong>Handling:</strong> an adult dispenses it, in nitrile gloves
+and goggles: its resin is classed as a possible reproductive toxin
+(H360) and its hardener as corrosive (§9).</li>
+</ul></li>
 </ul>
 <p><strong>Fill kit (one per household or school)</strong></p>
 <ul>
@@ -1205,7 +1279,7 @@ adapter is harmless, but throw the cap away. Or <a
 href="https://www.amazon.com/dp/B004SG51LU">FJC 6003</a> (~$20), or <a
 href="https://www.tequipment.net/Mastercool/82834-E/HVAC-Accessories/">Mastercool
 82834-E</a> (~$32).</li>
-<li>Check it on the test cell: clicked on and opened, it should bring
+<li>Check it on the first fill: clicked on and opened, it should bring
 the gap to room pressure on the gauge.</li>
 </ul></li>
 </ul>
@@ -1273,7 +1347,7 @@ every mbar the weather's pressure rises. Sealed at 1.5 psi (103 mbar),
 it stays above room pressure through about 27 °C of cooling, or about 21
 °C if the barometer also rises 20 mbar. That covers a heated home or
 classroom (1 psi allows only ~18 °C, 2 psi ~35 °C, 3 psi ~53 °C). The
-target is a number in the firmware, so it can be raised if the test
+target is a number in the firmware, so it can be raised if the first
 units show air getting in: the sheets bow by only ~1 % of the gap at 1.5
 psi and ~3 % at 3 psi (§12).</li>
 <li><strong>No relief needed for the weather.</strong> With nothing
@@ -1293,7 +1367,10 @@ machined), 470 and 500 mm long, in two segments if the printer is too
 small.</li>
 <li>Each rail has <strong>alignment pins</strong> that pass through the
 border holes of every layer, and is <strong>keyed</strong> so each layer
-only fits one way up and one way round.</li>
+only fits one way up and one way round. There are seven pins: one 7 mm
+in from each corner, and three more at (200, 494), (4, 250) and (466,
+250) mm from the front-left corner, seen from above. No rotation or flip
+maps that set onto itself.</li>
 <li>The bottom flanges are thin, so the unit lies flat on its HV board.
 The top flanges stand ~5 mm above the readout board, clear of its parts,
 so a flat board laid across them can carry weights while the glue
@@ -1305,28 +1382,53 @@ hardware</strong>, so no high voltage can exist until the stack is fully
 closed, whatever the firmware does.</li>
 </ul>
 <h3 id="47-firmware">4.7 Firmware</h3>
-<p><strong>RP2040 (everything time-critical):</strong></p>
+<p>The firmware is in <code>firmware/</code>: one program for each chip,
+and <code>firmware/PROTOCOL.md</code>, the line-by-line contract between
+them. They talk over a UART at 921,600 baud in short text lines with a
+checksum, so the link can be watched and typed into by hand.</p>
+<p><strong>RP2040 (everything time-critical,
+<code>firmware/rp2040/</code>):</strong></p>
 <ul>
-<li>PIO clocks the 74HC165 chain continuously (load + 48 shifts every ~5
-µs).</li>
-<li>Any non-zero snapshot becomes
-<code>{X bitmask, Y bitmask, timestamp}</code>, sent to the ESP32-C3
-over UART.</li>
-<li><strong>LED grid:</strong> shifts the same bits into the 74HC595s
-and clears them ~50 ms later. It never ignores the comparators: each
-line's RC makes its edges too slow to trigger them (§4.3).</li>
-<li><strong>HV:</strong> ~100 kHz PWM to the gate driver and a PI loop
-on V_MON, ramping at ≤100 V/s. Trips on over-current (I_MON), on a
-discharge-rate spike, or if HV_EN drops. Its hardware watchdog stops the
-PWM if the firmware ever hangs, and the HV board's comparator caps the
-voltage regardless.</li>
-<li>Reads the gap pressure sensor through the header, and the
-BME280.</li>
-<li>Sets the comparator threshold through PWM.</li>
-<li>Latches its µs counter on the ESP32-C3's once-a-second sync pulse,
-so it can report every hit on the shared clock.</li>
+<li><p>A PIO state machine clocks the 74HC165 chain continuously: load,
+then 48 shifts, every ~5.9 µs. The second core does nothing but read
+those snapshots.</p></li>
+<li><p>A snapshot with any channel on opens an event; the first quiet
+snapshot (or the eighth) closes it. The event, its time in µs and the
+channels that fired, goes to the ESP32-C3. A channel that stays on for
+~10 ms is masked for a second and reported as stuck.</p></li>
+<li><p><strong>LED grid:</strong> shifts the hit's X and Y lines into
+the 74HC595s and clears them ~50 ms later. It never ignores the
+comparators: each line's RC makes its edges too slow to trigger them
+(§4.3). The same grid shows the fill gauge and the patterns the ESP32-C3
+asks for.</p></li>
+<li><p><strong>HV:</strong> a 1 kHz loop drives the gate at 100 kHz,
+regulates V_MON with a PI loop, ramps at ≤100 V/s and accepts targets up
+to 12.5 kV. It switches the supply off, and reports why, on:</p>
+<ul>
+<li><strong>OV:</strong> above 12.8 kV for 50 ms (the HV board's
+comparator cuts the gate at ~13.2 kV whatever the firmware does);</li>
+<li><strong>OC:</strong> the ladder drawing more than 8 µA beyond what
+the divider takes, for half a second;</li>
+<li><strong>NR:</strong> still below 300 V three seconds after asking
+for more than 600 V (the header, the reed switch or the ladder);</li>
+<li><strong>SP:</strong> more than five sparks in a minute, a spark
+being a ≥5 % drop within 10 ms;</li>
+<li><strong>PG:</strong> the USB-C charger no longer giving 12 V;</li>
+<li><strong>SN:</strong> the gap pressure sensor silent for 10 s.</li>
 </ul>
-<p><strong>ESP32-C3 (Wi-Fi and the slow logic):</strong></p>
+<p>A fault holds until the ESP32-C3 clears it. If the ESP32-C3 says
+nothing for 30 s, the HV goes off. The hardware watchdog restarts the
+RP2040, with the HV off, if the loop ever stops.</p></li>
+<li><p>Reads the gap pressure sensor through the header and the BME280
+once a second.</p></li>
+<li><p>Sets the comparator threshold through PWM.</p></li>
+<li><p>Latches its µs counter on the ESP32-C3's once-a-second sync
+pulse, so it can report every hit on the shared clock.</p></li>
+<li><p>Its own USB port gives a console with the same commands as the
+link, and passes a firmware update through to the ESP32-C3.</p></li>
+</ul>
+<p><strong>ESP32-C3 (Wi-Fi and the slow logic,
+<code>firmware/esp32c3/</code>):</strong></p>
 <ol type="1">
 <li><strong>Start-up:</strong> check the interlock, then ramp the HV.
 <strong>Fill mode</strong> instead, with the HV off, if the gap has
@@ -1347,7 +1449,9 @@ P/T: the sealed gap's density doesn't follow the weather (§2.11).</li>
 <li>Log every hit, the gap's pressure and temperature, and the room's
 from the BME280.</li>
 <li>Serve a live hit map, rate plots, the weather correlation, the gap's
-lead over room pressure and its leak rate over Wi-Fi.</li>
+lead over room pressure and its leak rate over Wi-Fi, on a dashboard at
+the unit's address, and every hit as a line of JSON on TCP port 2323 for
+a laptop.</li>
 </ul></li>
 <li><strong>Health:</strong> re-scan once a week, and after every fill
 or top-up (the sensor sees them).
@@ -1355,8 +1459,11 @@ or top-up (the sensor sees them).
 <li><strong>Amber</strong> if the knee has moved up by more than ~300 V,
 the rate has dropped &gt;10 % from its usual level, or the gap has lost
 its lead over room pressure for a day. Amber means "top up" (§7).</li>
-<li><strong>Red</strong> on faults (no HV, over-current, interlock
-open).</li>
+<li><strong>Red</strong> on a fault the RP2040 reports. The ESP32-C3
+retries an over-voltage, over-current or spark fault after 5 minutes, at
+most three times an hour; after that the light stays red until the fault
+is cleared from the dashboard. A missing HV (<code>NR</code>, often the
+interlock) or 12 V supply (<code>PG</code>) is retried every 30 s.</li>
 </ul></li>
 </ol>
 <p><strong>Several units (§2.12):</strong></p>
@@ -1390,7 +1497,7 @@ computer.</li>
 <td>JLCPCB PCB + Economic PCBA</td>
 <td>470×500, 2L, 1.6 mm, ENIG, no bottom mask over pads, top-side
 assembly; 0.3 mm via under the fill port (a pad, mask opened both
-sides); Ø3 mm plated vent hole</td>
+sides); Ø3 mm plated vent hole. Solder the 2 × 5 header by hand</td>
 </tr>
 <tr class="even">
 <td>HV board</td>
@@ -1400,12 +1507,14 @@ sides); Ø3 mm plated vent hole</td>
 <tr class="odd">
 <td>Serpentine spacer</td>
 <td>JLCPCB PCB</td>
-<td>2.0 mm FR4, no copper, routed outline</td>
+<td>2.0 mm FR4, 2-layer with empty copper layers, routed outline</td>
 </tr>
 <tr class="even">
-<td>Bakelite pieces ×2</td>
-<td>JLCCNC (bakelite) or stock phenolic</td>
-<td>470×500×2 mm, pin, port and pocket holes</td>
+<td>Bakelite pieces ×2 (sheets A and B)</td>
+<td>JLCCNC (CNC machining, bakelite) or stock phenolic</td>
+<td>470×500×2 mm, cut from 2 mm sheet; upload each sheet's STEP and
+drawing PDF from <code>kicad/fab/bakelite/</code>, whose
+<code>ORDER.txt</code> lists the settings and the remarks to paste</td>
 </tr>
 <tr class="odd">
 <td>Edge rails ×4</td>
@@ -1423,27 +1532,41 @@ sides); Ø3 mm plated vent hole</td>
 <td>~10 g epoxy per unit <em>(est.)</em></td>
 </tr>
 <tr class="even">
-<td>Potting silicone, two-part</td>
-<td>Electronics supplier</td>
-<td>~40 mL per unit (§4.5)</td>
+<td>Potting epoxy, flexible, 1:1 cartridge (e.g. MG Chemicals 832FXT),
+with its gun and mixing nozzles</td>
+<td>Electronics supplier (Digi-Key, Newark)</td>
+<td>~60 mL per unit: two 50 mL cartridges, or the 400 mL size for
+several units (§4.5)</td>
 </tr>
 <tr class="odd">
+<td>99 % isopropanol and a brush</td>
+<td>Hardware store or pharmacy</td>
+<td>to clean the flux off the HV board before potting</td>
+</tr>
+<tr class="even">
 <td>Pure R134a 12 oz can + charging hose with low-side coupler</td>
 <td>Auto-parts store</td>
 <td>No sealer, oil or dye; examples in §4.5</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Vent coupler: R134a high-side manual quick coupler</td>
 <td>Amazon or a tool supplier</td>
 <td>One per fill kit; §4.5</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>USB-C PD power supply, 12 V capable, ≥20 W</td>
 <td>Anywhere</td>
 <td></td>
 </tr>
 </tbody>
 </table>
+<p>The three boards are KiCad projects in <code>kicad/</code>, generated
+by the scripts in <code>kicad/gen/</code>. <code>kicad/gen/fab.py</code>
+writes what JLCPCB asks for: the Gerbers and drill files, and for the
+two assembled boards the BOM (every part with its LCSC number) and the
+placement file. <code>kicad/README.md</code> lists the order settings.
+Check every part's rotation in JLCPCB's assembly preview before
+paying.</p>
 <p><strong>Tips</strong></p>
 <ul>
 <li>JLCPCB charges a large-board fee above 650 cm² per board, a setup
@@ -1462,9 +1585,12 @@ Check yours.</li>
 <hr />
 <h2 id="6-assembly-instructions">6. Assembly instructions</h2>
 <p><strong>You need:</strong> a clear table, gloves, the foam roller,
-mixed slow epoxy in a tray, the potting silicone, a flat board and a few
-heavy books, and an adult nearby. <strong>Times are hands-on
-only.</strong></p>
+mixed slow epoxy in a tray, the potting epoxy in its gun, a toothpick, a
+flat board and a few heavy books, and an adult nearby. <strong>Times are
+hands-on only.</strong></p>
+<p><strong>The day before:</strong> an adult scrubs the flux off the HV
+board's pocket area with isopropanol (§4.5), and solders the 2 × 5
+header into the readout board if JLCPCB didn't.</p>
 <p><img src="diagrams/13-assembly-exploded.png"
 alt="Exploded view of the assembly order" /></p>
 <p><em>Figure 13. Assembly order, bottom to top. Every layer drops over
@@ -1513,16 +1639,18 @@ down</em>.</td>
 </tr>
 <tr class="even">
 <td>6</td>
-<td><strong>Port seals.</strong> Squeeze a ring of epoxy around sheet
-A's fill hole, and another around its vent hole.</td>
-<td>15 s</td>
+<td><strong>Pot the HV pocket.</strong> An adult fills the long pocket
+with potting epoxy from one end, the nozzle under the surface, until it
+domes slightly above the top (§4.5). Keep it out of the small header
+pocket. Let it stand 15 minutes (not counted) and pop any bubbles with a
+toothpick.</td>
+<td>30 s</td>
 </tr>
 <tr class="odd">
 <td>7</td>
-<td><strong>Pot the HV pocket.</strong> Squeeze silicone into the long
-pocket until it domes slightly above the top. Keep it out of the small
-header pocket.</td>
-<td>30 s</td>
+<td><strong>Port seals.</strong> Squeeze a ring of epoxy around sheet
+A's fill hole, and another around its vent hole.</td>
+<td>15 s</td>
 </tr>
 <tr class="even">
 <td>8</td>
@@ -1546,8 +1674,8 @@ magnet). Lay the flat board across the rails and put books on it.</td>
 </tr>
 <tr class="odd">
 <td></td>
-<td><em>Leave overnight while the epoxy and silicone cure (not
-counted).</em></td>
+<td><em>Leave for two days while the glue and the potting cure (not
+counted). The potting needs 48 hours before the HV comes on.</em></td>
 <td>—</td>
 </tr>
 <tr class="even">
@@ -1573,8 +1701,9 @@ counted).</em></td>
 harmless, but big blobs make dead spots. Roll thin layers.</li>
 <li><strong>A layer upside down:</strong> the keyed pins prevent this.
 If something won't sit flat, don't force it; check the stickers.</li>
-<li><strong>Silicone in the header pocket:</strong> the header won't
-make contact. Wipe the pocket out before the readout board goes on.</li>
+<li><strong>Potting in the header pocket:</strong> the header won't make
+contact, and cured potting can't be cleaned out. Wipe the pocket out
+before the readout board goes on.</li>
 <li><strong>Ports not pushed fully home:</strong> the leak shows up on
 the pressure sensor and as an amber light within days. Fix it with a dab
 of epoxy.</li>
@@ -1676,10 +1805,10 @@ means fewer muons.</li>
 <li>It exists only inside the closed stack. The top of the unit is the
 low-voltage readout board, and the bottom is a grounded copper
 plane.</li>
-<li>Every HV part is on the HV board's inner face, buried in silicone in
-a pocket inside the stack. To reach one you would have to slide off rail
-4, which cuts the HV through the reed switch, then peel the readout
-board off the silicone.</li>
+<li>Every HV part is on the HV board's inner face, buried in potting
+epoxy in a pocket inside the stack. To reach one you would have to slide
+off rail 4, which cuts the HV through the reed switch, then pry the
+readout board off the potting, which is bonded to it.</li>
 <li>The supply's current is limited by 10 MΩ. But the HV plane and the
 grounded face of its board form a ~4.3 nF capacitor that holds ~52 µC
 and ~0.3 J at 12 kV, above the 45 µC that the lab-equipment standard IEC
@@ -1703,10 +1832,14 @@ amounts of acid fumes. Don't fill near a flame.</li>
 <li>R134a is a strong greenhouse gas. Don't spray it into the air for
 fun; keep top-ups short.</li>
 </ul>
-<p><strong>Epoxy and silicone</strong></p>
+<p><strong>Epoxy and potting</strong></p>
 <ul>
 <li>Wear gloves; uncured epoxy can sensitize skin. Work in a ventilated
 room.</li>
+<li>The potting compound needs more care than the glue: its resin is
+classed as a possible reproductive toxin (H360) and its hardener as
+corrosive. An adult dispenses it, in nitrile gloves and goggles, and
+children keep their hands out of the pocket until it has cured.</li>
 </ul>
 <p><strong>Legal</strong></p>
 <ul>
@@ -1733,8 +1866,9 @@ ESP32-C3, USB-C)</td>
 <td>$30–45</td>
 </tr>
 <tr class="odd">
-<td>HV board incl. HV supply parts, pressure sensor + assembly</td>
-<td>$25–40</td>
+<td>HV board incl. HV supply parts (C0G ladder capacitors), pressure
+sensor + assembly</td>
+<td>$35–55</td>
 </tr>
 <tr class="even">
 <td>2 bakelite pieces</td>
@@ -1753,8 +1887,9 @@ ESP32-C3, USB-C)</td>
 <td>$16–20 (two Vintage Air ports at $7.99, plus shipping)</td>
 </tr>
 <tr class="even">
-<td>Epoxy, potting silicone, gloves</td>
-<td>$5–10</td>
+<td>Epoxy glue, ~60 mL of potting epoxy (from a 400 mL cartridge),
+gloves</td>
+<td>$20–35</td>
 </tr>
 <tr class="odd">
 <td>R134a per fill</td>
@@ -1762,72 +1897,79 @@ ESP32-C3, USB-C)</td>
 </tr>
 <tr class="even">
 <td><strong>Total</strong></td>
-<td><strong>~$120–195 per unit</strong></td>
+<td><strong>~$145–235 per unit</strong></td>
 </tr>
 </tbody>
 </table>
-<p>That is ~$660–1,060 per m² of sensitive area, about 5.4 units.</p>
-<p><strong>One-time:</strong> R134a can (~$10), charging hose (~$10–20)
-and vent coupler (~$10).</p>
+<p>That is ~$790–1,270 per m² of sensitive area, about 5.4 units.
+Potting from 50 mL cartridges (two a unit, ~$40 each) would add ~$50–70
+a unit <em>(est.)</em>.</p>
+<p><strong>One-time:</strong> R134a can (~$10), charging hose (~$10–20),
+vent coupler (~$10) and the potting cartridge's gun (~$40 for the 50 mL
+size; more for the 400 mL).</p>
 <p><strong>Assembly time:</strong> ~6 min hands-on per unit (~32 min per
-m²), plus an overnight cure.</p>
+m²), plus a two-day cure.</p>
 <p><strong>Where to save:</strong></p>
 <ol type="1">
 <li><strong>Order several units at once.</strong> JLCPCB's setup and
 extended-part fees are per order, not per board.</li>
 <li><strong>Try kitchen countertop laminate (HPL) instead of phenolic
 sheet.</strong> Its melamine surface may have the wrong resistivity, so
-test it first.</li>
+measure a sample and build one unit with it first.</li>
 </ol>
 <hr />
 <h2 id="11-test-plan-before-you-scale-up">11. Test plan before you scale
 up</h2>
-<p><strong>Phase 1: 10 × 10 cm test cells</strong> (JLCPCB 10×10 boards
-are ~$2 for 5)</p>
+<p>Build one complete unit, and run it, before ordering parts for
+more.</p>
+<p><strong>Before assembly</strong></p>
 <ol type="1">
 <li><strong>Measure the bakelite's resistivity.</strong> An adult
 presses two foil electrodes on a sample and uses a 1 kV insulation
 tester. Accept 10¹⁰–10¹² Ω·cm; reject anything above ~10¹³.</li>
-<li><strong>Build three cells</strong> with the same stack in miniature:
-small pads, small HV plane, a spacer frame, ports.</li>
-<li><strong>Stack them and find the plateau.</strong> The middle cell's
-efficiency is the number of 3-cell coincidences divided by the
-top+bottom coincidences. Record the knee voltage in pure R134a, the
-plateau width, the noise rate, and the cluster size.</li>
-<li><strong>Check pulse polarity and amplitude on a scope</strong>, and
-pick the threshold.</li>
-<li><strong>Compare surfaces:</strong> smooth untreated phenolic,
-kitchen HPL, and any other candidate.</li>
-<li><strong>If pure R134a fails</strong> on efficiency or noise, repeat
-steps 3–4 with R134a + ~5 % isobutane, mixed beforehand (§2.5).</li>
-<li><strong>Pot a small HV supply</strong> in a test pocket and run it
-at 12 kV for a few weeks, watching the current monitor for leakage.</li>
-<li><strong>Try the gas handling on one cell</strong>, with the real
-ports and a 0.3 mm via: cut the ports' stubs and check they sit flat;
-blow through the via; time a fill against the table in §4.5; check that
-the vent coupler brings the gap to room pressure; and measure how fast
-taps raise it with the vent closed. Leave it sealed for weeks to see the
-ports' leak rate.</li>
+<li><strong>Bench-test the HV board before it is potted</strong>, with
+the readout board plugged into it outside the stack and a magnet on the
+reed switch. An adult runs the supply to no more than 2 kV, with nothing
+touching the HV plane: check the ramp, V_MON and I_MON against the
+numbers in §4.4 and §13. Then test the hardware cap: with the supply
+holding a few hundred volts, drive the comparator's OV_TAP input to ~1.5
+V from a bench supply through 1 kΩ. The MOSFET's gate must stop
+switching and the HV fall.</li>
+<li><strong>Dry-fit the gas parts.</strong> Cut the ports' stubs and
+check they sit flat on their silkscreen circles; blow through the 0.3 mm
+via to check it is open.</li>
 </ol>
-<p><strong>Phase 2: one full unit</strong></p>
+<p><strong>The first unit</strong> 4. <strong>Fill it</strong> (§7) and
+time the fill against the table in §4.5. Check that the vent coupler
+brings the gap to room pressure on the gauge, and measure how fast taps
+raise it with the vent closed. 5. <strong>Watch the potted
+supply.</strong> For the first week, the ladder current (I_MON) should
+stay at the divider's ~12 µA. A slow rise means leakage or corona in the
+potting. 6. <strong>Find the plateau.</strong> Record the knee voltage
+in pure R134a, the plateau width, the noise rate and the cluster size.
+7. <strong>Check pulse polarity and amplitude on a scope</strong>, and
+pick the threshold. 8. <strong>Check X and Y:</strong> a hit should give
+both, and flashing the whole LED grid with the HV off should give no
+hits. 9. <strong>If pure R134a fails</strong> on noise or plateau,
+refill with R134a + ~5 % isobutane, mixed beforehand (§2.5), and repeat
+steps 6–7. 10. <strong>Run it for a month:</strong> track the knee
+drift, the noise rate, and the leak rate straight from the gap pressure
+sensor.</p>
+<p><strong>Second and further units</strong></p>
 <ul>
-<li>Check that efficiency is uniform across the unit (gap tolerance, rib
-edges).</li>
-<li>Check that a diamond-pad hit gives both X and Y, and that flashing
-the whole LED grid with the HV off gives no hits.</li>
-<li>Run for a month: track the knee drift, the noise rate, and the leak
-rate straight from the gap pressure sensor.</li>
-</ul>
-<p><strong>Phase 3: several units</strong></p>
-<ul>
-<li>Test the full assembly with a stopwatch.</li>
-<li>Stack two units and measure each one's efficiency from
-coincidences.</li>
-<li>Histogram the time differences of coincident muons: the width of the
-peak is the wireless clock error. Narrow the ~100 µs window to fit
-it.</li>
-<li>Run for 6+ months to learn the real top-up interval and look for
-ageing.</li>
+<li><strong>Efficiency.</strong> Stack three units: the middle one's
+efficiency is the number of three-unit coincidences divided by the
+top-and-bottom ones. Two stacked units give only a lower bound.</li>
+<li><strong>Uniformity</strong> across a unit (gap tolerance, rib
+edges), from the same coincidences.</li>
+<li><strong>Time the full assembly with a stopwatch.</strong></li>
+<li><strong>Histogram the time differences of coincident muons:</strong>
+the width of the peak is the wireless clock error. Narrow the ~100 µs
+window to fit it.</li>
+<li><strong>Compare surfaces:</strong> smooth untreated phenolic against
+kitchen HPL or any other candidate sheet, a unit each.</li>
+<li><strong>Run for 6+ months</strong> to learn the real top-up interval
+and look for ageing.</li>
 </ul>
 <hr />
 <h2 id="12-risks-and-open-questions">12. Risks and open questions</h2>
@@ -1845,7 +1987,7 @@ ageing.</li>
 <td>Bakelite resistivity or surface wrong</td>
 <td>Too high: charge-up and lost efficiency. Rough: hot spots and
 noise</td>
-<td>Phase 1 measurements</td>
+<td>Measuring a sample; the first unit's noise and plateau</td>
 <td>Choose the grade by test; try other sheets</td>
 </tr>
 <tr class="even">
@@ -1860,7 +2002,7 @@ their gas for this reason)</td>
 <td>The closest precedents: an untreated (oil-free) bakelite RPC in pure
 R134a reached only ~70 %; an oil-coated one reached ~95 % but counted
 ~500 Hz/cm² of noise (small pulses, with an amplifier)</td>
-<td>Phase 1 plateau scan and noise rate</td>
+<td>The first unit's plateau scan and noise rate</td>
 <td>The ladder reaches ~12.6 kV; counting only big streamer pulses
 should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed
 (§2.5)</td>
@@ -1869,7 +2011,7 @@ should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed
 <td>FR4 between the HV plane and the outer ground plane</td>
 <td>It holds ~7.5 kV/mm at 12 kV, continuously, for years</td>
 <td>The HV trips or draws current</td>
-<td>Hold a unit at 12 kV for months in phases 2–3 and watch the current
+<td>Hold the first units at 12 kV for months and watch the current
 monitor. Thicker boards aren't an easy fix: JLCPCB assembles boards over
 1.6 mm only with Standard PCBA, which stops at 460 × 500 mm</td>
 </tr>
@@ -1878,8 +2020,9 @@ monitor. Thicker boards aren't an easy fix: JLCPCB assembles boards over
 <td>Corona inside the pocket: noise on the readout above it, and slow
 erosion</td>
 <td>Noise concentrated near the service band; rising HV current</td>
-<td>Pour slowly from one end; a dual-syringe mix has few bubbles; Phase
-1 potted-supply test</td>
+<td>Fill from one end with the nozzle under the surface, let it stand
+and pop the bubbles (§4.5); watch the first unit's HV current for a week
+before building more</td>
 </tr>
 <tr class="even">
 <td>LED lines leak into the pads</td>
@@ -1892,7 +2035,7 @@ time</td>
 <tr class="odd">
 <td>Wireless clock agrees worse than ~30 µs</td>
 <td>More chance coincidences, or real ones missed</td>
-<td>The time-difference peak in phase 3</td>
+<td>The time-difference peak (§11)</td>
 <td>Widen the window; matching X-Y cells keeps chance coincidences low;
 a busy Wi-Fi channel may need the units' own network</td>
 </tr>
@@ -1923,13 +2066,13 @@ a busy Wi-Fi channel may need the units' own network</td>
 <tr class="even">
 <td>Diamond-pad signal sharing and crosstalk</td>
 <td>Misplaced hits, big clusters</td>
-<td>Phase 2</td>
+<td>The first unit's hit map and cluster sizes</td>
 <td>Tune the threshold; finer diamonds</td>
 </tr>
 <tr class="odd">
 <td>2.0 mm board thickness tolerance (±10 %)</td>
 <td>Uneven efficiency</td>
-<td>Phase 2 map</td>
+<td>The efficiency map of stacked units</td>
 <td>Each unit sets its own working point; within a unit, set it for the
 thick side</td>
 </tr>
@@ -2036,19 +2179,22 @@ the LED gauge, no relief valve</td>
 <tr class="even">
 <td>HV working point</td>
 <td>~10–12 kV <em>(est.)</em>, ~500 V above the knee; supply max ~12.6
-kV loaded (36 stages, 100 kHz); hardware cap ~13 kV</td>
+kV loaded (36 stages, 100 kHz, C0G capacitors); firmware limit 12.5 kV;
+hardware cap ~13.2 kV</td>
 </tr>
 <tr class="odd">
 <td>HV stored charge</td>
 <td>~52 µC, ~0.3 J at 12 kV (plane to ground ~4.3 nF)</td>
 </tr>
 <tr class="even">
-<td>HV divider at 10.5 kV</td>
-<td>2.31 V at ADC (1 GΩ : 220 kΩ)</td>
+<td>HV monitors</td>
+<td>V_MON 2.30 V at 10.5 kV (67 × 15 MΩ over 220 kΩ); I_MON = 3.3 V −
+100 kΩ × the ladder current, ~2.1 V at 12 µA</td>
 </tr>
 <tr class="odd">
 <td>Potting</td>
-<td>~40 mL silicone; 12 kV across 6 mm is ~2 kV/mm</td>
+<td>~60 mL flexible epoxy (e.g. MG 832FXT), 48 h cure; 12 kV across 6 mm
+is ~2 kV/mm, against ~14 kV/mm</td>
 </tr>
 <tr class="even">
 <td>Channel pitch</td>
@@ -2104,8 +2250,8 @@ this document. This design's own figures are estimates.</p>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>Sealed bakelite RPC, 47 × 50 cm units (this document)</td>
-<td><strong>~$660–1,060</strong> of sensitive area <em>(est.)</em>;
-~$120–195 per unit</td>
+<td><strong>~$790–1,270</strong> of sensitive area <em>(est.)</em>;
+~$145–235 per unit</td>
 </tr>
 <tr class="even">
 <td>CMS endcap RPCs (RE4 station, built 2010–13)</td>
@@ -2231,7 +2377,7 @@ Hz/cm²</td>
 </table>
 <p><strong>What the comparison says</strong></p>
 <ul>
-<li><strong>Cost.</strong> The parts cost per m² is about 10–30 times
+<li><strong>Cost.</strong> The parts cost per m² is about 8–25 times
 lower than CMS's most recent bakelite RPC station, and well below the
 cheapest school detector or any scintillator plane of the same area and
 resolution. The CERN comparison is not like for like: CMS chambers have
@@ -2251,8 +2397,8 @@ isobutane additive, glass or surface-treated bakelite, and sealed runs
 of months rather than years. The two closest precedents, bakelite RPCs
 run on pure R134a, are a warning: ~70 % efficiency untreated, and ~95 %
 oil-coated but very noisy. Pure R134a on untreated phenolic, sealed for
-years, is the bet that the test cells in <a
-href="#11-test-plan-before-you-scale-up">§11</a> have to settle.</li>
+years, is the bet that the first unit (<a
+href="#11-test-plan-before-you-scale-up">§11</a>) has to settle.</li>
 <li><strong>Assembly.</strong> No published detector comes close to a
 square metre in under half an hour without supervision. The nearest is
 EEE, where students build chambers under supervision at CERN.</li>

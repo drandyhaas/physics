@@ -7,6 +7,7 @@ ERC can check every pin. Wires can also be drawn pin to pin.
 """
 import math
 import os
+import random
 import uuid as _uuid
 
 import symlib
@@ -16,8 +17,16 @@ GRID = 1.27
 POWER_NETS = {"GND": "power:GND", "+3V3": "power:+3V3", "+12V": "power:+12V"}
 
 
-def uid():
-    return str(_uuid.uuid4())
+_NS = _uuid.UUID("6f1d2c1e-5b0a-4c47-9a53-6d75f0e3a7b1")   # the Muon Panel generators' namespace
+
+
+def uid(key=None, rng=None):
+    """Stable UUIDs, so a regenerated schematic still matches its board (footprints are linked to
+    symbols by their UUID path). Symbols and sheets are keyed by name; wires, labels and the like
+    come from a per-sheet seeded sequence."""
+    if key is not None:
+        return str(_uuid.uuid5(_NS, key))
+    return str(_uuid.UUID(int=(rng or random).getrandbits(128), version=4))
 
 
 def snap(v):
@@ -50,12 +59,13 @@ def _label_justify(angle):
 class Project:
     def __init__(self, name):
         self.name = name
-        self.root_uuid = uid()
+        self.root_uuid = uid("%s/root" % name)
         self.sheets = []           # child Sheets in page order
         self.counters = {}
         self.globals = set()       # net names drawn as global labels
         self.footprint_check = True
         self.used = {}             # ref -> (lib_id, set of units)
+        self.parts = {}            # (value, footprint name) or value -> LCSC number (parts.py)
 
     def ref(self, prefix):
         while True:
@@ -106,7 +116,8 @@ class Sheet:
         self.paper = paper
         self.title = title or name
         self.comments = comments
-        self.uuid = uid()          # this sheet's own file uuid
+        self.uuid = uid("%s/%s/file" % (project.name, filename))   # this sheet's own file uuid
+        self._rng = random.Random("%s/%s" % (project.name, filename))
         self.sheet_uuid = None     # uuid of the sheet symbol in the root (None for root)
         self.items = []
         self.lib_ids = set()
@@ -126,32 +137,32 @@ class Sheet:
             if a == b:
                 continue
             self.items.append("(wire (pts (xy %s %s) (xy %s %s)) (stroke (width 0) (type default)) (uuid %s))"
-                              % (fmt(a[0]), fmt(a[1]), fmt(b[0]), fmt(b[1]), q(uid())))
+                              % (fmt(a[0]), fmt(a[1]), fmt(b[0]), fmt(b[1]), q(uid(rng=self._rng))))
 
     def junction(self, at):
         self.items.append("(junction (at %s %s) (diameter 0) (color 0 0 0 0) (uuid %s))"
-                          % (fmt(at[0]), fmt(at[1]), q(uid())))
+                          % (fmt(at[0]), fmt(at[1]), q(uid(rng=self._rng))))
 
     def no_connect(self, at):
-        self.items.append("(no_connect (at %s %s) (uuid %s))" % (fmt(at[0]), fmt(at[1]), q(uid())))
+        self.items.append("(no_connect (at %s %s) (uuid %s))" % (fmt(at[0]), fmt(at[1]), q(uid(rng=self._rng))))
 
     def label(self, name, at, angle=0):
         if name in self.p.globals:
             return self.glabel(name, at, angle)
         self.items.append("(label %s (at %s %s %d) (fields_autoplaced yes) %s (uuid %s))"
-                          % (q(name), fmt(at[0]), fmt(at[1]), angle, _font(justify=_label_justify(angle)), q(uid())))
+                          % (q(name), fmt(at[0]), fmt(at[1]), angle, _font(justify=_label_justify(angle)), q(uid(rng=self._rng))))
 
     def glabel(self, name, at, angle=0, shape="passive"):
         just = "left" if angle % 360 in (0, 90) else "right"
         self.items.append(
             "(global_label %s (shape %s) (at %s %s %d) (fields_autoplaced yes) %s (uuid %s)"
             " (property \"Intersheetrefs\" \"${INTERSHEET_REFS}\" (at %s %s %d) %s))"
-            % (q(name), shape, fmt(at[0]), fmt(at[1]), angle, _font(justify=just), q(uid()),
+            % (q(name), shape, fmt(at[0]), fmt(at[1]), angle, _font(justify=just), q(uid(rng=self._rng)),
                fmt(at[0]), fmt(at[1]), angle, _font(justify=just, hide=True)))
 
     def text(self, s, at, size=1.27, bold=False):
         self.items.append("(text %s (exclude_from_sim no) (at %s %s 0) %s (uuid %s))"
-                          % (q(s), fmt(at[0]), fmt(at[1]), _font(size, "left bottom", bold=bold), q(uid())))
+                          % (q(s), fmt(at[0]), fmt(at[1]), _font(size, "left bottom", bold=bold), q(uid(rng=self._rng))))
 
     def power(self, net, at, out_angle):
         """A power symbol whose body points along out_angle."""
@@ -188,9 +199,15 @@ class Sheet:
             if not (os.path.exists(here) or os.path.exists(std)):
                 raise FileNotFoundError("footprint %s for %s" % (fp, ref))
         at = (snap(at[0]), snap(at[1]))
+        fields = dict(fields or {})
+        if in_bom and "LCSC" not in fields and self.p.parts:
+            v = value if value is not None else symlib.prop(lib_id, "Value")
+            lcsc = self.p.parts.get((v, fp.split(":")[-1])) or self.p.parts.get(v)
+            if lcsc:
+                fields["LCSC"] = lcsc
         self.p.claim(ref, lib_id, unit)
         placed = Placed(lib_id, ref, at, rot, unit)
-        self._symbol(lib_id, ref, value, at, rot, unit, fp, fields or {}, in_bom, on_board, dnp)
+        self._symbol(lib_id, ref, value, at, rot, unit, fp, fields, in_bom, on_board, dnp)
         if conns is not None:
             self.connect(placed, conns, stub)
         return placed
@@ -260,7 +277,10 @@ class Sheet:
                  field("Description", symlib.prop(lib_id, "Description") or "", hide=True)]
         for k, v in fields.items():
             props.append("(property %s %s (at %s %s 0) %s)" % (q(k), q(v), fmt(at[0]), fmt(at[1]), _font(hide=True)))
-        pins = "".join("(pin %s (uuid %s))" % (q(p.number), q(uid()))
+        key = "%s/%s/%s/%d" % (self.p.name, self.filename, ref, unit)
+        if ref.startswith("#"):              # power symbols: numbered in placement order
+            key = None
+        pins = "".join("(pin %s (uuid %s))" % (q(p.number), q(uid(key and key + "/" + p.number, self._rng)))
                        for p in symlib.pins(lib_id) if p.unit in (0, unit))
         inst = "(instances (project %s (path %s (reference %s) (unit %d))))" % (
             q(self.p.name), q(self.path()), q(ref), unit)
@@ -268,11 +288,11 @@ class Sheet:
             "(symbol (lib_id %s) (at %s %s %d) (unit %d) (exclude_from_sim no) (in_bom %s) (on_board %s)"
             " (dnp %s) (fields_autoplaced yes) (uuid %s) %s %s %s)"
             % (q(lib_id), fmt(at[0]), fmt(at[1]), rot, unit, "yes" if in_bom else "no",
-               "yes" if on_board else "no", "yes" if dnp else "no", q(uid()), " ".join(props), pins, inst))
+               "yes" if on_board else "no", "yes" if dnp else "no", q(uid(key, self._rng)), " ".join(props), pins, inst))
 
     # ---- hierarchy ----
     def add_child(self, child, at, size=(40.64, 12.7)):
-        child.sheet_uuid = uid()
+        child.sheet_uuid = uid("%s/%s/sheet" % (self.p.name, child.filename))
         self.children.append((child, at, size))
         self.p.sheets.append(child)
 

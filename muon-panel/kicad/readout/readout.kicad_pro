@@ -762,39 +762,39 @@
   },
   "sheets": [
     [
-      "1ed60133-d138-4cd8-a5c0-58b8cf4c6c02",
+      "f667bf9e-b815-5e04-a045-9d9f9997a4c9",
       "Root"
     ],
     [
-      "83e2f010-1272-48b9-a8f2-d7e9fb44e7e1",
+      "c3f90d4f-2e16-5e7d-8d1e-9b8a33b6de67",
       "Power"
     ],
     [
-      "53cdb968-d5ad-4a32-96e4-7d3af87785b8",
+      "82e2777f-81c1-5b02-ba4f-bfa8b26b5d63",
       "MCU"
     ],
     [
-      "89cd3ea6-d32d-4b73-9e4e-7bfd11188347",
+      "691190bb-cd0e-5abc-8aca-0fb311c8155c",
       "Wireless"
     ],
     [
-      "5b4610de-b880-4cb8-898b-5e10d8ff14fb",
+      "49b610c6-8a93-5ad0-bb5c-710988c8a3db",
       "HV link"
     ],
     [
-      "56c6e916-f6ad-4eeb-bb4c-2c85015e2e66",
+      "50372b6d-9b6a-59e0-af22-cc81792cbe78",
       "Front end"
     ],
     [
-      "3b3a4bcd-5255-4d99-83f9-951ad41775ac",
+      "bff2b632-c954-5d15-80eb-1c47087fa52f",
       "Shift registers"
     ],
     [
-      "3386217b-a05b-4386-8616-ff3ef8ab08db",
+      "ab5c859e-9524-5b88-a623-96a396e06333",
       "LED grid"
     ],
     [
-      "1aae3691-7eef-41cf-a29a-5877072eb254",
+      "01da9fb7-e643-5566-9ba6-dda231c1400f",
       "Mechanical"
     ]
   ],

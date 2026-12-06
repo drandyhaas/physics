@@ -46,9 +46,10 @@ print(f"  units per m^2: {1 / sens_m2:.1f} of sensitive area, {1 / unit_m2:.1f} 
 # --------------------------------------------------------------------------
 COST_ROWS = {  # USD per unit, (low, high)
     "readout PCB": (15, 25), "readout parts + LED grid + assembly": (30, 45),
-    "HV board + HV parts + pressure sensor + assembly": (25, 40), "2 bakelite pieces": (15, 25),
+    "HV board + HV parts (C0G ladder caps) + pressure sensor + assembly": (35, 55), "2 bakelite pieces": (15, 25),
     "spacer board": (10, 15), "edge rails": (5, 15),
-    "gas fittings (fill port + vent port)": (16, 20), "epoxy, potting silicone, gloves": (5, 10),
+    "gas fittings (fill port + vent port)": (16, 20),
+    "epoxy, ~60 mL potting epoxy (from a 400 mL cartridge), gloves": (20, 35),
     "R134a per fill": (0.5, 0.5),
 }
 lo_u = sum(v[0] for v in COST_ROWS.values())
@@ -59,7 +60,7 @@ print(f"\nSECTION 10: PARTS TOTAL  USD {lo_u:.0f}-{hi_u:.0f} per unit;"
 gf = COST_ROWS["gas fittings (fill port + vent port)"]
 print(f"  gas fittings alone: USD {gf[0] / sens_m2:.0f}-{gf[1] / sens_m2:.0f} per m^2 of sensitive area")
 # Hands-on assembly per unit (section 6), seconds.
-STEPS = [30, 10, 10, 60, 10, 15, 30, 20, 20, 30, 90, 30]
+STEPS = [30, 10, 10, 60, 10, 30, 15, 20, 20, 30, 90, 30]
 t_unit = sum(STEPS) / 60
 print(f"  assembly ~{t_unit:.1f} min per unit -> ~{t_unit / sens_m2:.0f} min per m^2 of sensitive area")
 
@@ -388,15 +389,24 @@ EPS0 = 8.854e-12
 # outer ground plane (pulled back 25 mm from every edge) through 1.6 mm of
 # FR4 (er ~4.5): an overlap of 420 x 415 mm.
 c_plane = EPS0 * 4.5 * (0.420 * 0.415) / 1.6e-3
+def ladder(n, c):
+    r_out = (2 * n ** 3 / 3 + n ** 2 / 2 - n / 6) / (F_DRV * c)
+    v_max = n * VPP / (1 + r_out / R_DIV)          # the divider is most of the load
+    return r_out, v_max, (v_max / R_DIV) / (F_DRV * c) * n * (n + 1) / 2
+
+
 for n in (30, 36):
-    r_out = (2 * n ** 3 / 3 + n ** 2 / 2 - n / 6) / (F_DRV * C_ST)
-    v0 = n * VPP
-    i_load = v0 / R_DIV          # the divider is most of the load
-    v_max = v0 / (1 + r_out / R_DIV)
-    ripple = (v_max / R_DIV) / (F_DRV * C_ST) * n * (n + 1) / 2
-    print(f"  {n} stages at {F_DRV / 1e3:.0f} kHz: no-load {v0 / 1e3:.1f} kV, output resistance"
+    r_out, v_max, ripple = ladder(n, C_ST)
+    print(f"  {n} stages at {F_DRV / 1e3:.0f} kHz: no-load {n * VPP / 1e3:.1f} kV, output resistance"
           f" {r_out / 1e6:.0f} MOhm, max with the 1 GOhm divider ~{v_max / 1e3:.1f} kV,"
           f" ripple ~{ripple:.0f} V p-p")
+# Each stage capacitor and diode sees ~VPP; the TVS lets the switch node ring to ~540 V at most.
+print(f"  each ladder diode and capacitor: ~{VPP:.0f} V, at most ~540 V (TVS): {1000 / 540:.1f}x margin on 1 kV parts")
+# Class-2 ceramics lose capacitance under DC bias. A 1 kV X7R 1206 keeps roughly half of it at
+# 400 V; a 2 kV part, worked at a fifth of its rating, roughly 80 % (est., from typical curves).
+# C0G doesn't change. The ladder's reach falls with the capacitance:
+for name, keep in (("C0G", 1.0), ("2 kV X7R (est. 80 %)", 0.8), ("1 kV X7R (est. 50 %)", 0.5)):
+    print(f"  36 stages with {name} 2.2 nF: max ~{ladder(36, C_ST * keep)[1] / 1e3:.1f} kV loaded")
 att = 1 / (2 * math.pi * F_DRV * 10e6 * c_plane)
 print(f"  HV plane to outer ground plane: ~{c_plane * 1e9:.1f} nF per board,"
       f" so 10 MOhm alone cuts the ripple by ~{1 / att:,.0f}x")
@@ -406,11 +416,25 @@ for kv in (10.5, 12):
 print(f"  bleed-down time constant with the divider: ~{R_DIV * c_plane:.0f} s")
 print(f"  charge on the plane at 12 kV: {c_plane * 12e3 * 1e6:.0f} uC (IEC 61010-1 hazardous-live line: 45 uC)")
 # The potted pocket: the ladder's top sits ~6 mm below the readout board's
-# ground pour (sheet B + spacer + sheet A deep).
-print(f"  pocket 6 mm deep: 12 kV is {12 / 6:.0f} kV/mm through silicone (rated ~20 kV/mm),"
+# ground pour (sheet B + spacer + sheet A deep). kicad/gen/geometry.py: 300 x 34 mm.
+POCKET = (0.300, 0.034, 0.006)
+parts_ml = 72 * 3.2 * 1.6 * 1.6e-3 + 72 * 4.3 * 2.6 * 2.1e-3 + 97 * 3.2 * 1.6 * 0.55e-3 + 5 * 5 * 4e-3 + 2
+print(f"  potting: pocket {POCKET[0] * POCKET[1] * POCKET[2] * 1e6:.0f} mL, parts ~{parts_ml:.0f} mL"
+      f" -> ~{POCKET[0] * POCKET[1] * POCKET[2] * 1e6 - parts_ml:.0f} mL of compound per unit")
+print(f"  pocket 6 mm deep: 12 kV is {12 / 6:.0f} kV/mm through the potting (flexible epoxy ~14 kV/mm),"
       f" or ~{12 / 0.6:.0f} kV/cm on average if it were air (air breaks down near 30)")
-for kv in (10.5, 12.0, 13.0):
-    print(f"  divider output at {kv} kV: {kv * 1e3 * 220e3 / (R_DIV + 220e3):.2f} V")
+print(f"  a flat void in it sees ~eps_r x {12 / 6:.0f} = ~{3 * 12 / 6:.0f} kV/mm, over air's ~3: voids discharge,"
+      f" so fill without bubbles")
+# Divider: 67 x 15M on top, 127k + 93.1k below; OV_TAP = 93.1/220.1 of V_MON trips at 1.225 V.
+R_TOP, R_A, R_B, V_REF = 67 * 15e6, 127e3, 93.1e3, 1.225
+k_mon = (R_A + R_B) / (R_TOP + R_A + R_B)
+for kv in (10.5, 12.0, 12.5):
+    print(f"  V_MON at {kv} kV: {kv * 1e3 * k_mon:.2f} V")
+trip = V_REF * (R_A + R_B) / R_B / k_mon
+print(f"  hardware cap: OV_TAP reaches {V_REF} V at {trip / 1e3:.2f} kV; each 15M then sees {trip / 67:.0f} V"
+      f" (HV-rated 1206: 500 V working)")
+print(f"  I_MON = 3.3 V - 100k x I: {3.3 - 100e3 * 12.5e3 / R_TOP:.2f} V at the divider's 12.5 kV draw,"
+      f" full scale (0 V) at {3.3 / 100e3 * 1e6:.0f} uA")
 
 # --------------------------------------------------------------------------
 # Section 4.4: the gap pressure sensor (LPS22HH: 260-1260 hPa, 20 bar overload)

@@ -87,7 +87,7 @@ def build():
             0.3, net="LADDER_RET")
 
     # ---------------------------------------------------------- boost stage (LV end of the HV pocket)
-    b.place2("L1", 122.2, 33.0, "+12V", "h")            # 12.5 mm square; SW pad on the right
+    b.place2("L1", 122.2, 33.0, "+12V", "h")            # SWPA5040S, 5 mm square; SW pad on the right
     b.place("Q1", 123.0, 13.0, 0)                        # TO-252: drain tab at x 124.3
     b.place2("D1", 132.5, 26.0, "GND", "v")              # TVS, cathode (SW) up
     tab, lsw, tvs = b.at("Q1", "SW"), b.at("L1", "SW"), b.at("D1", "SW")
@@ -103,7 +103,7 @@ def build():
     b.place(b.by_nets("GATE_H", "Q1_G", value="10"), 124.0, 18.6, 0)
     b.place(b.by_nets("GATE_L", "Q1_G", value="2.2"), 127.4, 18.6, 0)
     b.place(b.by_nets("Q1_G", "GND", value="10k"), 116.2, 20.5, 90)
-    b.place2(b.by_nets("LADDER_RET", "GND", value="100k"), 136.2, 22.0, "GND")
+    b.place2(b.by_nets("LADDER_RET", "+3V3", value="100k"), 136.2, 22.0, "+3V3")
     b.place2(b.by_nets("LADDER_RET", "GND", value="100n"), 138.2, 22.0, "GND")
 
     # ---------------------------------------------------------- 1 GOhm divider, a meander under the ladder
@@ -141,6 +141,8 @@ def build():
     # ---------------------------------------------------------- header pocket: link, interlock, monitors
     b.place("J1", G.HEADER[0], G.HEADER[1], 0)
     for p in b.fps["J1"].Pads():
+        if not p.GetNumber():            # the socket's two locating-post holes
+            continue
         px, py = b.pad_xy("J1", p.GetNumber())
         contact = (G.HEADER[0] + (1.27 if px > G.HEADER[0] else -1.27), py)
         hits = [n for n in READOUT_HEADER
@@ -150,9 +152,9 @@ def build():
     left = [(b.by_nets("VREF", "OV_TAP", "EN_INT", "+3V3", "GND", prefix="U"), 11.5),
             (b.by_nets("+3V3", "GND", value="100n", fp="C_0603_1608Metric"), 14.9),
             ("U3", 18.5),
-            (b.by_nets("+3V3", "VREF", value="1k"), 22.1),
-            (b.by_nets("V_MON", "OV_TAP", value="30.1k"), 24.3),
-            (b.by_nets("OV_TAP", "GND", value="191k"), 26.5),
+            (b.by_nets("+3V3", "VREF", value="10k"), 22.1),
+            (b.by_nets("V_MON", "OV_TAP", value="127k"), 24.3),
+            (b.by_nets("OV_TAP", "GND", value="93.1k"), 26.5),
             (b.by_nets("GND", "V_MON", "+3V3", value="BAV99"), 30.0),
             (b.by_nets("GND", "I_MON", "+3V3", value="BAV99"), 33.6)]
     for ref, y in left:

@@ -11,7 +11,7 @@ label(ax, 2, 66.2, "Through the service band and into the gas region (a stepped 
       "Thicknesses exaggerated ~10x; widths not to scale.", size=12, color=TEXT2)
 
 X0, X1 = 4, 116
-POT = "#e6def5"      # potting silicone
+POT = "#e6def5"      # potting compound
 POT_D = "#8f7fb8"
 
 # table
@@ -125,7 +125,7 @@ label(ax, 17, 52.5, "2 × 5 header, 2.54 mm:\nplugs in as the board goes on", si
 leader(ax, 17, Y_R1 + 9.6, 17, 49.4)
 label(ax, 40, 46, "readout parts in\nthe service band", size=11.5, ha="center", color=TEXT2)
 leader(ax, 42, Y_R1 + 3.0, 41, 43.2)
-label(ax, 38, -5.8, "HV pocket filled with silicone; the ladder\nstands on the HV board's inner face",
+label(ax, 38, -5.8, "HV pocket filled with potting epoxy; the ladder\nstands on the HV board's inner face",
       size=11.5, ha="center", color=POT_D)
 leader(ax, 38, 12, 38, -2.6)
 label(ax, 56, 59.5, "trace from the ladder's top runs\nunder the frame to the HV plane", size=11.5,

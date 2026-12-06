@@ -5,15 +5,15 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from schematic import Project, Sheet, write_project  # noqa: E402
 import geometry as G  # noqa: E402
+import parts  # noqa: E402
 
 R0603 = "Resistor_SMD:R_0603_1608Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
+C1206 = "Capacitor_SMD:C_1206_3216Metric"
+R0805 = "Resistor_SMD:R_0805_2012Metric"
 LED0603 = "LED_SMD:LED_0603_1608Metric"
 
-# JLCPCB basic parts we are confident of; the rest are left for BOM matching
-LCSC = {("R", "100k"): "C25803", ("R", "10k"): "C25804", ("R", "1k"): "C21190", ("R", "0R"): "C21189",
-        ("C", "100n"): "C14663", ("C", "1u"): "C15849"}
 
 
 def channels():
@@ -32,6 +32,7 @@ def channels():
 
 def build():
     p = Project("readout")
+    p.parts = parts.READOUT
     chans = channels()
     p.globals |= {"USB_DP", "USB_DM", "PD_PG", "RP_TX", "RP_RX", "ESP_EN", "ESP_BOOT", "SYNC",
                   "SR_CLK", "SR_LOAD", "SR_DATA", "LED_DATA", "LED_CLK", "LED_LATCH", "VTH",
@@ -39,18 +40,12 @@ def build():
     p.globals |= {"HIT_" + c for c in chans} | {"PAD_" + c for c in chans}
     p.globals |= {"LED_X%02d" % i for i in range(G.NX)} | {"LED_Y%02d" % m for m in range(G.NY)}
 
-    def lc(kind, value):
-        v = LCSC.get((kind, value))
-        return {"LCSC": v} if v else {}
-
     def res(sh, value, at, n1, n2, rot=0, fp=R0603, ref=None, extra=None):
-        f = lc("R", value)
-        f.update(extra or {})
+        f = dict(extra or {})
         return sh.sym("Device:R", ref=ref, value=value, at=at, rot=rot, fp=fp, fields=f, conns={1: n1, 2: n2})
 
     def cap(sh, value, at, n1, n2="GND", rot=0, fp=C0603, extra=None):
-        f = lc("C", value)
-        f.update(extra or {})
+        f = dict(extra or {})
         return sh.sym("Device:C", value=value, at=at, rot=rot, fp=fp, fields=f, conns={1: n1, 2: n2})
 
     root = Sheet(p, "Root", "readout.kicad_sch", paper="A3", title="Muon Panel readout board",
@@ -60,7 +55,9 @@ def build():
 
     # ------------------------------------------------------------ power
     pw = Sheet(p, "Power", "power.kicad_sch", title="Readout: USB-C, USB-PD 12 V request, 3.3 V buck")
-    pw.text("USB-C in. The CH224K asks the charger for 12 V (CFG1 = 24k; check the CH224K datasheet).\n"
+    pw.text("USB-C in. The CH224A asks the charger for 12 V (CFG1 = 24k to GND; CFG2/CFG3 open; WCH datasheet\n"
+            "V2.0 table 5-1). Its pins 1 (VHV) and 8 (VBUS) both take VBUS, through the two 0R links. A CH224K\n"
+            "fits the same pads with 1k (pin 1, VDD) and 10k (pin 8) in their place.\n"
             "If the charger only gives 5 V, the 3.3 V rail still runs; the RP2040 sees PD_PG high and keeps the HV off.",
             (25.4, 25.4))
     pw.sym("Connector:USB_C_Receptacle_USB2.0_16P", ref="J1", value="USB-C",
@@ -72,10 +69,12 @@ def build():
     cap(pw, "10u", (116.84, 152.4), "+12V", fp=C0805, extra={"Voltage": "25V"})
     cap(pw, "10u", (127.0, 152.4), "+12V", fp=C0805, extra={"Voltage": "25V"})
     cap(pw, "100n", (137.16, 152.4), "+12V")
-    pw.sym("Interface_USB:CH224K", ref="U1", value="CH224K", at=(165.1, 101.6),
-           conns={1: "PD_VDD", 2: None, 3: None, 4: None, 5: None, 6: "CC2", 7: "CC1", 8: "+12V",
+    pw.sym("Interface_USB:CH224K", ref="U1", value="CH224A", at=(165.1, 101.6),
+           conns={1: "PD_VDD", 2: None, 3: None, 4: None, 5: None, 6: "CC2", 7: "CC1", 8: "PD_VBUS",
                   9: "PD_CFG1", 10: "PD_PG", 11: "GND"})
-    res(pw, "1k", (203.2, 76.2), "+12V", "PD_VDD")
+    res(pw, "0R", (203.2, 76.2), "+12V", "PD_VDD", fp=R0805, extra={"Note": "1k for a CH224K"})
+    # added after the board was placed: a fixed reference, so the auto-numbered ones don't shift
+    res(pw, "0R", (254.0, 101.6), "+12V", "PD_VBUS", ref="R199", extra={"Note": "10k for a CH224K"})
     cap(pw, "1u", (215.9, 76.2), "PD_VDD")
     pw.pwr_flag((215.9, 63.5), 90)
     pw.wire((215.9, 63.5), (215.9, 66.04))
@@ -91,12 +90,12 @@ def build():
     cap(pw, "10u", (50.8, 254.0), "+12V", fp=C0805, extra={"Voltage": "25V"})
     cap(pw, "100n", (63.5, 254.0), "+12V")
     cap(pw, "100n", (142.24, 215.9), "BUCK_BST", "BUCK_SW")
-    pw.sym("Device:L", value="4.7u", fp="Inductor_SMD:L_APV_ANR4030", at=(162.56, 215.9),
+    pw.sym("Device:L", value="2.2u", fp="Inductor_SMD:L_APV_ANR4030", at=(162.56, 215.9),
            conns={1: "BUCK_SW", 2: "+3V3"})
-    res(pw, "33.2k", (185.42, 228.6), "+3V3", "BUCK_FB")
+    res(pw, "33k", (185.42, 228.6), "+3V3", "BUCK_FB", extra={"Note": "0.768 V x (1 + 33/10) = 3.30 V"})
     res(pw, "10k", (185.42, 254.0), "BUCK_FB", "GND")
-    cap(pw, "22u", (205.74, 241.3), "+3V3", fp=C0805)
-    cap(pw, "22u", (218.44, 241.3), "+3V3", fp=C0805)
+    cap(pw, "22u", (205.74, 241.3), "+3V3", fp=C1206)
+    cap(pw, "22u", (218.44, 241.3), "+3V3", fp=C1206)
     for i, net in enumerate(("+12V", "+3V3", "GND")):
         x = 279.4 + 20.32 * i
         pw.pwr_flag((x, 50.8), 90)
@@ -125,7 +124,7 @@ def build():
             "GP12/13 I2C0 (BME280 + gap sensor); GP14/15 ESP32-C3 EN/BOOT (RP2040 can flash it);\n"
             "GP16-18 status LED; GP19 sync pulse from ESP32-C3; GP20 PD power-good; GP26-28 ADC.",
             (25.4, 279.4))
-    mc.sym("Memory_Flash:W25Q16JVSS", ref="U4", value="W25Q16JVSS", at=(76.2, 101.6),
+    mc.sym("Memory_Flash:W25Q16JVSS", ref="U4", value="W25Q128JVSIQ", at=(76.2, 101.6),
            conns={1: "QSPI_SS", 2: "QSPI_SD1", 3: "QSPI_SD2", 4: "GND", 5: "QSPI_SD0", 6: "QSPI_SCLK",
                   7: "QSPI_SD3", 8: "+3V3"})
     cap(mc, "100n", (101.6, 76.2), "+3V3")
@@ -170,15 +169,16 @@ def build():
            conns={1: "GND", 2: "+3V3", 3: "SDA", 4: "SCL", 5: "GND", 6: "+3V3", 7: "GND", 8: "+3V3"})
     cap(mc, "100n", (393.7, 190.5), "+3V3")
     # status LED: common supply, cathodes through resistors to GPIOs (active low)
+    # XL-5050RGBC pads: cathodes 1 B, 2 R, 3 G; anodes 4-6 (the symbol's pin names don't match it)
     mc.sym("Device:LED_RGB", value="RGB", fp="LED_SMD:LED_RGB_5050-6", at=(355.6, 76.2),
-           conns={1: "STK_R", 2: "STK_G", 3: "STK_B", 4: "+3V3", 5: "+3V3", 6: "+3V3"})
+           conns={1: "STK_B", 2: "STK_R", 3: "STK_G", 4: "+3V3", 5: "+3V3", 6: "+3V3"})
     res(mc, "330", (370.84, 50.8), "STAT_R", "STK_R")
     res(mc, "330", (381.0, 50.8), "STAT_G", "STK_G")
     res(mc, "330", (391.16, 50.8), "STAT_B", "STK_B")
     # SWD test pads
     for i, n in enumerate(("SWCLK", "SWDIO", "GND", "+3V3")):
         mc.sym("Connector:TestPoint", value=n if not n.startswith("+") else "3V3", fp="TestPoint:TestPoint_Pad_D1.0mm",
-               at=(40.64 + 12.7 * i, 254.0), conns={1: n})
+               at=(40.64 + 12.7 * i, 254.0), conns={1: n}, in_bom=False)
 
     # ------------------------------------------------------------ wireless
     wl = Sheet(p, "Wireless", "wireless.kicad_sch", title="Readout: ESP32-C3 Wi-Fi, ESP-NOW and sync")
@@ -186,7 +186,7 @@ def build():
             "The RP2040 can reset (ESP_EN) and boot-strap (ESP_BOOT = IO9) the ESP32-C3 and flash it over the UART.\n"
             "IO4 sends the once-a-second TSF sync pulse to the RP2040.", (25.4, 25.4))
     wl.sym("RF_Module:ESP32-C3-WROOM-02", ref="U6", value="ESP32-C3-WROOM-02", at=(152.4, 127.0),
-           fields={"LCSC": "C3013923"},
+           fields={"LCSC": "C2934560"},
            conns={1: "+3V3", 2: "ESP_EN", 3: "SYNC", 4: None, 5: None, 6: None, 7: "ESP_IO8", 8: "ESP_BOOT",
                   9: "GND", 10: None, 11: "RP_TX", 12: "RP_RX", 13: "ESP_USB_DM", 14: "ESP_USB_DP",
                   15: None, 16: "ESP_IO2", 17: None, 18: None}, stub=5.08)
@@ -199,7 +199,7 @@ def build():
     cap(wl, "100n", (215.9, 76.2), "+3V3")
     for i, n in enumerate(("ESP_USB_DP", "ESP_USB_DM", "RP_TX", "RP_RX")):
         wl.sym("Connector:TestPoint", value=n, fp="TestPoint:TestPoint_Pad_D1.0mm",
-               at=(228.6 + 12.7 * i, 190.5), conns={1: n})
+               at=(228.6 + 12.7 * i, 190.5), conns={1: n}, in_bom=False)
 
     # ------------------------------------------------------------ HV link
     hl = Sheet(p, "HV link", "hvlink.kicad_sch", title="Readout: header to the HV board, and the interlock")

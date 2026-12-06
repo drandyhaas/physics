@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from schematic import Project, Sheet, write_project  # noqa: E402
 import geometry as G  # noqa: E402
+import parts  # noqa: E402
 
 STAGES = 36
 N_FILTER = 30          # 330k each: ~10 MOhm ripple filter
@@ -24,6 +25,7 @@ def ladder_nets():
 
 def build():
     p = Project("hv")
+    p.parts = parts.HV
     p.globals |= {"HV_GATE", "HV_EN", "V_MON", "I_MON", "SDA", "SCL", "SW", "LADDER_RET", "HV_RAW",
                   "HV_PLANE", "EN_INT", "OV_TAP", "Q1_G"}
 
@@ -43,11 +45,11 @@ def build():
     lk.text("Everything here is low voltage and sits in the header pocket or the LV end of the HV pocket.\n"
             "The RP2040 on the readout board drives HV_GATE (~100 kHz PWM) and HV_EN (through the reed switch).\n"
             "Both are pulled low here, so with the readout board off or absent the supply cannot switch.\n"
-            "Hardware cap: when OV_TAP passes 2.5 V (V_MON ~2.9 V, HV ~13.2 kV) the LMV331 pulls EN_INT low,\n"
+            "Hardware cap: when OV_TAP passes 1.225 V (V_MON ~2.90 V, HV ~13.2 kV) the LMV331 pulls EN_INT low,\n"
             "Q2 turns off, EN_N rises and the UCC27511 holds the MOSFET off whatever the firmware does.",
             (25.4, 25.4))
     lk.sym("Connector_Generic:Conn_02x05_Odd_Even", ref="J1", value="HV link (female, low profile)",
-           fp="Connector_PinSocket_2.54mm:PinSocket_2x05_P2.54mm_Vertical_SMD", at=(63.5, 88.9),
+           fp="muon:PinSocket_2x05_P2.54mm_SMD_PM254-5.0", at=(63.5, 88.9),
            conns={1: "GND", 2: "+12V", 3: "GND", 4: "+3V3", 5: "HV_GATE", 6: "HV_EN", 7: "V_MON", 8: "I_MON",
                   9: "SDA", 10: "SCL"}, stub=5.08)
     lk.text("The socket on this board's inner face mates the readout's header, which is mounted on the readout's\n"
@@ -70,9 +72,11 @@ def build():
     lk.sym("Comparator:LMV331", ref="U2", value="LMV331", fp="Package_TO_SOT_SMD:SOT-23-5", at=(127.0, 165.1),
            conns={1: "VREF", 3: "OV_TAP", 4: "EN_INT", 5: "+3V3", 2: "GND"})
     cap(lk, "100n", (154.94, 152.4), "+3V3")
-    lk.sym("Reference_Voltage:LM4040DBZ-2.5", ref="U3", value="LM4040-2.5", at=(76.2, 190.5), rot=90,
+    # 1.225 V, not 2.5 V: the LMV331's inputs only reach ~VCC - 0.7 V = 2.6 V, and an input out of range
+    # drives its output low (the cap would hold the supply off for good).
+    lk.sym("Reference_Voltage:LM4051xEM3-1.2", ref="U3", value="LM4041-1.2", at=(76.2, 190.5), rot=90,
            conns={1: "VREF", 2: "GND"})
-    res(lk, "1k", (76.2, 165.1), "+3V3", "VREF")
+    res(lk, "10k", (76.2, 165.1), "+3V3", "VREF")
     # gap pressure sensor, in the gas under sheet B's hole
     lk.text("LPS22HH in the gas: under sheet B's 6 mm hole at the end of the fill-side spacer channel.\n"
             "Its two 0402 capacitors must sit inside the same hole (nothing else on this face may stand up).\n"
@@ -90,34 +94,39 @@ def build():
     # ------------------------------------------------------------ boost and monitors
     bs = Sheet(p, "Boost", "boost.kicad_sch", title="HV board: boost switch, current and voltage monitors")
     bs.text("12 V -> 470 uH -> SW. The MOSFET chops at ~100 kHz; SW rings up to ~400 V and drives the ladder.\n"
-            "The TVS clamps SW below the MOSFET's 800 V. LADDER_RET is the ladder's cold end: its DC current\n"
-            "returns through 100k, so I_MON = 100 kOhm x ladder current (~1.2 V at 12 uA).", (25.4, 25.4))
-    bs.sym("Device:L", ref="L1", value="470u", fp="Inductor_SMD:L_Bourns_SRR1260", at=(76.2, 88.9),
-           fields={"MPN": "Bourns SRR1260-471K (>=0.3 A)"}, conns={1: "+12V", 2: "SW"})
+            "The TVS clamps SW below the MOSFET's 800 V. LADDER_RET is the ladder's cold end: the ladder draws its\n"
+            "DC current in there, from +3V3 through 100k, so I_MON = 3.3 V - 100 kOhm x ladder current\n"
+            "(3.3 V idle, ~2.1 V at the divider's 12 uA, 0 V at 33 uA).", (25.4, 25.4))
+    # <= 4.5 mm tall to stay under the potting in the 6 mm pocket; peak current ~0.11 A at 45 % duty
+    bs.sym("Device:L", ref="L1", value="470u", fp="Inductor_SMD:L_Sunlord_SWPA5040S", at=(76.2, 88.9),
+           fields={"MPN": "Sunlord SWPA5040S471MT (4.0 mm tall, Isat 0.37 A)"}, conns={1: "+12V", 2: "SW"})
     cap(bs, "10u", (50.8, 88.9), "+12V", fp="Capacitor_SMD:C_1206_3216Metric", extra={"Voltage": "25V"})
     cap(bs, "100n", (38.1, 88.9), "+12V")
     bs.sym("Transistor_FET:Q_NMOS_GDS", ref="Q1", value="STD3NK80Z", fp="Package_TO_SOT_SMD:TO-252-2",
            at=(101.6, 127.0), fields={"MPN": "N-MOSFET 800 V ~2.5 A DPAK"}, conns={1: "Q1_G", 2: "SW", 3: "GND"})
     bs.sym("Device:D_Zener", ref="D1", value="SMBJ440A", fp="Diode_SMD:D_SMB", at=(132.08, 127.0), rot=90,
            fields={"Note": "TVS, ~490-540 V breakdown"}, conns={1: "SW", 2: "GND"})
-    res(bs, "100k", (177.8, 101.6), "LADDER_RET", "GND", fp=R0603)
+    res(bs, "100k", (177.8, 101.6), "LADDER_RET", "+3V3", fp=R0603)
     cap(bs, "100n", (190.5, 101.6), "LADDER_RET")
     res(bs, "10k", (203.2, 88.9), "LADDER_RET", "I_MON", rot=90)
     bs.sym("Diode:BAV99", value="BAV99", at=(228.6, 114.3), conns={1: "GND", 3: "I_MON", 2: "+3V3"})
-    bs.text("V_MON: the bottom of the 1 GOhm divider (sheet Ladder). 30.1k + 191k to GND;\n"
-            "OV_TAP = 0.864 x V_MON feeds the hardware cap.", (152.4, 152.4))
-    res(bs, "30.1k", (177.8, 177.8), "V_MON", "OV_TAP")
-    res(bs, "191k", (177.8, 203.2), "OV_TAP", "GND")
+    bs.text("V_MON: the bottom of the 1 GOhm divider (sheet Ladder). 127k + 93.1k to GND (V_MON = HV / 4567);\n"
+            "OV_TAP = 0.423 x V_MON feeds the hardware cap (1.225 V at ~13.2 kV).", (152.4, 152.4))
+    res(bs, "127k", (177.8, 177.8), "V_MON", "OV_TAP")
+    res(bs, "93.1k", (177.8, 203.2), "OV_TAP", "GND")
     bs.sym("Diode:BAV99", value="BAV99", at=(215.9, 190.5), conns={1: "GND", 3: "V_MON", 2: "+3V3"})
 
     # ------------------------------------------------------------ ladder, filter, divider
     ld = Sheet(p, "Ladder", "ladder.kicad_sch", paper="A2",
                title="HV board: 36-stage Cockcroft-Walton ladder, 10 MOhm filter, 1 GOhm divider")
-    ld.text("Cockcroft-Walton ladder, 36 stages (US1M 1 kV diodes, 2.2 nF 1 kV 1206 capacitors): ~14 kV open,\n"
+    ld.text("Cockcroft-Walton ladder, 36 stages (US1M 1 kV diodes, 2.2 nF 1 kV C0G 1206 capacitors): ~14 kV open,\n"
             "~12.6 kV loaded by the divider. Top row: push column, driven from SW. Bottom row: smooth column on LADDER_RET.\n"
             "HV_RAW -> 30 x 330k (10 MOhm) -> HV_PLANE, the exposed copper plane over the gas. The plane and the\n"
             "outer ground face form ~4.3 nF, the only output capacitor. 67 x 15M -> V_MON divides it down.\n"
-            "On the board: one straight line of parts, neighbours ~400 V apart, all potted in silicone.",
+            "On the board: one straight line of parts, neighbours ~400 V apart, all potted (flexible epoxy).\n"
+            "Each diode and capacitor sees ~400 V, up to the TVS's ~540 V: 2x margin on 1 kV parts. C0G, because a\n"
+            "1 kV X7R loses about half its capacitance at 400 V DC and the loaded maximum falls to ~11 kV\n"
+            "(derived_numbers.py). A 2 kV X7R 2.2 nF (e.g. LCSC C41018) is the cheaper fallback.",
             (25.4, 22.86))
     a, b = ladder_nets()
     w, X0, YA, YB = 15.24, 25.4, 101.6, 152.4
@@ -126,8 +135,8 @@ def build():
     ld.label("LADDER_RET", (X0, YB), 180)
     for k in range(1, STAGES + 1):
         ak = X0 + w * k
-        cp = ld.sym("Device:C", value="2.2n", at=(ak - w / 2, YA), rot=90, fp=C1206, fields={"Voltage": "1kV"})
-        cs = ld.sym("Device:C", value="2.2n", at=(ak, YB), rot=90, fp=C1206, fields={"Voltage": "1kV"})
+        cp = ld.sym("Device:C", value="2.2n", at=(ak - w / 2, YA), rot=90, fp=C1206, fields={"Voltage": "1kV C0G"})
+        cs = ld.sym("Device:C", value="2.2n", at=(ak, YB), rot=90, fp=C1206, fields={"Voltage": "1kV C0G"})
         du = ld.sym("Diode:US1M", value="US1M", at=(ak - 5.08, ym), rot=270)
         dd = ld.sym("Diode:US1M", value="US1M", at=(ak + 5.08, ym), rot=90)
         # push row: A_{k-1} -> cap -> A_k
@@ -157,7 +166,8 @@ def build():
             ld.label("HV_RAW", (ak + 10.16, YB), 0)
     # filter string
     yf = 215.9
-    ld.text("Ripple filter: 30 x 330k, 1206 (each sees ~4 V).", (25.4, yf - 12.7))
+    ld.text("Ripple filter: 30 x 330k, 1206 (each sees ~4 V; ~400 V for ~1 ms if the gap sparks, within a 1206's\n"
+            "short-time overload).", (25.4, yf - 12.7))
     ld.label("HV_RAW", (X0, yf), 180)
     prev = (X0, yf)
     for i in range(N_FILTER):
@@ -170,8 +180,9 @@ def build():
     ld.label("HV_PLANE", (prev[0] + 7.62, yf), 0)
     # divider, two rows
     yd1, yd2 = 266.7, 304.8
-    ld.text("Divider and bleeder: 67 x 15M, 1206 (~160 V each at 10.5 kV). With 221k below it gives\n"
-            "V_MON = 2.30 V at 10.5 kV and drains the plane with a ~4 s time constant.", (25.4, yd1 - 15.24))
+    ld.text("Divider and bleeder: 67 x 15M, 1206 (~160 V each at 10.5 kV, 197 V at the 13.2 kV cap: HV-rated parts,\n"
+            "500 V working). With 220k below it gives V_MON = 2.30 V at 10.5 kV and drains the plane with a ~4 s\n"
+            "time constant.", (25.4, yd1 - 15.24))
     ld.label("HV_PLANE", (X0, yd1), 180)
     prev = (X0, yd1)
     per_row = 34

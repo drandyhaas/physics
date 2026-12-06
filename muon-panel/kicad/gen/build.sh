@@ -1,8 +1,9 @@
 #!/bin/bash
-# Build the three Muon Panel boards from the generator scripts (macOS, KiCad 10).
+# Build the three Muon Panel boards, and the two bakelite sheets, from the generator scripts (macOS, KiCad 10).
 #
-#   gen/build.sh            schematics, ERC, boards, HV routing, readout placement + routing, DRC
-#   gen/build.sh --no-route schematics, ERC and the generated boards only (fast)
+#   gen/build.sh            schematics, ERC, boards, HV routing, readout placement + routing, DRC, fab files
+#   gen/build.sh --no-route schematics, ERC and the generated boards only (fast), DRC, fab files
+#   gen/fab.py [board ...]  fab files only, from the boards as they are (e.g. after hand-routing)
 #
 # Needs KiCad 10 in /Applications and KiCadRoutingTools (github.com/drandyhaas/KiCadRoutingTools)
 # beside this repo, or at $KRT. Working files go to kicad/work/ (git-ignored).
@@ -34,6 +35,7 @@ done
 step "boards"
 mkdir -p "$K/work"
 "$KPY" spacer.py pcb 2>&1 | grep -v wxApp
+"$KPY" bakelite.py 2>&1 | grep -v wxApp
 "$KPY" hv_pcb.py 2>&1 | grep -v wxApp
 "$KPY" readout_pcb.py 2>&1 | grep -v wxApp
 
@@ -83,3 +85,6 @@ fi
 
 step "DRC (zones refilled and saved)"
 for b in spacer hv readout; do echo "$b:"; drc $b $b; done
+
+step "fab files for JLCPCB (kicad/fab/, git-ignored)"
+python3 fab.py
