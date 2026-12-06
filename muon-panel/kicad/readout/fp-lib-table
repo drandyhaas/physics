@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "muon") (type "KiCad") (uri "${KIPRJMOD}/../lib/muon.pretty") (options "") (descr "Muon Panel footprints"))
+)
