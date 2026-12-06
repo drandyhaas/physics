@@ -1,0 +1,50 @@
+; Clock the six-74HC165 hit-snapshot chain without stopping.
+;   set pin       = SR_LOAD (SH/LD, active low)
+;   side-set pin  = SR_CLK
+;   in pin        = SR_DATA (QH of the last register)
+; Each pass parallel-loads all 48 inputs, then reads 48 bits MSB-first, autopushing two
+; 24-bit words: ~741 cycles, 5.9 us at the full 125 MHz system clock.
+; Timing, against the 74HC165's worst case at 3.3 V (interpolated between the datasheet's 2 V
+; and 4.5 V columns: clock pulse >= ~47 ns, SH/LD pulse >= ~47 ns, SH/LD-to-clock set-up
+; ~58 ns, clock-to-QH <= ~102 ns):
+;   each IN also raises the clock. The input synchroniser shows IN the pin as it was 2 cycles
+;   earlier, i.e. just before that edge, so each bit is read a full bit period (15 cycles)
+;   minus 2 = 104 ns after the edge that shifted it out. Clock high 7 cycles (56 ns), low 8.
+
+.program sr165
+.side_set 1
+
+.wrap_target
+    set pins, 0     side 0 [7]   ; SH/LD low for 64 ns: load; QH shows the first bit
+    set pins, 1     side 0 [7]   ; shift mode again, 80 ns before the first clock edge
+    set y, 1        side 0       ; two words
+word:
+    set x, 23       side 0       ; of 24 bits
+bit:
+    in pins, 1      side 1 [6]   ; read QH as it was just before this rising edge, which shifts the next bit out
+    jmp x-- bit     side 0 [7]
+    jmp y-- word    side 0
+.wrap
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+static inline void sr165_program_init(PIO pio, uint sm, uint offset, uint pin_load, uint pin_clk, uint pin_data) {
+    pio_sm_config c = sr165_program_get_default_config(offset);
+    sm_config_set_set_pins(&c, pin_load, 1);
+    sm_config_set_sideset_pins(&c, pin_clk);
+    sm_config_set_in_pins(&c, pin_data);
+    sm_config_set_in_shift(&c, false, true, 24);   // shift left (MSB first), autopush at 24 bits
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+    sm_config_set_clkdiv(&c, 1.0f);
+    pio_gpio_init(pio, pin_load);
+    pio_gpio_init(pio, pin_clk);
+    pio_gpio_init(pio, pin_data);
+    pio_sm_set_pins_with_mask(pio, sm, (1u << pin_load), (1u << pin_load) | (1u << pin_clk));
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_load, 1, true);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_clk, 1, true);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_data, 1, false);
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}

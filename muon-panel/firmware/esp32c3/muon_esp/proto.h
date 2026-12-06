@@ -1,0 +1,117 @@
+// The RP2040 <-> ESP32 line protocol (firmware/PROTOCOL.md): framing,
+// checksums, parsing the RP2040's lines and formatting our commands.
+//
+// Plain C++, no Arduino includes, so the host tests can build it.
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+
+namespace mp {
+
+constexpr size_t kMaxLine = 200;  // longer lines are dropped
+
+// XOR of n bytes.
+uint8_t xorChecksum(const char* s, size_t n);
+
+// Writes "<body>*XX\n" and a NUL into out. Returns the length without the
+// NUL, or 0 if it does not fit or the line would exceed kMaxLine.
+size_t frameLine(const char* body, char* out, size_t cap);
+
+// Decimal 64-bit formatting without printf's %llu (not in every libc build).
+size_t fmtU64(char* out, size_t cap, uint64_t v);
+size_t fmtI64(char* out, size_t cap, int64_t v);
+
+enum class MsgKind : uint8_t { None, Info, Hit, Sync, Telemetry, Pressure, Fault, Ack };
+enum class HvState : uint8_t { Off, Ramp, On, Fault };
+const char* hvStateName(HvState s);
+
+struct InfoMsg {
+  char ver[24];
+  char reset[8];
+  char uid[24];
+};
+struct HitMsg {
+  uint64_t t;  // RP2040 us counter at the first snapshot
+  uint32_t x;  // 22 bits
+  uint32_t y;  // 21 bits
+  uint32_t n;  // snapshots (~5 us each)
+};
+struct SyncMsg {
+  uint64_t t;
+};
+struct TelemetryMsg {
+  uint64_t t;
+  HvState state;
+  int32_t set, ramp, hv;  // V
+  int32_t i_na;           // ladder current, nA
+  int32_t duty;           // ppm
+  int32_t vth;            // mV
+  int32_t vbus;           // mV
+  bool pg;
+  char fault[4];          // "" when the field is '-'
+  int32_t sparks;         // in the last 60 s
+};
+struct PressureMsg {
+  uint64_t t;
+  bool gapOk;
+  int32_t gapPa, gapC100;
+  bool roomOk;
+  int32_t roomPa, roomC100;
+  bool rhOk;
+  int32_t roomRh100;
+};
+struct FaultMsg {
+  char code[4];
+  char text[80];
+};
+struct AckMsg {
+  char letter;
+  bool ok;
+  char text[80];
+};
+
+struct Message {
+  MsgKind kind = MsgKind::None;
+  InfoMsg info;
+  HitMsg hit;
+  SyncMsg sync;
+  TelemetryMsg tel;
+  PressureMsg pres;
+  FaultMsg fault;
+  AckMsg ack;
+};
+
+enum class ParseResult : uint8_t { Ok, Empty, TooLong, NoChecksum, BadChecksum, UnknownLetter, BadFields };
+const char* parseResultName(ParseResult r);
+
+// Parses one line (without its '\n'; a trailing '\r' is ignored).
+// Only Ok fills `out`.
+ParseResult parseLine(const char* line, size_t len, Message& out);
+
+// Collects bytes into lines. Lines longer than kMaxLine are swallowed whole.
+class LineAssembler {
+ public:
+  // Returns true when line()/length() hold a complete line (no '\n').
+  bool push(char c);
+  const char* line() const { return buf_; }
+  size_t length() const { return len_; }
+  uint32_t overflows() const { return overflows_; }
+
+ private:
+  char buf_[kMaxLine + 2] = {};
+  size_t len_ = 0;
+  bool ready_ = false;
+  bool overflow_ = false;
+  uint32_t overflows_ = 0;
+};
+
+// Command bodies (no checksum: frameLine adds it). Values are clamped to
+// the protocol's ranges. Each returns the body length (0 on overflow).
+size_t cmdV(char* out, size_t cap, int volts);
+size_t cmdD(char* out, size_t cap, int mv);
+size_t cmdM(char* out, size_t cap, char mode);  // 'a', 'c', 'p', 'o'
+size_t cmdL(char* out, size_t cap, uint32_t x, uint32_t y, uint32_t holdMs, uint32_t blinkMs);
+size_t cmdC(char* out, size_t cap, const char* colour, bool blink);
+size_t cmdQ(char* out, size_t cap);
+
+}  // namespace mp

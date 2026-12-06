@@ -1,0 +1,47 @@
+# Muon Panel readout board: RP2040 firmware (Pico SDK 2.x).
+#   export PICO_SDK_PATH=/path/to/pico-sdk
+#   cmake -B build -DPICO_BOARD=pico && cmake --build build -j
+# then hold BOOTSEL (SW1) while plugging in USB and copy build/muon_rp2040.uf2 to the RPI-RP2 drive.
+cmake_minimum_required(VERSION 3.13)
+
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+
+project(muon_rp2040 C CXX ASM)
+set(CMAKE_C_STANDARD 11)
+pico_sdk_init()
+
+add_executable(muon_rp2040
+    src/main.c
+    src/sampler.c
+    src/leds.c
+    src/sensors.c
+    src/chanmap.c
+    src/proto.c
+    src/hvctl.c
+    src/bme280_comp.c
+)
+target_compile_options(muon_rp2040 PRIVATE -Wall -Wextra)
+# The crystal is not the Pico's ABM8-272-T3: give it longer to start (SDK note for 3rd-party crystals).
+target_compile_definitions(muon_rp2040 PRIVATE PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64)
+
+pico_generate_pio_header(muon_rp2040 ${CMAKE_CURRENT_LIST_DIR}/src/sr165.pio)
+
+target_link_libraries(muon_rp2040
+    pico_stdlib
+    pico_multicore
+    pico_unique_id
+    pico_util
+    hardware_pio
+    hardware_pwm
+    hardware_adc
+    hardware_i2c
+    hardware_uart
+    hardware_watchdog
+    hardware_sync
+)
+
+# USB is the console; UART0 belongs to the ESP32-C3 link, so stdio must stay off it.
+pico_enable_stdio_usb(muon_rp2040 1)
+pico_enable_stdio_uart(muon_rp2040 0)
+
+pico_add_extra_outputs(muon_rp2040)
