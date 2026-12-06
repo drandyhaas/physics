@@ -4,10 +4,10 @@ The three PCBs of one Muon Panel unit (`../muon-panel-design.md`):
 
 | Project | Board | What it is |
 |---|---|---|
-| `readout/` | 470 × 500 mm, 2 layers, 1.6 mm | diamond pad array (inner face), LED grid and all the electronics (outer face) |
-| `hv/` | 470 × 500 mm, 2 layers, 1.6 mm | HV plane and the potted 36-stage HV supply (inner face), ground plane (outer face) |
-| `spacer/` | 470 × 500 mm, 2.0 mm FR4, no copper | the serpentine gas path, the HV pocket and the header pocket |
-| `bakelite/` | 470 × 500 mm, 2.0 mm bakelite (sheets A and B) | not PCBs: outline-only boards, so KiCad can write each sheet's STEP, DXF and drawing for a CNC shop |
+| `readout/` | 450 × 480 mm, 2 layers, 1.6 mm | diamond pad array (inner face), LED grid and all the electronics (outer face) |
+| `hv/` | 450 × 480 mm, 2 layers, 1.6 mm | HV plane and the potted 36-stage HV supply (inner face), ground plane (outer face) |
+| `spacer/` | 450 × 480 mm, 2.0 mm FR4, no copper | the serpentine gas path, the HV pocket and the header pocket |
+| `bakelite/` | 450 × 480 mm, 2.0 mm bakelite (sheets A and B) | not PCBs: outline-only boards, so KiCad can write each sheet's STEP, DXF and drawing for a CNC shop |
 
 Every file in `readout/`, `hv/` and `spacer/` is **generated**. Edit the
 scripts in `gen/`, not the KiCad files, and rebuild:
@@ -61,16 +61,17 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
 
 ## How the readout board is laid out
 
-- **Pad array (inner face, B.Cu, no mask).** 88 X chains (vertical, 5 mm
-  diamonds joined by 0.5 mm necks) and 89 × 84 Y diamonds, 0.32 mm gaps. Four
-  chains make a 20 mm channel: 22 X channels across and 21 Y channels up.
+- **Pad array (inner face, B.Cu, no mask).** 88 X chains (vertical, 4.75 mm
+  diamonds joined by 0.5 mm necks) and 89 × 84 Y diamonds, 0.32 mm gaps,
+  418 × 399 mm in all, centred across the board (x 16–434, y 62–461). Four
+  chains make a 19 mm channel: 22 X channels across and 21 Y channels up.
   The Y diamonds are cut back to clear the necks. They join through
   F.Cu bridges over each neck, with two vias per bridge.
 - **Channel taps.** X strip k is tied along y = 61 and comes down on B.Cu
-  at x = 21 + 20k to a via at y = 43.5. Y strip m is tied along x = 14.4 at
+  at x = 21.7 + 19k to a via at y = 43.5. Y strip m is tied along x = 15.4 at
   the left edge and leaves on F.Cu down the left margin as a flat bus.
-- **LED grid (outer face).** One LED per 2 × 2 cm cell. A column line runs
-  up each X strip at x = 25 + 20i and drops to the band on B.Cu. The rows
+- **LED grid (outer face).** One LED per 19 × 19 mm cell. A column line runs
+  up each X strip at x = 25.5 + 19i and drops to the band on B.Cu. The rows
   come in from the right margin: each hops the columns on a 0R
   (441 of them), and the right-margin bus brings them down to the row drivers.
 - **Comparator cells.** The 43 cells (100k, 1k, BAV99) sit in one row
@@ -85,36 +86,33 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   against the pins, 17 of its nets could not escape. The decaps now sit
   3–5 mm out, so check they are close enough.
 - **Mechanical parts.** The USB-C sits at the front edge, under rail 4's
-  opening. The ESP32-C3 sits with its antenna (and the footprint's
-  keep-out) at the front edge, the reed switch at the front edge, and the
+  opening. The ESP32-C3 sits in the front-left corner with its antenna (and
+  the footprint's keep-out) at the front edge; the right-hand end has no room
+  for it beside the vent port. The reed switch at the front edge, and the
   header on the inner face over the HV board's socket. The header pins are
   checked, pin for pin, against the socket.
 
 ## What still needs a human
 
-- **Route the readout's band.** The committed board has the band parts
-  placed (place_simple, seed 0) and 30 of the RP2040's 38 nets routed
-  (stage A in `build.sh`). The rest of the band is not routed yet: DRC
-  lists 499 unconnected items, plus 21 dangling tracks and 22 dangling vias.
-  Those are the margin buses' ends and the column vias at y = 43.5, which
-  the band routing will reach. A full `route.py` pass over the band takes
+- **Route the readout's band.** The board was re-laid out for 450 × 480 mm
+  with a 19 mm pitch (December 2026): the pad array, LED grid and buses were
+  regenerated and the band parts placed afresh (place_simple, seed 0), with
+  the ESP32-C3 moved to the front-left corner. Nothing in the band is routed
+  yet, the RP2040's nets included (`build.sh` routes those first, at 0.15 mm
+  on a 0.05 mm grid, if you want the autorouter's start). DRC lists 499
+  unconnected items, plus 21 dangling tracks (the right-margin LED row bus
+  ends) and 22 dangling vias (the LED column vias at y = 43.5), which the
+  band routing will reach. A full `route.py` pass over the band takes
   hours on this board (the pad array is ~89,000 copper segments the router
-  loads as obstacles); worth looking into before relying on `build.sh`'s
-  last step. Open RP2040 nets: DVDD, RUN, ESP_EN, HV_EN_MCU, PD_PG, RP_RX,
-  LED_LATCH, SR_LOAD.
-  Review the placement too: it is an annealed placement.
-  Look at the buck converter loop (U2, L1, C5–C9), the crystal, and the USB
-  data pairs (routed as single nets, which is fine at 12 Mb/s).
-- **Place the parts the last sync changed** (December 2026, after the
-  datasheet check): C8 and C9 grew to 1206 and R1 to 0805, and now overlap
-  their neighbours (C8 with C9, R1 with J1). DRC lists these as 2 courtyard
-  overlaps and a few silkscreen warnings. R199 (0R, +12V to the CH224A's
-  pin 8) is placed and wired: it stands between U1's pin 8 and C1, which
-  moved up 3.2 mm, so pin 8 → R199 → C1's +12V pad is a straight column.
-  The status LED's three cathode nets moved (the XL-5050RGBC's pinout).
-  None of the changed pads had copper on them.
+  loads as obstacles).
+  Review the placement too: it is an annealed placement, new with this
+  layout. Look at the buck converter loop (U2, L1, C5–C9), the crystal, the
+  USB data pairs, R199 (0R, +12V to the CH224A's pin 8), and the ESP32's
+  strap resistors and decaps (C29–C31, R22–R25), which now sit beside it.
+- **Silkscreen.** DRC keeps 6 silkscreen warnings: U4's outline over a pad
+  of C15, and U6's and J1's outlines past the front edge.
 - The HV board and the spacer are complete: 0 DRC violations, 0
-  unconnected, 0 parity issues.
+  unconnected, 0 parity issues. So are the bakelite sheets (0 DRC violations).
 - **Run ERC/DRC after any edit.** The readout board ignores one DRC check
   on purpose, `solder_mask_bridge`: the pad array is one bare-copper
   aperture (design doc §4.3), and its via pads sit 0.3 mm from other strips.
@@ -127,11 +125,17 @@ Run `python3 gen/fab.py` and upload from `fab/<board>/`:
 
 | Board | Upload | Settings |
 |---|---|---|
-| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Economic PCBA, top side** (the parts face, F.Cu). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
-| hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Economic PCBA, top side** (the inner face) |
+| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
+| hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB** |
 | spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper; no assembly. Ask for no solder mask if the option is offered |
-| bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$73 for the pair plus shipping (quote, December 2026). The DXFs are for cutting them yourself or at a local router shop |
+| bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$71 for the pair plus shipping (quote for 460 × 480 mm sheets, December 2026; the 450 mm ones a little less). The DXFs are for cutting them yourself or at a local router shop |
 
+- **Edge rails.** Standard PCBA takes boards up to 460 × 500 mm, rails
+  included. JLC's 5 mm rails go on the shorter, 480 mm sides, so the 450 mm
+  wide boards become 460 × 480, which the quote page accepts (checked with
+  the spacer's Gerbers, December 2026; a 460 mm board would become 470 and
+  be refused). Each assembled board has three 1 mm fiducials at least 5 mm
+  from every edge.
 - In JLCPCB's assembly preview, check every part's rotation and pin 1,
   above all the polarised ones: the LEDs (462 red, one RGB), the BAV99s and
   US1Ms, the TVS diodes and every IC. The CPL carries KiCad's rotations.
@@ -175,8 +179,9 @@ These came out of the layout and the datasheet checks, and are now in
 - **HV socket:** HCTL PM254-2-05-S-5.0-P-R, 5.0 mm tall with two locating
   posts (`lib/muon.pretty/PinSocket_2x05_P2.54mm_SMD_PM254-5.0`).
 - **Readout header is THT**, hand-soldered (10 joints).
-- **Keyed pin holes** are `geometry.PINS`: four corners, (200, 494),
-  (4, 250) and (466, 250). No rotation or flip maps the set onto itself.
+- **Keyed pin holes** are `geometry.PINS`: three corners, (7, 30), (200, 474),
+  (4, 240) and (446, 240). The front-left pin stands 30 mm up the side, clear
+  of the ESP32 in that corner. No rotation or flip maps the set onto itself.
   Check these against the rail drawings.
 - **Strip naming.** X strips are the vertical chains, joined by necks on
   the inner face; Y strips are horizontal, joined by vias and outer-face

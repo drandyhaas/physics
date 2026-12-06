@@ -521,7 +521,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.2,
+        "clearance": 0.15,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -684,7 +684,7 @@
   },
   "sheets": [
     [
-      "78634d78-55d8-43e6-8fd9-486dd0942f41",
+      "96894d3d-7aaf-5f88-8d26-ca2ad7762ecd",
       "Root"
     ]
   ],

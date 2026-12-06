@@ -90,7 +90,15 @@ def assembly(board, pcb, sch, out):
         if not lcsc:
             hand.append((line["Value"], ",".join(smd), fp, "", "no LCSC number"))
             continue
-        bom.append((line["Value"], ",".join(smd), fp, lcsc))
+        # JLCPCB refuses a Designator cell over 2048 characters (the 462 LEDs): split long
+        # lines into rows of the same part
+        row = []
+        for r in smd:
+            if row and len(",".join(row + [r])) > 2000:
+                bom.append((line["Value"], ",".join(row), fp, lcsc))
+                row = []
+            row.append(r)
+        bom.append((line["Value"], ",".join(row), fp, lcsc))
         placed.update(smd)
     with open(out / f"{board}_bom.csv", "w", newline="") as f:
         w = csv.writer(f)
@@ -123,7 +131,7 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet:
   - Upload all four files in one go: bakelite_sheet_A.step with bakelite_sheet_A.pdf, and
     the same for B. JLCCNC pairs a part's 3D model and 2D drawing by file name, and only
     when they are uploaded together (the drawing is not shown in the quote, but it doesn't
-    become a part of its own either). It reads each STEP as 500 x 470 x 2 mm. A file name
+    become a part of its own either). It reads each STEP as 480 x 450 x 2 mm. A file name
     already in the quote is refused: delete that line first to upload it again.
   - Edit Specifications, for each sheet:
       Material: Plastic, type Bakelite(Orange) (paper phenolic; Bakelite(Black) is the other).
@@ -139,18 +147,19 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet:
   - There is no thickness setting: it comes from the STEP. Whether they cut it from 2.0 mm
     sheet is settled in their review after you submit (2-4 hours); facing thicker stock
     down would change the surface the gas sees, so don't accept that without thinking.
-  - Instant quote, December 2026: $36.54 a sheet (material $9.15, engineering $5.66,
-    machining $21.73), 5-day build ($66.58 for both at 10 days); $73.08 for A + B, plus
-    shipping to the US for 1.95 kg: DHL Express (DDP) $39.47, UPS Express Saver (DDP) $40.72,
+  - Instant quote, December 2026, for the same sheets at 460 x 480 mm (the 450 x 480 ones
+    should come in 1-2 % lower; re-quote to be sure): $35.66 a sheet (material $8.61, engineering $5.66,
+    machining $21.39), 5-day build ($64.90 for both at 10 days); $71.32 for A + B, plus
+    shipping to the US for 1.83 kg: DHL Express (DDP) $39.47, UPS Express Saver (DDP) $40.72,
     2-4 business days. The cheap postal line is out (1.5 kg and 55 x 40 cm at most).
   - It gets cheaper in quantity (instant quote, 5-day build; 10-day build is ~10 % less):
         units (A+B each)   per sheet   A+B per unit   shipping to the US, DDP
-              1             $36.54        $73.08         $39.47 (DHL)
-              5             $28.54        $57.08         $73.11 (UPS)
-             10             $24.36        $48.72        $171.18 (UPS)
-             20             $21.47        $42.94        $317.20 (UPS)
-    Shipping: UPS is the site's default; DHL was $1 less for one unit and $138 more for 20.
-    At 20 a sheet is $6.46 of material and $14.72 of machining. Above 20 of a part the site
+              1             $35.66        $71.32         $39.47 (DHL)
+              5             $27.77        $55.54        $102.58 (UPS)
+             10             $23.71        $47.42        $165.40 (UPS)
+             20             $20.86        $41.72        $300.06 (UPS)
+    Shipping: UPS is the site's default; DHL was $1 less for one unit.
+    At 20 a sheet is $6.08 of material and $14.49 of machining. Above 20 of a part the site
     gives no instant price ("Manual Quote": submit and they reply in 2-4 hours).
   - Order a spare off-cut to measure its resistivity (design document section 11) before
     buying for many units.

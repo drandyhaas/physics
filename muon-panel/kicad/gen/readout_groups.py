@@ -94,8 +94,8 @@ def groups(comps):
         "VBUS sense, I2C pull-ups, BME280, status LED and SWD pads",
         anchor="U3", near=["power", "hvlink", "sr_in"])
     add("wireless", "radio", by_sheet["Wireless"],
-        "ESP32-C3 module (locked, antenna at the front edge) with its strap resistors and decaps",
-        anchor="U6", near=["led_rows"])
+        "ESP32-C3 module (locked in the front-left corner, antenna at the front edge) with its strap resistors "
+        "and decaps", anchor="U6", near=["mcu", "power"])
     add("hvlink", "interface", by_sheet["HV link"],
         "the 2x5 header to the HV board (locked, inner face), the reed interlock (locked) and its pull-down",
         anchor="J2", near=["mcu"], side=None)
@@ -121,8 +121,8 @@ def groups(comps):
         "74HC595s for the 22 LED columns and each column's 1k + 1u slow-edge RC, near the column descents",
         near=["frontend", "mcu"])
     add("led_rows", "driver", rows,
-        "74HC595s for the 21 LED rows and each row's 1k + 1u, under the right-hand row bus",
-        near=["wireless"])
+        "74HC595s for the 21 LED rows and each row's 1k + 1u, under the right-hand row bus (their nets pull "
+        "them there)")
     seen = [r for g in out for r in g["refs"]]
     assert len(seen) == len(set(seen)) == len(comps), (len(seen), len(set(seen)), len(comps))
     return {"schema": 1, "board": "readout.kicad_pcb", "groups": out}

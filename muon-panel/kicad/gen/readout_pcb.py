@@ -26,9 +26,10 @@ from readout_sch import channels  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "readout")
 
-HD = G.DIAMOND / 2 - G.GAP / math.sqrt(2)      # diamond half-diagonal, 2.274
+D = G.DIAMOND                                  # 4.75
+HD = D / 2 - G.GAP / math.sqrt(2)              # diamond half-diagonal, 2.149
 NECK = 0.25                                   # half-width of an X neck
-TRUNC = G.DIAMOND / 2 - NECK - G.GAP          # Y diamonds cut back from the necks, 1.93
+TRUNC = D / 2 - NECK - G.GAP                   # Y diamonds cut back from the necks, 1.805
 NCH_X = 4 * G.NX                              # 88 X chains
 NCOL_Y = NCH_X + 1                            # 89 Y diamond columns
 NROW_Y = 4 * G.NY                             # 84 Y diamond rows
@@ -39,15 +40,18 @@ LED_W = 0.25
 Y_VIA = 43.5                                  # descents come up to F here
 Y_CELL = 40.6                                 # comparator cell row
 Y_LM = 30.5                                   # LM339 row
-X_TIE = 14.4                                  # left margin: Y tie bars, innermost bus trace
-X_RBUS = 455.6                                # right margin: innermost row trace
+X_TIE = G.PX0 - 0.6                            # left margin: Y tie bars, innermost bus trace
+X_RBUS = G.PX1 + 0.6                           # right margin: innermost row trace
+X_DESC = G.PX0 + 1.2 * D                       # X strip k descends at X_DESC + k * PITCH (between chains 0 and 1)
+X_COL = G.PX0 + 2 * D                          # LED column i runs at X_COL + i * PITCH (between chains 1 and 2)
+Y_XTIE = G.PY0 - 1.0                           # X strip ties, just below the array
 PORT_R = {"fill": 9.5, "vent": 11.0}          # keep parts off the ports' rims
-MECH = {"USB": (69.0, 3.9, 0), "ESP": (443.0, 13.1, 180), "REED": (240.0, 2.6, 0),
+MECH = {"USB": (69.0, 3.9, 0), "ESP": (17.0, 13.1, 180), "REED": (240.0, 2.6, 0),
         "MCU": G.MCU}
 
 
 def xchain_poly(xc):
-    """One X chain: diamonds at y = 62 + 5j joined by necks, half diamonds at the ends."""
+    """One X chain: diamonds at y = PY0 + D j joined by necks, half diamonds at the ends."""
     right = [(HD, G.PY0)]
     for j in range(NROW_Y):
         yc = G.PY0 + G.DIAMOND * j
@@ -78,7 +82,7 @@ def build():
     b.outline()
     for i, (x, y) in enumerate(G.PINS):
         b.place("H%d" % (i + 1), x, y, lock=True)
-    for i, (x, y) in enumerate([(20.0, 14.0), (440.0, 492.0), (30.0, 492.0)]):
+    for i, (x, y) in enumerate([(G.W - 20.0, 14.0), (G.W - 30.0, G.L - 8.0), (30.0, G.L - 8.0)]):
         b.place("FID%d" % (i + 1), x, y, lock=True)
     for ref, c in b.comps.items():
         if c["footprint"].endswith("FlowLimiterVia_0.3mm"):
@@ -88,16 +92,16 @@ def build():
 
     # ---------------------------------------------------------- B.Cu: the pad array
     for i in range(NCH_X):
-        b.poly(xchain_poly(G.PX0 + 2.5 + G.DIAMOND * i), B_Cu, net="PAD_X%02d" % (i // 4))
+        b.poly(xchain_poly(G.PX0 + D / 2 + D * i), B_Cu, net="PAD_X%02d" % (i // 4))
     for j in range(NROW_Y):
-        yc = G.PY0 + 2.5 + G.DIAMOND * j
+        yc = G.PY0 + D / 2 + D * j
         net = "PAD_Y%02d" % (j // 4)
         for i in range(NCOL_Y):
             xl = -TRUNC if i > 0 else 0.0
             xr = TRUNC if i < NCOL_Y - 1 else 0.0
-            b.poly(ydiamond_poly(G.PX0 + G.DIAMOND * i, yc, xl, xr), B_Cu, net=net)
+            b.poly(ydiamond_poly(G.PX0 + D * i, yc, xl, xr), B_Cu, net=net)
         for i in range(NCH_X):                       # F.Cu bridges over each X neck
-            x = G.PX0 + 2.5 + G.DIAMOND * i
+            x = G.PX0 + D / 2 + D * i
             b.track([(x - 1.25, yc), (x + 1.25, yc)], BRIDGE_W, F_Cu, net)
             b.via(x - 1.25, yc, net, VIA_D, VIA_DR)
             b.via(x + 1.25, yc, net, VIA_D, VIA_DR)
@@ -105,26 +109,26 @@ def build():
     # Y strip ties (left edge, B.Cu) and their vias up to the left bus
     for m in range(G.NY):
         net = "PAD_Y%02d" % m
-        y0 = G.PY0 + 2.5 + G.PITCH * m
-        b.track([(X_TIE, y0), (X_TIE, y0 + 15.0)], 0.3, B_Cu, net)
+        y0 = G.PY0 + D / 2 + G.PITCH * m
+        b.track([(X_TIE, y0), (X_TIE, y0 + 3 * D)], 0.3, B_Cu, net)
         for r in range(4):
-            b.track([(X_TIE, y0 + 5 * r), (G.PX0 + 0.8, y0 + 5 * r)], 0.3, B_Cu, net)
-        b.via(X_TIE, G.PY0 + 10 + G.PITCH * m, net, VIA_D, VIA_DR)
+            b.track([(X_TIE, y0 + D * r), (G.PX0 + 0.8, y0 + D * r)], 0.3, B_Cu, net)
+        b.via(X_TIE, G.PY0 + G.PITCH * (m + 0.5), net, VIA_D, VIA_DR)
 
     # X strip ties (below the array, B.Cu) and descents to the band
     for k in range(G.NX):
         net = "PAD_X%02d" % k
-        xs = [G.PX0 + 2.5 + G.DIAMOND * (4 * k + r) for r in range(4)]
-        b.track([(xs[0], 61.0), (xs[3], 61.0)], 0.3, B_Cu, net)
+        xs = [G.PX0 + D / 2 + D * (4 * k + r) for r in range(4)]
+        b.track([(xs[0], Y_XTIE), (xs[3], Y_XTIE)], 0.3, B_Cu, net)
         for x in xs:
-            b.track([(x, 61.0), (x, G.PY0 + 0.8)], 0.3, B_Cu, net)
-        xd = 21.0 + G.PITCH * k
-        b.track([(xd, 61.0), (xd, Y_VIA)], 0.3, B_Cu, net)
+            b.track([(x, Y_XTIE), (x, G.PY0 + 0.8)], 0.3, B_Cu, net)
+        xd = X_DESC + G.PITCH * k
+        b.track([(xd, Y_XTIE), (xd, Y_VIA)], 0.3, B_Cu, net)
         b.via(xd, Y_VIA, net, VIA_D, VIA_DR)
 
     # ---------------------------------------------------------- F.Cu: the LED grid
-    cx = [25.0 + G.PITCH * i for i in range(G.NX)]
-    cy = [72.0 + G.PITCH * m for m in range(G.NY)]
+    cx = [X_COL + G.PITCH * i for i in range(G.NX)]
+    cy = [G.PY0 + G.PITCH * (m + 0.5) for m in range(G.NY)]
     # Each row is LED_Ynn only from the right margin to its column-21 LED; every 0R
     # hop starts a new net (KiCad's jumper model). Walk each row from the right.
     led_by_k, jp_by_net = {}, {}
@@ -176,16 +180,16 @@ def build():
         b.via(cx[i], Y_VIA, col, VIA_D, VIA_DR)
 
     # ---------------------------------------------------------- comparator cells and LM339s
-    # LM339 j serves channels 4j..4j+3, which sit over x 15+40j .. 55+40j. Chip 0 steps left of
-    # the fill port, chips 9 and 10 squeeze left of the vent; decoupling cap side per chip.
-    lm_x = [22.0] + [35.0 + 40.0 * j for j in range(1, 9)] + [386.0, 404.0]
+    # LM339 j serves channels 4j..4j+3, which sit over x PX0 + 2jP .. PX0 + 2(j+1)P. Chip 0 steps left
+    # of the fill port, chips 9 and 10 squeeze left of the vent; decoupling cap side per chip.
+    lm_x = [22.0] + [G.PX0 + G.PITCH * (2 * j + 1) for j in range(1, 9)] + [386.0, 404.0]
     cap_at = [(-9.1, 0.0, 90)] + [(9.1, 0.0, 90)] * 8 + [(-9.1, 0.0, 90), (0.0, -5.2, 0)]
     for n, ch in enumerate(chans):
         pad, cin, hit = "PAD_" + ch, "CIN_" + ch, "HIT_" + ch
-        if ch[0] == "X":
-            c = 17.5 + G.PITCH * int(ch[1:])
+        if ch[0] == "X":                     # X k under its descent, Y 20-k half a pitch to its right
+            c = G.PX0 + 2.5 + G.PITCH * int(ch[1:])
         else:
-            c = 26.5 + G.PITCH * (G.NY - 1 - int(ch[1:]))
+            c = G.PX0 + 2.5 + G.PITCH * (G.NY - 1 - int(ch[1:]) + 0.5)
         r100 = b.by_nets(pad, "GND", value="100k")
         r1k = b.by_nets(pad, cin, value="1k")
         dio = b.by_nets("GND", cin, "+3V3", value="BAV99")
@@ -213,7 +217,7 @@ def build():
         p100, p1k = b.at(r100, pad), b.at(r1k, pad)
         if ch[0] == "X":
             k = int(ch[1:])
-            xd = 21.0 + G.PITCH * k
+            xd = X_DESC + G.PITCH * k
             b.track([(xd, Y_VIA), (p1k[0], Y_VIA - (xd - p1k[0])), p1k], 0.3, F_Cu, pad)
             b.track([p1k, p100], 0.3, F_Cu, pad)
         else:
@@ -228,7 +232,7 @@ def build():
     for s in range(G.NY):
         # left: Y strip s from its tie via down the margin, one pitch outward at each strip edge
         net = "PAD_Y%02d" % s
-        pts = [(X_TIE, G.PY0 + 10 + G.PITCH * s)]
+        pts = [(X_TIE, G.PY0 + G.PITCH * (s + 0.5))]
         for m in range(s, -1, -1):
             yb = G.PY0 + G.PITCH * m
             pts += [(X_TIE - BUS_P * (s - m), yb + JOG), (X_TIE - BUS_P * (s - m + 1), yb - JOG)]
@@ -240,7 +244,7 @@ def build():
         for m in range(s, -1, -1):
             yb = G.PY0 + G.PITCH * m
             pts += [(X_RBUS + BUS_P * (s - m), yb + JOG), (X_RBUS + BUS_P * (s - m + 1), yb - JOG)]
-        xt = 446.5 + BUS_P * s
+        xt = X_RBUS - 9.1 + BUS_P * s
         pts += [(X_RBUS + BUS_P * (s + 1), 58.0 - BUS_P * s), (xt, 58.0 - BUS_P * s), (xt, 44.4)]
         b.track(pts, BUS_W, F_Cu, net)
 
@@ -281,7 +285,7 @@ def build():
     b.circle(*G.VENT, 9.5, s, width=0.3)
     b.text("FILL (blue)", G.FILL[0], G.FILL[1] - 10.3, s, size=1.2)
     b.text("VENT (red)", G.VENT[0], G.VENT[1] - 11.8, s, size=1.2)
-    b.text("MUON PANEL READOUT v0.1", 240, 492.0, s, size=2.5)
+    b.text("MUON PANEL READOUT v0.1", G.W / 2 + 15.0, G.L - 8.0, s, size=2.5)     # clear of pin hole H5
     b.text("magnet here (rail 4)", MECH["REED"][0], 6.0, s, size=1.2)
 
     b.fill_and_save()

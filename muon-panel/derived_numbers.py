@@ -1,6 +1,6 @@
 """Derived numbers for sections 2.5, 4.2-4.5, 7, 10, 12, 14 and 15 of muon-panel-design.md.
 
-The design is one 470 x 500 mm unit (JLCPCB's largest assembled board) with
+The design is one 450 x 480 mm unit (460 x 480 with the edge rails JLCPCB's Standard PCBA takes) with
 one sealed gas gap. Section 4.4 checks the HV ladder and the potted pocket,
 4.3 how much the LED lines kick the pads, 4.5 sizes the fill port's flow limiter and
 works out how fast the gap fills and pressurizes, 7 works out the gap volume, and
@@ -25,13 +25,14 @@ def rng(lo, hi, fmt="{:,.0f}"):
 
 
 # --------------------------------------------------------------------------
-# The unit (sections 1, 3.3, 4.1-4.2): every layer is 470 x 500 mm. A 45 mm
-# service band runs along one 470 mm edge; the gas region sits inside a 15 mm
+# The unit (sections 1, 3.3, 4.1-4.2): every layer is 450 x 480 mm. A 45 mm
+# service band runs along one 450 mm edge; the gas region sits inside a 15 mm
 # frame on the other three sides and a 15 mm wall on the band side.
 # --------------------------------------------------------------------------
-UNIT_W, UNIT_L = 0.470, 0.500                   # m
-GAS_W, GAS_L = 0.440, 0.425                     # gas region inside the walls, m
-PAD_W, PAD_L = 0.440, 0.420                     # 22 X x 21 Y channels at 20 mm
+UNIT_W, UNIT_L = 0.450, 0.480                   # m
+GAS_W, GAS_L = 0.420, 0.405                     # gas region inside the walls, m
+PITCH, DIAMOND = 0.019, 0.019 / 4               # channel pitch; four diamond chains per channel, m
+PAD_W, PAD_L = 22 * PITCH, 21 * PITCH           # 22 X x 21 Y channels: 0.418 x 0.399 m
 RIB_FRAC = 5 / 55                               # 7 ribs, 5 mm wide, on a 55 mm pitch
 unit_m2 = UNIT_W * UNIT_L
 gas_m2 = GAS_W * GAS_L
@@ -231,10 +232,10 @@ print(f"  line to pad layer: ~{c_per_m * 1e10:.2f} pF/cm; onto its own channel ~
 # The pad's own capacitance: to the HV plane through sheet A (~2 mm,
 # eps ~5), the gas and sheet B, plus to the interleaved Y diamonds across the
 # 0.3 mm gaps (coplanar strips, ~eps0*eps_eff/pi*ln(4w/g) per metre of edge).
-a_x = PAD_L * 0.020 / 2
+a_x = PAD_L * PITCH / 2
 c_pad_hv = 8.854e-12 * a_x / (2e-3 / 5 + 2e-3 + 2e-3 / 5)
-edge = (4 * PAD_L / 5e-3) * 4 * 3.54e-3
-c_pad_xy = 8.854e-12 * 4.7 / math.pi * math.log(4 * 2.5e-3 / 0.3e-3) * edge
+edge = (4 * PAD_L / DIAMOND) * 4 * DIAMOND / math.sqrt(2)
+c_pad_xy = 8.854e-12 * 4.7 / math.pi * math.log(4 * DIAMOND / 2 / 0.3e-3) * edge
 print(f"  one channel's pads: ~{c_pad_hv * 1e12:.0f} pF to the HV plane + ~{c_pad_xy * 1e12:.0f} pF to the"
       f" Y diamonds -> take 100-250 pF; x 100 kOhm = {R_BLEED * 100e-12 * 1e6:.0f}-{R_BLEED * 250e-12 * 1e6:.0f} us")
 for c_pad in (100e-12, 250e-12):
@@ -385,10 +386,10 @@ print("\nSECTION 4.4: HV LADDER")
 VPP, C_ST, F_DRV = 400.0, 2.2e-9, 100e3
 R_DIV = 1.0e9
 EPS0 = 8.854e-12
-# The HV plane (over the gas region, x 15-455 mm, y 60-485 mm) overlaps the
+# The HV plane (over the gas region, x 15-445 mm, y 60-465 mm) overlaps the
 # outer ground plane (pulled back 25 mm from every edge) through 1.6 mm of
-# FR4 (er ~4.5): an overlap of 420 x 415 mm.
-c_plane = EPS0 * 4.5 * (0.420 * 0.415) / 1.6e-3
+# FR4 (er ~4.5): an overlap of 410 x 395 mm.
+c_plane = EPS0 * 4.5 * (0.410 * 0.395) / 1.6e-3
 def ladder(n, c):
     r_out = (2 * n ** 3 / 3 + n ** 2 / 2 - n / 6) / (F_DRV * c)
     v_max = n * VPP / (1 + r_out / R_DIV)          # the divider is most of the load
@@ -457,8 +458,8 @@ MA, MB = 58.12, 102.03
 VA = 4 * 15.9 + 10 * 2.31                 # C4H10 diffusion volume
 VB = 2 * 15.9 + 2 * 2.31 + 4 * 14.7       # C2H2F4
 D = 1e-3 * T ** 1.75 * math.sqrt(1 / MA + 1 / MB) / (P_ATM * (VA ** (1 / 3) + VB ** (1 / 3)) ** 2)
-# Path: 8 channels 50 mm wide across 440 mm, each ~41 cm long, in series.
-path_cm = 8 * 41
+# Path: 8 channels ~50 mm wide across 430 mm, each ~39 cm long, in series.
+path_cm = 8 * 39
 tau = path_cm ** 2 / (math.pi ** 2 * D)
 print(f"  D ~{D:.3f} cm^2/s; path ~{path_cm / 100:.1f} m; slowest mixing time ~{tau / 86400:.1f} days"
       f" (3 of these to even out to ~5 %: ~{3 * tau / 86400:.0f} days)")

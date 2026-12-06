@@ -93,8 +93,8 @@ def write_pcb():
     for i, (x, y) in enumerate(G.PINS):
         b.place("H%d" % (i + 1), x, y)
     s = pcbnew.F_SilkS
-    b.text("MUON PANEL SPACER v0.1", 320, 492, s, size=3)
-    b.text("2.0 mm FR4, no copper", 100, 492, s, size=2)
+    b.text("MUON PANEL SPACER v0.1", 320, G.L - 8.0, s, size=3)
+    b.text("2.0 mm FR4, no copper", 100, G.L - 8.0, s, size=2)
     b.text("GAS IN", G.FILL[0], 15, s, size=2)
     b.text("GAS OUT", G.VENT[0], 15, s, size=2)
     b.text("FRONT (service edge)", 250, 3, s, size=2)

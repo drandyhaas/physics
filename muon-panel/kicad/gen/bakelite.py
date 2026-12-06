@@ -8,7 +8,7 @@ table and the machining notes on User.Drawings. gen/fab.py turns them into what 
 a STEP (JLCCNC quotes from it), a DXF of the cuts and a PDF of the drawing.
 
 Coordinates are geometry.py's: origin at the front-left corner seen from above, x along the
-470 mm front edge, y away from it. The drill (aux) origin is set there, so the STEP and DXF use
+450 mm front edge, y away from it. The drill (aux) origin is set there, so the STEP and DXF use
 the same numbers as the hole table.
 """
 import math

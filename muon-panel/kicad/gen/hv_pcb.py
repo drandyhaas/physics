@@ -47,7 +47,7 @@ def build():
     b.outline()
     for i, (x, y) in enumerate(G.PINS):
         b.place("H%d" % (i + 1), x, y)
-    for i, (x, y) in enumerate([(20.0, 14.0), (450.0, 14.0), (240.0, 3.0)]):
+    for i, (x, y) in enumerate([(20.0, 14.0), (G.W - 20.0, 14.0), (200.0, 5.0)]):   # >= 3.35 mm from the edge (JLC)
         b.place("FID%d" % (i + 1), x, y)
 
     # ---------------------------------------------------------- Cockcroft-Walton ladder
@@ -185,11 +185,11 @@ def build():
     s, bs = pcbnew.F_SilkS, pcbnew.B_SilkS
     for r in (G.HV_POCKET, G.HDR_POCKET):
         b.rect(*r, s, width=0.3)
-    b.text("HV POCKET - pot with silicone (assembly step 7)", 265, 4.2, s, size=1.5)
-    b.text("HEADER POCKET - no silicone", 99, 5.0, s, size=1.0)
+    b.text("HV POCKET - pot with epoxy (assembly step 6)", 265, 4.2, s, size=1.5)
+    b.text("HEADER POCKET - no potting", 99, 5.0, s, size=1.0)
     b.circle(sx, sy, 5.0, s, width=0.3)
     b.text("SENSOR - epoxy ring on this circle", sx, sy + 7.0, s, size=1.0)
-    b.text("MUON PANEL HV BOARD v0.1 - inner face", 330, 492.0, s, size=2.5)
+    b.text("MUON PANEL HV BOARD v0.1 - inner face", 330, G.L - 8.0, s, size=2.5)
     b.text("UP TO 13 kV - never power outside a closed unit", 235, 52.5, s, size=2.0)
     b.text("MUON PANEL - outer face, grounded", 235, 14.0, bs, size=3.0, mirror=True)
     b.text("No user parts inside. Unplug and wait 1 minute before opening.", 235, 8.0, bs, size=2.0, mirror=True)

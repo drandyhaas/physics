@@ -175,9 +175,9 @@ def slab(y, fc, ec, w=62, d=32, x=4, h=1.6, alpha=1.0, z=2):
 
 # real mm -> slab coordinates; the 60 mm front strip (band + frame) is stretched so it shows
 def U(xmm):
-    return xmm / 470
+    return xmm / 450
 def V(ymm):
-    return ymm * 0.005 if ymm <= 60 else 0.30 + (ymm - 60) * 0.70 / 440
+    return ymm * 0.005 if ymm <= 60 else 0.30 + (ymm - 60) * 0.70 / 420
 
 def P(b, xmm, ymm):
     x, yt, w, dx, dy = b
@@ -206,8 +206,8 @@ steps = []
 # 1-2: tray + HV board (parts up), epoxy ring round the sensor
 y = 4
 b = slab(y, "#d7dbe0", RAIL_D, h=1.2)
-quad(b, 4, 466, 4, 496, "#e7f0dc", FR4_D, 3, lw=0.9)
-quad(b, 20, 450, 62, 482, HV_L, HV, 3.2, lw=0.8)                  # HV plane
+quad(b, 4, 446, 4, 476, "#e7f0dc", FR4_D, 3, lw=0.9)
+quad(b, 20, 430, 62, 462, HV_L, HV, 3.2, lw=0.8)                  # HV plane
 quad(b, *HVP, POT, POT_D, 3.3, lw=0.8)                             # where the HV parts sit
 for i in range(9):
     xm = 128 + i * 28
@@ -230,20 +230,20 @@ steps.append((28, "3", "Bakelite sheet B (sticker up)"))
 # 4: spacer with glue
 y = 39
 b = slab(y, "#f3e6d8", FR4_D, h=1.2)
-quad(b, 0, 470, 0, 60, FR4, FR4_D, 3, lw=0.6)          # solid front strip
-quad(b, 0, 470, 485, 500, FR4, FR4_D, 3, lw=0.6)       # back frame
-quad(b, 0, 15, 0, 500, FR4, FR4_D, 3, lw=0.6)
-quad(b, 455, 470, 0, 500, FR4, FR4_D, 3, lw=0.6)
+quad(b, 0, 450, 0, 60, FR4, FR4_D, 3, lw=0.6)          # solid front strip
+quad(b, 0, 450, 465, 480, FR4, FR4_D, 3, lw=0.6)       # back frame
+quad(b, 0, 15, 0, 480, FR4, FR4_D, 3, lw=0.6)
+quad(b, 435, 450, 0, 480, FR4, FR4_D, 3, lw=0.6)
 quad(b, 34, 46, 22, 62, "#f3e6d8", FR4_D, 3.2, lw=0.5)  # side channel to fill hole + sensor
 quad(b, 419, 431, 22, 62, "#f3e6d8", FR4_D, 3.2, lw=0.5)  # side channel to the vent hole
 pockets(b)
 for k in range(7):
-    xr = 67.5 + 55 * k
-    y0, y1 = (60, 470) if k % 2 == 0 else (75, 485)
+    xr = 60 + 55 * k
+    y0, y1 = (60, 450) if k % 2 == 0 else (75, 465)
     quad(b, xr - 2.5, xr + 2.5, y0, y1, FR4, FR4_D, 3.4, lw=0.5)
     p0, p1 = P(b, xr, y0 + 6), P(b, xr, y1 - 6)
     ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color=GLUE, lw=1.5, zorder=4)
-for (x0, y0_, x1, y1_) in [(8, 492, 462, 492), (8, 66, 462, 66), (8, 8, 8, 492), (462, 8, 462, 492)]:
+for (x0, y0_, x1, y1_) in [(8, 472, 442, 472), (8, 66, 442, 66), (8, 8, 8, 472), (442, 8, 442, 472)]:
     p0, p1 = P(b, x0, y0_), P(b, x1, y1_)
     ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color=GLUE, lw=1.5, zorder=4)
 steps.append((45, "4", "Serpentine spacer, epoxy rolled on both faces"))
@@ -272,7 +272,7 @@ y = 84
 b = slab(y, "#e7f0dc", FR4_D, h=1.4)
 for i in range(22):
     for j in range(21):
-        px_, py_ = P(b, 25 + i * 20, 72 + j * 20)
+        px_, py_ = P(b, 25.5 + i * 19, 71.5 + j * 19)
         lit = (i, j) in {(5, 12), (6, 12), (14, 4), (15, 16), (15, 17), (3, 7)}
         ax.add_patch(Circle((px_, py_), 0.42 if lit else 0.2, facecolor="#ff3b30" if lit else "#8a1c1c",
                             edgecolor="none", zorder=4))

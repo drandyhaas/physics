@@ -191,8 +191,8 @@ detector</title>
 <h1 id="muon-panel-a-large-area-kid-assembled-cosmic-muon-detector">Muon
 Panel: a large-area, kid-assembled cosmic-muon detector</h1>
 <p><strong>A sealed resistive plate chamber (RPC) built from JLCPCB
-boards, bakelite sheet, epoxy and a can of car-AC refrigerant, one 47 ×
-50 cm unit at a time.</strong></p>
+boards, bakelite sheet, epoxy and a can of car-AC refrigerant, one 45 ×
+48 cm unit at a time.</strong></p>
 <blockquote>
 <p><strong>Status: untested concept.</strong> Each building block has a
 track record in particle physics, but this exact combination has never
@@ -238,7 +238,7 @@ approaches that were rejected</a></li>
 </ol>
 <hr />
 <h2 id="1-what-it-does">1. What it does</h2>
-<p>A Muon Panel unit is a flat, rigid slab 47 × 50 cm and about 1 cm
+<p>A Muon Panel unit is a flat, rigid slab 45 × 48 cm and about 1 cm
 thick, with a fill port and a vent port standing up along one edge. It
 records the position and time of every cosmic-ray muon passing through
 it, lights an LED where each one went through, and shows the hits live
@@ -259,8 +259,8 @@ can light only the hits they see together.</p>
 <tbody>
 <tr class="odd">
 <td>Unit size</td>
-<td>470 × 500 mm, the largest board JLCPCB assembles; ~0.185 m²
-sensitive</td>
+<td>450 × 480 mm, the largest board JLCPCB's Standard PCBA assembles
+with its edge rails added (460 × 480); ~0.167 m² sensitive</td>
 </tr>
 <tr class="even">
 <td>Sensitive layer</td>
@@ -272,12 +272,12 @@ sensitive</td>
 </tr>
 <tr class="even">
 <td>Position resolution</td>
-<td>~6 mm rms (2 cm channel pitch); better when two channels share a
+<td>~5.5 mm rms (19 mm channel pitch); better when two channels share a
 hit</td>
 </tr>
 <tr class="odd">
 <td>Muon rate</td>
-<td>~31 muons/s per unit (~170 /s per m²) at sea level</td>
+<td>~28 muons/s per unit (~170 /s per m²) at sea level</td>
 </tr>
 <tr class="even">
 <td>Channels</td>
@@ -285,7 +285,7 @@ hit</td>
 </tr>
 <tr class="odd">
 <td>Display</td>
-<td>462 LEDs, one per 2 × 2 cm cell, light where each hit was</td>
+<td>462 LEDs, one per 19 × 19 mm cell, light where each hit was</td>
 </tr>
 <tr class="even">
 <td>Several units</td>
@@ -318,7 +318,7 @@ unknown, see §12)</em></td>
 </tr>
 <tr class="even">
 <td>Parts cost</td>
-<td>~$155–280 per unit, ~$850–1,520 per m² of sensitive area
+<td>~$155–280 per unit, ~$940–1,680 per m² of sensitive area
 <em>(est.)</em></td>
 </tr>
 </tbody>
@@ -401,7 +401,7 @@ streamer pulses this design counts without one come a little higher, so
 on the first unit (§11, §12).</p>
 <p><strong>Backup gas.</strong> If pure R134a turns out too noisy or too
 inefficient, the fallback is R134a with ~5 % isobutane, the quencher
-CERN's non-flammable mixtures use. A unit needs only ~17 mL of
+CERN's non-flammable mixtures use. A unit needs only ~15 mL of
 isobutane, too little to meter by hand with a squirt, so the mix would
 come ready-made from a specialty-gas supplier and be filled the same
 way. (Two gases squirted in one after the other would even out by
@@ -437,21 +437,21 @@ the readout board uses the <strong>interleaved diamond pattern</strong>
 found in phone touchscreens:</p>
 <p><img src="diagrams/03-diamond-pads.png"
 alt="Close-up of interleaved X and Y diamond pads" /></p>
-<p><em>Figure 3. A 40 × 40 mm patch of the readout board's underside,
+<p><em>Figure 3. A 38 × 38 mm patch of the readout board's underside,
 the side that presses on the bakelite. Orange X diamonds join
 top-to-bottom through copper necks on that same layer, so each X chain
 runs up the board and measures x; blue Y diamonds join left-to-right
 through vias and short bridges on the board's top layer. The grey circle
 is a typical induced-charge footprint: it always covers both
 kinds.</em></p>
-<p>Because the diamonds (~5 mm) are about as small as the induced-charge
-footprint, every discharge shares its signal between at least one X
-diamond and one Y diamond. <strong>One gas gap gives both
+<p>Because the diamonds (4.75 mm) are about as small as the
+induced-charge footprint, every discharge shares its signal between at
+least one X diamond and one Y diamond. <strong>One gas gap gives both
 coordinates</strong>, so a full (x, y) point needs only one discharge
 rather than two.</p>
 <ul>
-<li>With 2 cm channels, a hit on a single channel is located to about ±6
-mm rms (pitch ÷ √12).</li>
+<li>With 19 mm channels, a hit on a single channel is located to about
+±5.5 mm rms (pitch ÷ √12).</li>
 <li>A hit shared by two neighbouring channels pins the position near the
 boundary between them, which is better.</li>
 </ul>
@@ -502,7 +502,7 @@ draws its ~12 µA. The load is only microamps, so the parts are tiny.</p>
 <ul>
 <li>A <strong>10 MΩ resistor and the HV board itself</strong> filter out
 the switching ripple. The HV plane and the grounded outer face of its
-board, 1.6 mm apart, form a ~4.3 nF capacitor, so no separate HV
+board, 1.6 mm apart, form a ~4.0 nF capacitor, so no separate HV
 capacitor is needed. This matters: the HV plane couples into every pad,
 so any ripple would trigger every comparator.</li>
 <li>The HV board has no microcontroller. The <strong>RP2040 on the
@@ -661,9 +661,10 @@ alt="Top view of one unit" /></p>
 the front edge holds the electronics, the fill and vent ports on top,
 and the potted HV pocket and header underneath. The rest is the pad area
 with its LED grid.</em></p>
-<p>Every layer is 470 × 500 mm, the largest board size JLCPCB will
-assemble, so each layer is one piece and the gas never has to cross a
-seam.</p>
+<p>Every layer is 450 × 480 mm, so each layer is one piece and the gas
+never has to cross a seam. JLCPCB's Standard PCBA takes boards up to 460
+× 500 mm, edge rails included. Its 5 mm rails go on the 480 mm sides and
+make the assembled boards 460 × 480 mm, just inside that limit (§5).</p>
 <h3 id="34-serpentine-spacer">3.4 Serpentine spacer</h3>
 <p><img src="diagrams/10-serpentine-spacer.png"
 alt="Serpentine spacer with the gas path" /></p>
@@ -712,7 +713,7 @@ mm.</li>
 <li><strong>Target bulk resistivity:</strong> 10¹⁰–10¹² Ω·cm. Generic
 sheet isn't specified for this, so <strong>measure a sample</strong>
 before buying in bulk (§11).</li>
-<li><strong>Size:</strong> 470 × 500 mm, with alignment-pin holes in the
+<li><strong>Size:</strong> 450 × 480 mm, with alignment-pin holes in the
 border. In the service band:
 <ul>
 <li><strong>Both sheets</strong> get the two pocket cut-outs: the HV
@@ -724,16 +725,17 @@ pressure sensor.</li>
 </ul></li>
 <li><strong>Source:</strong> machined by JLCCNC, which offers
 paper-phenolic "Bakelite (Orange)" and takes the 2.0 mm thickness from
-the STEP: $36.54 a sheet for one, $21.47 a sheet for 20 of each, plus
-shipping (December 2026 instant quote). Whether they cut it from 2 mm
-sheet shows only in their review after you order. Or an adult cuts them
-from stock sheet: US paper phenolic comes in inches, and 0.060 in (1.5
-mm) XX is the nearest. Two thinner sheets make the header pocket ~5.0 mm
-deep, the height of the HV board's female header (§4.4), so check that
-fit or use a shorter header. The spacer board is a ready template: it
-has the same pin holes and pockets, and its gas channels end where the
-sheets' holes go. No US online service found in December 2026 machines
-paper phenolic for less; the shops that route it quote on request.</li>
+the STEP: $35.66 a sheet for one, $20.86 a sheet for 20 of each, plus
+shipping (December 2026 instant quote, for the sheets at 460 × 480 mm;
+450 mm ones cost a little less). Whether they cut it from 2 mm sheet
+shows only in their review after you order. Or an adult cuts them from
+stock sheet: US paper phenolic comes in inches, and 0.060 in (1.5 mm) XX
+is the nearest. Two thinner sheets make the header pocket ~5.0 mm deep,
+the height of the HV board's female header (§4.4), so check that fit or
+use a shorter header. The spacer board is a ready template: it has the
+same pin holes and pockets, and its gas channels end where the sheets'
+holes go. No US online service found in December 2026 machines paper
+phenolic for less; the shops that route it quote on request.</li>
 <li><strong>Files:</strong> <code>kicad/gen/fab.py</code> writes, for
 each sheet, a STEP file (JLCCNC quotes from it), a DXF of every cut, and
 a dimensioned drawing with a hole table and the machining notes, into
@@ -750,15 +752,16 @@ a sticker on the border.</li>
 <h3 id="42-serpentine-spacer-board-1-per-unit">4.2 Serpentine spacer
 board (×1 per unit)</h3>
 <ul>
-<li>2.0 mm FR4, <strong>no copper</strong>, routed outline, 470 × 500
+<li>2.0 mm FR4, <strong>no copper</strong>, routed outline, 450 × 480
 mm. Order it as a 2-layer board whose copper layers are empty. Its
 inside corners are rounded to 1 mm for the router bit.</li>
-<li>Frame 15 mm wide around the gas region (~440 × 425 mm), with
+<li>Frame 15 mm wide around the gas region (~420 × 405 mm), with
 alignment holes matching the bakelite. On the service side, the 45 mm
 band outside the frame holds the two pocket cut-outs.</li>
-<li><strong>7 ribs</strong>, 5 mm wide on a 55 mm pitch, making 8
-channels ~50 mm wide. Each rib is joined to the frame at one end and
-stops 15 mm short of the other side, alternating.</li>
+<li><strong>7 ribs</strong>, 5 mm wide on a 55 mm pitch and centred,
+making 8 channels: six 50 mm wide and the outer two 42.5 mm. Each rib is
+joined to the frame at one end and stops 15 mm short of the other side,
+alternating.</li>
 <li><strong>Side channels</strong> (~8 mm wide) lead from the first
 channel's end to the fill hole and the pressure sensor's hole, and from
 the last channel's end to the vent hole.</li>
@@ -767,7 +770,7 @@ the last channel's end to the vent hole.</li>
 across the unit. Streamer mode tolerates this, and each unit sets its
 own working point.</li>
 <li><strong>Strength check:</strong> the 1.5 psi fill target over the
-gas region is about 1.9 kN (~200 kg). The glued rib and frame area is
+gas region is about 1.8 kN (~180 kg). The glued rib and frame area is
 about 0.04 m², so the glue sees ~0.05 MPa, under 1 % of what epoxy
 holds.</li>
 <li><strong>Bowing:</strong> the same pressure bows the sheets outward
@@ -778,20 +781,20 @@ region.</li>
 </ul>
 <h3 id="43-readout-board-1-per-unit">4.3 Readout board (×1 per
 unit)</h3>
-<p><strong>PCB:</strong> 470 × 500 mm, 2-layer, 1.6 mm,
+<p><strong>PCB:</strong> 450 × 480 mm, 2-layer, 1.6 mm,
 <strong>ENIG</strong> finish (flat pads that press evenly onto the
-bakelite). Every part goes on the <strong>top</strong> face: JLCPCB
-assembles boards this big only with Economic PCBA, which places parts on
-one side of boards 0.8–1.6 mm thick.</p>
+bakelite). Every part goes on the <strong>top</strong> face, placed by
+JLCPCB's Standard PCBA, which adds its 5 mm edge rails on the 480 mm
+sides. Three fiducials sit well in from the edges (§5).</p>
 <ul>
 <li><strong>Bottom layer (presses on bakelite sheet A):</strong>
 <ul>
-<li>Diamond pad array covering ~440 × 420 mm, with <strong>no solder
-mask</strong> over it. 5 mm diamonds, 0.3 mm gaps. X diamonds are joined
-top-to-bottom by necks on this layer, so the X chains run up the board;
-Y diamonds are joined left-to-right through vias to top-layer bridges.
-Four chains ganged per 20 mm channel, giving <strong>22 X + 21 Y
-channels</strong>.</li>
+<li>Diamond pad array covering ~418 × 399 mm, with <strong>no solder
+mask</strong> over it. 4.75 mm diamonds, 0.3 mm gaps. X diamonds are
+joined top-to-bottom by necks on this layer, so the X chains run up the
+board; Y diamonds are joined left-to-right through vias to top-layer
+bridges. Four chains ganged per 19 mm channel, giving <strong>22 X + 21
+Y channels</strong>.</li>
 <li>Under the service band: a <strong>solid ground pour</strong>. It
 shields the pads from the HV supply's switching underneath, and the
 potting touches it.</li>
@@ -837,9 +840,9 @@ pull-up. <strong>Per unit:</strong></p>
 <tr class="odd">
 <td>ESP32-C3-WROOM-02 module</td>
 <td>1</td>
-<td>Wi-Fi and ESP-NOW; JLCPCB's Economic PCBA can place it (the MINI-1
-version needs Standard); one GPIO carries the sync pulse to the
-RP2040</td>
+<td>Wi-Fi and ESP-NOW; allowed for both of JLCPCB's assembly types (the
+MINI-1 version only for Standard); one GPIO carries the sync pulse to
+the RP2040</td>
 </tr>
 <tr class="even">
 <td>USB-C receptacle + USB-PD sink controller (WCH CH224A)</td>
@@ -870,7 +873,7 @@ resistor changes</td>
 <tr class="odd">
 <td>0603 LEDs</td>
 <td>462</td>
-<td>the hit display, one per 2 × 2 cm cell; e.g. JLCPCB basic part <a
+<td>the hit display, one per 19 × 19 mm cell; e.g. JLCPCB basic part <a
 href="https://jlcpcb.com/partdetail/C2286">C2286</a>, red, about $0.003
 each</td>
 </tr>
@@ -894,8 +897,8 @@ them</td>
 <tr class="odd">
 <td>2 × 5 male pin header, 2.54 mm, through-hole</td>
 <td>1</td>
-<td>to the HV board (§4.4); soldered by hand, because Economic PCBA
-places SMD parts only</td>
+<td>to the HV board (§4.4); soldered by hand, as <code>fab.py</code>
+leaves it out of the assembly files</td>
 </tr>
 <tr class="even">
 <td>Status LED (RGB)</td>
@@ -905,21 +908,21 @@ places SMD parts only</td>
 </tbody>
 </table>
 <p><strong>The LED grid.</strong> One 0603 LED sits at the centre of
-each 2 × 2 cm cell, 22 across and 21 down. Its anode joins that column's
-X line and its cathode that row's Y line, so 43 lines drive all 462
-LEDs. Six 74HC595 latches hold the lines, and the RP2040 shifts the same
-bits into them that it just read from the 74HC165s. A muon then lights
-the LEDs where its X and Y channels cross (one, or a 2 × 2 patch if it
-shared channels). The lines only move when a hit arrives and ~50 ms
-later to clear it.</p>
+each 19 × 19 mm cell, 22 across and 21 down. Its anode joins that
+column's X line and its cathode that row's Y line, so 43 lines drive all
+462 LEDs. Six 74HC595 latches hold the lines, and the RP2040 shifts the
+same bits into them that it just read from the 74HC165s. A muon then
+lights the LEDs where its X and Y channels cross (one, or a 2 × 2 patch
+if it shared channels). The lines only move when a hit arrives and ~50
+ms later to clear it.</p>
 <ul>
 <li><strong>Crossings:</strong> with the pads on the bottom layer, the
 rows and columns both run on the top layer and cross through a 0 Ω
 jumper at each LED outside the first column. They thread between the Y
 bridges.</li>
 <li><strong>Noise, with no dead time:</strong> those lines run right
-over the pads, about 9 pF onto the channel underneath. Switched straight
-from a 74HC595, a 3.3 V edge would kick that pad by ~110–270 mV, past
+over the pads, about 8 pF onto the channel underneath. Switched straight
+from a 74HC595, a 3.3 V edge would kick that pad by ~110–260 mV, past
 the 100 mV threshold. So each 74HC595 output first goes through 1 kΩ,
 with 1 µF to ground, while still over the service band's ground pour.
 The line then moves with a 1 ms time constant, 40–100× slower than the
@@ -934,17 +937,17 @@ within the same 50 ms can light a stray "ghost" LED; at ~50–100 hits per
 second it happens, and it doesn't matter for a display.</li>
 </ul>
 <h3 id="44-hv-board-1-per-unit">4.4 HV board (×1 per unit)</h3>
-<p><strong>PCB:</strong> 470 × 500 mm, 2-layer, 1.6 mm, ENIG. It is the
-<strong>bottom</strong> of the unit. Every part goes on its
-<strong>inner</strong> (upper) face, for the same Economic PCBA reason;
-the outer face carries only copper.</p>
+<p><strong>PCB:</strong> 450 × 480 mm, 2-layer, 1.6 mm, ENIG, Standard
+PCBA. It is the <strong>bottom</strong> of the unit. Every part goes on
+its <strong>inner</strong> (upper) face; the outer face carries only
+copper.</p>
 <ul>
 <li><strong>Outer face (on the table):</strong> ground plane, pulled
 back <strong>≥25 mm</strong> from every edge. That keeps ≥25 mm of
 surface path between the HV plane and anything grounded. It is the whole
 underside of the unit, flat and safe to touch.</li>
 <li><strong>Inner face, gas region:</strong> solid copper HV plane,
-exposed, ~440 × 425 mm, pressed against bakelite sheet B. Pulled back
+exposed, ~420 × 405 mm, pressed against bakelite sheet B. Pulled back
 <strong>≥15 mm</strong> from the outer edges.</li>
 <li><strong>Inner face, service band:</strong>
 <ul>
@@ -1057,7 +1060,7 @@ posts</td>
 stages reach ~12.6 kV, enough for a 10–12 kV working point; 30 stages
 would top out near 11 kV (<code>derived_numbers.py</code>).</li>
 <li><strong>No HV output capacitor.</strong> The HV plane and the outer
-ground plane form a ~4.3 nF capacitor through the board, so the 10 MΩ
+ground plane form a ~4.0 nF capacitor through the board, so the 10 MΩ
 alone cuts the ladder's ~40 V of ripple to about a millivolt.</li>
 <li><strong>Ladder layout:</strong> one long line of parts, so
 neighbouring parts differ by only ~400 V.</li>
@@ -1069,12 +1072,12 @@ time constant of ~4 s, so it is safe a minute after power-off.</li>
 male header with 6 mm and 3 mm pins (JLCPCB part C42431818) goes in
 "upside down": its plastic body sits on top and its 6 mm ends pass down
 through the board, sticking out ~4.4 mm underneath. It is soldered by
-hand (10 joints), since Economic PCBA places SMD parts only. On the HV
-board, a 5 mm SMD female header takes the pins about 3.4 mm deep. The
-pocket is 6 mm deep (sheet B + spacer + sheet A), and the rails' pins
-line the boards up, so the header plugs itself in when the readout board
-goes on. The pin lengths come from JLCPCB's catalogue, not a drawing:
-measure the parts that arrive.</p>
+hand (10 joints): <code>fab.py</code> leaves it out of the assembly
+files. On the HV board, a 5 mm SMD female header takes the pins about
+3.4 mm deep. The pocket is 6 mm deep (sheet B + spacer + sheet A), and
+the rails' pins line the boards up, so the header plugs itself in when
+the readout board goes on. The pin lengths come from JLCPCB's catalogue,
+not a drawing: measure the parts that arrive.</p>
 <table>
 <thead>
 <tr class="header">
@@ -1293,8 +1296,8 @@ the gap to room pressure on the gauge.</li>
 </ul></li>
 </ul>
 <p><strong>Sizing the flow limiter.</strong> The hole sets how fast gas
-goes in. A unit's gap holds ~0.34 L, so flushing it with three gap
-volumes takes ~1 L, or ~4.3 g. The vent coupler holds a Schrader core
+goes in. A unit's gap holds ~0.31 L, so flushing it with three gap
+volumes takes ~0.9 L, or ~3.9 g. The vent coupler holds a Schrader core
 open, which passes gas easily at the flow an upright can pushes through
 a small hole. <code>derived_numbers.py</code> works it through, for the
 smallest, nominal and largest via JLCPCB may deliver:</p>
@@ -1311,23 +1314,23 @@ smallest, nominal and largest via JLCPCB may deliver:</p>
 <tbody>
 <tr class="odd">
 <td>0.22 mm</td>
-<td>~61 s</td>
+<td>~55 s</td>
 <td>~4 mbar above the room</td>
-<td>~50 mbar/s</td>
-<td>~28 s</td>
+<td>~55 mbar/s</td>
+<td>~25 s</td>
 </tr>
 <tr class="even">
 <td><strong>0.30 mm (nominal)</strong></td>
-<td><strong>~33 s</strong></td>
+<td><strong>~30 s</strong></td>
 <td><strong>~12 mbar</strong></td>
-<td><strong>~90 mbar/s</strong></td>
-<td><strong>~15 s</strong></td>
+<td><strong>~100 mbar/s</strong></td>
+<td><strong>~14 s</strong></td>
 </tr>
 <tr class="odd">
 <td>0.43 mm</td>
-<td>~16 s</td>
+<td>~15 s</td>
 <td>~50 mbar</td>
-<td>~190 mbar/s</td>
+<td>~210 mbar/s</td>
 <td>~7 s</td>
 </tr>
 </tbody>
@@ -1372,14 +1375,16 @@ within days.</p>
 <h3 id="46-edge-rails-and-interlock">4.6 Edge rails and interlock</h3>
 <ul>
 <li><strong>Four U-channel rails</strong> per unit (3D-printed nylon or
-machined), 470 and 500 mm long, in two segments if the printer is too
+machined), 450 and 480 mm long, in two segments if the printer is too
 small.</li>
 <li>Each rail has <strong>alignment pins</strong> that pass through the
 border holes of every layer, and is <strong>keyed</strong> so each layer
 only fits one way up and one way round. There are seven pins: one 7 mm
-in from each corner, and three more at (200, 494), (4, 250) and (466,
-250) mm from the front-left corner, seen from above. No rotation or flip
-maps that set onto itself.</li>
+in from three of the corners, and four more at (7, 30), (200, 474), (4,
+240) and (446, 240) mm from the front-left corner, seen from above. The
+front-left one stands 30 mm up the side, clear of the ESP32 module and
+its antenna in that corner. No rotation or flip maps that set onto
+itself.</li>
 <li>The bottom flanges are thin, so the unit lies flat on its HV board.
 The top flanges stand ~5 mm above the readout board, clear of its parts,
 so a flat board laid across them can carry weights while the glue
@@ -1503,15 +1508,17 @@ computer.</li>
 <tbody>
 <tr class="odd">
 <td>Readout board</td>
-<td>JLCPCB PCB + Economic PCBA</td>
-<td>470×500, 2L, 1.6 mm, ENIG, no bottom mask over pads, top-side
-assembly; 0.3 mm via under the fill port (a pad, mask opened both
-sides); Ø3 mm plated vent hole. Solder the 2 × 5 header by hand</td>
+<td>JLCPCB PCB + Standard PCBA</td>
+<td>450×480, 2L, 1.6 mm, ENIG, no bottom mask over pads, top-side
+assembly, edge rails added by JLCPCB (460×480 with them); 0.3 mm via
+under the fill port (a pad, mask opened both sides); Ø3 mm plated vent
+hole. Solder the 2 × 5 header by hand</td>
 </tr>
 <tr class="even">
 <td>HV board</td>
-<td>JLCPCB PCB + Economic PCBA</td>
-<td>470×500, 2L, 1.6 mm, ENIG; parts on the inner face only</td>
+<td>JLCPCB PCB + Standard PCBA</td>
+<td>450×480, 2L, 1.6 mm, ENIG; parts on the inner face only; edge rails
+added by JLCPCB (460×480 with them)</td>
 </tr>
 <tr class="odd">
 <td>Serpentine spacer</td>
@@ -1521,7 +1528,7 @@ sides); Ø3 mm plated vent hole. Solder the 2 × 5 header by hand</td>
 <tr class="even">
 <td>Bakelite pieces ×2 (sheets A and B)</td>
 <td>JLCCNC (CNC machining, Bakelite (Orange)) or stock phenolic</td>
-<td>470×500×2 mm, cut from 2 mm sheet; upload each sheet's STEP and
+<td>450×480×2 mm, cut from 2 mm sheet; upload each sheet's STEP and
 drawing PDF (same name) together from <code>kicad/fab/bakelite/</code>,
 whose <code>ORDER.txt</code> lists the settings, the remark to paste and
 the prices</td>
@@ -1582,10 +1589,16 @@ paying.</p>
 <li>JLCPCB charges a large-board fee above 650 cm² per board, a setup
 fee per assembly order and a fee per unique "extended" part per order.
 Order several units at once.</li>
-<li>JLCPCB assembles 470 × 500 mm boards only with <strong>Economic
-PCBA</strong>: one side, 0.8–1.6 mm thick. Its Standard PCBA stops at
-460 × 500 mm. Keep both boards within that, and check each part is
-marked as allowed for Economic PCBA.</li>
+<li>Order both assembled boards with <strong>Standard PCBA</strong>,
+which places the two pressure sensors that Economic PCBA refuses. It
+takes boards up to 460 × 500 mm, edge rails included, and wants 5 mm
+rails and three fiducials. Leave <strong>Edge Rails: Added by
+JLCPCB</strong>: its rails go on the 480 mm sides and make the 450 × 480
+mm boards 460 × 480 mm, which the quote page accepts for Standard PCBA
+(a 460 mm wide board would become 470 mm and be refused).</li>
+<li>Economic PCBA would take boards up to 470 × 500 mm with no rails,
+but only parts marked for it, which leaves out both pressure
+sensors.</li>
 <li>Order <strong>one extra spacer board</strong> to use as the
 glue-rolling scrap sheet.</li>
 <li><strong>R134a cans are restricted in some states.</strong>
@@ -1730,8 +1743,8 @@ onto the vent port and screw its knob down. Leave its outlet open.</li>
 <li><strong>Click</strong> the hose coupler onto the fill port (only it
 fits).</li>
 <li><strong>Hold the trigger for about a minute.</strong> You'll hear
-the vent coupler hiss: first air, then gas. The gap holds about 0.34 L;
-a minute pushes through three to eleven gap volumes, depending on how
+the vent coupler hiss: first air, then gas. The gap holds about 0.31 L;
+a minute pushes through three to twelve gap volumes, depending on how
 the via came out, so one 12 oz can covers about 40 fills.</li>
 <li><strong>Let go. Vent off:</strong> unscrew the knob and unclick the
 vent coupler.</li>
@@ -1790,7 +1803,7 @@ dashboard</td>
 <ul>
 <li>Keep the unit indoors (10–35 °C), lying flat, with nothing heavy on
 it.</li>
-<li><strong>Watch the LED grid.</strong> About 31 muons a second cross a
+<li><strong>Watch the LED grid.</strong> About 28 muons a second cross a
 unit, so it sparkles constantly. A tall stack of books on one corner
 makes almost no difference: muons go straight through.</li>
 <li>Fun experiments:
@@ -1820,7 +1833,7 @@ epoxy in a pocket inside the stack. To reach one you would have to slide
 off rail 4, which cuts the HV through the reed switch, then pry the
 readout board off the potting, which is bonded to it.</li>
 <li>The supply's current is limited by 10 MΩ. But the HV plane and the
-grounded face of its board form a ~4.3 nF capacitor that holds ~52 µC
+grounded face of its board form a ~4.0 nF capacitor that holds ~48 µC
 and ~0.3 J at 12 kV, above the 45 µC that the lab-equipment standard IEC
 61010-1 counts as hazardous. That is the reason for the interlock and
 the pocket. It bleeds down with a ~4 s time constant.</li>
@@ -1867,7 +1880,7 @@ children keep their hands out of the pocket until it has cured.</li>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Readout PCB (470×500, 2L, ENIG)</td>
+<td>Readout PCB (450×480, 2L, ENIG)</td>
 <td>$15–25</td>
 </tr>
 <tr class="even">
@@ -1884,8 +1897,8 @@ sensor + assembly</td>
 <td>2 bakelite pieces</td>
 <td>$25–70: $25–45 cut yourself from 0.060 in XX sheet (ePlastics,
 $16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger
-sheets); $59–72 machined by JLCCNC from 2.0 mm sheet, for 5–20 units
-with shipping ($113 for one)</td>
+sheets); $57–76 machined by JLCCNC from 2.0 mm sheet, for 5–20 units
+with shipping ($112 for one)</td>
 </tr>
 <tr class="odd">
 <td>Serpentine spacer board</td>
@@ -1914,13 +1927,13 @@ gloves</td>
 </tr>
 </tbody>
 </table>
-<p>That is ~$850–1,520 per m² of sensitive area, about 5.4 units.
+<p>That is ~$940–1,680 per m² of sensitive area, about 6.0 units.
 Potting from 50 mL cartridges (two a unit, ~$40 each) would add ~$50–70
 a unit <em>(est.)</em>.</p>
 <p><strong>One-time:</strong> R134a can (~$10), charging hose (~$10–20),
 vent coupler (~$10) and the potting cartridge's gun (~$40 for the 50 mL
 size; more for the 400 mL).</p>
-<p><strong>Assembly time:</strong> ~6 min hands-on per unit (~32 min per
+<p><strong>Assembly time:</strong> ~6 min hands-on per unit (~35 min per
 m²), plus a two-day cure.</p>
 <p><strong>Where to save:</strong></p>
 <ol type="1">
@@ -2025,8 +2038,8 @@ should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed
 <td>It holds ~7.5 kV/mm at 12 kV, continuously, for years</td>
 <td>The HV trips or draws current</td>
 <td>Hold the first units at 12 kV for months and watch the current
-monitor. Thicker boards aren't an easy fix: JLCPCB assembles boards over
-1.6 mm only with Standard PCBA, which stops at 460 × 500 mm</td>
+monitor. A thicker HV board is the fix: the boards already go through
+Standard PCBA, which assembles boards over 1.6 mm</td>
 </tr>
 <tr class="odd">
 <td>Voids in the potting</td>
@@ -2136,11 +2149,11 @@ the can</td>
 <tbody>
 <tr class="odd">
 <td>Unit</td>
-<td>470 × 500 mm; ~0.185 m² sensitive (79 %); ~5.4 units per m²</td>
+<td>450 × 480 mm; ~0.167 m² sensitive (77 %); ~6.0 units per m²</td>
 </tr>
 <tr class="even">
 <td>Muon flux (sea level, horizontal)</td>
-<td>~1 /cm²/min → ~170 /s per m², ~31 /s per unit</td>
+<td>~1 /cm²/min → ~170 /s per m², ~28 /s per unit</td>
 </tr>
 <tr class="odd">
 <td>Gas gap</td>
@@ -2148,7 +2161,7 @@ the can</td>
 </tr>
 <tr class="even">
 <td>Gap volume</td>
-<td>~0.34 L (inside the frame, after ribs)</td>
+<td>~0.31 L (inside the frame, after ribs)</td>
 </tr>
 <tr class="odd">
 <td>R134a gas density</td>
@@ -2156,17 +2169,17 @@ the can</td>
 </tr>
 <tr class="even">
 <td>One fill</td>
-<td>about a minute of trigger: ~8 g (4–16 g) ≈ 3–11 gap volumes; a 340 g
+<td>about a minute of trigger: ~8 g (4–16 g) ≈ 3–12 gap volumes; a 340 g
 can ≈ 40 fills</td>
 </tr>
 <tr class="odd">
 <td>Flow limiter</td>
 <td>0.3 mm via (0.22–0.43 mm as made); vent closed, the gap rises
-~50–190 mbar per second of trigger</td>
+~55–210 mbar per second of trigger</td>
 </tr>
 <tr class="even">
 <td>Fill target</td>
-<td>~1.5 psi ≈ 100 mbar above the room ≈ 1.9 kN on the gas area; set on
+<td>~1.5 psi ≈ 100 mbar above the room ≈ 1.8 kN on the gas area; set on
 the LED gauge, no relief valve</td>
 </tr>
 <tr class="odd">
@@ -2197,7 +2210,7 @@ hardware cap ~13.2 kV</td>
 </tr>
 <tr class="odd">
 <td>HV stored charge</td>
-<td>~52 µC, ~0.3 J at 12 kV (plane to ground ~4.3 nF)</td>
+<td>~48 µC, ~0.3 J at 12 kV (plane to ground ~4.0 nF)</td>
 </tr>
 <tr class="even">
 <td>HV monitors</td>
@@ -2211,7 +2224,7 @@ is ~2 kV/mm, against ~14 kV/mm</td>
 </tr>
 <tr class="even">
 <td>Channel pitch</td>
-<td>20 mm → ~6 mm rms resolution</td>
+<td>19 mm → ~5.5 mm rms resolution</td>
 </tr>
 <tr class="odd">
 <td>Channels</td>
@@ -2219,8 +2232,8 @@ is ~2 kV/mm, against ~14 kV/mm</td>
 </tr>
 <tr class="even">
 <td>LEDs</td>
-<td>462 per unit, one per 2 × 2 cm cell; lines slowed to 1 ms edges, ≤3
-mV on the pads, no dead time</td>
+<td>462 per unit, one per 19 × 19 mm cell; lines slowed to 1 ms edges,
+≤3 mV on the pads, no dead time</td>
 </tr>
 <tr class="odd">
 <td>Wireless sync</td>
@@ -2229,7 +2242,7 @@ mV on the pads, no dead time</td>
 </tr>
 <tr class="even">
 <td>Chance coincidences, two stacked units</td>
-<td>~2 /s in time alone, ~0.05 /s with matching X-Y cells; ~30 /s real
+<td>~2 /s in time alone, ~0.04 /s with matching X-Y cells; ~28 /s real
 muons</td>
 </tr>
 <tr class="odd">
@@ -2262,8 +2275,8 @@ this document. This design's own figures are estimates.</p>
 <tbody>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
-<td>Sealed bakelite RPC, 47 × 50 cm units (this document)</td>
-<td><strong>~$850–1,520</strong> of sensitive area <em>(est.)</em>;
+<td>Sealed bakelite RPC, 45 × 48 cm units (this document)</td>
+<td><strong>~$940–1,680</strong> of sensitive area <em>(est.)</em>;
 ~$155–280 per unit</td>
 </tr>
 <tr class="even">
@@ -2368,7 +2381,7 @@ Hz/cm²</td>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>A child at home; no soldering</td>
-<td><strong>~6 min per unit, ~32 min per m²</strong> hands-on
+<td><strong>~6 min per unit, ~35 min per m²</strong> hands-on
 <em>(est.)</em></td>
 </tr>
 <tr class="even">
@@ -2390,7 +2403,7 @@ Hz/cm²</td>
 </table>
 <p><strong>What the comparison says</strong></p>
 <ul>
-<li><strong>Cost.</strong> The parts cost per m² is about 8–25 times
+<li><strong>Cost.</strong> The parts cost per m² is about 6–21 times
 lower than CMS's most recent bakelite RPC station, and well below the
 cheapest school detector or any scintillator plane of the same area and
 resolution. The CERN comparison is not like for like: CMS chambers have
@@ -2439,7 +2452,7 @@ practice a little more, because electrons scatter).</p>
 <td>Cosmic muons</td>
 <td>Yes</td>
 <td>Yes, &gt;90 % <em>(goal)</em></td>
-<td>What the unit is for: ~170 /s per m², ~31 /s per unit</td>
+<td>What the unit is for: ~170 /s per m², ~28 /s per unit</td>
 </tr>
 <tr class="even">
 <td>Cosmic electrons and positrons</td>
@@ -2505,8 +2518,8 @@ caught ~6 % of a neutron beam</td>
 rough budget per m² at sea level (<code>derived_numbers.py</code>): ~170
 /s muons, ~70 /s cosmic electrons, and somewhere from ~10 to ~350 /s
 from ambient gammas, depending on the building and on the bakelite's
-sensitivity; that is ~46–109 /s for one unit. Add the unit's own noise
-on top. For scale, OPERA's streamer RPCs, deep under a mountain where
+sensitivity; that is ~41–98 /s for one unit. Add the unit's own noise on
+top. For scale, OPERA's streamer RPCs, deep under a mountain where
 cosmic muons are nearly absent, counted around 20 Hz/m². So the plateau
 the self-test finds (<a
 href="#211-self-correction-and-self-test">§2.11</a>) is the total hit
@@ -2515,7 +2528,7 @@ rate.</li>
 <li><strong>To count muons only, use two units.</strong> Stack them and
 keep only hits seen in both within the ~100 µs wireless window (§2.12),
 at matching X-Y positions. A gamma almost never fires both. Even in the
-worst case above, chance coincidences come to ~0.05 /s, against ~30 /s
+worst case above, chance coincidences come to ~0.04 /s, against ~28 /s
 of real ones. Slabs of absorber between the units, as cosmic-ray
 telescopes use, also remove most shower electrons, which stop far sooner
 than muons.</li>
@@ -2720,8 +2733,13 @@ href="https://physics.nist.gov/PhysRefData/Star/Text/ESTAR-t.html">https://physi
 <li>JLCPCB board dimensions: <a
 href="https://jlcpcb.com/help/article/pcb-dimensions">https://jlcpcb.com/help/article/pcb-dimensions</a></li>
 <li>JLCPCB assembly limits: Economic PCBA up to 470 × 500 mm, one side,
-0.8–1.6 mm thick; Standard PCBA up to 460 × 500 mm. <a
+0.8–1.6 mm thick; Standard PCBA up to 460 × 500 mm with its edge rails,
+which add 10 mm to the board's shorter side (quote page, December 2026).
+<a
 href="https://jlcpcb.com/capabilities/pcb-assembly-capabilities">https://jlcpcb.com/capabilities/pcb-assembly-capabilities</a></li>
+<li>JLCPCB edge rails (at least 5 mm) and fiducials (three or four, 1
+mm, at least 3.35 mm from the edge). <a
+href="https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order">https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order</a></li>
 <li>ESP32-C3-WROOM-02 module, allowed for Economic PCBA. <a
 href="https://jlcpcb.com/partdetail/C3013923">https://jlcpcb.com/partdetail/C3013923</a></li>
 <li>LPS22HH pressure sensor (260–1260 hPa absolute; 2 MPa overload on

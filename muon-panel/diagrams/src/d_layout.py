@@ -2,19 +2,19 @@ from style import *
 
 # One unit, in mm, origin at the front-left corner; the service band runs
 # along the front (bottom of the drawing).
-W, L = 470, 500
+W, L = 450, 480
 BAND = 45
-GX0, GX1, GY0, GY1 = 15, 455, 60, 485          # gas region inside the walls
-PX0, PY0 = 15, 62                               # pad area 440 x 420
-NX, NY = 22, 21
+GX0, GX1, GY0, GY1 = 15, 435, 60, 465          # gas region inside the walls
+PX0, PY0 = 16, 62                               # pad area 418 x 399 (kicad/gen/geometry.py)
+NX, NY, P = 22, 21, 19                          # channels and their pitch
 PADC = "#f6d3ad"
-CH_X = [GX0 + 25 + 55 * i for i in range(8)]    # channel centres (8 channels)
-RIB_X = [GX0 + 50 + 2.5 + 55 * k for k in range(7)]
+RIB_X = [W / 2 + 55 * (k - 3) for k in range(7)]  # 7 ribs, centred: 60 .. 390
+CH_X = [40] + [(a + b) / 2 for a, b in zip(RIB_X, RIB_X[1:])] + [425]   # gas path x: ports in the end channels
 HVP = (115, 7, 300, 34)                         # HV pocket x, y, w, h (kicad/gen/geometry.py)
 HDP = (88, 8, 22, 28)                           # header pocket
-FILL = (CH_X[0], 28)
-SENS = (CH_X[0], 38)
-VENT = (CH_X[7], 28)
+FILL = (40, 28)
+SENS = (40, 38)
+VENT = (425, 28)
 GOLD, GOLD_D = "#d4b13c", "#8a6d0f"
 
 
@@ -37,7 +37,7 @@ R = 12
 rect(ax, -R, -R, W + 2 * R, L + 2 * R, RAIL, RAIL_D, lw=1.2, z=1)
 rect(ax, 0, 0, W, L, FR4, FR4_D, lw=1.2, z=2)
 rect(ax, 0, 0, W, BAND, "#cfe3b8", FR4_D, lw=0.8, z=2.5)
-rect(ax, PX0, PY0, 20 * NX, 20 * NY, PADC, COPPER_D, lw=1, z=3)
+rect(ax, PX0, PY0, P * NX, P * NY, PADC, COPPER_D, lw=1, z=3)
 
 # spacer ribs inside the gap
 for k, xr in enumerate(RIB_X):
@@ -48,14 +48,14 @@ for k, xr in enumerate(RIB_X):
 lit = {(5, 14), (6, 14), (15, 6), (11, 17), (11, 16), (18, 9), (3, 4)}
 for i in range(NX):
     for j in range(NY):
-        cx, cy = PX0 + 10 + 20 * i, PY0 + 10 + 20 * j
+        cx, cy = PX0 + P / 2 + P * i, PY0 + P / 2 + P * j
         if (i, j) in lit:
             ax.add_patch(Circle((cx, cy), 8, facecolor="#ff5a4f", edgecolor="none", alpha=0.28, zorder=5))
             ax.add_patch(Circle((cx, cy), 3.0, facecolor="#ff3b30", edgecolor="#b3261e", lw=0.6, zorder=6))
         else:
             ax.add_patch(Circle((cx, cy), 2.2, facecolor="#7a1f1f", edgecolor="none", zorder=5))
 bb = dict(boxstyle="round,pad=0.35", fc=PADC, ec="none", alpha=0.92)
-label(ax, 235, 300, "pad area 440 × 420 mm\n22 X + 21 Y channels", size=13, ha="center", z=12, bbox=bb)
+label(ax, W / 2, 290, "pad area 418 × 399 mm\n22 X + 21 Y channels", size=13, ha="center", z=12, bbox=bb)
 
 # hidden things underneath
 dashed_rect(ax, *HVP, HV)
@@ -70,8 +70,8 @@ for k in range(11):
 for k in range(12):
     rect(ax, 124 + 22 * k, 13, 9, 5, "#3d3d3d", "#3d3d3d", lw=0, z=6)
 rect(ax, 92, 15, 13, 6, "#3a3f45", "#202428", lw=0.8, z=8)      # header body
-rect(ax, 180, 2, 18, 20, "#56606b", "#2f353b", lw=0.8, z=6)      # ESP32-C3 module
-label(ax, 189, 12, "ESP32", size=7, ha="center", color="white", z=7, rotation=90)
+rect(ax, 8, 2, 18, 20, "#56606b", "#2f353b", lw=0.8, z=6)        # ESP32-C3 module, front-left corner
+label(ax, 17, 12, "ESP32", size=7, ha="center", color="white", z=7, rotation=90)
 rect(ax, 145, -4, 10, 8, PART, PART, lw=0, z=8)                  # USB-C
 rect(ax, 300, 4, 8, 4, "#9aa3ad", "#5d6670", lw=0.6, z=6)        # reed switch
 ax.add_patch(Circle(FILL, 8, facecolor=GOLD, edgecolor=GOLD_D, lw=1.5, zorder=9))
@@ -95,13 +95,13 @@ label(ax, 330, -30, "reed switch", size=11, color=TEXT2)
 leader(ax, 305, 4, 328, -26)
 label(ax, 490, 75, "Vent port (OUT,\nhigh side), open\nonly while filling", size=12.5, weight="semibold")
 leader(ax, VENT[0] + 8, VENT[1] + 6, 486, 72)
-label(ax, 490, 395, "462 LEDs, one per\n2 × 2 cm cell; the\nbright ones are hits", size=12.5)
-leader(ax, PX0 + 10 + 20 * 11, PY0 + 10 + 20 * 17, 486, 390)
+label(ax, 490, 395, "462 LEDs, one per\n19 × 19 mm cell; the\nbright ones are hits", size=12.5)
+leader(ax, PX0 + P / 2 + P * 11, PY0 + P / 2 + P * 17, 486, 390)
 label(ax, 490, 250, "spacer ribs inside\nthe gap (dashed blue)", size=12.5, color="#2a7bd4")
 leader(ax, RIB_X[6], 250, 486, 250)
 
-dim_h(ax, 0, W, 540, "470 mm", size=13, color=TEXT, off=10)
-dim_v(ax, 640, 0, L, "500\nmm", size=13, color=TEXT, off=10)
+dim_h(ax, 0, W, 520, "450 mm", size=13, color=TEXT, off=10)
+dim_v(ax, 640, 0, L, "480\nmm", size=13, color=TEXT, off=10)
 label(ax, -260, -140, "Service band: 45 mm along the front. Everything else above the gas is pad area.",
       size=12.5, color=TEXT2)
 
@@ -140,7 +140,7 @@ ax.add_patch(Circle(FILL, 3, facecolor=GOLD, edgecolor=GOLD_D, lw=1, zorder=8))
 ax.add_patch(Rectangle((SENS[0] - 2.5, SENS[1] - 2.5), 5, 5, facecolor="#2b2d42", edgecolor="none", zorder=8))
 ax.add_patch(Circle(VENT, 3, facecolor="#e46a6a", edgecolor="#a32627", lw=1, zorder=8))
 # alignment-pin holes in the border
-for (px, py) in [(7, 7), (W - 7, 7), (7, L - 7), (W - 7, L - 7), (W / 2, L - 7), (7, L / 2), (W - 7, L / 2)]:
+for (px, py) in [(7, 30), (W - 7, 7), (7, L - 7), (W - 7, L - 7), (200, L - 6), (4, L / 2), (W - 4, L / 2)]:
     ax.add_patch(Circle((px, py), 3, facecolor="white", edgecolor=FR4_D, lw=0.8, zorder=4))
 
 # gas path
@@ -166,11 +166,11 @@ label(ax, 485, 110, "OUT: vent hole\n(in sheet A above)", size=12.5, weight="sem
 leader(ax, VENT[0] + 4, VENT[1] + 2, 481, 105)
 label(ax, -155, 0, "header pocket", size=12.5, color=TEXT2)
 leader(ax, HDP[0], HDP[1] + 10, -40, 2)
-label(ax, 485, 300, "8 channels\n~50 mm wide", size=12.5, color=TEXT2)
+label(ax, 485, 300, "8 channels,\n42.5–50 mm wide", size=12.5, color=TEXT2)
 
-dim_h(ax, RIB_X[0], RIB_X[1], 520, "55 mm rib pitch", size=12, off=8)
-dim_h(ax, 0, W, 580, "470 mm", size=13, color=TEXT, off=8)
-dim_v(ax, 600, 0, L, "500\nmm", size=13, color=TEXT, off=10)
+dim_h(ax, RIB_X[0], RIB_X[1], 500, "55 mm rib pitch", size=12, off=8)
+dim_h(ax, 0, W, 560, "450 mm", size=13, color=TEXT, off=8)
+dim_v(ax, 600, 0, L, "480\nmm", size=13, color=TEXT, off=10)
 label(ax, -155, -105, "Frame 15 mm wide. Ribs 5 mm wide. Each rib is joined to the frame at one end and stops\n"
       "15 mm short of the other side, alternating, so the gas has only one way through. With 8\n"
       "channels the path starts and ends on the service edge, where the side channels lead\n"

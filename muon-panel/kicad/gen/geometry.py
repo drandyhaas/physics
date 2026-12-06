@@ -1,7 +1,7 @@
 """Shared mechanical geometry of one Muon Panel unit, in mm.
 
 Design coordinates: origin at the front-left corner seen from above, x to
-the right along the 470 mm edge, y away from the front (service) edge.
+the right along the 450 mm edge, y away from the front (service) edge.
 The PCB scripts map these to KiCad's y-down page with to_kicad().
 
 Taken from the design document (sections 3.3, 4.2-4.4) and its figure
@@ -9,32 +9,35 @@ scripts (diagrams/src/d_layout.py), with the changes listed in
 kicad/README.md.
 """
 
-W, L = 470.0, 500.0          # every layer
+W, L = 450.0, 480.0          # every layer; JLC's Standard PCBA takes up to 460 x 500, rails included:
+                             # its 5 mm rails go on the 480 mm sides and make the boards 460 x 480
 BAND = 45.0                  # service band along the front edge
 FRAME = 15.0                 # spacer frame width
 
 # gas region, inside the spacer frame
-GX0, GX1 = FRAME, W - FRAME              # 15 .. 455
-GY0, GY1 = BAND + FRAME, L - FRAME       # 60 .. 485
+GX0, GX1 = FRAME, W - FRAME              # 15 .. 435
+GY0, GY1 = BAND + FRAME, L - FRAME       # 60 .. 465
 
-# readout pad array: 22 X strips x 21 Y strips of 20 mm
-PITCH = 20.0
+# readout pad array: 22 X strips x 21 Y strips of 19 mm, centred across the board
+PITCH = 19.0
 NX, NY = 22, 21
-PX0, PY0 = 15.0, 62.0
-PX1, PY1 = PX0 + NX * PITCH, PY0 + NY * PITCH   # 455, 482
-DIAMOND = 5.0                # diamond pitch within a chain
+PX0, PY0 = (W - NX * PITCH) / 2, 62.0             # 16, 62
+PX1, PY1 = PX0 + NX * PITCH, PY0 + NY * PITCH   # 434, 461
+DIAMOND = PITCH / 4          # diamond pitch within a chain: four chains make a channel
 GAP = 0.32                   # copper gap between X and Y diamonds
 
-# serpentine spacer: 7 ribs, 5 mm wide, 55 mm pitch, 8 channels
+# serpentine spacer: 7 ribs, 5 mm wide, 55 mm pitch, centred: 8 channels, the outer two 42.5 mm wide
 RIB_W = 5.0
-RIB_X = [GX0 + 50 + 2.5 + 55 * k for k in range(7)]      # rib centres
+RIB_X = [W / 2 + 55 * (k - 3) for k in range(7)]         # rib centres: 60 .. 390
 RIB_STOP = 15.0                                         # gap at a rib's free end
-CH_X = [GX0 + 25 + 55 * i for i in range(8)]            # channel centres
+CH_EDGES = [GX0] + [x for r in RIB_X for x in (r - RIB_W / 2, r + RIB_W / 2)] + [GX1]
+CH_X = [(CH_EDGES[2 * i] + CH_EDGES[2 * i + 1]) / 2 for i in range(8)]   # channel centres
 
-# holes and ports (centres)
-FILL = (CH_X[0], 28.0)       # fill hole in sheet A, flow-limiter via in the readout board
-VENT = (CH_X[7], 28.0)       # vent hole in sheet A, 3 mm plated hole in the readout board
-SENSOR = (CH_X[0], 38.0)     # gap pressure sensor on the HV board, hole in sheet B
+# holes and ports (centres): the fill and vent side channels run into the first and last channels, clear
+# of the header and HV pockets
+FILL = (40.0, 28.0)          # fill hole in sheet A, flow-limiter via in the readout board
+VENT = (425.0, 28.0)         # vent hole in sheet A, 3 mm plated hole in the readout board
+SENSOR = (40.0, 38.0)        # gap pressure sensor on the HV board, hole in sheet B
 HOLE_D = 6.0                 # sheet holes
 SIDE_CH_W = 8.0              # spacer side channels
 SIDE_CH_Y0 = 22.0            # side channels run from here to the gas region
@@ -46,8 +49,9 @@ HEADER = (99.0, 22.0)        # 2x5 header centre (readout male, HV female)
 
 # alignment-pin holes, keyed: no rotation or flip maps the set onto itself
 PIN_D = 3.2
-PINS = [(7.0, 7.0), (W - 7.0, 7.0), (7.0, L - 7.0), (W - 7.0, L - 7.0),
-        (200.0, L - 6.0), (4.0, 250.0), (W - 4.0, 250.0)]
+PINS = [(7.0, 30.0), (W - 7.0, 7.0), (7.0, L - 7.0), (W - 7.0, L - 7.0),   # front-left pin moved up out of
+                                                                       # the ESP32 module and its antenna
+        (200.0, L - 6.0), (4.0, L / 2), (W - 4.0, L / 2)]
 
 # HV board copper (inner face = F.Cu, outer face = B.Cu)
 HV_PLANE = (GX0, GY0, GX1, GY1)          # pulled back >=15 mm from every edge
@@ -88,3 +92,9 @@ check_keyed()
 # its centre puts every pin on the 0.05 mm routing grid.
 MCU = (129.45, 12.6, 270)
 MCU_RING = 2.0
+
+
+for _i in (0, 7):            # the side channels (SIDE_CH_W wide) lie inside the outer channels
+    _c = (FILL, VENT)[_i // 7][0]
+    assert CH_EDGES[2 * _i] + 3 <= _c - SIDE_CH_W / 2 and _c + SIDE_CH_W / 2 <= CH_EDGES[2 * _i + 1] - 3
+assert VENT[0] - SIDE_CH_W / 2 - HV_POCKET[2] >= 5.0          # spacer wall between the vent channel and the pocket
