@@ -109,8 +109,13 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   layout. Look at the buck converter loop (U2, L1, C5–C9), the crystal, the
   USB data pairs, R199 (0R, +12V to the CH224A's pin 8), and the ESP32's
   strap resistors and decaps (C29–C31, R22–R25), which now sit beside it.
-- **Silkscreen.** DRC keeps 6 silkscreen warnings: U4's outline over a pad
-  of C15, and U6's and J1's outlines past the front edge.
+  TP5, TP6 and TP8 were moved by hand into a row with TP7 behind it, 8–16 mm
+  in from the left edge, where JLC's rail attaches (the placer had put TP6
+  0.3 mm from it).
+- **Silkscreen** is clean. The USB-C (J1) overhangs the front edge and the
+  ESP32's antenna outline (U6) reaches it on purpose, so a rule in
+  `readout.kicad_dru` (written by `readout_sch.py`) lets their silkscreen
+  touch the edge.
 - The HV board and the spacer are complete: 0 DRC violations, 0
   unconnected, 0 parity issues. So are the bakelite sheets (0 DRC violations).
 - **Run ERC/DRC after any edit.** The readout board ignores one DRC check

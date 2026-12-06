@@ -371,6 +371,13 @@ def write(out):
                   # The pad array is one bare-copper aperture on purpose (design doc 4.3): its via
                   # pads sit 0.3 mm from other strips' diamonds. No paste goes there, so nothing bridges.
                   severities={"solder_mask_bridge": "ignore"},
+                  # The USB-C (J1) overhangs the front edge and the ESP32's antenna outline (U6) reaches it,
+                  # both on purpose: their silkscreen outlines touching the edge is not an error.
+                  dru='(rule "J1 and U6 reach the front edge by design"\n'
+                      '  (condition "((A.memberOfFootprint(\'J1\') || A.memberOfFootprint(\'U6\')) && B.Layer == \'Edge.Cuts\')'
+                      ' || ((B.memberOfFootprint(\'J1\') || B.memberOfFootprint(\'U6\')) && A.Layer == \'Edge.Cuts\')")\n'
+                      '  (constraint silk_clearance)\n'
+                      '  (severity ignore))\n',
                   )
     return proj
 
