@@ -93,15 +93,21 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
 ## What still needs a human
 
 - **Route the readout's band.** The committed board has the band parts
-  placed (place_simple, seed 0) and 30 of the RP2040's 38 nets routed
-  (stage A in `build.sh`). The rest of the band is not routed yet: DRC
-  lists 499 unconnected items, plus 21 dangling tracks and 22 dangling vias.
-  Those are the margin buses' ends and the column vias at y = 43.5, which
-  the band routing will reach. A full `route.py` pass over the band takes
-  hours on this board (the pad array is ~89,000 copper segments the router
-  loads as obstacles); worth looking into before relying on `build.sh`'s
-  last step. Open RP2040 nets: DVDD, RUN, ESP_EN, HV_EN_MCU, PD_PG, RP_RX,
-  LED_LATCH, SR_LOAD.
+  placed (place_simple, seed 0); none of the band is routed yet. Stage A
+  of `build.sh` routes 30 of the RP2040's 38 nets, but route.py's
+  improvement gate used to throw that away: those routes cross the GND
+  pour, GND is routed only in the next step, and the gate read the cut as
+  the step making the board worse. Stage A now runs with the gate off.
+  DRC lists 499 unconnected items, plus 21 dangling tracks and 22 dangling
+  vias. Those are the margin buses' ends and the column vias at y = 43.5,
+  which the band routing will reach. Open RP2040 nets after stage A: DVDD,
+  RUN, ESP_EN, HV_EN_MCU, PD_PG, RP_RX, LED_LATCH, SR_LOAD.
+- **Route on a machine with 16 GB.** The route steps took hours on this
+  board because KiCadRoutingTools handled the pad array's copper art
+  (~89,000 graphic segments) at full cost; with its fix for such boards
+  (December 2026) stage A takes about 13 min and the band step about
+  40 min on a 16 GB Apple M4. Each step peaks at 8–8.5 GB of memory on
+  this 470 × 500 mm board, so an 8 GB machine swaps.
   Review the placement too: it is an annealed placement.
   Look at the buck converter loop (U2, L1, C5–C9), the crystal, and the USB
   data pairs (routed as single nets, which is fine at 12 Mb/s).

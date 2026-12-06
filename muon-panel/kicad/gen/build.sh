@@ -72,8 +72,12 @@ b = pcbnew.LoadBoard('$W/placed.kicad_pcb')
 print(' '.join(sorted({p.GetNetname() for r in ('U3', 'U5', 'Y1') for p in b.FindFootprintByReference(r).Pads()
                        if p.GetNetname() and p.GetNetname() not in ('GND', '+3V3')
                        and not p.GetNetname().startswith('unconnected')})))" 2>/dev/null)
-  python3 -X utf8 "$KRT/py_router/route.py" "$W/placed.kicad_pcb" "$W/mcu.kicad_pcb" $RT --grid-step 0.05 \
-      --track-width 0.15 --nets $U3NETS --power-nets /MCU/DVDD --power-nets-widths 0.3 > "$W/route_mcu.log" 2>&1
+  # These routes cross the GND pour, and GND is not among these nets, so nothing in this step repairs the
+  # cut: route.py's improvement gate would read it as the step making the board worse and revert the whole
+  # step. The next step routes GND, and its plane finalize repairs the pour, so the gate is off here.
+  KICAD_IMPROVEMENT_GATE=0 python3 -X utf8 "$KRT/py_router/route.py" "$W/placed.kicad_pcb" "$W/mcu.kicad_pcb" \
+      $RT --grid-step 0.05 --track-width 0.15 --nets $U3NETS --power-nets /MCU/DVDD --power-nets-widths 0.3 \
+      > "$W/route_mcu.log" 2>&1
   grep '^JSON_SUMMARY_MIN' "$W/route_mcu.log" | cut -c1-300
 
   step "readout board: route the rest"
