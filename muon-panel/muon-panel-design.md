@@ -414,7 +414,7 @@ crosses all layers vertically. Only the 2 mm gas gap is "active".
 
 ![Top view of one unit](diagrams/09-module-layout.png)
 
-*Figure 9. Looking down on a unit. The 45 mm service band along the front edge holds the electronics, the fill and vent ports on top, and the potted HV pocket and header underneath. The rest is the pad area with its LED grid. Nylon nuts mark the four screws in the corners, M8 at the back and M3 at the front; stacking posts use the same holes.*
+*Figure 9. Looking down on a unit. The 45 mm service band along the front edge holds the electronics, the fill and vent ports on top, and the potted HV pocket and header underneath. The rest is the pad area with its LED grid. Nylon nuts mark the four M3 screws in the corners; stacking posts use the same holes.*
 
 Every layer is 450 × 480 mm, so each layer is one piece and the gas never
 has to cross a seam. JLCPCB's Standard PCBA takes boards up to 460 × 500 mm,
@@ -425,7 +425,7 @@ assembled boards 460 × 480 mm, just inside that limit (§5).
 
 ![Serpentine spacer with the gas path](diagrams/10-serpentine-spacer.png)
 
-*Figure 10. The spacer. Ribs alternate which side they leave a gap on, so the gas must snake back and forth (blue arrows) and pushes the air out ahead of it to the vent. Side channels lead to the fill hole, the pressure sensor and the vent hole in the service band; the two cut-outs make the HV pocket and the header pocket. The back corners are rounded, clear of the M8 screw holes.*
+*Figure 10. The spacer. Ribs alternate which side they leave a gap on, so the gas must snake back and forth (blue arrows) and pushes the air out ahead of it to the vent. Side channels lead to the fill hole, the pressure sensor and the vent hole in the service band; the two cut-outs make the HV pocket and the header pocket. The back corners are rounded, clear of the screw holes.*
 
 The frame and ribs are a **single routed 2.0 mm PCB**, with no copper. The
 ribs set the 2 mm gap, take the glue that holds the sheets together against
@@ -496,7 +496,7 @@ the service edge.
   rounded to 1 mm for the router bit.
 - Frame 15 mm wide around the gas region (~420 × 405 mm), with the same
   screw holes as the bakelite. The gas region's two back corners are
-  rounded to 15 mm, clear of the M8 screw holes (§4.6). On the service side, the 45 mm band outside
+  rounded to 15 mm, clear of the screw holes (§4.6). On the service side, the 45 mm band outside
   the frame holds the two pocket cut-outs.
 - **7 ribs**, 5 mm wide on a 55 mm pitch and centred, making 8 channels:
   six 50 mm wide and the outer two 42.5 mm. Each
@@ -629,7 +629,7 @@ outer face carries only copper.
   touch.
 - **Inner face, gas region:** solid copper HV plane, exposed, ~420 × 405 mm,
   pressed against bakelite sheet B. Pulled back **≥15 mm** from the outer
-  edges, with its two back corners rounded to 15 mm, clear of the M8 screw
+  edges, with its two back corners rounded to 15 mm, clear of the screw
   holes (§4.6).
 - **Inner face, service band:**
   - **The HV supply** fills the 34 × 300 mm HV pocket: 36 stages at a
@@ -893,54 +893,53 @@ cap or ring shows up on the pressure sensor within days.
 
 ### 4.6 Screws and stacking
 
-- **Four nylon screws** hold the stack together and line it up, one through
-  each corner of every layer, with a nylon nut on each.
-  - **Front corners: M3 × 16 mm pan head**, through Ø3.2 mm holes at
-    (7, 30) and (443, 7) mm from the front-left corner, seen from above.
-    They are the only places in the service band with room for a hole, and
-    the front-left one stands 30 mm up the side, clear of the ESP32 module
-    and its antenna.
-  - **Back corners: M8 × 16 mm pan head**, through Ø8.4 mm holes 7 mm in
-    from both edges. The HV plane and the gas region have their two back
-    corners rounded to 15 mm, which leaves 13 mm of glued frame between each
-    M8 hole and the gas and the plane.
-- The holes are **keyed**: no rotation or flip maps them onto themselves,
-  and an M8 screw can't pass an M3 hole, so each layer only fits one way up
-  and one way round. Pushed up through the HV board first, the screws line
-  up every layer that follows while the glue is wet.
-- The heads are underneath, and the unit stands on them: 2.4 mm off the
-  table at the front and 4.8 mm at the back, a tilt of 0.3°. The nuts sit
-  on the readout board, where no part comes within 4.5 mm of an M3 hole or
-  16 mm of an M8 one. The screw ends stand ~6.5 mm above the readout board,
-  clear of its tallest part (the header's pins, ~5.5 mm), so a flat board
-  laid on them presses the nuts down while the glue cures.
-- **Nylon, not metal:** the M8 holes are 13 mm from the edge of the HV
-  plane.
-- **Stacking uses the same holes** (§8, Figure 14). Posts stand between
-  the units, M8 at the back and M3 at the front, all four the same length.
+- **Four nylon M3 × 16 mm pan head screws** hold the stack together and
+  line it up, one through each corner of every layer, with a nylon nut on
+  each. The Ø3.2 mm holes are at (7, 30), (443, 7), (7, 473) and
+  (443, 473) mm from the front-left corner, seen from above.
+  - At the front they are the only places in the service band with room
+    for a hole. The front-left one stands 30 mm up the side, clear of the
+    ESP32 module and its antenna.
+  - At the back, the HV plane and the gas region have their two back
+    corners rounded to 15 mm, which leaves 16 mm of glued frame between
+    each hole and the gas and the plane, as much as at the board edges.
+- The holes are **keyed**: with the front-left one 30 mm up the side, no
+  rotation or flip maps them onto themselves, so each layer only fits one
+  way up and one way round. Pushed up through the HV board first, the
+  screws line up every layer that follows while the glue is wet.
+- The heads are underneath, and the unit stands on them, 2.4 mm off the
+  table. The nuts sit on the readout board; the nearest part, a capacitor
+  5.1 mm from the front-left hole's centre, clears them. The screw ends
+  stand ~6.5 mm above the readout board, clear of its tallest part (the
+  header's pins, ~5.5 mm), so a flat board laid on them presses the nuts
+  down while the glue cures.
+- **Nylon through the holes; metal is fine outside them.** A screw or
+  stud fills its hole through the whole stack, 16 mm along the glue line
+  from the HV plane. Nylon keeps metal out of the stack altogether. A
+  metal post outside the unit is farther still: the same 16 mm, then the
+  hole wall to the unit's face.
+- **Stacking uses the same holes** (§8, Figure 14). M3 posts stand between
+  the units, one in each corner, all four the same length.
   - The **bottom unit keeps its screws**: its nuts come off, and the posts
     screw onto the screw ends instead.
-  - Each **unit above** has its screws swapped for **nylon studs**, cut
-    from nylon threaded rod: M8 × 30 mm and M3 × 20 mm. A stud screws into
-    the post below, passes through the unit, and takes the post above, or a
-    nylon nut on the top unit. The screws are waxed at assembly (§6) so that
-    they come out again.
-  - **Any aluminium, brass or steel standoffs** will do as posts,
-    female-female. On the readout board any M8 post fits. At the front-left
-    hole a capacitor sits 5.1 mm from the centre, so the M3 posts must be no
-    more than 7 mm across the flats; the common 5.5 mm hex fits.
+  - Each **unit above** has its screws swapped for **nylon studs**, M3 ×
+    20 mm, cut from nylon threaded rod. A stud screws into the post below,
+    passes through the unit, and takes the post above, or a nylon nut on
+    the top unit. The screws are waxed at assembly (§6) so that they come
+    out again.
+  - **Any aluminium, brass or steel M3 standoffs** will do as posts,
+    female-female. At the front-left hole a capacitor sits 5.1 mm from the
+    centre, so the posts must be no more than 7 mm across the flats; the
+    common 5.5 mm hex fits.
 - **The post length sets the spacing:** the gas gaps are the post length
   plus 9.2 mm apart.
   - The gas ports stand ~30 mm above the readout board *(est.; measure
     them)*, so the shortest posts are ~35 mm, putting the gaps ~4.5 cm apart.
-  - Most catalogue standoffs stop at ~100 mm. Chain them for longer
-    (female-female with a stud between, or male-female), or buy one-piece
-    posts made to length. Misumi makes M8 ones in aluminium (ALSFB13,
-    13 mm hex) from 30 to 500 mm in 0.5 mm steps: \$31.15 each at 30 mm,
-    \$64.33 at 500 mm (December 2026).
-  - An aluminium post's end is ~15 mm of surface path from the HV plane
-    (13 mm under sheet B, then the hole wall), as far as the board edges are
-    (§9).
+  - Catalogue M3 standoffs mostly stop at 50–100 mm. Chain male-female
+    ones for longer gaps, or have posts made to length.
+  - M3 posts are slender. Four 490 mm aluminium ones (5.5 mm hex) would
+    only buckle under ~60 kg, far more than a few units weigh, but at long
+    spacings the stack sways if knocked: stand it where it won't be bumped.
 - Apart from the screws, nothing comes off a finished unit, and nothing
   needs to: the HV parts are potted inside the stack, and the HV plane is
   ≥15 mm in from every edge, under the bakelite and the glued spacer (§9).
@@ -1063,18 +1062,16 @@ can be watched and typed into by hand.
 | HV board | JLCPCB PCB + Standard PCBA | 450×480, 2L, 1.6 mm, ENIG; parts on the inner face only; edge rails added by JLCPCB (460×480 with them) |
 | Serpentine spacer | JLCPCB PCB | 2.0 mm FR4, 2-layer with empty copper layers, routed outline |
 | Bakelite pieces ×2 (sheets A and B) | JLCCNC (CNC machining, Bakelite (Orange)) or stock phenolic | 450×480×2 mm, cut from 2 mm sheet; upload each sheet's STEP and drawing PDF (same name) together from `kicad/fab/bakelite/`, whose `ORDER.txt` lists the settings, the remark to paste and the prices |
-| Nylon M3 × 16 mm pan head Phillips screws, 2 per unit (front corners) | McMaster-Carr 92492A721 (\$16.83 per 100) | Nylon, not metal (§4.6). One pack does 50 units |
-| Nylon M3 hex nuts, 2 per unit | McMaster-Carr 93800A400 (\$23.06 per 100) | One pack does 50 units |
-| Nylon M8 × 16 mm pan head slotted screws, 2 per unit (back corners) | McMaster-Carr 92942A843 (\$17.02 per 25) | One pack does 12 units |
-| Nylon M8 hex nuts, 2 per unit | McMaster-Carr 93800A650 (\$17.63 per 50) | One pack does 25 units |
+| Nylon M3 × 16 mm pan head Phillips screws, 4 per unit | McMaster-Carr 92492A721 (\$16.83 per 100) | Nylon, not metal (§4.6). One pack does 25 units |
+| Nylon M3 hex nuts, 4 per unit | McMaster-Carr 93800A400 (\$23.06 per 100) | One pack does 25 units |
 | Gas fittings: fill port (low side) and vent port (high side) | Summit Racing (Vintage Air) | Part numbers and links in §4.5; saw the stubs off |
 | Slow epoxy (~30 min), foam roller, nitrile gloves | Hardware store | ~10 g epoxy per unit *(est.)* |
 | Potting epoxy, flexible, 1:1 cartridge (e.g. MG Chemicals 832FXT), with its gun and mixing nozzles | Electronics supplier (Digi-Key, Newark) | ~60 mL per unit: two 50 mL cartridges, or the 400 mL size for several units (§4.5) |
 | 99 % isopropanol and a brush | Hardware store or pharmacy | to clean the flux off the HV board before potting |
 | Pure R134a 12 oz can + charging hose with low-side coupler | Walmart or an auto-parts store, in person; QC Supply by mail | No sealer, oil or dye; examples in §4.5 |
 | Vent coupler: R134a high-side manual quick coupler | Amazon or a tool supplier | One per fill kit; §4.5 |
-| *Only to stack units:* per level between two units, two M8 and two M3 standoffs, all the post length | Misumi ALSFB13 for one-piece M8 posts of 30–500 mm (\$31.15–64.33 each), or any catalogue standoffs, chained for long gaps | Female-female, aluminium, brass or steel; the M3 ones no more than 7 mm across the flats (§4.6) |
-| *Only to stack units:* nylon M8 and M3 threaded rod, cut into 30 mm and 20 mm studs, two of each for every unit above the bottom one | Hardware store or McMaster-Carr | §4.6; the top unit's studs take its own nuts |
+| *Only to stack units:* per level between two units, four M3 standoffs, all the post length | Any catalogue M3 standoffs, male-female ones chained for long gaps, or posts made to length | Female-female, aluminium, brass or steel; no more than 7 mm across the flats (§4.6) |
+| *Only to stack units:* nylon M3 threaded rod, cut into 20 mm studs, four for every unit above the bottom one | Hardware store or McMaster-Carr | §4.6; the top unit's studs take its own nuts |
 | USB-C power: any charger or power bank (5 V, ≥0.5 A), or a computer's USB port | Anywhere | for a chain of units, a 3 A charger (most of 20 W or more) and a USB-C to USB-C cable rated 3 A (USB 2.0 is enough) from each unit to the next; up to four units per charger |
 
 The three boards are KiCad projects in `kicad/`, generated by the scripts in
@@ -1119,7 +1116,7 @@ board if JLCPCB didn't.
 
 | # | Step | Time |
 |---|---|---|
-| 1 | **Make the base.** Lay a sheet of corrugated cardboard on the table (a side of the boards' shipping box). Rub a little candle wax on the four screws' threads, so the epoxy can't grip them and they come out again for stacking (§4.6). Push them up through the HV board's corner holes from its grounded face, the two M8 ones at the back, and lay the board on the cardboard, *parts up*: the heads press into the cardboard so the board lies flat. | 1 min |
+| 1 | **Make the base.** Lay a sheet of corrugated cardboard on the table (a side of the boards' shipping box). Rub a little candle wax on the four screws' threads, so the epoxy can't grip them and they come out again for stacking (§4.6). Push them up through the HV board's corner holes from its grounded face, and lay the board on the cardboard, *parts up*: the heads press into the cardboard so the board lies flat. | 1 min |
 | 2 | **Sensor seal.** Squeeze a small ring of epoxy around the pressure sensor, on the silkscreen circle. | 10 s |
 | 3 | **Sheet B.** Wipe it clean with a dry cloth. Lower it over the screws, *inner-face sticker up*. | 10 s |
 | 4 | **Spacer.** Lay it on the scrap board. Roll a thin coat of epoxy across it, so only the frame and ribs pick up glue. Lift it by the frame, flip it, and lower it onto sheet B over the screws. Roll a coat on its new top face. | 1 min |
@@ -1206,11 +1203,10 @@ four corner screw holes, from ~4.5 cm to 50 cm apart (§4.6).
 
 ![Two units stacked on posts](diagrams/14-stacking.png)
 
-*Figure 14. Two units on posts, seen from the side. The bottom unit keeps its screws and the posts screw onto them; nylon studs through the corner holes of each unit above join it to the posts below and above. M8 at the back, M3 at the front. The inset is one back corner, to scale.*
+*Figure 14. Two units on posts, seen from the side. The bottom unit keeps its screws and the posts screw onto them; nylon studs through the corner holes of each unit above join it to the posts below and above. All are M3. The inset is one back corner, to scale.*
 
 1. **The bottom unit:** take its four nuts off and screw a post of the
-   chosen length onto each screw end, finger-tight: M8 posts at the back,
-   M3 at the front.
+   chosen length onto each screw end, finger-tight.
 2. **Each unit above:** take its four screws and nuts out. Screw a stud
    halfway into the top of each post, and lower the unit onto the studs,
    parts up.
@@ -1284,11 +1280,11 @@ catalogue prices or estimates.
 | Serpentine spacer board, bare, 2.0 mm | \$44: \$883.65 for 20 |
 | Shipping the three boards | ~\$30 *(est.)*: ~70 kg for 20 units, by UPS at the ~\$8.60/kg JLCPCB charges at that weight |
 | 2 bakelite pieces | \$57 machined by JLCCNC from 2.0 mm sheet: \$20.86 a sheet for 20 of each, plus \$300.06 UPS shipping for all 40 (quoted at 460 × 480 mm; the 450 mm ones a little less). Or \$25–45 cut yourself from 0.060 in XX sheet (ePlastics, \$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger sheets) |
-| 4 nylon screws and nuts (2 M3, 2 M8) | \$5: from McMaster-Carr for 20 units, one pack each of the M3 screws, M3 nuts and M8 nuts, two of the M8 screws |
+| 4 nylon M3 screws and nuts | \$2: one pack of each from McMaster-Carr for 20 units |
 | Gas fittings (fill and vent ports; the limiter is a via) | \$16–20 (two Vintage Air ports at \$7.99, plus shipping) |
 | Epoxy glue, ~60 mL of potting epoxy (from a 400 mL cartridge), gloves | \$20–35 |
 | R134a per fill | ~\$0.50 |
-| **Total** | **~\$340–360 per unit, ~\$6,800–7,100 for 20** |
+| **Total** | **~\$340–360 per unit, ~\$6,700–7,100 for 20** |
 
 That is ~\$2,000–2,100 per m² of sensitive area, about 6.0 units. Potting from
 50 mL cartridges (two a unit, ~\$40 each) would add ~\$50–70 a unit *(est.)*.
@@ -1297,10 +1293,10 @@ That is ~\$2,000–2,100 per m² of sensitive area, about 6.0 units. Potting fro
 and the potting cartridge's gun (~\$40 for the 50 mL size; more for the
 400 mL).
 
-**Stacking (only if you stack units):** per level between two units, two
-M8 posts (\$31.15–64.33 each made to length by Misumi, 30–500 mm) and two
-M3 posts (a few dollars), plus about a dollar of nylon studs for each unit
-above the bottom one.
+**Stacking (only if you stack units):** per level between two units, four
+M3 posts (a few dollars from a catalogue, more when long ones are chained or
+made to length), plus about a dollar of nylon studs for each unit above the
+bottom one.
 
 **Assembly time:** ~7 min hands-on per unit (~40 min per m²), plus a
 two-day cure.
@@ -1423,7 +1419,7 @@ Build one complete unit, and run it, before ordering parts for more.
 | LEDs | 462 per unit, one per 19 × 19 mm cell; lines slowed to 1 ms edges, ≤3 mV on the pads, no dead time |
 | Wireless sync | Shared Wi-Fi beacon clock, ~10–30 µs; coincidence window ~100 µs |
 | Chain sync | The head unit's clock passed along RS-485 on the USB-C cables, ~1–2 µs a hop; coincidence window 20 µs |
-| Screws and stacking | Nylon screws through the four corners, M8 at the back and M3 at the front; units stack on posts through the same holes, ~35–490 mm long, gas gaps ~4.5–50 cm apart |
+| Screws and stacking | Nylon M3 screws through the four corners; units stack on M3 posts through the same holes, ~35–490 mm long, gas gaps ~4.5–50 cm apart |
 | Chance coincidences, two stacked units | ~2 /s in time alone, ~0.04 /s with matching X-Y cells; ~28 /s real muons |
 | Pulse hold time | ~5–20 µs (100 kΩ × pad capacitance) |
 | Dead area | ~9 % ribs; the 45 mm service band and 15 mm frame are outside the sensitive area |

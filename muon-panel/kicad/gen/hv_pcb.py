@@ -178,7 +178,7 @@ def build():
     # ---------------------------------------------------------- planes
     for y in (28.0, 33.0):       # tie the outer ground to the circuit ground beside the header pocket
         b.via(112.5, y, net="GND", d=0.8, drill=0.4)
-    plane = G.rounded_rect(*G.HV_PLANE, G.CORNER_R)                   # back corners clear of the M8 holes
+    plane = G.rounded_rect(*G.HV_PLANE, G.CORNER_R)                   # back corners clear of the screw holes
     b.zone(plane, F_Cu, net="HV_PLANE", clearance=0.8, priority=1, name="HV plane", solid=True)
     b.poly(plane, pcbnew.F_Mask, filled=True)                         # bare copper toward the gas
     b.zone(rect_pts(*G.OUTER_GND), B_Cu, net="GND", clearance=0.5, name="outer ground", solid=True)

@@ -47,24 +47,24 @@ HV_POCKET = (115.0, 7.0, 415.0, 41.0)
 HDR_POCKET = (88.0, 8.0, 110.0, 36.0)
 HEADER = (99.0, 22.0)        # 2x5 header centre (readout male, HV female)
 
-# holes through every layer (ref, x, y, diameter), the same on every layer: four nylon screws hold the
-# stack together and line it up, M3 at the front corners and M8 at the back ones, and the posts that
-# stack one unit above another use the same holes. The front corners are the only places in the service
-# band a hole fits (the front-left one is 30 mm up the side, clear of the ESP32 module and its antenna);
-# at the back, the HV plane and the gas region have rounded corners to make room for M8.
+# holes through every layer (ref, x, y, diameter), the same on every layer: four nylon M3 screws, one in
+# each corner, hold the stack together and line it up, and the posts that stack one unit above another use
+# the same holes. The front corners are the only places in the service band a hole fits (the front-left
+# one is 30 mm up the side, clear of the ESP32 module and its antenna); at the back, the HV plane and the
+# gas region have rounded corners, which keep them as far from the holes as from the board's edges.
 # Keyed: no rotation or flip maps the set onto itself.
-M3_D, M8_D = 3.2, 8.4
+M3_D = 3.2
 HOLES = [("H1", 7.0, 30.0, M3_D), ("H2", W - 7.0, 7.0, M3_D),
-         ("H3", 7.0, L - 7.0, M8_D), ("H4", W - 7.0, L - 7.0, M8_D)]
+         ("H3", 7.0, L - 7.0, M3_D), ("H4", W - 7.0, L - 7.0, M3_D)]
 SCREWS = [(x, y) for _, x, y, _ in HOLES]
-HOLE_FP = {M3_D: "MountingHole:MountingHole_3.2mm_M3", M8_D: "MountingHole:MountingHole_8.4mm_M8"}
+HOLE_FP = {M3_D: "MountingHole:MountingHole_3.2mm_M3"}
 
 
 def hole_value(d):
-    return "Screw hole M%d" % (3 if d < 5 else 8)
+    return "Screw hole M3"
 
 
-CORNER_R = 15.0              # back corners of the gas region and the HV plane: >= 13 mm from the M8 holes
+CORNER_R = 15.0              # back corners of the gas region and the HV plane: 15.9 mm from the back holes' edges
 
 
 def rounded_rect(x0, y0, x1, y1, r_back, n=12):

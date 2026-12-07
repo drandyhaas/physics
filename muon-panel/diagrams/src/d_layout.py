@@ -18,7 +18,7 @@ FILL = (40, 28)
 SENS = (40, 38)
 VENT = (425, 28)
 GOLD, GOLD_D = "#d4b13c", "#8a6d0f"
-SCREWS = [(7, 30, 3.2), (443, 7, 3.2), (7, 473, 8.4), (443, 473, 8.4)]  # x, y, hole: kicad/gen/geometry.py HOLES
+SCREWS = [(7, 30, 3.2), (443, 7, 3.2), (7, 473, 3.2), (443, 473, 3.2)]  # x, y, hole: kicad/gen/geometry.py HOLES
 CORNER_R = 15                                   # back corners of the gas region
 
 
@@ -89,13 +89,13 @@ ax.add_patch(Circle(FILL, 3, facecolor="white", edgecolor=GOLD_D, lw=1, zorder=1
 ax.add_patch(Circle(VENT, 10, facecolor="#e46a6a", edgecolor="#a32627", lw=1.5, zorder=9))
 ax.add_patch(Circle(VENT, 3.5, facecolor="white", edgecolor="#a32627", lw=1, zorder=10))
 
-for sx_, sy_, d in SCREWS:                                       # nylon nut on each screw: M3 front, M8 back
+for sx_, sy_, d in SCREWS:                                       # nylon nut on each M3 screw
     ax.add_patch(RegularPolygon((sx_, sy_), 6, radius=3.6 if d < 5 else 7.4, facecolor="#f3f1ea",
                                 edgecolor="#6c6a62", lw=1.0, zorder=11))
     ax.add_patch(Circle((sx_, sy_), d / 2 - 0.1, facecolor="#dcd8cc", edgecolor="#6c6a62", lw=0.6, zorder=12))
 
 # labels
-label(ax, 490, 545, "One of 4 nylon screws,\nnut on top: M8 at the\nback, M3 at the front.\nThe holes are keyed and\ntake stacking posts", size=12.5)
+label(ax, 490, 545, "One of 4 nylon M3\nscrews, nut on top.\nThe holes are keyed and\ntake stacking posts", size=12.5)
 leader(ax, 446, 477, 486, 545)
 label(ax, -260, 175, "Pressure sensor, in the gas,\non the HV board underneath", size=12.5)
 leader(ax, SENS[0] - 3, SENS[1] + 2, -40, 170)
@@ -154,7 +154,7 @@ label(ax, HVP[0] + HVP[2] / 2, HVP[1] + HVP[3] / 2, "HV pocket (cut through all 
 ax.add_patch(Circle(FILL, 3, facecolor=GOLD, edgecolor=GOLD_D, lw=1, zorder=8))
 ax.add_patch(Rectangle((SENS[0] - 2.5, SENS[1] - 2.5), 5, 5, facecolor="#2b2d42", edgecolor="none", zorder=8))
 ax.add_patch(Circle(VENT, 3, facecolor="#e46a6a", edgecolor="#a32627", lw=1, zorder=8))
-# the four screw holes in the corners, which the stacking posts use too: M3 at the front, M8 at the back
+# the four M3 screw holes in the corners, which the stacking posts use too
 for (px, py, r) in [(x, y, 3 if d < 5 else 5.5) for x, y, d in SCREWS]:
     ax.add_patch(Circle((px, py), r, facecolor="white", edgecolor=FR4_D, lw=0.8, zorder=4))
 
@@ -182,7 +182,7 @@ leader(ax, VENT[0] + 4, VENT[1] + 2, 481, 105)
 label(ax, -155, 0, "header pocket", size=12.5, color=TEXT2)
 leader(ax, HDP[0], HDP[1] + 10, -40, 2)
 label(ax, 485, 300, "8 channels,\n42.5–50 mm wide", size=12.5, color=TEXT2)
-label(ax, 485, 455, "back corners R15,\nclear of the M8\nscrew holes", size=12.5, color=TEXT2)
+label(ax, 485, 455, "back corners R15,\nclear of the\nscrew holes", size=12.5, color=TEXT2)
 leader(ax, 432, 461, 481, 445)
 
 dim_h(ax, RIB_X[0], RIB_X[1], 500, "55 mm rib pitch", size=12, off=8)

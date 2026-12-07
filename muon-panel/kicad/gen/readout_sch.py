@@ -417,7 +417,7 @@ def build():
 
     # ------------------------------------------------------------ mechanical
     me = Sheet(p, "Mechanical", "mechanical.kicad_sch", title="Readout: holes, gas ports, fiducials")
-    me.text("Holes for the four nylon screws, M3 at the front corners and M8 at the back (keyed, the same on every\n"
+    me.text("Holes for the four nylon M3 screws, one in each corner (keyed, the same on every\n"
             "layer; the stacking posts use them too), the 0.3 mm flow-limiter via under the fill port (pad with solder\n"
             "mask open both sides, no net), and the 3 mm plated vent hole.",
             (25.4, 25.4))

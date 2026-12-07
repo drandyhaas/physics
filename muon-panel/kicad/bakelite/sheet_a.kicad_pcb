@@ -107,7 +107,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "54b18f33-94fb-4781-bef2-7da512103a9e")
+		(uuid "f776bb7a-ad1d-4ace-aa71-add2c9e085fa")
 	)
 	(gr_rect
 		(start 50 50)
@@ -118,18 +118,18 @@
 		)
 		(fill no)
 		(layer "Edge.Cuts")
-		(uuid "e5eee048-ac52-4240-b461-31aae85ede4d")
+		(uuid "a3e5cc59-9330-4165-91bc-9feecebfee61")
 	)
 	(gr_circle
 		(center 57 57)
-		(end 61.2 57)
+		(end 58.6 57)
 		(stroke
 			(width 0.1)
 			(type default)
 		)
 		(fill no)
 		(layer "Edge.Cuts")
-		(uuid "375ca3d2-153b-4a27-8f8f-4c0521aef9ef")
+		(uuid "1b72ddbe-da6c-4053-919d-3eeafbaa2b25")
 	)
 	(gr_circle
 		(center 57 500)
@@ -140,7 +140,7 @@
 		)
 		(fill no)
 		(layer "Edge.Cuts")
-		(uuid "74d70a04-29e1-4d80-b699-316764b11f7d")
+		(uuid "5b690e8b-7dde-4e09-9977-e00a5d2b1adf")
 	)
 	(gr_circle
 		(center 90 502)
@@ -151,7 +151,7 @@
 		)
 		(fill no)
 		(layer "Edge.Cuts")
-		(uuid "e64a3251-419d-4721-b733-29a540340185")
+		(uuid "a67b894c-7177-42d9-8c5f-b6e1721ac76a")
 	)
 	(gr_line
 		(start 138 495)
@@ -161,7 +161,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "60e2ccc3-9a4e-4625-8cc6-0b766e2fabed")
+		(uuid "33d5c4fe-091d-4377-b61a-e19072c90fed")
 	)
 	(gr_arc
 		(start 138 495)
@@ -172,7 +172,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "368bdf37-05c4-4ae9-85dd-eb505a0de9eb")
+		(uuid "3b68d616-b153-4ced-9481-d03024d5a123")
 	)
 	(gr_arc
 		(start 139 522)
@@ -183,7 +183,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "b4110cc2-16a6-49f7-9193-527473dea84f")
+		(uuid "15349c3f-0d50-4363-835d-7c8a0d6f51cd")
 	)
 	(gr_line
 		(start 139 522)
@@ -193,7 +193,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "8357507f-eab6-40db-9f55-3381c2120c41")
+		(uuid "1f3c3029-c865-4576-b5e7-d887684f932b")
 	)
 	(gr_line
 		(start 159 494)
@@ -203,7 +203,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "6feb1270-3db8-4970-94ce-e4876845154d")
+		(uuid "598cc023-dea0-4ddb-b407-748e8709e88b")
 	)
 	(gr_arc
 		(start 159 494)
@@ -214,7 +214,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "12da35b9-0499-4e42-8d08-bf9ea7f9c0d9")
+		(uuid "41ce2dfc-9304-497f-8835-240fb5efbd64")
 	)
 	(gr_arc
 		(start 160 521)
@@ -225,7 +225,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "bc5cce44-4a6d-45bb-9c9f-747706790093")
+		(uuid "bc4cf227-5aa3-4496-9a7b-9d8b97abed71")
 	)
 	(gr_line
 		(start 160 521)
@@ -235,7 +235,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "d5ef3bca-e759-4ffb-a574-b5d5d38c8c16")
+		(uuid "c58684ab-5a0e-4bc2-b1ad-3454c5025406")
 	)
 	(gr_line
 		(start 165 490)
@@ -245,7 +245,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "547d0c46-9ec0-4379-a521-b32fa6908a6e")
+		(uuid "cf6b12be-8756-476e-bcd5-4cfb2757724d")
 	)
 	(gr_arc
 		(start 165 490)
@@ -256,7 +256,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "8b11cf6c-523c-4272-adb4-589516f79ed7")
+		(uuid "73bd47f5-eef6-4b92-914a-325833e62c65")
 	)
 	(gr_arc
 		(start 166 523)
@@ -267,7 +267,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "6e4c074c-77e6-4af6-b714-5cd4af6dac22")
+		(uuid "aca8e199-362b-43d8-826a-b439638d7e10")
 	)
 	(gr_line
 		(start 166 523)
@@ -277,7 +277,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "cbb5372e-55dc-4bf4-b1e9-29a4499d264d")
+		(uuid "5098ce31-e000-44df-9e67-c48399d59fdf")
 	)
 	(gr_line
 		(start 464 489)
@@ -287,7 +287,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "c16ece64-1121-41f7-8e1e-aa5ddfabd281")
+		(uuid "71e47fe7-8f6a-4577-9dd6-8ac142303625")
 	)
 	(gr_arc
 		(start 464 489)
@@ -298,7 +298,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "3bd86f98-99b1-44d9-a0ad-0d56d1ab7d60")
+		(uuid "e21a6c0c-ba8b-4133-9458-425da8873b9d")
 	)
 	(gr_arc
 		(start 465 522)
@@ -309,7 +309,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "6b845e73-2951-4174-934d-6e534dff8325")
+		(uuid "2c57c7e2-e69f-41d9-a83d-d2847d273d9e")
 	)
 	(gr_line
 		(start 465 522)
@@ -319,7 +319,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "ac2da8f9-28ed-4e1e-98c6-f7554a220fe3")
+		(uuid "dc7a05df-a437-4304-b605-16d3e3526c3e")
 	)
 	(gr_circle
 		(center 475 502)
@@ -330,18 +330,18 @@
 		)
 		(fill no)
 		(layer "Edge.Cuts")
-		(uuid "139ce843-c6fe-4704-89a0-42ac4f032aaf")
+		(uuid "f98ed161-17fa-4808-af71-750133052290")
 	)
 	(gr_circle
 		(center 493 57)
-		(end 497.2 57)
+		(end 494.6 57)
 		(stroke
 			(width 0.1)
 			(type default)
 		)
 		(fill no)
 		(layer "Edge.Cuts")
-		(uuid "a257dc82-ffdf-412c-98ed-e300e2250fb3")
+		(uuid "2a813dd7-da62-4306-aea2-2c70e14730b6")
 	)
 	(gr_circle
 		(center 493 523)
@@ -352,12 +352,12 @@
 		)
 		(fill no)
 		(layer "Edge.Cuts")
-		(uuid "67a7f0ca-fd4c-4259-b178-2f48c607e98b")
+		(uuid "64d21d77-4c92-4b6f-bcf0-0c5cb561b890")
 	)
 	(gr_text "Circles: centre. Pockets: X and Y ranges of the straight edges' lines."
 		(at 545 206 0)
 		(layer "Dwgs.User")
-		(uuid "798d7102-4595-47da-8454-d3fbbec837c6")
+		(uuid "05d76a35-d268-43c7-8a59-80a28c31ae27")
 		(effects
 			(font
 				(size 4 4)
@@ -369,7 +369,7 @@
 	(gr_text "H3"
 		(at 64 64 0)
 		(layer "Dwgs.User")
-		(uuid "cdc8c3b6-e933-4711-a292-3a62b26437f0")
+		(uuid "f0739261-e6c0-460f-bf2f-9e552c419c97")
 		(effects
 			(font
 				(size 4 4)
@@ -380,7 +380,7 @@
 	(gr_text "H1"
 		(at 64 493 0)
 		(layer "Dwgs.User")
-		(uuid "7165e222-238b-4e59-a6e8-52320f30a486")
+		(uuid "b661ba05-831c-4012-a326-b7d0254351df")
 		(effects
 			(font
 				(size 4 4)
@@ -391,7 +391,7 @@
 	(gr_text "F"
 		(at 97 495 0)
 		(layer "Dwgs.User")
-		(uuid "a0bb7b41-693a-4405-82d5-26e08024fea7")
+		(uuid "79e617e7-6754-42f9-9112-b359ad5eda6b")
 		(effects
 			(font
 				(size 4 4)
@@ -402,7 +402,7 @@
 	(gr_text "HD"
 		(at 149 508 0)
 		(layer "Dwgs.User")
-		(uuid "577c4078-1298-485a-821a-e972497eddaa")
+		(uuid "aa52a12b-399d-41ad-a876-d5a2b339d11c")
 		(effects
 			(font
 				(size 4 4)
@@ -413,7 +413,7 @@
 	(gr_text "V"
 		(at 468 495 0)
 		(layer "Dwgs.User")
-		(uuid "46c26e6c-00b6-4ca7-93ae-3191683f0ea6")
+		(uuid "51937761-23fb-4c9a-bf86-51633f23e260")
 		(effects
 			(font
 				(size 4 4)
@@ -424,7 +424,7 @@
 	(gr_text "H4"
 		(at 486 64 0)
 		(layer "Dwgs.User")
-		(uuid "ac6a10ea-9413-4db1-bfb2-a20649fb1190")
+		(uuid "6c7a8315-17dd-48a1-91c3-17dd268de447")
 		(effects
 			(font
 				(size 4 4)
@@ -435,7 +435,7 @@
 	(gr_text "H2"
 		(at 486 516 0)
 		(layer "Dwgs.User")
-		(uuid "50bcb439-7c0f-45cf-8e13-3e13e136acda")
+		(uuid "43a04af7-cef6-4c73-b5aa-7452e29d3c6a")
 		(effects
 			(font
 				(size 4 4)
@@ -446,7 +446,7 @@
 	(gr_text "ORIGIN 0,0"
 		(at 22 538 0)
 		(layer "Dwgs.User")
-		(uuid "ba11dea8-6357-4022-a99d-d086f1744f92")
+		(uuid "fa07fe7d-0aad-4f31-adc3-0ee1bb5296d9")
 		(effects
 			(font
 				(size 4.5 4.5)
@@ -457,7 +457,7 @@
 	(gr_text "TAG"
 		(at 545 100 0)
 		(layer "Dwgs.User")
-		(uuid "4a14e10f-dabd-493f-b072-3aa9cbb53d59")
+		(uuid "4d1a436f-bfbc-46d2-828c-9c1f934ab45e")
 		(effects
 			(font
 				(size 5 5)
@@ -469,7 +469,7 @@
 	(gr_text "H1"
 		(at 545 112 0)
 		(layer "Dwgs.User")
-		(uuid "395b8458-5cac-4a74-9a9f-2140f2fc26c9")
+		(uuid "70a18b09-0270-4e71-b604-22207f94e36c")
 		(effects
 			(font
 				(size 5 5)
@@ -481,7 +481,7 @@
 	(gr_text "H2"
 		(at 545 124 0)
 		(layer "Dwgs.User")
-		(uuid "422dc837-aebf-4589-b9f5-0336bd2686ee")
+		(uuid "13c7a326-34a4-4082-a1f0-ab49bccd3f02")
 		(effects
 			(font
 				(size 5 5)
@@ -493,7 +493,7 @@
 	(gr_text "H3"
 		(at 545 136 0)
 		(layer "Dwgs.User")
-		(uuid "b69c7245-52d1-4a71-a291-d79f73b20d71")
+		(uuid "a7572f9c-f913-4553-bade-ff17699fee26")
 		(effects
 			(font
 				(size 5 5)
@@ -505,7 +505,7 @@
 	(gr_text "H4"
 		(at 545 148 0)
 		(layer "Dwgs.User")
-		(uuid "c78959d4-db1d-4b58-ac23-85e1e4ddb222")
+		(uuid "f69bf182-c9ed-4c17-9d2b-76f01a081649")
 		(effects
 			(font
 				(size 5 5)
@@ -517,7 +517,7 @@
 	(gr_text "F"
 		(at 545 160 0)
 		(layer "Dwgs.User")
-		(uuid "04fc3cd3-c0df-4df5-bc3d-bcfd25343184")
+		(uuid "5d82c2e5-48e6-4ac4-9246-ee98bc8fa17f")
 		(effects
 			(font
 				(size 5 5)
@@ -529,7 +529,7 @@
 	(gr_text "V"
 		(at 545 172 0)
 		(layer "Dwgs.User")
-		(uuid "30b19ca1-5ca8-4344-a220-325d404ee4f7")
+		(uuid "8effe8aa-5966-4244-ade5-86e94e1f1407")
 		(effects
 			(font
 				(size 5 5)
@@ -541,7 +541,7 @@
 	(gr_text "HV"
 		(at 545 184 0)
 		(layer "Dwgs.User")
-		(uuid "9c352d3b-e546-4521-b62f-22b4cc03de16")
+		(uuid "4029bfc5-aa3b-45ef-aee9-6a7f81c348dc")
 		(effects
 			(font
 				(size 5 5)
@@ -553,7 +553,7 @@
 	(gr_text "HD"
 		(at 545 196 0)
 		(layer "Dwgs.User")
-		(uuid "aa51195e-589e-4c2a-b7d1-daffa506675d")
+		(uuid "91fd3102-1d45-4376-a30d-a5d2af87b99b")
 		(effects
 			(font
 				(size 5 5)
@@ -565,7 +565,7 @@
 	(gr_text "NOTES"
 		(at 545 228 0)
 		(layer "Dwgs.User")
-		(uuid "48088a36-70ee-47fb-bed6-42850e70dc25")
+		(uuid "f9632d2b-1c94-40df-a1f2-30ec1b272cf4")
 		(effects
 			(font
 				(size 5 5)
@@ -577,7 +577,7 @@
 	(gr_text "1. Material: paper-phenolic laminate (\"bakelite\", e.g. NEMA XX/XXX or 3021),"
 		(at 545 239 0)
 		(layer "Dwgs.User")
-		(uuid "21d8d853-bfca-403c-ab76-08606ea4d27c")
+		(uuid "933a2f40-2f9d-451b-9f3d-34587083d444")
 		(effects
 			(font
 				(size 5 5)
@@ -589,7 +589,7 @@
 	(gr_text "   cut from 2.0 mm sheet as supplied. Quantity: one per detector unit."
 		(at 545 250 0)
 		(layer "Dwgs.User")
-		(uuid "690ea48a-1b8f-4919-b46c-4530d7a95706")
+		(uuid "c1bcde7d-f142-4d06-a1e2-f7abed63128c")
 		(effects
 			(font
 				(size 5 5)
@@ -601,7 +601,7 @@
 	(gr_text "2. Do NOT face, sand or coat the two large faces: they are the walls of a gas"
 		(at 545 261 0)
 		(layer "Dwgs.User")
-		(uuid "6266651a-3834-4624-81e7-e158ff05c97c")
+		(uuid "e46a92c8-3303-4e89-91b4-3a4e2f735a2b")
 		(effects
 			(font
 				(size 5 5)
@@ -613,7 +613,7 @@
 	(gr_text "   gap. Keep them clean, dry and unscratched. No oil or coolant on them."
 		(at 545 272 0)
 		(layer "Dwgs.User")
-		(uuid "a9c4ce66-e505-4249-98ca-b65b6c328577")
+		(uuid "0c357b74-d901-45b1-ac22-c1bc2d324ef2")
 		(effects
 			(font
 				(size 5 5)
@@ -625,7 +625,7 @@
 	(gr_text "3. Every feature is cut through. Inside corners R1 (a cutter of 2 mm or less)."
 		(at 545 283 0)
 		(layer "Dwgs.User")
-		(uuid "c2925202-d10c-4caa-8ab3-cae26261f223")
+		(uuid "ac2bd11d-116d-4edc-b87e-6e25602265f0")
 		(effects
 			(font
 				(size 5 5)
@@ -637,7 +637,7 @@
 	(gr_text "4. Tolerances ISO 2768-m, except the screw holes H1-H4: diameter +0.1/0,"
 		(at 545 294 0)
 		(layer "Dwgs.User")
-		(uuid "7e44fea1-427a-47d6-aeee-8f47f45740ec")
+		(uuid "b6edd09d-610c-4717-bda0-4bd85b69bb9b")
 		(effects
 			(font
 				(size 5 5)
@@ -649,7 +649,7 @@
 	(gr_text "   position +/-0.2 mm from the origin."
 		(at 545 305 0)
 		(layer "Dwgs.User")
-		(uuid "f197404e-d121-430c-b775-b23091ec1277")
+		(uuid "d50b0cea-c4ac-4af6-a5f3-d7c53d13445d")
 		(effects
 			(font
 				(size 5 5)
@@ -661,7 +661,7 @@
 	(gr_text "5. Deburr all edges. No marking or engraving."
 		(at 545 316 0)
 		(layer "Dwgs.User")
-		(uuid "9bca7205-ad09-4aee-9022-3c17b8e7b39c")
+		(uuid "1ae2d350-c7f6-4d5a-91e9-4b70d24bb445")
 		(effects
 			(font
 				(size 5 5)
@@ -673,7 +673,7 @@
 	(gr_text "6. Origin: the front-left corner, viewed from above as assembled. The part is"
 		(at 545 327 0)
 		(layer "Dwgs.User")
-		(uuid "950399b8-a406-4ecd-b6e6-c45746e8221c")
+		(uuid "ee851692-7054-46a2-a4b4-208e9c78356c")
 		(effects
 			(font
 				(size 5 5)
@@ -685,7 +685,7 @@
 	(gr_text "   cut through, so either face can be up on the machine."
 		(at 545 338 0)
 		(layer "Dwgs.User")
-		(uuid "79fd70a6-7422-4e4d-be0a-10120421c7f5")
+		(uuid "1a8349df-db37-45af-8e39-9dda68daf420")
 		(effects
 			(font
 				(size 5 5)
@@ -697,7 +697,7 @@
 	(gr_text "7. Units mm. The STEP and DXF are 1:1; this drawing is not to scale."
 		(at 545 349 0)
 		(layer "Dwgs.User")
-		(uuid "2b018b5b-546e-4e0c-bca4-631a606bdf71")
+		(uuid "4f01481b-f0db-4838-a796-01bccbc4827f")
 		(effects
 			(font
 				(size 5 5)
@@ -709,7 +709,7 @@
 	(gr_text "FEATURE"
 		(at 569 100 0)
 		(layer "Dwgs.User")
-		(uuid "0a22bc55-8aab-422a-aa39-a4c5b901d6b9")
+		(uuid "b6bfcca2-9cf9-4075-9ec3-ef0303aa10f5")
 		(effects
 			(font
 				(size 5 5)
@@ -721,7 +721,7 @@
 	(gr_text "Screw hole M3"
 		(at 569 112 0)
 		(layer "Dwgs.User")
-		(uuid "71b5190c-8d7b-4c36-a654-c4057d911910")
+		(uuid "61f8d501-158a-4508-9fad-40eba707702a")
 		(effects
 			(font
 				(size 5 5)
@@ -733,7 +733,7 @@
 	(gr_text "Screw hole M3"
 		(at 569 124 0)
 		(layer "Dwgs.User")
-		(uuid "d31579d3-a2fa-4ad9-8a09-21168a1e4f8a")
+		(uuid "9bdf99a6-d279-42d3-a1b8-59775f242529")
 		(effects
 			(font
 				(size 5 5)
@@ -742,10 +742,10 @@
 			(justify left)
 		)
 	)
-	(gr_text "Screw hole M8"
+	(gr_text "Screw hole M3"
 		(at 569 136 0)
 		(layer "Dwgs.User")
-		(uuid "0bfb6862-b4a1-4952-a143-5fe11c11d48b")
+		(uuid "c0750ce4-840a-4d1c-816a-b030839dc90c")
 		(effects
 			(font
 				(size 5 5)
@@ -754,10 +754,10 @@
 			(justify left)
 		)
 	)
-	(gr_text "Screw hole M8"
+	(gr_text "Screw hole M3"
 		(at 569 148 0)
 		(layer "Dwgs.User")
-		(uuid "22364cdd-147d-4d07-8137-ac595c4ba81d")
+		(uuid "c58d6f1a-c5bd-46da-a823-aa1538c83d83")
 		(effects
 			(font
 				(size 5 5)
@@ -769,7 +769,7 @@
 	(gr_text "Fill hole"
 		(at 569 160 0)
 		(layer "Dwgs.User")
-		(uuid "4913de0c-05b5-4df8-b9f4-37ab813ac6b5")
+		(uuid "136db9e2-c330-4f00-8914-9258a060a983")
 		(effects
 			(font
 				(size 5 5)
@@ -781,7 +781,7 @@
 	(gr_text "Vent hole"
 		(at 569 172 0)
 		(layer "Dwgs.User")
-		(uuid "8a1b574e-3596-4827-80b7-62ba67c5e0bb")
+		(uuid "30992160-2695-42ca-a086-ceb5f30318d6")
 		(effects
 			(font
 				(size 5 5)
@@ -793,7 +793,7 @@
 	(gr_text "HV pocket"
 		(at 569 184 0)
 		(layer "Dwgs.User")
-		(uuid "f12da650-1b88-4b11-9f6b-d5de9814cf32")
+		(uuid "feffb8ed-8c99-4580-8571-8c08228270cf")
 		(effects
 			(font
 				(size 5 5)
@@ -805,7 +805,7 @@
 	(gr_text "Header pocket"
 		(at 569 196 0)
 		(layer "Dwgs.User")
-		(uuid "a29693c6-f5ed-4417-8542-a1f6476bf9f7")
+		(uuid "ceb0a4ae-8af7-4dcc-8ec9-0ce5c0797ca5")
 		(effects
 			(font
 				(size 5 5)
@@ -817,7 +817,7 @@
 	(gr_text "X"
 		(at 675 100 0)
 		(layer "Dwgs.User")
-		(uuid "09acf315-f723-4c55-aa17-3d500987c938")
+		(uuid "bced0af8-8dec-46b5-967f-c540444b7bc0")
 		(effects
 			(font
 				(size 5 5)
@@ -829,7 +829,7 @@
 	(gr_text "7.0"
 		(at 675 112 0)
 		(layer "Dwgs.User")
-		(uuid "14b4fe2c-22f4-4577-9590-cfb2965799c5")
+		(uuid "f5377c43-9faa-4d2f-a835-c0c2dc616262")
 		(effects
 			(font
 				(size 5 5)
@@ -841,7 +841,7 @@
 	(gr_text "443.0"
 		(at 675 124 0)
 		(layer "Dwgs.User")
-		(uuid "3c6d37b3-50e8-4516-9088-f784a3287920")
+		(uuid "81edd164-1024-422a-a625-f256e680e326")
 		(effects
 			(font
 				(size 5 5)
@@ -853,7 +853,7 @@
 	(gr_text "7.0"
 		(at 675 136 0)
 		(layer "Dwgs.User")
-		(uuid "d60a31d2-952b-425a-a241-aa2be009c08e")
+		(uuid "37f280bd-096e-4d5e-8d1c-21eaa2a864f2")
 		(effects
 			(font
 				(size 5 5)
@@ -865,7 +865,7 @@
 	(gr_text "443.0"
 		(at 675 148 0)
 		(layer "Dwgs.User")
-		(uuid "ccff0097-c8a4-4d99-a6ea-823d48a206ba")
+		(uuid "4b56e597-e21c-4f69-a306-55507c7e6676")
 		(effects
 			(font
 				(size 5 5)
@@ -877,7 +877,7 @@
 	(gr_text "40.0"
 		(at 675 160 0)
 		(layer "Dwgs.User")
-		(uuid "8684e753-0822-43b8-87f5-d9274db4bf4f")
+		(uuid "e496c724-971c-40bf-b5f9-774dfe289f8c")
 		(effects
 			(font
 				(size 5 5)
@@ -889,7 +889,7 @@
 	(gr_text "425.0"
 		(at 675 172 0)
 		(layer "Dwgs.User")
-		(uuid "eb9d116f-bb9d-40a2-a57c-3a239104e8c4")
+		(uuid "64418cd4-29d3-489e-8129-979f40d6283e")
 		(effects
 			(font
 				(size 5 5)
@@ -901,7 +901,7 @@
 	(gr_text "115-415"
 		(at 675 184 0)
 		(layer "Dwgs.User")
-		(uuid "f51e2384-48ea-464c-8860-91ca6f3d242e")
+		(uuid "7aac4bd2-b05c-4663-8e7f-70e74308550c")
 		(effects
 			(font
 				(size 5 5)
@@ -913,7 +913,7 @@
 	(gr_text "88-110"
 		(at 675 196 0)
 		(layer "Dwgs.User")
-		(uuid "4d6937eb-92d1-40ad-b8b6-d88bf34c4f4b")
+		(uuid "bd4882cb-5b56-4e06-aaaf-2b96b99816f0")
 		(effects
 			(font
 				(size 5 5)
@@ -925,7 +925,7 @@
 	(gr_text "Y"
 		(at 735 100 0)
 		(layer "Dwgs.User")
-		(uuid "64dfd98a-7183-4142-ae82-5e516e476f03")
+		(uuid "2248c612-02f3-4254-ae43-dcca2272d850")
 		(effects
 			(font
 				(size 5 5)
@@ -937,7 +937,7 @@
 	(gr_text "30.0"
 		(at 735 112 0)
 		(layer "Dwgs.User")
-		(uuid "60c5790f-b2f1-4d9b-b242-5a23156f433b")
+		(uuid "657f8130-14bb-44d4-b18f-fc73103823d3")
 		(effects
 			(font
 				(size 5 5)
@@ -949,7 +949,7 @@
 	(gr_text "7.0"
 		(at 735 124 0)
 		(layer "Dwgs.User")
-		(uuid "88bb0ca5-2c83-4e88-9b36-d4e59892a741")
+		(uuid "532e4684-32c3-4897-ad19-1423fedb7bbc")
 		(effects
 			(font
 				(size 5 5)
@@ -961,7 +961,7 @@
 	(gr_text "473.0"
 		(at 735 136 0)
 		(layer "Dwgs.User")
-		(uuid "def77ed8-7c43-476e-b6d9-9ff4465c655c")
+		(uuid "c1a1b866-beaf-4dbd-91ff-cf38f3c46359")
 		(effects
 			(font
 				(size 5 5)
@@ -973,7 +973,7 @@
 	(gr_text "473.0"
 		(at 735 148 0)
 		(layer "Dwgs.User")
-		(uuid "ca87156a-a2dc-4ced-b592-ef692be4ae83")
+		(uuid "79f967f4-f271-4a60-a819-6b9ecddb115a")
 		(effects
 			(font
 				(size 5 5)
@@ -985,7 +985,7 @@
 	(gr_text "28.0"
 		(at 735 160 0)
 		(layer "Dwgs.User")
-		(uuid "70ff7f97-a180-4689-95a6-f95ab5f8c01e")
+		(uuid "b9e1d55e-709c-4365-9959-f3bb897bc92d")
 		(effects
 			(font
 				(size 5 5)
@@ -997,7 +997,7 @@
 	(gr_text "28.0"
 		(at 735 172 0)
 		(layer "Dwgs.User")
-		(uuid "995e2351-2a6b-48d0-8130-9179cdbe2546")
+		(uuid "9f7c5183-af5f-4d95-8ea8-a19b70c75c64")
 		(effects
 			(font
 				(size 5 5)
@@ -1009,7 +1009,7 @@
 	(gr_text "7-41"
 		(at 735 184 0)
 		(layer "Dwgs.User")
-		(uuid "983580f2-f23c-4726-9554-8962e0d35643")
+		(uuid "411426b9-78c3-4737-a6ac-5353b836133a")
 		(effects
 			(font
 				(size 5 5)
@@ -1021,7 +1021,7 @@
 	(gr_text "8-36"
 		(at 735 196 0)
 		(layer "Dwgs.User")
-		(uuid "089cc8f1-3821-4e62-9d5c-9b9e29464638")
+		(uuid "d6a37b50-bf95-487f-b3bc-418ea77100b2")
 		(effects
 			(font
 				(size 5 5)
@@ -1033,7 +1033,7 @@
 	(gr_text "SIZE"
 		(at 795 100 0)
 		(layer "Dwgs.User")
-		(uuid "f984d8f0-6b87-48a2-af31-0dd403ed7e25")
+		(uuid "ffa28cfb-3b19-4da1-98a3-5e905774f1fa")
 		(effects
 			(font
 				(size 5 5)
@@ -1045,7 +1045,7 @@
 	(gr_text "dia 3.2 +0.1/0"
 		(at 795 112 0)
 		(layer "Dwgs.User")
-		(uuid "3899f82e-be9e-4fea-885b-d868bc8e685d")
+		(uuid "28660fc4-b0fb-4420-b97e-ef3ec572b8ec")
 		(effects
 			(font
 				(size 5 5)
@@ -1057,7 +1057,7 @@
 	(gr_text "dia 3.2 +0.1/0"
 		(at 795 124 0)
 		(layer "Dwgs.User")
-		(uuid "38a0d67e-6886-4c6c-8443-61ead595b8bd")
+		(uuid "6642dc36-04c4-469f-9da3-6570ffe2a33d")
 		(effects
 			(font
 				(size 5 5)
@@ -1066,10 +1066,10 @@
 			(justify left)
 		)
 	)
-	(gr_text "dia 8.4 +0.1/0"
+	(gr_text "dia 3.2 +0.1/0"
 		(at 795 136 0)
 		(layer "Dwgs.User")
-		(uuid "1653a10f-1153-44df-8363-c99cfa32de0f")
+		(uuid "95d9c13a-2901-4b89-ade6-8c4d2a25dfb4")
 		(effects
 			(font
 				(size 5 5)
@@ -1078,10 +1078,10 @@
 			(justify left)
 		)
 	)
-	(gr_text "dia 8.4 +0.1/0"
+	(gr_text "dia 3.2 +0.1/0"
 		(at 795 148 0)
 		(layer "Dwgs.User")
-		(uuid "32aa5fa2-25bb-4c7a-bd46-a8b5e51ab40e")
+		(uuid "a5e9a62c-6959-4147-8371-99fd7dff4451")
 		(effects
 			(font
 				(size 5 5)
@@ -1093,7 +1093,7 @@
 	(gr_text "dia 6.0"
 		(at 795 160 0)
 		(layer "Dwgs.User")
-		(uuid "20df77f3-e78a-4e2f-b0a3-224bd21452ff")
+		(uuid "5f35c16d-1431-4324-af76-4a21fb7cc842")
 		(effects
 			(font
 				(size 5 5)
@@ -1105,7 +1105,7 @@
 	(gr_text "dia 6.0"
 		(at 795 172 0)
 		(layer "Dwgs.User")
-		(uuid "38e02d67-ad09-45b0-b5d5-7e447aa24de3")
+		(uuid "58bef04c-d753-4c9f-9576-342778e28bbe")
 		(effects
 			(font
 				(size 5 5)
@@ -1117,7 +1117,7 @@
 	(gr_text "300 x 34, R1 corners"
 		(at 795 184 0)
 		(layer "Dwgs.User")
-		(uuid "db79d8b1-7be7-4958-8c86-575e77de89fa")
+		(uuid "0bcb81fc-2217-45de-9ee6-37b92b414771")
 		(effects
 			(font
 				(size 5 5)
@@ -1129,7 +1129,7 @@
 	(gr_text "22 x 28, R1 corners"
 		(at 795 196 0)
 		(layer "Dwgs.User")
-		(uuid "9a74875b-5a24-4092-a299-f69d96fd7fb5")
+		(uuid "618cfc6e-23d8-4d9b-b01d-8280da71f602")
 		(effects
 			(font
 				(size 5 5)
@@ -1141,7 +1141,7 @@
 	(gr_text "HV"
 		(at 315 506 0)
 		(layer "Dwgs.User")
-		(uuid "bd96252e-1545-4f6e-94bf-975c661c5e9e")
+		(uuid "749bd8c9-e41e-4243-ad6d-d741f53588af")
 		(effects
 			(font
 				(size 5 5)
@@ -1152,7 +1152,7 @@
 	(gr_text "top electrode, under the readout board, 2.0 mm, 450 x 480 mm"
 		(at 545 74 0)
 		(layer "Dwgs.User")
-		(uuid "22bd652c-9017-42a8-b9f8-02b9220121cf")
+		(uuid "7c248b09-1f71-43bd-9c27-15efe2c39bb1")
 		(effects
 			(font
 				(size 5.5 5.5)
@@ -1164,7 +1164,7 @@
 	(gr_text "FRONT EDGE (service band side); x along it, y away from it"
 		(at 275 575 0)
 		(layer "Dwgs.User")
-		(uuid "c1982de0-74fa-4a74-83db-875d110b96af")
+		(uuid "ebbb7117-bdde-415c-a8c2-740c9283228a")
 		(effects
 			(font
 				(size 5.5 5.5)
@@ -1175,7 +1175,7 @@
 	(gr_text "MUON PANEL  BAKELITE SHEET A"
 		(at 545 55 0)
 		(layer "Dwgs.User")
-		(uuid "2f240278-15a8-4313-b3db-1b47e9e41a8f")
+		(uuid "5bd38bb0-ddd3-4bec-a1c8-692f5c51baea")
 		(effects
 			(font
 				(size 11 11)
@@ -1187,43 +1187,7 @@
 	(dimension
 		(type aligned)
 		(layer "Dwgs.User")
-		(uuid "306899ff-d1df-4511-af1b-03abf888725f")
-		(pts
-			(xy 50 530) (xy 50 50)
-		)
-		(height -22)
-		(format
-			(prefix "")
-			(suffix "")
-			(units 2)
-			(units_format 1)
-			(precision 0)
-		)
-		(style
-			(thickness 0.4)
-			(arrow_length 5)
-			(text_position_mode 0)
-			(arrow_direction outward)
-			(extension_height 0.58642)
-			(extension_offset 0)
-			(keep_text_aligned yes)
-		)
-		(gr_text "480 mm"
-			(at 21.1 290 90)
-			(layer "Dwgs.User")
-			(uuid "306899ff-d1df-4511-af1b-03abf888725f")
-			(effects
-				(font
-					(size 6 6)
-					(thickness 0.9)
-				)
-			)
-		)
-	)
-	(dimension
-		(type aligned)
-		(layer "Dwgs.User")
-		(uuid "a364e7e8-b3dd-495a-b2b5-bbea9fe286e6")
+		(uuid "9167e504-dcdb-468a-85e6-390a6f5c33d6")
 		(pts
 			(xy 50 530) (xy 500 530)
 		)
@@ -1247,7 +1211,43 @@
 		(gr_text "450 mm"
 			(at 275 545.1 0)
 			(layer "Dwgs.User")
-			(uuid "a364e7e8-b3dd-495a-b2b5-bbea9fe286e6")
+			(uuid "9167e504-dcdb-468a-85e6-390a6f5c33d6")
+			(effects
+				(font
+					(size 6 6)
+					(thickness 0.9)
+				)
+			)
+		)
+	)
+	(dimension
+		(type aligned)
+		(layer "Dwgs.User")
+		(uuid "cbf49f84-bcf3-4603-9078-6ef9ffa96f33")
+		(pts
+			(xy 50 530) (xy 50 50)
+		)
+		(height -22)
+		(format
+			(prefix "")
+			(suffix "")
+			(units 2)
+			(units_format 1)
+			(precision 0)
+		)
+		(style
+			(thickness 0.4)
+			(arrow_length 5)
+			(text_position_mode 0)
+			(arrow_direction outward)
+			(extension_height 0.58642)
+			(extension_offset 0)
+			(keep_text_aligned yes)
+		)
+		(gr_text "480 mm"
+			(at 21.1 290 90)
+			(layer "Dwgs.User")
+			(uuid "cbf49f84-bcf3-4603-9078-6ef9ffa96f33")
 			(effects
 				(font
 					(size 6 6)

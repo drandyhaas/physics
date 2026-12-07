@@ -54,10 +54,9 @@ COST_ROWS = {  # USD per unit for an order of 20 units, (low, high)
     "shipping the boards (~70 kg by UPS at ~USD 8.60/kg)": (30, 30),
     # JLCCNC, 20 of each sheet at USD 20.86, plus USD 300.06 UPS for all 40.
     "2 bakelite pieces": (2 * 20.86 + 300.06 / 20,) * 2,
-    # McMaster-Carr, for 20 units (40 of each part): one pack of 100 M3 screws 92492A721 (USD 16.83)
-    # and of 100 M3 nuts 93800A400 (USD 23.06), two packs of 25 M8 screws 92942A843 (USD 17.02)
-    # and one of 50 M8 nuts 93800A650 (USD 17.63).
-    "4 nylon screws and nuts (2 M3, 2 M8)": ((16.83 + 23.06 + 2 * 17.02 + 17.63) / 20,) * 2,
+    # McMaster-Carr, 100 per pack: one pack of 92492A721 M3 screws (USD 16.83) and one of
+    # 93800A400 M3 nuts (USD 23.06) for the 80 of each that 20 units need.
+    "4 nylon M3 screws and nuts": ((16.83 + 23.06) / 20,) * 2,
     "gas fittings (fill port + vent port)": (16, 20),
     "epoxy, ~60 mL potting epoxy (from a 400 mL cartridge), gloves": (20, 35),
     "R134a per fill": (0.5, 0.5),

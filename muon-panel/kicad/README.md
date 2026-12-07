@@ -282,15 +282,15 @@ These came out of the layout and the datasheet checks, and are now in
   posts (`lib/muon.pretty/PinSocket_2x05_P2.54mm_SMD_PM254-5.0`).
 - **Readout header is THT**, hand-soldered (10 joints).
 - **Screw holes** are `geometry.HOLES`, the same on every layer: Ø3.2 mm for
-  nylon M3 × 16 mm screws at the front corners, (7, 30) and (443, 7), and
-  Ø8.4 mm for nylon M8 × 16 mm screws at the back corners, 7 mm in (symbol
-  values "Screw hole M3" and "Screw hole M8"). The posts that stack units use
-  the same holes. The front-left one stands 30 mm up the side, clear of the
-  ESP32. No rotation or flip maps the set onto itself (`check_keyed()`). No
-  part comes within 4.5 mm of an M3 hole or 16 mm of an M8 one, so the heads
-  and nuts fit. The HV plane and the spacer's gas region have their back
-  corners rounded to `CORNER_R` = 15 mm, which leaves 13 mm between each M8
-  hole and both.
+  four nylon M3 × 16 mm screws, one in each corner, at (7, 30), (443, 7),
+  (7, 473) and (443, 473) (symbol value "Screw hole M3"). The posts that
+  stack units use the same holes. The front-left one stands 30 mm up the
+  side, clear of the ESP32, and keys the set: no rotation or flip maps it
+  onto itself (`check_keyed()`). The nearest part to any hole is C32, 5.1 mm
+  from the front-left one's centre, so the heads and nuts fit. The HV plane
+  and the spacer's gas region have their back corners rounded to
+  `CORNER_R` = 15 mm, which leaves 15.9 mm between each back hole's edge
+  and both.
 - **Strip naming.** X strips are the vertical chains, joined by necks on
   the inner face; Y strips are horizontal, joined by vias and outer-face
   bridges (design doc Figure 3).

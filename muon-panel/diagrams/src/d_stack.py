@@ -195,7 +195,7 @@ def stud(y, z0, z1, wide):
     rect(ax, X(y) - w / 2, z0, w, z1 - z0, NYL, NYL_D, lw=0.7, z=5)
 
 
-for y, wide in ((7, False), (473, True)):
+for y, wide in ((7, False), (473, False)):          # M3 at all four corners
     w = 2.8 if wide else 1.4
     rect(ax, X(y) - w / 2, 0, w, Z_LO, NYL, NYL_D, lw=0.7, z=5)                       # the bottom unit's screw head
     post(y, Z_LO + U, Z_UP, wide)                           # between the units, on the screw's end
@@ -211,10 +211,8 @@ ax.add_patch(PathPatch(Path(verts, [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.
                        lw=1.6, zorder=4))
 
 dim_v(ax, 58, Z_LO + U, Z_UP, "posts ~35 to\n~490 mm long", size=12, color=TEXT, off=1.2)
-label(ax, 18, 27, "M3 posts at the\ntwo front corners", size=12)
+label(ax, 18, 27, "M3 posts, one in\neach corner", size=12)
 leader(ax, X(7) + 0.6, 26, 17.2, 27)
-label(ax, 76, 31, "M8 posts at the\ntwo back corners", size=12)
-leader(ax, X(473) - 1.3, 30, 96.5, 31)
 label(ax, 20, 15.5, "gas ports, ~30 mm tall:\nthey set the shortest posts", size=12)
 leader(ax, X(28) + 1.0, Z_LO + U + 5.2, 19.3, 15)
 label(ax, 72, 51, "a nylon nut on each\nof the top unit's studs", size=12)
@@ -238,8 +236,8 @@ label(ax, 126, 72, "A back corner, cut along its diagonal (to scale)", size=12.5
 LAY = [("HV board", 1.6, FR4, FR4_D), ("sheet B", 2.0, BAKE, BAKE_D), ("spacer", 2.0, FR4, FR4_D),
        ("sheet A", 2.0, BAKE, BAKE_D), ("readout board", 1.6, FR4, FR4_D)]
 Z0 = 24.0
-HOLE = (9.9 - 4.2, 9.9 + 4.2)                  # the M8 hole: centre 9.9 mm from the corner, 8.4 mm across
-WALL = 9.9 + 4.2 + 13.3                        # where the HV plane and the gas begin
+HOLE = (9.9 - 1.6, 9.9 + 1.6)                  # the M3 hole: centre 9.9 mm from the corner, 3.2 mm across
+WALL = 9.9 + 1.6 + 15.9                        # where the HV plane and the gas begin
 z = Z0
 for name, t, fc, ec in LAY:
     h = t * 2.2
@@ -252,22 +250,22 @@ for name, t, fc, ec in LAY:
         ax.plot([XD(32), XD(WALL)], [z + h, z + h], color=HV, lw=2.4, solid_capstyle="butt", zorder=4)
     z += h
 Z1 = z
-PH = (9.9 - 7.0, 9.9 + 7.0)                    # the post's 13 mm hex, corner to corner on the diagonal
+PH = (9.9 - 3.2, 9.9 + 3.2)                    # the post's 5.5 mm hex, corner to corner on the diagonal
 for z0, z1 in ((8.0, Z0), (Z1, Z1 + 15.0)):
     rect(ax, XD(PH[1]), z0, XD(PH[0]) - XD(PH[1]), z1 - z0, ALU, ALU_D, lw=0.9, z=2)
 for zb in (8.0, Z1 + 15.0):                    # break lines
     xs = [XD(PH[1]) + k * (XD(PH[0]) - XD(PH[1])) / 6 for k in range(7)]
     ax.plot(xs, [zb + (0.8 if k % 2 else -0.8) for k in range(7)], color="white", lw=4, zorder=2.5)
     ax.plot(xs, [zb + (0.8 if k % 2 else -0.8) for k in range(7)], color=ALU_D, lw=0.9, zorder=2.6)
-rect(ax, XD(9.9 + 4.0), 9.0, 8.0 * 2.2, Z1 + 13.0 - 9.0, NYL, NYL_D, lw=0.9, z=5)          # M8 stud
-for k in range(17):                            # its thread
-    zz = 10.0 + k * (Z1 + 11.0 - 10.0) / 16
-    ax.plot([XD(9.9 + 4.0), XD(9.9 - 4.0)], [zz, zz + 0.9], color=NYL_D, lw=0.5, zorder=5.1)
-label(ax, 126, 63, "aluminium M8 posts above and below\n(the bottom unit has its screw instead)", size=11.5)
+rect(ax, XD(9.9 + 1.5), 9.0, 3.0 * 2.2, Z1 + 13.0 - 9.0, NYL, NYL_D, lw=0.9, z=5)          # M3 stud
+for k in range(33):                            # its thread
+    zz = 10.0 + k * (Z1 + 11.0 - 10.0) / 32
+    ax.plot([XD(9.9 + 1.5), XD(9.9 - 1.5)], [zz, zz + 0.5], color=NYL_D, lw=0.5, zorder=5.1)
+label(ax, 126, 63, "aluminium M3 posts above and below\n(the bottom unit has its screw instead)", size=11.5)
 leader(ax, XD(PH[1]) + 1.0, Z1 + 9, 150, 60.8)
-label(ax, 126, -6.5, "HV plane (red) and gas stop 13 mm\nfrom the hole: rounded corners", size=11.5, color="#a32627")
+label(ax, 126, -6.5, "HV plane (red) and gas stop 16 mm\nfrom the hole: rounded corners", size=11.5, color="#a32627")
 leader(ax, XD(29.5), Z0 + 3.6, XD(29.5), -3.6)
-label(ax, 183, -6.5, "nylon\nM8 stud", size=11.5, ha="center")
+label(ax, 183, -6.5, "nylon\nM3 stud", size=11.5, ha="center")
 leader(ax, XD(9.9), 12, 183, -3.6)
 
 save(fig, "14-stacking")

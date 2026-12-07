@@ -201,18 +201,15 @@ FILLP, SENSP = (40, 28), (40, 38)
 VENTP = (425, 28)
 
 def screw(b, xmm, ymm, h, z=3.8, nut=False):
-    """A nylon screw standing up from slab b's top face, optionally with its nut: M8 at the back, M3 in front."""
+    """A nylon M3 screw standing up from slab b's top face, optionally with its nut."""
     px_, py_ = P(b, xmm, ymm)
-    m8 = ymm > 400
-    ax.plot([px_, px_], [py_, py_ + h], color="#8a8578", lw=6.8 if m8 else 4.2, zorder=z, solid_capstyle="butt")
-    ax.plot([px_, px_], [py_, py_ + h], color="#f3f1ea", lw=5.0 if m8 else 2.6, zorder=z + 0.01,
-            solid_capstyle="butt")
+    ax.plot([px_, px_], [py_, py_ + h], color="#8a8578", lw=4.2, zorder=z, solid_capstyle="butt")
+    ax.plot([px_, px_], [py_, py_ + h], color="#f3f1ea", lw=2.6, zorder=z + 0.01, solid_capstyle="butt")
     if nut:
-        w = 3.4 if m8 else 2.2
-        rect(ax, px_ - w / 2, py_, w, 1.4 if m8 else 1.1, "#f3f1ea", "#8a8578", lw=0.8, z=z + 0.02)
+        rect(ax, px_ - 1.1, py_, 2.2, 1.1, "#f3f1ea", "#8a8578", lw=0.8, z=z + 0.02)
     return px_, py_
 
-SCREWS = [(7, 30), (443, 7), (7, 473), (443, 473)]   # kicad/gen/geometry.py HOLES: M3 at the front, M8 at the back
+SCREWS = [(7, 30), (443, 7), (7, 473), (443, 473)]   # kicad/gen/geometry.py HOLES: M3 in every corner
 
 def pockets(b, pot=False, z=4):
     quad(b, *HVP, POT if pot else "white", POT_D if pot else "#888888", z, lw=0.9)
