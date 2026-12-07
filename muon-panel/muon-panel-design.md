@@ -806,16 +806,24 @@ November 2026; any equivalent that meets the same numbers will do.
 - **R134a.** A 12 oz can of *pure* R134a (no stop-leak, no dye, no oil)
   with the EPA self-sealing valve.
   - Buy: [Super Tech R-134a 12 oz](https://www.walmart.com/ip/100977940),
-    about \$10. Or [Weitron ZX3012SS](https://www.napaonline.com/en/p/NFRZX3012SS),
+    about \$13, in store (Walmart wasn't shipping it, December 2026). Or
+    [Weitron ZX3012SS](https://www.napaonline.com/en/p/NFRZX3012SS),
     listed with no leak stop and no dye. Weitron's can is not sold in
     California, Washington or Vermont; there is a
     [California version, ZX3012SSCA](https://www.napaonline.com/en/p/NFRZX3012SSCA).
     For a school, a
     [12-pack of Johnsen's](https://www.samsclub.com/ip/r134a-refrigerant/3910116312),
     sold as 100 % pure.
+  - By mail, one can at a time:
+    [Chemours R-134a 12 oz from QC Supply](https://www.qcsupply.com/products/r-134a-refrigerant-12-oz),
+    \$15 plus ground shipping; ARI 700 purity, self-sealing valve. It
+    doesn't ship to Alaska, Hawaii or island territories. Auto-parts chains
+    sell R134a in store but won't ship it.
   - Avoid cans "with stop leak" or "UV dye", such as
     [B'laster BLA107](https://oreillyauto.com/detail/c/b-laster/b-laster-r134a-refrigerant-12-ounce/pbb0/bla107).
-    The sealer would coat the inside of the gap.
+    The sealer would coat the inside of the gap. Avoid anything sold as an
+    "R134a replacement" too, which fills the top of online search results:
+    it is propane or isobutane, flammable, and no good in the gap (§2.5).
 - **Charging hose.** For self-sealing cans, with an R134a low-side quick
   coupler and a trigger. It only fits the fill port. The gauge on most of
   them isn't needed here: the LED grid is the gauge.
@@ -1023,7 +1031,7 @@ can be watched and typed into by hand.
 | Slow epoxy (~30 min), foam roller, nitrile gloves | Hardware store | ~10 g epoxy per unit *(est.)* |
 | Potting epoxy, flexible, 1:1 cartridge (e.g. MG Chemicals 832FXT), with its gun and mixing nozzles | Electronics supplier (Digi-Key, Newark) | ~60 mL per unit: two 50 mL cartridges, or the 400 mL size for several units (§4.5) |
 | 99 % isopropanol and a brush | Hardware store or pharmacy | to clean the flux off the HV board before potting |
-| Pure R134a 12 oz can + charging hose with low-side coupler | Auto-parts store | No sealer, oil or dye; examples in §4.5 |
+| Pure R134a 12 oz can + charging hose with low-side coupler | Walmart or an auto-parts store, in person; QC Supply by mail | No sealer, oil or dye; examples in §4.5 |
 | Vent coupler: R134a high-side manual quick coupler | Amazon or a tool supplier | One per fill kit; §4.5 |
 | USB-C power: any charger or power bank (5 V, ≥0.5 A), or a computer's USB port | Anywhere | for a chain of units, a 3 A charger (most of 20 W or more) and a USB-C to USB-C cable rated 3 A (USB 2.0 is enough) from each unit to the next; up to four units per charger |
 
