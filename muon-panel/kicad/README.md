@@ -13,9 +13,18 @@ Every file in `readout/`, `hv/` and `spacer/` is **generated**. Edit the
 scripts in `gen/`, not the KiCad files, and rebuild:
 
 ```bash
-gen/build.sh             # everything: schematics, ERC, boards, placement, routing, DRC (2-3 hours)
-gen/build.sh --no-route  # schematics, ERC and the generated boards only (~1 min)
+gen/build.sh             # schematics, ERC, boards, HV routing, DRC, fab files (a few minutes)
+gen/build.sh --no-route  # the same without routing the HV board (~1 min)
 python3 gen/fab.py       # Gerbers, drill, BOM and CPL for JLCPCB into fab/ (build.sh's last step)
+```
+
+`build.sh` doesn't place or route the readout: `readout_pcb.py` leaves its
+band parts in a pile below the board and writes the board's design brief
+beside it. Place and route it with KiCadRoutingTools' skill, then finish:
+
+```bash
+/plan-pcb-placement full muon-panel/kicad/readout/readout.kicad_pcb
+gen/build.sh --finish    # stitch the band's ground pours, DRC, fab files
 ```
 
 **After a schematic change, don't regenerate the readout board**: its band is
@@ -49,16 +58,12 @@ ignores.
 | `gen/bakelite.py` | the two bakelite sheets: outline, pockets (R1 corners), screw holes, each sheet's own holes, and on User.Drawings the dimensions, hole table and machining notes |
 | `gen/hv_pcb.py` | the HV board: HV plane, outer ground, and the HV supply **placed and routed** (ladder, divider meander, filter block, plane feed), low-voltage parts placed; every part and all of that copper **locked** |
 | `gen/readout_pcb.py` | the readout board: pad array, strip ties and descents, LED grid, margin buses, the 43 comparator cells and LM339s, and the parts whose place is mechanical, all **locked**; the other band parts left in a pile |
-| `gen/readout_groups.py` | the functional groups and keep-outs for KiCadRoutingTools' placer |
-| `gen/readout_templates/` | the buck's and the boost's layouts, read off their datasheets (TPS563201 Figure 7-18; the MT3608's layout notes), which the placer holds their parts to |
-| `readout/readout.design-brief.json` | the design brief: the crystal's nets kept 3 mm off the two switch nodes (graded on the placement, priced by the router) |
-| `gen/readout_route_chain.txt` | the readout's routing chain (plan-pcb-routing, checked by its `route_plan_check.py`): planes kept as drawn, RP2040 fanout, the two USB pairs, every net, at the board's own rules |
-| `gen/stitch.py` | GND vias on a 6 mm grid across the readout's band, wherever one fits, tying its two ground pours and its In1 ground plane together; run after routing (`build.sh` does) |
+| `readout/readout.design-brief.json` | the readout's design brief, written by `readout_pcb.py` for `/plan-pcb-placement`: the band's keep-outs (the pad array, the ports' rims, the comparator row, 8 mm in from the side edges, the silkscreen labels, room round the RP2040) and the crystal's nets kept 3 mm off the three switch nodes (graded on the placement, priced by the router) |
+| `gen/stitch.py` | GND vias on a 6 mm grid across the readout's band, wherever one fits, tying its two ground pours and its In1 ground plane together; run after routing (`build.sh --finish` does) |
 | `gen/parts.py` | (shared) the LCSC number for every assembled part, filled into the schematics' `LCSC` field |
 | `gen/sync_board.py` | updates a placed board from its schematic: links, values, fields, footprints, pad nets |
 | `gen/fab.py` | `fab/<board>/`: Gerber + drill zip; for the readout and HV boards the JLC BOM and CPL, and a list of parts to fit by hand. `fab/bakelite/`: each sheet's STEP, DXF and drawing PDF, and `ORDER.txt` |
-| KiCadRoutingTools plan-pcb-placement | places the readout's band parts (power, MCU, radio, shift registers, LED drivers): `build.sh` replays its steps (intent, groups, datasheet templates, 12 seeds, the best 6 judged by a fast route with the chain) and keeps the best seed |
-| KiCadRoutingTools plan-pcb-routing | routes the kept seed with `gen/readout_route_chain.txt` at the full level (best effort, finished by hand) |
+| KiCadRoutingTools `/plan-pcb-placement full` | places the readout's band parts (power, MCU, radio, shift registers, LED drivers) by function, the converters' parts as their datasheets show, and routes the board with `/plan-pcb-routing` at its own rules (best effort, finished by hand) |
 | KiCadRoutingTools `autoroute.py` | routes the HV board's low-voltage nets at its own rules (`--board-rules`; complete) |
 
 The scripts run with two Pythons: the schematic scripts with any Python 3,
@@ -96,8 +101,8 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   layers: planes only" keeps tracks off both, so the planes stay whole, and
   the ESP32's antenna keep-out is extended to them (its footprint's covers
   F.Cu and B.Cu only).
-- **Noise rules.** The strip y = 24–44 mm is the comparator row: the placer
-  keeps every other part out of it (`readout_groups.py`), so the logic, LED
+- **Noise rules.** The strip y = 24–44 mm is the comparator row: a keep-out in
+  the design brief keeps every other part out of it, so the logic, LED
   drivers and the three converters sit below y = 24. Each LM339 has a 100 nF on VTH just
   below it (y = 25.3). U40, nearest the ESP32's antenna, has four unfitted
   10 pF pads on its inputs, two above it and two below. The three converter
@@ -106,7 +111,7 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   so its third output cap clears the fill port's label), the 12 V boost (U1) at
   (95, 9) and the 3.3 V buck (U2) at (168, 7), past the RP2040. The placer
   lays each one's inductor, diode, caps and resistors out as its datasheet
-  shows (`gen/readout_templates/`). `readout.kicad_dru` checks
+  shows. `readout.kicad_dru` checks
   three rules:
   - no CIN_ track or via on B.Cu at all, and no PAD_ track on B.Cu inside
     the rule area "analog band" (the band below y = 42.7);
@@ -130,24 +135,18 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
 
 ## Still to do
 
-- **Route the readout's band.** The band parts are placed (December 2026:
-  seed 9 of `build.sh`'s plan-pcb-placement steps, with the 5.2 V boost and
-  the input monitor), but nothing in the band is routed, the RP2040's nets
-  included: DRC lists 499 unconnected items, plus 21 dangling tracks (the
-  right-margin LED row bus ends) and 22 dangling vias (the LED column vias
-  at y = 43.5), which the band routing will reach. This seed's test route
-  (the routing chain at `--quick 2`) left 187 nets blocked and 259 joins
-  needed, so expect a long list after the full route. `build.sh` places 12
-  seeds, test-routes the best 6 one at a time (about 30 min each on this
-  board, nearly all of it the `route.py` step) and fully routes the best;
-  to route this placement alone, run its `judge_seeds.py ... --seeds 9
-  --full` line on `work/ro/`. After routing, run `gen/stitch.py` again: it
-  removes its own vias and re-places them around the new copper, and
-  `build.sh`'s DRC step refills the pours.
-- **Review the placement.** It is annealed (place_simple, seed 9) under the
-  noise rules. Look at the three converter loops (U9, U1 and U2 are locked;
-  their inductors, diodes, caps and resistors are placed from
-  `readout_templates/`), the input monitor (U10, R208) by J1, the crystal,
+- **Place and route the readout's band** with `/plan-pcb-placement full`
+  (above). The committed board has an older placement (December 2026, seed
+  9 of the placement steps `build.sh` used to replay) and nothing in the
+  band routed, the RP2040's nets included: DRC lists 499 unconnected items,
+  plus 21 dangling tracks (the right-margin LED row bus ends) and 22
+  dangling vias (the LED column vias at y = 43.5), which the band routing
+  will reach. After routing, `gen/build.sh --finish` re-runs `stitch.py`
+  (it removes its own vias and re-places them around the new copper) and
+  refills the pours.
+- **Review the placement.** Look at the three converter loops (U9, U1 and
+  U2 are locked; their inductors, diodes, caps and resistors are placed
+  from their datasheets' layouts), the input monitor (U10, R208) by J1, the crystal,
   the USB data pairs, and the ESP32's strap resistors and decaps (C29–C31,
   R22–R25). Keep-outs hold every placed part 8 mm in from the side edges,
   where JLC's rails attach, and off the FILL, VENT and USB labels.
@@ -156,7 +155,7 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
     (`Texas_VQFN-RNR0011A-11`, TI's land pattern) has a 0.2 mm via in its
     SW pad, so KiCad expects a through-hole part. U9 is SMD, and `fab.py`'s
     placement file includes it. Exclude the item in KiCad's DRC dialog.
-  - `silk_overlap` between U1's outline and L2's: the 12 V boost's template
+  - `silk_overlap` between U1's outline and L2's: the 12 V boost's layout
     puts L2 against U1. Nudge L2, or leave it: the fab clips silkscreen
     off pads and other silkscreen is only cosmetic.
 - **Route on a machine with 16 GB.** On a 16 GB Apple M4 a full route of
@@ -173,8 +172,8 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   touch the edge.
 - The HV board and the spacer are complete: 0 DRC violations, 0
   unconnected, 0 parity issues. So are the bakelite sheets (0 DRC violations).
-  The committed HV board was routed by the `route.py` step `build.sh` used
-  before. The `autoroute.py` step that replaced it (0 open nets, 0 DRC
+  The committed HV board was routed by an earlier `route.py` step of
+  `build.sh`. The `autoroute.py` step that replaced it (0 open nets, 0 DRC
   errors on the 470 × 500 mm layout) leaves two DRC warnings for dangling
   vias: the GND
   ties `hv_pcb.py` places at x = 162.5 mm beside the header pocket.

@@ -7,7 +7,7 @@ and the HV supply 6 mm below. Parts only touch the outer pour, so without vias t
 join the circuit's ground only through a few through-hole pins at the left end, and the plane only where
 a GND pad's via happens to land. This puts a GND via on a PITCH grid wherever one fits
 clear of every part, pad, track, hole and keep-out, and saves the board. Run it after routing (build.sh
-does); it first removes the vias it placed before (GND vias with no track on them), so it can run again.
+--finish does); it first removes the vias it placed before (GND vias with no track on them), so it can run again.
 The pours are refilled by build.sh's DRC step.
 """
 import math

@@ -8,5 +8,404 @@
       "rule": "/Power/BOOST_SW,/Power/BUCK_SW,/Power/IN_BOOST_SW:/MCU/XIN,/MCU/XTAL_O:3",
       "why": "the switch nodes are the datasheets' SW pins (TPS563201 pin 2, MT3608 pin 1, TPS61089 pin 11); kept off the RP2040's 12 MHz crystal nets. No datasheet gives a gap: 3 mm is the toolchain's default (twice route.py's keep-away-free radius). readout_pcb.py locks all three converters over 30 mm from the MCU, so this holds with room to spare"
     }
+  ],
+  "keepouts": [
+    {
+      "name": "pad-array",
+      "rect": [
+        50.0,
+        50.0,
+        500.0,
+        486.0
+      ],
+      "sides": [
+        "F",
+        "B"
+      ],
+      "allow": [
+        "DL*",
+        "JP*",
+        "H*",
+        "FID*"
+      ],
+      "why": "the LED grid and margin buses over the pad array; band parts stay below the descent vias (y < 44)"
+    },
+    {
+      "name": "fill-port",
+      "circle": [
+        90.0,
+        502.0,
+        9.5
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "H8"
+      ],
+      "why": "the fill port's base is glued here by its rim (design doc 4.5)"
+    },
+    {
+      "name": "vent-port",
+      "circle": [
+        475.0,
+        502.0,
+        11.0
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "H9"
+      ],
+      "why": "the vent port's base is glued here by its rim (design doc 4.5)"
+    },
+    {
+      "name": "comparator-row",
+      "rect": [
+        50.0,
+        486.0,
+        500.0,
+        506.0
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38",
+        "C39",
+        "C40",
+        "C41",
+        "C42",
+        "C43",
+        "C44",
+        "C45",
+        "C46",
+        "C47",
+        "C48",
+        "C49",
+        "C50",
+        "C51",
+        "C52",
+        "C53",
+        "C54",
+        "C55",
+        "C56",
+        "C57",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D3",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D4",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "J2",
+        "R100",
+        "R101",
+        "R102",
+        "R103",
+        "R104",
+        "R105",
+        "R106",
+        "R107",
+        "R108",
+        "R109",
+        "R110",
+        "R111",
+        "R112",
+        "R113",
+        "R114",
+        "R115",
+        "R116",
+        "R117",
+        "R118",
+        "R119",
+        "R120",
+        "R121",
+        "R122",
+        "R123",
+        "R124",
+        "R125",
+        "R126",
+        "R127",
+        "R128",
+        "R129",
+        "R130",
+        "R131",
+        "R132",
+        "R133",
+        "R134",
+        "R135",
+        "R136",
+        "R137",
+        "R138",
+        "R139",
+        "R140",
+        "R141",
+        "R142",
+        "R143",
+        "R144",
+        "R145",
+        "R146",
+        "R147",
+        "R148",
+        "R149",
+        "R150",
+        "R151",
+        "R152",
+        "R153",
+        "R154",
+        "R155",
+        "R27",
+        "R28",
+        "R29",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R36",
+        "R37",
+        "R38",
+        "R39",
+        "R40",
+        "R41",
+        "R42",
+        "R43",
+        "R44",
+        "R45",
+        "R46",
+        "R47",
+        "R48",
+        "R49",
+        "R50",
+        "R51",
+        "R52",
+        "R53",
+        "R54",
+        "R55",
+        "R56",
+        "R57",
+        "R58",
+        "R59",
+        "R60",
+        "R61",
+        "R62",
+        "R63",
+        "R64",
+        "R65",
+        "R66",
+        "R67",
+        "R68",
+        "R69",
+        "R70",
+        "R71",
+        "R72",
+        "R73",
+        "R74",
+        "R75",
+        "R76",
+        "R77",
+        "R78",
+        "R79",
+        "R80",
+        "R81",
+        "R82",
+        "R83",
+        "R84",
+        "R85",
+        "R86",
+        "R87",
+        "R88",
+        "R89",
+        "R90",
+        "R91",
+        "R92",
+        "R93",
+        "R94",
+        "R95",
+        "R96",
+        "R97",
+        "R98",
+        "R99",
+        "U40",
+        "U41",
+        "U42",
+        "U43",
+        "U44",
+        "U45",
+        "U46",
+        "U47",
+        "U48",
+        "U49",
+        "U50",
+        "H*",
+        "FID*"
+      ],
+      "why": "the analog row: only the 43 comparator cells, the 11 LM339s and their capacitors, so the fast nets' edges stay >= ~5 mm from the comparator inputs"
+    },
+    {
+      "name": "left-edge",
+      "rect": [
+        50.0,
+        486.0,
+        58.0,
+        530.0
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "U6",
+        "H*",
+        "FID*"
+      ],
+      "why": "JLC's 5 mm rail is attached along this edge and snapped off after assembly"
+    },
+    {
+      "name": "right-edge",
+      "rect": [
+        492.0,
+        486.0,
+        500.0,
+        530.0
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "U6",
+        "H*",
+        "FID*"
+      ],
+      "why": "JLC's 5 mm rail is attached along this edge and snapped off after assembly"
+    },
+    {
+      "name": "label-fill",
+      "rect": [
+        82.5,
+        511.1,
+        97.5,
+        513.5
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "H*",
+        "FID*"
+      ],
+      "why": "a silkscreen label of readout_pcb.py's"
+    },
+    {
+      "name": "label-vent",
+      "rect": [
+        468.0,
+        512.6,
+        482.0,
+        515.0
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "H*",
+        "FID*"
+      ],
+      "why": "a silkscreen label of readout_pcb.py's"
+    },
+    {
+      "name": "label-usb-in",
+      "rect": [
+        112.5,
+        517.8,
+        119.5,
+        520.2
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "H*",
+        "FID*"
+      ],
+      "why": "a silkscreen label of readout_pcb.py's"
+    },
+    {
+      "name": "label-usb-out",
+      "rect": [
+        125.0,
+        517.8,
+        130.0,
+        520.2
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "H*",
+        "FID*"
+      ],
+      "why": "a silkscreen label of readout_pcb.py's"
+    },
+    {
+      "name": "mcu-escape",
+      "rect": [
+        173.6,
+        511.5,
+        185.4,
+        523.3
+      ],
+      "sides": [
+        "F"
+      ],
+      "allow": [
+        "U3"
+      ],
+      "why": "room for the RP2040's 0.4 mm-pitch pins to fan out; with its decaps packed against the pins the router could not escape 17 of its nets"
+    }
   ]
 }

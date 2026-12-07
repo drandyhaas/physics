@@ -9,10 +9,13 @@ This script draws and LOCKS everything regular: the pad array, the strip
 ties and descents, the LED grid and its wiring, the margin buses, the 43
 comparator cells with their LM339s, and the parts whose place is
 mechanical (USB-C, ESP32 antenna, header, ports, holes).
-The other band parts are left in a pile below the board for
-KiCadRoutingTools' placer, and the band is then routed by its router
-(see build.sh). Run with KiCad's Python.
+The other band parts are left in a pile below the board, for
+KiCadRoutingTools' /plan-pcb-placement (full mode) to place and route.
+It also writes the board's design brief, readout.design-brief.json: what
+the skill can't read off the board (the band's keep-outs and the switch
+nodes kept off the crystal). Run with KiCad's Python.
 """
+import json
 import math
 import os
 import sys
@@ -53,8 +56,7 @@ MECH = {"USB": (66.0, 3.9, 0), "USB_OUT": (77.5, 3.9, 0), "ESP": (17.0, 13.1, 18
         # beside the USB-C pair it joins (in, and out to the next panel; 31 mm from the nearest comparator, and
         # 4 mm right of midway so its third output cap clears the fill port's label), the 12 V boost nearer
         # the header that takes its 12 V (27 mm), and the 3.3 V buck past the RP2040 (30 mm),
-        # where it only needs its 0.5 A. Their inductors, diodes and caps are placed by their datasheet layouts
-        # (the placer's templates, readout_templates/).
+        # where it only needs its 0.5 A. The placer lays their inductors, diodes and caps out as the datasheets show.
         "VBOOST": (51.0, 9.0, 180), "BOOST": (95.0, 9.0, 0), "BUCK": (168.0, 7.0, 180)}
 VTH_DX = [5.6] + [3.3] * 10                   # VTH 100n below each LM339 (chip 0's spot holds U40's 10p pads)
 
@@ -331,12 +333,65 @@ def build():
     b.circle(*G.VENT, 9.5, s, width=0.3)
     b.text("FILL (blue)", G.FILL[0], G.FILL[1] - 10.3, s, size=1.2)
     b.text("VENT (red)", G.VENT[0], G.VENT[1] - 11.8, s, size=1.2)
-    b.text("MUON PANEL READOUT v0.1", G.W / 2 + 15.0, G.L - 8.0, s, size=2.5)     # clear of screw hole H5
+    b.text("MUON PANEL READOUT v0.1", G.W / 2 + 15.0, G.L - 8.0, s, size=2.5)
     b.text("5V IN", MECH["USB"][0], 11.0, s, size=1.2)                          # the chain: IN from the charger or
     b.text("OUT", MECH["USB_OUT"][0], 11.0, s, size=1.2)                        # the panel before, OUT to the next
 
     b.fill_and_save()
+    write_brief(b)
     return b
+
+
+LABELS = (("label-fill", (G.FILL[0], G.FILL[1] - 10.3, 7.5)), ("label-vent", (G.VENT[0], G.VENT[1] - 11.8, 7.0)),
+          ("label-usb-in", (MECH["USB"][0], 11.0, 3.5)), ("label-usb-out", (MECH["USB_OUT"][0], 11.0, 2.5)))
+
+
+def write_brief(b):
+    """readout.design-brief.json, for /plan-pcb-placement: the band's keep-outs, in KiCad page coordinates."""
+    def kxy(x, y):
+        return [round(v, 3) for v in G.to_kicad(x, y)]
+
+    def rect(name, x0, y0, x1, y1, allow, why, sides=("F",)):
+        a, c = kxy(x0, y1), kxy(x1, y0)
+        return {"name": name, "rect": a + c, "sides": list(sides), "allow": allow, "why": why}
+
+    # The comparator row y 24-44 holds only what this script placed there (the 43 comparator cells, the 11
+    # LM339s and their VTH capacitors): no logic, LED driver or switcher, so their fast edges stay >= ~5 mm
+    # from the comparator inputs.
+    row = sorted(r for r, fp in b.fps.items() if fp.IsLocked() and 24.0 <= to_design(fp.GetPosition())[1] <= 44.0
+                 and not r.startswith(("H", "FID")))
+    keep = [rect("pad-array", 0, 44.0, G.W, G.L, ["DL*", "JP*", "H*", "FID*"],
+                 "the LED grid and margin buses over the pad array; band parts stay below the descent vias (y < 44)",
+                 sides=("F", "B")),
+            {"name": "fill-port", "circle": kxy(*G.FILL) + [9.5], "sides": ["F"], "allow": ["H8"],
+             "why": "the fill port's base is glued here by its rim (design doc 4.5)"},
+            {"name": "vent-port", "circle": kxy(*G.VENT) + [11.0], "sides": ["F"], "allow": ["H9"],
+             "why": "the vent port's base is glued here by its rim (design doc 4.5)"},
+            rect("comparator-row", 0, 24.0, G.W, 44.0, row + ["H*", "FID*"],
+                 "the analog row: only the 43 comparator cells, the 11 LM339s and their capacitors, so the fast "
+                 "nets' edges stay >= ~5 mm from the comparator inputs"),
+            rect("left-edge", 0, 0, 8.0, 44.0, ["U6", "H*", "FID*"],
+                 "JLC's 5 mm rail is attached along this edge and snapped off after assembly"),
+            rect("right-edge", G.W - 8.0, 0, G.W, 44.0, ["U6", "H*", "FID*"],
+                 "JLC's 5 mm rail is attached along this edge and snapped off after assembly")]
+    keep += [rect(name, cx - hw, cy - 1.2, cx + hw, cy + 1.2, ["H*", "FID*"], "a silkscreen label of readout_pcb.py's")
+             for name, (cx, cy, hw) in LABELS]
+    half = 3.9 + G.MCU_RING                    # QFN-56 7x7: the pins reach 3.9 mm from the centre
+    keep.append(rect("mcu-escape", G.MCU[0] - half, G.MCU[1] - half, G.MCU[0] + half, G.MCU[1] + half, ["U3"],
+                     "room for the RP2040's 0.4 mm-pitch pins to fan out; with its decaps packed against the pins "
+                     "the router could not escape 17 of its nets"))
+    brief = {
+        "schema": 1, "kind": "design-brief", "units": "mm", "board": "readout.kicad_pcb",
+        "keep_away": [{
+            "rule": "/Power/BOOST_SW,/Power/BUCK_SW,/Power/IN_BOOST_SW:/MCU/XIN,/MCU/XTAL_O:3",
+            "why": "the switch nodes are the datasheets' SW pins (TPS563201 pin 2, MT3608 pin 1, TPS61089 pin 11); "
+                   "kept off the RP2040's 12 MHz crystal nets. No datasheet gives a gap: 3 mm is the toolchain's "
+                   "default (twice route.py's keep-away-free radius). readout_pcb.py locks all three converters "
+                   "over 30 mm from the MCU, so this holds with room to spare"}],
+        "keepouts": keep}
+    with open(os.path.join(OUT, "readout.design-brief.json"), "w") as f:
+        json.dump(brief, f, indent=2)
+        f.write("\n")
 
 
 if __name__ == "__main__":
