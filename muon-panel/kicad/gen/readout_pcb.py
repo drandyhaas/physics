@@ -42,6 +42,7 @@ JOG = 0.75                                    # half-length of a bus jog: shallo
 LED_W = 0.25
 Y_VIA = 43.5                                  # descents come up to F here
 Y_PLANE = Y_VIA - 0.8                         # the inner planes, and the band's analog rules, end here
+Y_ROW = 24.0                                  # the comparator row runs from here up to the pad array
 Y_CELL = 40.6                                 # comparator cell row
 Y_LM = 30.5                                   # LM339 row
 X_TIE = G.PX0 - 0.6                            # left margin: Y tie bars, innermost bus trace
@@ -302,23 +303,24 @@ def build():
     b.zone(rect_pts(0.5, 0.5, G.W - 0.5, 60.0), F_Cu, net="GND", clearance=0.3, name="band ground (outer face)",
            solid=True)
     b.rect(G.PX0, G.PY0, G.PX1, G.PY1, pcbnew.B_Mask, width=0, filled=True)     # pads bare
-    # Names the inner face under the band for readout.kicad_dru: no PAD_ or CIN_ copper there, so the
-    # ground pour between the comparators and the HV supply below stays whole where it matters. It forbids
-    # nothing itself (the X descents start at y = 43.5, above it).
-    b.keepout(rect_pts(0.5, 0.5, G.W - 0.5, Y_PLANE), [B_Cu], tracks=False, vias=False, pads=False, pours=False,
+    # The inner face under the band is the shield: its ground pour lies between every part and track and
+    # the HV supply 6 mm below, so no track runs there (vias and through-hole pins pass). readout.kicad_dru
+    # also names this area: no PAD_ via in it. The X descents start at y = 43.5, above it.
+    b.keepout(rect_pts(0.5, 0.5, G.W - 0.5, Y_PLANE), [B_Cu], tracks=True, vias=False, pads=False, pours=False,
               name="analog band")
-    # Inner layers: a GND plane (In1, 0.21 mm under the parts) and a +3V3 plane (In2) under the band only, the
-    # shield between the comparators and the HV supply 6 mm below. Nothing on them above Y_PLANE: a plane
-    # 0.21 mm under the pad array would add ~700 pF to every channel, one under the Y bus ~37 pF. Each pour is
-    # drawn over the whole board and cut back by a rule area: autoroute.py keeps a planned plane that covers
-    # half the board as drawn, but would redraw a smaller one out to the board's edges. Tracks stay off both
-    # layers, so the planes stay whole; vias pass through.
+    # Inner layers: a GND plane (In1, 0.21 mm under the parts) and a +3V3 plane (In2) under the band only.
+    # Nothing on them above Y_PLANE: a plane 0.21 mm under the pad array would add ~700 pF to every channel,
+    # one under the Y bus ~37 pF. Each pour is drawn over the whole board and cut back by a rule area:
+    # autoroute.py keeps a planned plane that covers half the board as drawn, but would redraw a smaller one
+    # out to the board's edges. In the band, tracks may cross both planes, except In1 under the comparator
+    # row: it stays whole under the comparators' inputs.
     inner, whole = [In1_Cu, In2_Cu], rect_pts(0.5, 0.5, G.W - 0.5, G.L - 0.5)
     b.zone(whole, In1_Cu, net="GND", clearance=0.3, name="band ground plane (In1)")
     b.zone(whole, In2_Cu, net="+3V3", clearance=0.3, name="band 3.3 V plane (In2)")
     b.keepout(rect_pts(0.5, Y_PLANE, G.W - 0.5, G.L - 0.5), inner, tracks=True, vias=False, pads=False, pours=True,
               name="no inner copper over the pads and buses")
-    b.keepout(whole, inner, tracks=True, vias=False, pads=False, pours=False, name="inner layers: planes only")
+    b.keepout(rect_pts(0.5, Y_ROW, G.W - 0.5, Y_PLANE), [In1_Cu], tracks=True, vias=False, pads=False,
+              pours=False, name="In1 whole under the comparators")
     for z in b.fps["U6"].Zones():        # the ESP32 antenna's keep-out covers F.Cu and B.Cu only: extend it
         bb = z.GetBoundingBox()
         (x0, y1), (x1, y0) = to_design(bb.GetOrigin()), to_design(bb.GetEnd())
@@ -358,7 +360,7 @@ def write_brief(b):
     # The comparator row y 24-44 holds only what this script placed there (the 43 comparator cells, the 11
     # LM339s and their VTH capacitors): no logic, LED driver or switcher, so their fast edges stay >= ~5 mm
     # from the comparator inputs.
-    row = sorted(r for r, fp in b.fps.items() if fp.IsLocked() and 24.0 <= to_design(fp.GetPosition())[1] <= 44.0
+    row = sorted(r for r, fp in b.fps.items() if fp.IsLocked() and Y_ROW <= to_design(fp.GetPosition())[1] <= 44.0
                  and not r.startswith(("H", "FID")))
     keep = [rect("pad-array", 0, 44.0, G.W, G.L, ["DL*", "JP*", "H*", "FID*"],
                  "the LED grid and margin buses over the pad array; band parts stay below the descent vias (y < 44)",
@@ -367,7 +369,7 @@ def write_brief(b):
              "why": "the fill port's base is glued here by its rim (design doc 4.5)"},
             {"name": "vent-port", "circle": kxy(*G.VENT) + [11.0], "sides": ["F"], "allow": ["H9"],
              "why": "the vent port's base is glued here by its rim (design doc 4.5)"},
-            rect("comparator-row", 0, 24.0, G.W, 44.0, row + ["H*", "FID*"],
+            rect("comparator-row", 0, Y_ROW, G.W, 44.0, row + ["H*", "FID*"],
                  "the analog row: only the 43 comparator cells, the 11 LM339s and their capacitors, so the fast "
                  "nets' edges stay >= ~5 mm from the comparator inputs"),
             rect("left-edge", 0, 0, 8.0, 44.0, ["U6", "H*", "FID*"],

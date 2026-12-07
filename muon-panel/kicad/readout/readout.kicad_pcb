@@ -627038,7 +627038,7 @@
 		)
 		(min_thickness 0.25)
 		(keepout
-			(tracks allowed)
+			(tracks not_allowed)
 			(vias allowed)
 			(pads allowed)
 			(copperpour allowed)
@@ -629311,6 +629311,37 @@
 		)
 	)
 	(zone
+		(layer "In1.Cu")
+		(uuid "43aa9b47-0462-4b29-a2c3-af508250682b")
+		(name "In1 whole under the comparators")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks not_allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy 50.5 506) (xy 499.5 506) (xy 499.5 487.3) (xy 50.5 487.3)
+			)
+		)
+	)
+	(zone
 		(net "GND")
 		(layer "In1.Cu")
 		(uuid "aeffb864-b8ff-4f71-895f-66b98f281fec")
@@ -629804,37 +629835,6 @@
 		(polygon
 			(pts
 				(xy 50.5 487.3) (xy 499.5 487.3) (xy 499.5 50.5) (xy 50.5 50.5)
-			)
-		)
-	)
-	(zone
-		(layers "In1.Cu" "In2.Cu")
-		(uuid "31856d5f-3027-4241-8fd4-6a8c0895f4bd")
-		(name "inner layers: planes only")
-		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
-		(keepout
-			(tracks not_allowed)
-			(vias allowed)
-			(pads allowed)
-			(copperpour allowed)
-			(footprints allowed)
-		)
-		(placement
-			(enabled no)
-			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
-		)
-		(polygon
-			(pts
-				(xy 50.5 529.5) (xy 499.5 529.5) (xy 499.5 50.5) (xy 50.5 50.5)
 			)
 		)
 	)

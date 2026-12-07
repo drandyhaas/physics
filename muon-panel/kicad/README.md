@@ -97,10 +97,14 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   board and cut back by the rule area "no inner copper over the pads and
   buses". The routing chain keeps both as drawn (`route_planes.py
   --skip-existing-zones`); `autoroute.py`, too, keeps a planned plane as drawn
-  only if it covers half the board (a smaller one it redraws to the edges). The rule area "inner
-  layers: planes only" keeps tracks off both, so the planes stay whole, and
-  the ESP32's antenna keep-out is extended to them (its footprint's covers
-  F.Cu and B.Cu only).
+  only if it covers half the board (a smaller one it redraws to the edges). In
+  the band, tracks may use both inner layers, except In1 under the comparator
+  row (rule area "In1 whole under the comparators", y = 24–42.7). The
+  shield against the HV supply below is the inner face: the rule area
+  "analog band" keeps every track off B.Cu below y = 42.7, so its ground
+  pour is broken only by vias and through-hole pins. The ESP32's antenna
+  keep-out is extended to the inner layers (its footprint's covers F.Cu and
+  B.Cu only).
 - **Noise rules.** The strip y = 24–44 mm is the comparator row: a keep-out in
   the design brief keeps every other part out of it, so the logic, LED
   drivers and the three converters sit below y = 24. Each LM339 has a 100 nF on VTH just
@@ -221,8 +225,9 @@ These came out of the layout and the datasheet checks, and are now in
 `muon-panel-design.md`:
 
 - **Readout board: 4 layers** (December 2026), for a GND plane under the
-  comparators that no routing can break, between them and the HV supply
-  below. The planes stop at the band. JLC's quote for 460 × 480 mm with
+  comparators and two more routing layers in the band, so the inner face
+  there can stay whole ground, between the band and the HV supply below.
+  The planes stop at the band. JLC's quote for 460 × 480 mm with
   rails, ENIG: \$364 / \$583 / \$1,020 for 5 / 10 / 20 boards, against
   \$314 / \$502 / \$880 at 2 layers.
 - **Power: USB-C at 5 V** (December 2026), in place of a CH224A asking the

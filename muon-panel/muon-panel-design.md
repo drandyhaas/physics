@@ -540,8 +540,9 @@ Three fiducials sit well in from the edges (§5).
   3.3 V plane (In2) under the service band only, up to y = 42.7 mm, and no
   copper at all above it. A plane 0.21 mm from the pads would add ~700 pF to
   every channel, and one under the Y bus ~37 pF, so the inner layers stay
-  empty over the pads and the buses. Tracks keep off them, so the planes
-  stay whole.
+  empty over the pads and the buses. In the band, tracks may cross both
+  planes, except the ground plane under the comparator row (y = 24–42.7 mm),
+  which stays whole.
 
 **The service band against noise.** The comparator inputs are high-impedance
 nodes, and the HV supply switches ~400 V at 100 kHz in its pocket 6 mm below
@@ -552,10 +553,11 @@ them.
   comparators (27–31 mm from the nearest) and off the HV pocket: the 5.2 V
   boost beside the USB-C ports it joins, the 12 V boost on their other side by
   the header it feeds, and the 3.3 V buck past the RP2040.
-- **The inner planes are the shield.** The ground plane lies 0.21 mm under
-  every comparator and logic part, with the 3.3 V plane and the inner face's
-  ground pour below it. No pad or comparator-input trace runs on the inner
-  face in the band, and GND vias on a 6 mm grid tie the ground plane and
+- **The inner face is the shield.** In the band, the inner face is a
+  ground pour that no track crosses, so every part and track has whole
+  ground between it and the HV supply; only vias and through-hole pins
+  break it. The ground plane lies 0.21 mm under the comparators and stays
+  whole under their row. GND vias on a 6 mm grid tie the ground plane and
   both pours together all along the band (`kicad/gen/stitch.py`).
 - **Fast lines keep 1 mm from the inputs.** The comparator outputs, the shift
   and LED clocks and the regulators' switch nodes stay ≥1 mm from every pad,
