@@ -27,7 +27,7 @@ h1{font-size:30px;line-height:1.2;letter-spacing:-.01em}
 h2{margin-top:2.2em;padding-top:.6em;border-top:1px solid #e3e3e3}
 h3{margin-top:1.8em}
 img{max-width:100%;height:auto;display:block;margin:20px auto 6px}
-p>em:only-child{display:block;color:#555;font-size:14px;text-align:center;margin-bottom:12px}
+p.caption>em{display:block;color:#555;font-size:14px;text-align:center;margin-bottom:12px}
 table{border-collapse:collapse;display:block;overflow-x:auto;margin:14px 0;font-size:14.5px}
 th,td{border:1px solid #ddd;padding:6px 9px;vertical-align:top;text-align:left}
 th{background:#f6f6f6}
@@ -43,6 +43,10 @@ EOF
 pandoc muon-panel-design.md -f gfm -t html5 --standalone \
   --metadata pagetitle="Muon Panel: a large-area, kid-assembled cosmic-muon detector" \
   -H "$head" -o index.html
+# A paragraph that is one italic span and nothing else is a figure caption.
+# (CSS can't tell: em:only-child ignores text, so "the peak *is* the error"
+# would match too.)
+perl -0pi -e 's{<p><em>((?:(?!</em>).)*)</em></p>}{<p class="caption"><em>$1</em></p>}gs' index.html
 
 chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
 "$chrome" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \

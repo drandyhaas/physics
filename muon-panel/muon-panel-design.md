@@ -59,7 +59,7 @@ light only the hits they see together.
 | Operating voltage | ~10–12 kV inside *(est.)*; nothing touchable is above 12 V |
 | Hands-on assembly | ~6 min per unit, including the first fill (the glue and the potting cure for two days, not counted) |
 | Maintenance | A half-minute top-up when the status light turns amber *(interval unknown, see §12)* |
-| Parts cost | ~\$190–330 per unit, ~\$1,150–2,000 per m² of sensitive area *(est.)* |
+| Parts cost | ~\$340–370 per unit for an order of 20 (JLCPCB and JLCCNC quotes, December 2026), ~\$2,000–2,200 per m² of sensitive area |
 
 ---
 
@@ -1196,22 +1196,24 @@ the light goes amber: top up.
 
 ## 10. Cost and time summary
 
-All costs are estimates; get real quotes.
+Per unit, for an order of 20 units. The boards and the bakelite are
+JLCPCB's and JLCCNC's instant quotes for 20 (December 2026); the rest are
+catalogue prices or estimates.
 
-| Item (per unit) | Cost |
+| Item (per unit, 20 units) | Cost |
 |---|---|
-| Readout PCB (450×480, 4L, ENIG) | \$51–73: JLCPCB's quote for 20 to 5 boards, December 2026 (2 layers would be \$44–63) |
-| Readout parts + 462-LED grid + assembly (43 channels, RP2040, ESP32-C3, USB-C) | \$30–45 |
-| HV board incl. HV supply parts (C0G ladder capacitors), pressure sensor + assembly | \$35–55 |
-| 2 bakelite pieces | \$25–70: \$25–45 cut yourself from 0.060 in XX sheet (ePlastics, \$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger sheets); \$57–76 machined by JLCCNC from 2.0 mm sheet, for 5–20 units with shipping (\$112 for one) |
-| Serpentine spacer board | \$10–15 |
+| Readout board, assembled: 4 layers, ENIG, Standard PCBA (board, 43 channels, 462-LED grid, RP2040, ESP32-C3, USB-C) | \$96: \$1,771.19 for 20 at 2 layers (board \$1,000.01; assembly \$771.18, of which parts \$527.17), plus \$140.60 for 4 layers (20 bare 460 × 480 boards: \$1,020.25 against \$879.65). Quoted at 460 × 460 mm with the parts list of the time, 35 part types; the 5 V power stage and the chain have since made it 45, so expect a few dollars more *(est.)* |
+| HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap pressure sensor) | \$71: \$1,414.65 for 20 (board \$1,036.42; assembly \$378.23, of which parts \$227.29), with the 2 kV X7R ladder capacitors (C41018): JLCPCB had only 302 of the C0G ones, enough for 4 boards. C0G would add ~\$9 a board |
+| Serpentine spacer board, bare, 2.0 mm | \$44: \$883.65 for 20 |
+| Shipping the three boards | ~\$30 *(est.)*: ~70 kg for 20 units, by UPS at the ~\$8.60/kg JLCPCB charges at that weight |
+| 2 bakelite pieces | \$57 machined by JLCCNC from 2.0 mm sheet: \$20.86 a sheet for 20 of each, plus \$300.06 UPS shipping for all 40 (quoted at 460 × 480 mm; the 450 mm ones a little less). Or \$25–45 cut yourself from 0.060 in XX sheet (ePlastics, \$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger sheets) |
 | Edge rails | \$5–15 |
 | Gas fittings (fill and vent ports; the limiter is a via) | \$16–20 (two Vintage Air ports at \$7.99, plus shipping) |
 | Epoxy glue, ~60 mL of potting epoxy (from a 400 mL cartridge), gloves | \$20–35 |
 | R134a per fill | ~\$0.50 |
-| **Total** | **~\$190–330 per unit** |
+| **Total** | **~\$340–370 per unit, ~\$6,800–7,400 for 20** |
 
-That is ~\$1,150–2,000 per m² of sensitive area, about 6.0 units. Potting from
+That is ~\$2,000–2,200 per m² of sensitive area, about 6.0 units. Potting from
 50 mL cartridges (two a unit, ~\$40 each) would add ~\$50–70 a unit *(est.)*.
 
 **One-time:** R134a can (~\$10), charging hose (~\$10–20), vent coupler (~\$10)
@@ -1222,8 +1224,10 @@ and the potting cartridge's gun (~\$40 for the 50 mL size; more for the
 two-day cure.
 
 **Where to save:**
-1. **Order several units at once.** JLCPCB's setup and extended-part fees
-   are per order, not per board.
+1. **Order several units at once.** JLCPCB's setup and part-loading fees
+   are per order, and its large-size fee only doubles from 5 boards to 20.
+   For 5 units the quoted items (boards, their shipping and the bakelite)
+   come to ~\$430 a unit, against ~\$300 for 20.
 2. **Try kitchen countertop laminate (HPL) instead of phenolic sheet.** Its
    melamine surface may have the wrong resistivity, so measure a sample and
    build one unit with it first.
@@ -1347,14 +1351,14 @@ Build one complete unit, and run it, before ordering parts for more.
 
 The figures for other designs below are published ones; the sources are in
 [§17](#17-references). Where a figure is converted to "per m²", the arithmetic
-is in `derived_numbers.py` beside this document. This design's own figures are
-estimates.
+is in `derived_numbers.py` beside this document. This design's cost comes from
+quotes for 20 units (§10); its other figures are estimates.
 
 **Cost per m², readout included**
 
 | Design | What it is | Cost per m² |
 |---|---|---|
-| **Muon Panel** | Sealed bakelite RPC, 45 × 48 cm units (this document) | **~\$1,150–2,000** of sensitive area *(est.)*; ~\$190–330 per unit |
+| **Muon Panel** | Sealed bakelite RPC, 45 × 48 cm units (this document) | **~\$2,000–2,200** of sensitive area, from quotes for 20 units; ~\$340–370 per unit |
 | CMS endcap RPCs (RE4 station, built 2010–13) | 144 double-gap bakelite chambers, ~230 m², flowing gas | ~CHF 9,600 for the chambers alone; ~CHF 18,000 for the whole project (CHF 4.2 M). About \$10,000 and \$20,000 |
 | LHCb RPC costing (2001; LHCb used wire chambers instead) | 480 small double-gap bakelite chambers, 207 m² | ~CHF 280 per gas gap; ~CHF 1,250 per chamber; ~CHF 4,400 with electronics, power and gas system |
 | EEE school telescopes | Three glass multigap RPCs of ~1.3 m², flowing gas | ~€10,000–12,500 (a complete telescope is €40–50k for ~4 m²) |
@@ -1391,9 +1395,12 @@ class.
 
 **What the comparison says**
 
-- **Cost.** The parts cost per m² is about 6–21 times lower than CMS's most
-  recent bakelite RPC station, and well below the cheapest school detector or
-  any scintillator plane of the same area and resolution. The CERN
+- **Cost.** The parts cost per m² is about 5–10 times lower than CMS's most
+  recent bakelite RPC station, and well below the cheapest school detector.
+  A scintillator X-Y plane at the same resolution costs more for its cast
+  plastic and SiPMs alone (~\$2,700–3,600), and about as much with extruded
+  plastic (~\$1,400–1,950), before its fibre, electronics or housing; this
+  figure is the whole unit. The CERN
   comparison is not like for like: CMS chambers have two gaps, are built and
   tested to LHC standards by paid staff, and need radiation-tolerant
   electronics, a gas system and installation in a cavern. The saving here
@@ -1402,8 +1409,7 @@ class.
   cost about twice as much per m² as one big square-metre module would,
   because every unit carries its own gas ports, Wi-Fi and power; in
   exchange, each is a complete detector made from parts JLCPCB can build
-  whole. It is still a parts-list estimate, not the cost of a built unit, and
-  it counts no labour.
+  whole. It counts JLCPCB's assembly of the boards but no other labour.
 - **Efficiency.** Every piece has a precedent: sealed RPCs run for months
   unchanged, and bakelite streamer RPCs reach over 96 %. But each precedent
   kept something this design drops: an SF₆ or isobutane additive, glass or

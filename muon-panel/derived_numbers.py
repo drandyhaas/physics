@@ -45,10 +45,16 @@ print(f"  units per m^2: {1 / sens_m2:.1f} of sensitive area, {1 / unit_m2:.1f} 
 # --------------------------------------------------------------------------
 # Section 10: the parts total is the sum of the cost table's rows
 # --------------------------------------------------------------------------
-COST_ROWS = {  # USD per unit, (low, high)
-    "readout PCB": (15, 25), "readout parts + LED grid + assembly": (30, 45),
-    "HV board + HV parts (C0G ladder caps) + pressure sensor + assembly": (35, 55), "2 bakelite pieces": (25, 70),
-    "spacer board": (10, 15), "edge rails": (5, 15),
+COST_ROWS = {  # USD per unit for an order of 20 units, (low, high)
+    # JLCPCB instant quotes for 20, December 2026 (ENIG, Standard PCBA). The readout's
+    # was at 2 layers; 4 layers adds 1020.25 - 879.65 for 20 bare 460 x 480 boards.
+    "readout board, 4 layers, assembled": ((1771.19 + 1020.25 - 879.65) / 20,) * 2,
+    "HV board, assembled (X7R ladder caps)": (1414.65 / 20,) * 2,
+    "spacer board, bare 2.0 mm": (883.65 / 20,) * 2,
+    "shipping the boards (~70 kg by UPS at ~USD 8.60/kg)": (30, 30),
+    # JLCCNC, 20 of each sheet at USD 20.86, plus USD 300.06 UPS for all 40.
+    "2 bakelite pieces": (2 * 20.86 + 300.06 / 20,) * 2,
+    "edge rails": (5, 15),
     "gas fittings (fill port + vent port)": (16, 20),
     "epoxy, ~60 mL potting epoxy (from a 400 mL cartridge), gloves": (20, 35),
     "R134a per fill": (0.5, 0.5),

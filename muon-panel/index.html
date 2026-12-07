@@ -175,7 +175,7 @@ detector</title>
   h2{margin-top:2.2em;padding-top:.6em;border-top:1px solid #e3e3e3}
   h3{margin-top:1.8em}
   img{max-width:100%;height:auto;display:block;margin:20px auto 6px}
-  p>em:only-child{display:block;color:#555;font-size:14px;text-align:center;margin-bottom:12px}
+  p.caption>em{display:block;color:#555;font-size:14px;text-align:center;margin-bottom:12px}
   table{border-collapse:collapse;display:block;overflow-x:auto;margin:14px 0;font-size:14.5px}
   th,td{border:1px solid #ddd;padding:6px 9px;vertical-align:top;text-align:left}
   th{background:#f6f6f6}
@@ -322,8 +322,8 @@ unknown, see §12)</em></td>
 </tr>
 <tr class="even">
 <td>Parts cost</td>
-<td>~$190–330 per unit, ~$1,150–2,000 per m² of sensitive area
-<em>(est.)</em></td>
+<td>~$340–370 per unit for an order of 20 (JLCPCB and JLCCNC quotes,
+December 2026), ~$2,000–2,200 per m² of sensitive area</td>
 </tr>
 </tbody>
 </table>
@@ -349,7 +349,7 @@ hundreds of times more per square metre.</p>
 <h3 id="23-avalanche-then-streamer">2.3 Avalanche, then streamer</h3>
 <p><img src="diagrams/01-ionization-to-streamer.png"
 alt="Four panels: ionization, avalanche, streamer, self-quench" /></p>
-<p><em>Figure 1. A muon frees a few electrons (1); each multiplies into
+<p class="caption"><em>Figure 1. A muon frees a few electrons (1); each multiplies into
 an avalanche (2) that grows into a conducting streamer (3); the
 resistive plates can only give up local charge, so the discharge stops
 and only a few mm² goes dead for a few milliseconds (4).</em></p>
@@ -429,7 +429,7 @@ oscilloscope on the first unit.</em> If it comes out negative, reverse
 the HV polarity.</p>
 <p><img src="diagrams/02-pad-signal.png"
 alt="A discharge inducing charge on pads, with a pad voltage trace" /></p>
-<p><em>Figure 2. The moving charge in the streamer induces a bell-shaped
+<p class="caption"><em>Figure 2. The moving charge in the streamer induces a bell-shaped
 charge spread under the pads (left). On one pad that becomes a
 fast-rising pulse that decays over ~10 µs through the 100 kΩ bleed
 resistor; the comparator output stays low while the pulse is above
@@ -441,7 +441,7 @@ the readout board uses the <strong>interleaved diamond pattern</strong>
 found in phone touchscreens:</p>
 <p><img src="diagrams/03-diamond-pads.png"
 alt="Close-up of interleaved X and Y diamond pads" /></p>
-<p><em>Figure 3. A 38 × 38 mm patch of the readout board's underside,
+<p class="caption"><em>Figure 3. A 38 × 38 mm patch of the readout board's underside,
 the side that presses on the bakelite. Orange X diamonds join
 top-to-bottom through copper necks on that same layer, so each X chain
 runs up the board and measures x; blue Y diamonds join left-to-right
@@ -462,7 +462,7 @@ boundary between them, which is better.</li>
 <h3 id="28-the-electronics-chain">2.8 The electronics chain</h3>
 <p><img src="diagrams/04-signal-chain.png"
 alt="Block diagram from pad to dashboard" /></p>
-<p><em>Figure 4. Signal path. The green blocks are repeated for every
+<p class="caption"><em>Figure 4. Signal path. The green blocks are repeated for every
 channel; the blue blocks are one per unit.</em></p>
 <ol type="1">
 <li><strong>The pad and its 100 kΩ bleed resistor</strong> hold the pad
@@ -547,7 +547,7 @@ the pressure if the trigger is held with the vent closed. The rule is:
 <strong>tap, don't hold</strong> (§7, §9).</p>
 <p><img src="diagrams/05-gas-fill.png"
 alt="Filling a unit from an R134a can" /></p>
-<p><em>Figure 5. Filling. The vent coupler holds the vent port open
+<p class="caption"><em>Figure 5. Filling. The vent coupler holds the vent port open
 while the gas sweeps the air out; then, with the vent closed, taps on
 the trigger bring the gap to ~1.5 psi above the room, read off the LED
 grid.</em></p>
@@ -592,7 +592,7 @@ When it has drifted too far, the status light turns
 <strong>amber</strong>, meaning "spray for 5 seconds".</p>
 <p><img src="diagrams/06-plateau-scan.png"
 alt="Plateau scan curves for fresh and diluted gas" /></p>
-<p><em>Figure 6. The plateau scan a unit runs on itself. As air leaks
+<p class="caption"><em>Figure 6. The plateau scan a unit runs on itself. As air leaks
 in, the whole curve slides to higher voltage; when the knee has moved
 too far, the light turns amber.</em></p>
 <h3 id="212-several-units-over-wi-fi-or-in-a-chain">2.12 Several units:
@@ -712,7 +712,7 @@ diagrams</h2>
 <h3 id="31-block-diagram">3.1 Block diagram</h3>
 <p><img src="diagrams/07-system-overview.png"
 alt="System overview of one unit" /></p>
-<p><em>Figure 7. What is in one unit and how it is wired. Only USB-C
+<p class="caption"><em>Figure 7. What is in one unit and how it is wired. Only USB-C
 comes in from outside, and in a chain goes on to the next unit; other
 units and the computer connect by radio, or along the chain. The two
 boards meet at one 2 × 5 pin, 2.54 mm header, and everything on it is
@@ -721,7 +721,7 @@ low voltage.</em></p>
 stack</h3>
 <p><img src="diagrams/08-stack-cross-section.png"
 alt="Exaggerated cross-section of the detector stack" /></p>
-<p><em>Figure 8. Cross-section through the service band and into the gas
+<p class="caption"><em>Figure 8. Cross-section through the service band and into the gas
 region, with thicknesses exaggerated about 10×. The HV board is at the
 bottom, its grounded face on the table and its HV plane facing up into
 the stack. Its HV supply sits on that inner face in a pocket cut through
@@ -735,7 +735,7 @@ muon crosses all layers vertically. Only the 2 mm gas gap is
 <h3 id="33-top-view-of-one-unit">3.3 Top view of one unit</h3>
 <p><img src="diagrams/09-module-layout.png"
 alt="Top view of one unit" /></p>
-<p><em>Figure 9. Looking down on a unit. The 45 mm service band along
+<p class="caption"><em>Figure 9. Looking down on a unit. The 45 mm service band along
 the front edge holds the electronics, the fill and vent ports on top,
 and the potted HV pocket and header underneath. The rest is the pad area
 with its LED grid.</em></p>
@@ -746,7 +746,7 @@ make the assembled boards 460 × 480 mm, just inside that limit (§5).</p>
 <h3 id="34-serpentine-spacer">3.4 Serpentine spacer</h3>
 <p><img src="diagrams/10-serpentine-spacer.png"
 alt="Serpentine spacer with the gas path" /></p>
-<p><em>Figure 10. The spacer. Ribs alternate which side they leave a gap
+<p class="caption"><em>Figure 10. The spacer. Ribs alternate which side they leave a gap
 on, so the gas must snake back and forth (blue arrows) and pushes the
 air out ahead of it to the vent. Side channels lead to the fill hole,
 the pressure sensor and the vent hole in the service band; the two
@@ -760,7 +760,7 @@ channels, the path starts and ends on the service edge.</p>
 circuit</h3>
 <p><img src="diagrams/11-channel-schematic.png"
 alt="Schematic of one readout channel" /></p>
-<p><em>Figure 11. One of the 43 identical channels on each unit. Parts
+<p class="caption"><em>Figure 11. One of the 43 identical channels on each unit. Parts
 per channel: two resistors, one BAV99, a quarter of an LM339 and a
 pull-up. The threshold network at the bottom is shared by all of
 them.</em></p>
@@ -776,7 +776,7 @@ neighbouring channels fire too often (crosstalk).</li>
 board)</h3>
 <p><img src="diagrams/12-hv-supply-schematic.png"
 alt="Schematic of the HV supply" /></p>
-<p><em>Figure 12. The HV supply. Only 2 of the ~36 ladder stages are
+<p class="caption"><em>Figure 12. The HV supply. Only 2 of the ~36 ladder stages are
 drawn. The capacitor at the output is the HV board itself, not a part.
 Gate drive, enable and the two monitor signals come and go through the
 2.54 mm header from the RP2040 on the readout board.</em></p>
@@ -1796,7 +1796,7 @@ board's pocket area with isopropanol (§4.5), and solders the 2 × 5
 header into the readout board if JLCPCB didn't.</p>
 <p><img src="diagrams/13-assembly-exploded.png"
 alt="Exploded view of the assembly order" /></p>
-<p><em>Figure 13. Assembly order, bottom to top. Every layer drops over
+<p class="caption"><em>Figure 13. Assembly order, bottom to top. Every layer drops over
 the same keyed pins, so nothing can go in upside down or
 shifted.</em></p>
 <table>
@@ -2050,40 +2050,51 @@ children keep their hands out of the pocket until it has cured.</li>
 </ul>
 <hr />
 <h2 id="10-cost-and-time-summary">10. Cost and time summary</h2>
-<p>All costs are estimates; get real quotes.</p>
+<p>Per unit, for an order of 20 units. The boards and the bakelite are
+JLCPCB's and JLCCNC's instant quotes for 20 (December 2026); the rest
+are catalogue prices or estimates.</p>
 <table>
 <thead>
 <tr class="header">
-<th>Item (per unit)</th>
+<th>Item (per unit, 20 units)</th>
 <th>Cost</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Readout PCB (450×480, 4L, ENIG)</td>
-<td>$51–73: JLCPCB's quote for 20 to 5 boards, December 2026 (2 layers
-would be $44–63)</td>
+<td>Readout board, assembled: 4 layers, ENIG, Standard PCBA (board, 43
+channels, 462-LED grid, RP2040, ESP32-C3, USB-C)</td>
+<td>$96: $1,771.19 for 20 at 2 layers (board $1,000.01; assembly
+$771.18, of which parts $527.17), plus $140.60 for 4 layers (20 bare 460
+× 480 boards: $1,020.25 against $879.65). Quoted at 460 × 460 mm with
+the parts list of the time, 35 part types; the 5 V power stage and the
+chain have since made it 45, so expect a few dollars more
+<em>(est.)</em></td>
 </tr>
 <tr class="even">
-<td>Readout parts + 462-LED grid + assembly (43 channels, RP2040,
-ESP32-C3, USB-C)</td>
-<td>$30–45</td>
+<td>HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap
+pressure sensor)</td>
+<td>$71: $1,414.65 for 20 (board $1,036.42; assembly $378.23, of which
+parts $227.29), with the 2 kV X7R ladder capacitors (C41018): JLCPCB had
+only 302 of the C0G ones, enough for 4 boards. C0G would add ~$9 a
+board</td>
 </tr>
 <tr class="odd">
-<td>HV board incl. HV supply parts (C0G ladder capacitors), pressure
-sensor + assembly</td>
-<td>$35–55</td>
+<td>Serpentine spacer board, bare, 2.0 mm</td>
+<td>$44: $883.65 for 20</td>
 </tr>
 <tr class="even">
+<td>Shipping the three boards</td>
+<td>~$30 <em>(est.)</em>: ~70 kg for 20 units, by UPS at the ~$8.60/kg
+JLCPCB charges at that weight</td>
+</tr>
+<tr class="odd">
 <td>2 bakelite pieces</td>
-<td>$25–70: $25–45 cut yourself from 0.060 in XX sheet (ePlastics,
-$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger
-sheets); $57–76 machined by JLCCNC from 2.0 mm sheet, for 5–20 units
-with shipping ($112 for one)</td>
-</tr>
-<tr class="odd">
-<td>Serpentine spacer board</td>
-<td>$10–15</td>
+<td>$57 machined by JLCCNC from 2.0 mm sheet: $20.86 a sheet for 20 of
+each, plus $300.06 UPS shipping for all 40 (quoted at 460 × 480 mm; the
+450 mm ones a little less). Or $25–45 cut yourself from 0.060 in XX
+sheet (ePlastics, $16.52–23.03 per 24 × 24 in sheet, one piece each;
+less from bigger sheets)</td>
 </tr>
 <tr class="even">
 <td>Edge rails</td>
@@ -2104,11 +2115,11 @@ gloves</td>
 </tr>
 <tr class="even">
 <td><strong>Total</strong></td>
-<td><strong>~$190–330 per unit</strong></td>
+<td><strong>~$340–370 per unit, ~$6,800–7,400 for 20</strong></td>
 </tr>
 </tbody>
 </table>
-<p>That is ~$1,150–2,000 per m² of sensitive area, about 6.0 units.
+<p>That is ~$2,000–2,200 per m² of sensitive area, about 6.0 units.
 Potting from 50 mL cartridges (two a unit, ~$40 each) would add ~$50–70
 a unit <em>(est.)</em>.</p>
 <p><strong>One-time:</strong> R134a can (~$10), charging hose (~$10–20),
@@ -2119,7 +2130,10 @@ m²), plus a two-day cure.</p>
 <p><strong>Where to save:</strong></p>
 <ol type="1">
 <li><strong>Order several units at once.</strong> JLCPCB's setup and
-extended-part fees are per order, not per board.</li>
+part-loading fees are per order, and its large-size fee only doubles
+from 5 boards to 20. For 5 units the quoted items (boards, their
+shipping and the bakelite) come to ~$430 a unit, against ~$300 for
+20.</li>
 <li><strong>Try kitchen countertop laminate (HPL) instead of phenolic
 sheet.</strong> Its melamine surface may have the wrong resistivity, so
 measure a sample and build one unit with it first.</li>
@@ -2452,7 +2466,8 @@ other designs</h2>
 <p>The figures for other designs below are published ones; the sources
 are in <a href="#17-references">§17</a>. Where a figure is converted to
 "per m²", the arithmetic is in <code>derived_numbers.py</code> beside
-this document. This design's own figures are estimates.</p>
+this document. This design's cost comes from quotes for 20 units (§10);
+its other figures are estimates.</p>
 <p><strong>Cost per m², readout included</strong></p>
 <table>
 <thead>
@@ -2466,8 +2481,8 @@ this document. This design's own figures are estimates.</p>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>Sealed bakelite RPC, 45 × 48 cm units (this document)</td>
-<td><strong>~$1,150–2,000</strong> of sensitive area <em>(est.)</em>;
-~$190–330 per unit</td>
+<td><strong>~$2,000–2,200</strong> of sensitive area, from quotes for 20
+units; ~$340–370 per unit</td>
 </tr>
 <tr class="even">
 <td>CMS endcap RPCs (RE4 station, built 2010–13)</td>
@@ -2593,19 +2608,22 @@ Hz/cm²</td>
 </table>
 <p><strong>What the comparison says</strong></p>
 <ul>
-<li><strong>Cost.</strong> The parts cost per m² is about 6–21 times
+<li><strong>Cost.</strong> The parts cost per m² is about 5–10 times
 lower than CMS's most recent bakelite RPC station, and well below the
-cheapest school detector or any scintillator plane of the same area and
-resolution. The CERN comparison is not like for like: CMS chambers have
-two gaps, are built and tested to LHC standards by paid staff, and need
-radiation-tolerant electronics, a gas system and installation in a
-cavern. The saving here comes from having no gas system, using a
-comparator per channel instead of a custom front-end chip, and letting
-JLCPCB assemble every board. Units cost about twice as much per m² as
-one big square-metre module would, because every unit carries its own
-gas ports, Wi-Fi and power; in exchange, each is a complete detector
-made from parts JLCPCB can build whole. It is still a parts-list
-estimate, not the cost of a built unit, and it counts no labour.</li>
+cheapest school detector. A scintillator X-Y plane at the same
+resolution costs more for its cast plastic and SiPMs alone
+(~$2,700–3,600), and about as much with extruded plastic
+(~$1,400–1,950), before its fibre, electronics or housing; this figure
+is the whole unit. The CERN comparison is not like for like: CMS
+chambers have two gaps, are built and tested to LHC standards by paid
+staff, and need radiation-tolerant electronics, a gas system and
+installation in a cavern. The saving here comes from having no gas
+system, using a comparator per channel instead of a custom front-end
+chip, and letting JLCPCB assemble every board. Units cost about twice as
+much per m² as one big square-metre module would, because every unit
+carries its own gas ports, Wi-Fi and power; in exchange, each is a
+complete detector made from parts JLCPCB can build whole. It counts
+JLCPCB's assembly of the boards but no other labour.</li>
 <li><strong>Efficiency.</strong> Every piece has a precedent: sealed
 RPCs run for months unchanged, and bakelite streamer RPCs reach over 96
 %. But each precedent kept something this design drops: an SF₆ or
