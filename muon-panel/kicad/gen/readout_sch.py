@@ -60,7 +60,7 @@ def build():
     chans = channels()
     p.globals |= {"USB_DP", "USB_DM", "RP_TX", "RP_RX", "ESP_EN", "ESP_BOOT", "SYNC",
                   "SR_CLK", "SR_LOAD", "SR_DATA", "LED_DATA", "LED_CLK", "LED_LATCH", "VTH",
-                  "HV_GATE", "HV_EN_MCU", "HV_EN", "V_MON", "I_MON", "SDA", "SCL",
+                  "HV_GATE", "HV_EN", "V_MON", "I_MON", "SDA", "SCL",
                   "LINK_IN_TX", "LINK_IN_RX", "LINK_IN_DE", "LINK_OUT_TX", "LINK_OUT_RX", "LINK_OUT_DE"}
     p.globals |= {"HIT_" + c for c in chans} | {"PAD_" + c for c in chans}
     p.globals |= {"LED_X%02d" % i for i in range(G.NX)} | {"LED_Y%02d" % m for m in range(G.NY)}
@@ -176,7 +176,7 @@ def build():
     # ------------------------------------------------------------ MCU
     mc = Sheet(p, "MCU", "mcu.kicad_sch", title="Readout: RP2040, flash, BME280, threshold, status")
     gp = {0: "RP_TX", 1: "RP_RX", 2: "SR_CLK", 3: "SR_LOAD", 4: "SR_DATA", 5: "LED_DATA", 6: "LED_CLK",
-          7: "LED_LATCH", 8: "HV_GATE", 9: "HV_EN_MCU", 10: "VTH_PWM", 11: None, 12: "SDA", 13: "SCL",
+          7: "LED_LATCH", 8: "HV_GATE", 9: "HV_EN", 10: "VTH_PWM", 11: None, 12: "SDA", 13: "SCL",
           14: "ESP_EN", 15: "ESP_BOOT", 16: "STAT_R", 17: "STAT_G", 18: "STAT_B", 19: "SYNC", 20: "LINK_IN_TX",
           21: "LINK_IN_RX", 22: "LINK_IN_DE", 23: "LINK_OUT_TX", 24: "LINK_OUT_RX", 25: "LINK_OUT_DE",
           26: "V_MON_ADC", 27: "I_MON_ADC",
@@ -192,7 +192,7 @@ def build():
     mc.sym("MCU_RaspberryPi:RP2040", ref="U3", value="RP2040", at=(203.2, 139.7), fields={"LCSC": "C2040"},
            conns=conns, stub=5.08)
     mc.text("GPIO map: GP0/1 UART to ESP32-C3; GP2-4 74HC165 chain (PIO); GP5-7 74HC595 chain;\n"
-            "GP8 HV gate PWM (slice 4A); GP9 HV enable (through the reed switch); GP10 threshold PWM (5A);\n"
+            "GP8 HV gate PWM (slice 4A); GP9 HV enable (100k pull-down on the HV link sheet); GP10 threshold PWM (5A);\n"
             "GP12/13 I2C0 (BME280 + gap sensor); GP14/15 ESP32-C3 EN/BOOT (RP2040 can flash it);\n"
             "GP16-18 status LED; GP19 sync pulse from ESP32-C3; GP20-22 the chain link in (UART1, DE);\n"
             "GP23-25 the chain link out (PIO UART, DE); GP26-29 ADC (V_MON, I_MON, the 12 V rail, the 5.2 V rail).",
@@ -280,19 +280,16 @@ def build():
                at=(228.6 + 12.7 * i, 190.5), conns={1: n}, in_bom=False)
 
     # ------------------------------------------------------------ HV link
-    hl = Sheet(p, "HV link", "hvlink.kicad_sch", title="Readout: header to the HV board, and the interlock")
+    hl = Sheet(p, "HV link", "hvlink.kicad_sch", title="Readout: header to the HV board")
     hl.text("2 x 5, 2.54 mm male header, long pins, plastic body on top and pins through the board,\n"
             "into the HV board's low-profile female header in the header pocket (design doc 4.4).\n"
-            "HV_EN passes through the reed switch, closed only by rail 4's magnet: no HV unless the stack is closed.",
+            "HV_EN comes straight from the RP2040 (GP9); its pull-down keeps the HV off while the RP2040 boots or resets.",
             (25.4, 25.4))
     hl.sym("Connector_Generic:Conn_02x05_Odd_Even", ref="J2", value="HV link",
            fp="Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical", at=(152.4, 101.6),
            conns={1: "GND", 2: "+12V", 3: "GND", 4: "+3V3", 5: "HV_GATE", 6: "HV_EN", 7: "V_MON", 8: "I_MON",
                   9: "SDA", 10: "SCL"}, stub=5.08)
-    hl.sym("Switch:SW_Reed", ref="SW3", value="Reed (interlock)",
-           fp="Button_Switch_SMD:SW_SPST_REED_CT10-XXXX-G1", at=(101.6, 152.4),
-           conns={1: "HV_EN_MCU", 2: "HV_EN"})
-    res(hl, "100k", (127.0, 165.1), "HV_EN", "GND", extra={"Note": "HV off if the reed is open"})
+    res(hl, "100k", (127.0, 165.1), "HV_EN", "GND", extra={"Note": "HV off while the RP2040 boots or resets"})
 
     # ------------------------------------------------------------ front end
     fe = Sheet(p, "Front end", "frontend.kicad_sch", paper="A2",
@@ -420,12 +417,13 @@ def build():
 
     # ------------------------------------------------------------ mechanical
     me = Sheet(p, "Mechanical", "mechanical.kicad_sch", title="Readout: holes, gas ports, fiducials")
-    me.text("Alignment-pin holes (the rails' keyed pins, same on every layer), the 0.3 mm flow-limiter via\n"
-            "under the fill port (pad with solder mask open both sides, no net), and the 3 mm plated vent hole.",
+    me.text("Holes for the four nylon screws, M3 at the front corners and M8 at the back (keyed, the same on every\n"
+            "layer; the stacking posts use them too), the 0.3 mm flow-limiter via under the fill port (pad with solder\n"
+            "mask open both sides, no net), and the 3 mm plated vent hole.",
             (25.4, 25.4))
-    for i in range(len(G.PINS)):
-        me.sym("Mechanical:MountingHole", ref="H%d" % (i + 1), value="Pin hole",
-               fp="MountingHole:MountingHole_3.2mm_M3", at=(38.1 + 17.78 * i, 63.5), conns={})
+    for i, (ref, x, y, d) in enumerate(G.HOLES):
+        me.sym("Mechanical:MountingHole", ref=ref, value=G.hole_value(d),
+               fp=G.HOLE_FP[d], at=(38.1 + 17.78 * i, 63.5), conns={})
     for i in range(3):
         me.sym("Mechanical:Fiducial", ref="FID%d" % (i + 1), value="Fiducial",
                fp="Fiducial:Fiducial_1mm_Mask2mm", at=(38.1 + 17.78 * i, 101.6), conns={})

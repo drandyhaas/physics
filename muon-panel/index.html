@@ -215,7 +215,7 @@ behind the numbers is in <code>derived_numbers.py</code>.</p>
 diagrams</a></li>
 <li><a href="#4-detailed-design">Detailed design</a></li>
 <li><a href="#5-ordering-the-parts">Ordering the parts</a></li>
-<li><a href="#6-assembly-instructions">Assembly instructions (about 6
+<li><a href="#6-assembly-instructions">Assembly instructions (about 7
 minutes per unit)</a></li>
 <li><a href="#7-filling-and-first-power-up">Filling and first
 power-up</a></li>
@@ -245,7 +245,7 @@ it, lights an LED where each one went through, and shows the hits live
 over Wi-Fi.</p>
 <p>Every board is one piece that JLCPCB can make and assemble, so a unit
 needs no seams and no cables. It is stacked and glued by a child in
-about 6 minutes of hands-on work, then filled once from a can of car-AC
+about 7 minutes of hands-on work, then filled once from a can of car-AC
 refrigerant. For more area, lay units side by side; for muon directions,
 stack two. Units find each other over the air, keep a shared clock, and
 can light only the hits they see together.</p>
@@ -312,7 +312,7 @@ V</td>
 </tr>
 <tr class="even">
 <td>Hands-on assembly</td>
-<td>~6 min per unit, including the first fill (the glue and the potting
+<td>~7 min per unit, including the first fill (the glue and the potting
 cure for two days, not counted)</td>
 </tr>
 <tr class="odd">
@@ -322,8 +322,8 @@ unknown, see §12)</em></td>
 </tr>
 <tr class="even">
 <td>Parts cost</td>
-<td>~$340–370 per unit for an order of 20 (JLCPCB and JLCCNC quotes,
-December 2026), ~$2,000–2,200 per m² of sensitive area</td>
+<td>~$340–360 per unit for an order of 20 (JLCPCB and JLCCNC quotes,
+December 2026), ~$2,000–2,100 per m² of sensitive area</td>
 </tr>
 </tbody>
 </table>
@@ -729,16 +729,18 @@ both bakelite sheets and the spacer, filled with potting epoxy. A
 second, empty pocket holds the 2.54 mm header between the boards. The
 readout board is on top, pads down, with its parts and LEDs facing
 up.</em></p>
-<p>Total thickness is about 9 mm plus the rails, and the parts on top. A
-muon crosses all layers vertically. Only the 2 mm gas gap is
-"active".</p>
+<p>Total thickness is about 9 mm, plus the screw heads underneath and
+the parts on top. A muon crosses all layers vertically. Only the 2 mm
+gas gap is "active".</p>
 <h3 id="33-top-view-of-one-unit">3.3 Top view of one unit</h3>
 <p><img src="diagrams/09-module-layout.png"
 alt="Top view of one unit" /></p>
 <p class="caption"><em>Figure 9. Looking down on a unit. The 45 mm service band along
 the front edge holds the electronics, the fill and vent ports on top,
 and the potted HV pocket and header underneath. The rest is the pad area
-with its LED grid.</em></p>
+with its LED grid. Nylon nuts mark the four screws in the corners, M8 at
+the back and M3 at the front; stacking posts use the same
+holes.</em></p>
 <p>Every layer is 450 × 480 mm, so each layer is one piece and the gas
 never has to cross a seam. JLCPCB's Standard PCBA takes boards up to 460
 × 500 mm, edge rails included. Its 5 mm rails go on the 480 mm sides and
@@ -750,7 +752,8 @@ alt="Serpentine spacer with the gas path" /></p>
 on, so the gas must snake back and forth (blue arrows) and pushes the
 air out ahead of it to the vent. Side channels lead to the fill hole,
 the pressure sensor and the vent hole in the service band; the two
-cut-outs make the HV pocket and the header pocket.</em></p>
+cut-outs make the HV pocket and the header pocket. The back corners are
+rounded, clear of the M8 screw holes.</em></p>
 <p>The frame and ribs are a <strong>single routed 2.0 mm PCB</strong>,
 with no copper. The ribs set the 2 mm gap, take the glue that holds the
 sheets together against the internal pressure, and force the gas along
@@ -791,8 +794,8 @@ mm.</li>
 <li><strong>Target bulk resistivity:</strong> 10¹⁰–10¹² Ω·cm. Generic
 sheet isn't specified for this, so <strong>measure a sample</strong>
 before buying in bulk (§11).</li>
-<li><strong>Size:</strong> 450 × 480 mm, with alignment-pin holes in the
-border. In the service band:
+<li><strong>Size:</strong> 450 × 480 mm, with the four screw holes in
+its corners (§4.6). In the service band:
 <ul>
 <li><strong>Both sheets</strong> get the two pocket cut-outs: the HV
 pocket (34 × 300 mm) and the header pocket (22 × 28 mm).</li>
@@ -811,9 +814,9 @@ stock sheet: US paper phenolic comes in inches, and 0.060 in (1.5 mm) XX
 is the nearest. Two thinner sheets make the header pocket ~5.0 mm deep,
 the height of the HV board's female header (§4.4), so check that fit or
 use a shorter header. The spacer board is a ready template: it has the
-same pin holes and pockets, and its gas channels end where the sheets'
-holes go. No US online service found in December 2026 machines paper
-phenolic for less; the shops that route it quote on request.</li>
+same holes and pockets, and its gas channels end where the sheets' holes
+go. No US online service found in December 2026 machines paper phenolic
+for less; the shops that route it quote on request.</li>
 <li><strong>Files:</strong> <code>kicad/gen/fab.py</code> writes, for
 each sheet, a STEP file (JLCCNC quotes from it), a DXF of every cut, and
 a dimensioned drawing with a hole table and the machining notes, into
@@ -833,9 +836,11 @@ board (×1 per unit)</h3>
 <li>2.0 mm FR4, <strong>no copper</strong>, routed outline, 450 × 480
 mm. Order it as a 2-layer board whose copper layers are empty. Its
 inside corners are rounded to 1 mm for the router bit.</li>
-<li>Frame 15 mm wide around the gas region (~420 × 405 mm), with
-alignment holes matching the bakelite. On the service side, the 45 mm
-band outside the frame holds the two pocket cut-outs.</li>
+<li>Frame 15 mm wide around the gas region (~420 × 405 mm), with the
+same screw holes as the bakelite. The gas region's two back corners are
+rounded to 15 mm, clear of the M8 screw holes (§4.6). On the service
+side, the 45 mm band outside the frame holds the two pocket
+cut-outs.</li>
 <li><strong>7 ribs</strong>, 5 mm wide on a 55 mm pitch and centred,
 making 8 channels: six 50 mm wide and the outer two 42.5 mm. Each rib is
 joined to the frame at one end and stops 15 mm short of the other side,
@@ -1002,58 +1007,53 @@ header</td>
 <td>room pressure, temperature, humidity</td>
 </tr>
 <tr class="odd">
-<td>Reed switch</td>
-<td>1</td>
-<td>HV interlock, closed by the magnet in rail 4</td>
-</tr>
-<tr class="even">
 <td>Threshold RC (10 kΩ, 1 µF)</td>
 <td>1</td>
 <td>from RP2040 PWM</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>100 nF on VTH beside each LM339</td>
 <td>11</td>
 <td>holds the shared threshold at every chip, so one comparator
 switching can't kick it for its neighbours</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>10 pF, <strong>not fitted</strong></td>
 <td>4</td>
 <td>pads on U40's four inputs (X00, Y20, X01, Y19), the ones nearest the
 ESP32's antenna; fit only if they pick up Wi-Fi (§11)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>0603 LEDs</td>
 <td>462</td>
 <td>the hit display, one per 19 × 19 mm cell; e.g. JLCPCB basic part <a
 href="https://jlcpcb.com/partdetail/C2286">C2286</a>, red, about $0.003
 each</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>0 Ω 0603 jumpers</td>
 <td>441</td>
 <td>where the LED rows cross the columns; the rows come in from the
 right, so column 0 is never crossed</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>74HC595</td>
 <td>6</td>
 <td>latch the LED rows and columns</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>1 kΩ + 1 µF, one pair per LED line</td>
 <td>43</td>
 <td>slow each line's edges to ~1 ms, so the pads below don't feel
 them</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>2 × 5 male pin header, 2.54 mm, through-hole</td>
 <td>1</td>
 <td>to the HV board (§4.4); soldered by hand, as <code>fab.py</code>
 leaves it out of the assembly files</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Status LED (RGB)</td>
 <td>1</td>
 <td></td>
@@ -1101,7 +1101,8 @@ surface path between the HV plane and anything grounded. It is the whole
 underside of the unit, flat and safe to touch.</li>
 <li><strong>Inner face, gas region:</strong> solid copper HV plane,
 exposed, ~420 × 405 mm, pressed against bakelite sheet B. Pulled back
-<strong>≥15 mm</strong> from the outer edges.</li>
+<strong>≥15 mm</strong> from the outer edges, with its two back corners
+rounded to 15 mm, clear of the M8 screw holes (§4.6).</li>
 <li><strong>Inner face, service band:</strong>
 <ul>
 <li><strong>The HV supply</strong> fills the 34 × 300 mm HV pocket: 36
@@ -1228,7 +1229,7 @@ through the board, sticking out ~4.4 mm underneath. It is soldered by
 hand (10 joints): <code>fab.py</code> leaves it out of the assembly
 files. On the HV board, a 5 mm SMD female header takes the pins about
 3.4 mm deep. The pocket is 6 mm deep (sheet B + spacer + sheet A), and
-the rails' pins line the boards up, so the header plugs itself in when
+the four screws line the boards up, so the header plugs itself in when
 the readout board goes on. The pin lengths come from JLCPCB's catalogue,
 not a drawing: measure the parts that arrive.</p>
 <table>
@@ -1262,7 +1263,7 @@ not a drawing: measure the parts that arrive.</p>
 </tr>
 <tr class="odd">
 <td>6</td>
-<td>HV_EN, through the reed switch</td>
+<td>HV_EN (RP2040 GP9, 100 kΩ pull-down)</td>
 <td>readout → HV board</td>
 </tr>
 <tr class="even">
@@ -1330,10 +1331,10 @@ silkscreen circles of Ø16 and Ø19 mm that mark where the bases go.
 Measure the ports you get and adjust the board (<code>PORT_R</code> in
 <code>kicad/gen/readout_pcb.py</code>) if their bases are bigger.</li>
 <li>Both holes line up with sheet A's by themselves, because every layer
-drops over the same keyed pins. The readout board otherwise just lies on
-sheet A, so gas could leak sideways between the two: a <strong>ring of
-epoxy</strong> around each of sheet A's two holes, put down before the
-readout board, seals that joint.</li>
+drops over the same four screws. The readout board otherwise just lies
+on sheet A, so gas could leak sideways between the two: a <strong>ring
+of epoxy</strong> around each of sheet A's two holes, put down before
+the readout board, seals that joint.</li>
 </ul></li>
 <li><strong>Flow limiter.</strong> A single hole of about <strong>0.3
 mm</strong> between the fill port and the gap: a plated via in the
@@ -1535,28 +1536,71 @@ for R134a service, so their seals suit the gas, and a core can be
 replaced with a standard valve-core tool. The only other seals are the
 epoxy rings. A leaking core, cap or ring shows up on the pressure sensor
 within days.</p>
-<h3 id="46-edge-rails-and-interlock">4.6 Edge rails and interlock</h3>
+<h3 id="46-screws-and-stacking">4.6 Screws and stacking</h3>
 <ul>
-<li><strong>Four U-channel rails</strong> per unit (3D-printed nylon or
-machined), 450 and 480 mm long, in two segments if the printer is too
-small.</li>
-<li>Each rail has <strong>alignment pins</strong> that pass through the
-border holes of every layer, and is <strong>keyed</strong> so each layer
-only fits one way up and one way round. There are seven pins: one 7 mm
-in from three of the corners, and four more at (7, 30), (200, 474), (4,
-240) and (446, 240) mm from the front-left corner, seen from above. The
-front-left one stands 30 mm up the side, clear of the ESP32 module and
-its antenna in that corner. No rotation or flip maps that set onto
-itself.</li>
-<li>The bottom flanges are thin, so the unit lies flat on its HV board.
-The top flanges stand ~5 mm above the readout board, clear of its parts,
-so a flat board laid across them can carry weights while the glue
+<li><strong>Four nylon screws</strong> hold the stack together and line
+it up, one through each corner of every layer, with a nylon nut on each.
+<ul>
+<li><strong>Front corners: M3 × 16 mm pan head</strong>, through Ø3.2 mm
+holes at (7, 30) and (443, 7) mm from the front-left corner, seen from
+above. They are the only places in the service band with room for a
+hole, and the front-left one stands 30 mm up the side, clear of the
+ESP32 module and its antenna.</li>
+<li><strong>Back corners: M8 × 16 mm pan head</strong>, through Ø8.4 mm
+holes 7 mm in from both edges. The HV plane and the gas region have
+their two back corners rounded to 15 mm, which leaves 13 mm of glued
+frame between each M8 hole and the gas and the plane.</li>
+</ul></li>
+<li>The holes are <strong>keyed</strong>: no rotation or flip maps them
+onto themselves, and an M8 screw can't pass an M3 hole, so each layer
+only fits one way up and one way round. Pushed up through the HV board
+first, the screws line up every layer that follows while the glue is
+wet.</li>
+<li>The heads are underneath, and the unit stands on them: 2.4 mm off
+the table at the front and 4.8 mm at the back, a tilt of 0.3°. The nuts
+sit on the readout board, where no part comes within 4.5 mm of an M3
+hole or 16 mm of an M8 one. The screw ends stand ~6.5 mm above the
+readout board, clear of its tallest part (the header's pins, ~5.5 mm),
+so a flat board laid on them presses the nuts down while the glue
 cures.</li>
-<li><strong>Rail 4</strong>, along the service edge, has one opening for
-the two USB-C ports (IN and OUT, side by side) and holds a magnet that
-closes the readout board's reed switch. <strong>HV_EN is wired through
-the reed switch in hardware</strong>, so no high voltage can exist until
-the stack is fully closed, whatever the firmware does.</li>
+<li><strong>Nylon, not metal:</strong> the M8 holes are 13 mm from the
+edge of the HV plane.</li>
+<li><strong>Stacking uses the same holes</strong> (§8, Figure 14). Posts
+stand between the units, M8 at the back and M3 at the front, all four
+the same length.
+<ul>
+<li>The <strong>bottom unit keeps its screws</strong>: its nuts come
+off, and the posts screw onto the screw ends instead.</li>
+<li>Each <strong>unit above</strong> has its screws swapped for
+<strong>nylon studs</strong>, cut from nylon threaded rod: M8 × 30 mm
+and M3 × 20 mm. A stud screws into the post below, passes through the
+unit, and takes the post above, or a nylon nut on the top unit. The
+screws are waxed at assembly (§6) so that they come out again.</li>
+<li><strong>Any aluminium, brass or steel standoffs</strong> will do as
+posts, female-female. On the readout board any M8 post fits. At the
+front-left hole a capacitor sits 5.1 mm from the centre, so the M3 posts
+must be no more than 7 mm across the flats; the common 5.5 mm hex
+fits.</li>
+</ul></li>
+<li><strong>The post length sets the spacing:</strong> the gas gaps are
+the post length plus 9.2 mm apart.
+<ul>
+<li>The gas ports stand ~30 mm above the readout board <em>(est.;
+measure them)</em>, so the shortest posts are ~35 mm, putting the gaps
+~4.5 cm apart.</li>
+<li>Most catalogue standoffs stop at ~100 mm. Chain them for longer
+(female-female with a stud between, or male-female), or buy one-piece
+posts made to length. Misumi makes M8 ones in aluminium (ALSFB13, 13 mm
+hex) from 30 to 500 mm in 0.5 mm steps: $31.15 each at 30 mm, $64.33 at
+500 mm (December 2026).</li>
+<li>An aluminium post's end is ~15 mm of surface path from the HV plane
+(13 mm under sheet B, then the hole wall), as far as the board edges are
+(§9).</li>
+</ul></li>
+<li>Apart from the screws, nothing comes off a finished unit, and
+nothing needs to: the HV parts are potted inside the stack, and the HV
+plane is ≥15 mm in from every edge, under the bakelite and the glued
+spacer (§9).</li>
 </ul>
 <h3 id="47-firmware">4.7 Firmware</h3>
 <p>The firmware is in <code>firmware/</code>: one program for each chip,
@@ -1594,7 +1638,7 @@ comparator cuts the gate at ~13.2 kV whatever the firmware does);</li>
 <li><strong>OC:</strong> the ladder drawing more than 8 µA beyond what
 the divider takes, for half a second;</li>
 <li><strong>NR:</strong> still below 300 V three seconds after asking
-for more than 600 V (the header, the reed switch or the ladder);</li>
+for more than 600 V (the header or the ladder);</li>
 <li><strong>SP:</strong> more than five sparks in a minute, a spark
 being a ≥5 % drop within 10 ms;</li>
 <li><strong>PG:</strong> the 12 V rail below 10.5 V for 100 ms (the
@@ -1622,14 +1666,13 @@ the cable is then using.</p></li>
 <p><strong>ESP32-C3 (Wi-Fi and the slow logic,
 <code>firmware/esp32c3/</code>):</strong></p>
 <ol type="1">
-<li><strong>Start-up:</strong> check the interlock, then ramp the HV.
-<strong>Fill mode</strong> instead, with the HV off, if the gap has
-never been filled or its pressure jumps (a vent coupler going on): the
-LED grid becomes a gauge of the gap's lead over room pressure, rows
-lighting from the front, green at the ~1.5 psi target and the whole grid
-flashing red above ~3 psi or when the sensor reads off its scale. Fill
-mode ends once the pressure has sat in the green for a minute; a re-scan
-follows.</li>
+<li><strong>Start-up:</strong> ramp the HV. <strong>Fill mode</strong>
+instead, with the HV off, if the gap has never been filled or its
+pressure jumps (a vent coupler going on): the LED grid becomes a gauge
+of the gap's lead over room pressure, rows lighting from the front,
+green at the ~1.5 psi target and the whole grid flashing red above ~3
+psi or when the sensor reads off its scale. Fill mode ends once the
+pressure has sat in the green for a minute; a re-scan follows.</li>
 <li><strong>First fill: plateau scan.</strong> Step the HV in 100 V
 increments and measure the hit rate. Find the knee (95 % of the plateau
 rate) and set the HV ~500 V above it.</li>
@@ -1659,8 +1702,9 @@ strip beside the X×Y map.</li>
 <li><strong>Red</strong> on a fault the RP2040 reports. The ESP32-C3
 retries an over-voltage, over-current or spark fault after 5 minutes, at
 most three times an hour; after that the light stays red until the fault
-is cleared from the dashboard. A missing HV (<code>NR</code>, often the
-interlock) or 12 V supply (<code>PG</code>) is retried every 30 s.</li>
+is cleared from the dashboard. A missing HV (<code>NR</code>: the header
+or the HV board) or 12 V supply (<code>PG</code>) is retried every 30
+s.</li>
 </ul></li>
 </ol>
 <p><strong>Several units (§2.12):</strong></p>
@@ -1721,43 +1765,75 @@ whose <code>ORDER.txt</code> lists the settings, the remark to paste and
 the prices</td>
 </tr>
 <tr class="odd">
-<td>Edge rails ×4</td>
-<td>JLC3DP / JLCCNC</td>
-<td>MJF nylon or machined, with pins and magnet pocket</td>
+<td>Nylon M3 × 16 mm pan head Phillips screws, 2 per unit (front
+corners)</td>
+<td>McMaster-Carr 92492A721 ($16.83 per 100)</td>
+<td>Nylon, not metal (§4.6). One pack does 50 units</td>
 </tr>
 <tr class="even">
+<td>Nylon M3 hex nuts, 2 per unit</td>
+<td>McMaster-Carr 93800A400 ($23.06 per 100)</td>
+<td>One pack does 50 units</td>
+</tr>
+<tr class="odd">
+<td>Nylon M8 × 16 mm pan head slotted screws, 2 per unit (back
+corners)</td>
+<td>McMaster-Carr 92942A843 ($17.02 per 25)</td>
+<td>One pack does 12 units</td>
+</tr>
+<tr class="even">
+<td>Nylon M8 hex nuts, 2 per unit</td>
+<td>McMaster-Carr 93800A650 ($17.63 per 50)</td>
+<td>One pack does 25 units</td>
+</tr>
+<tr class="odd">
 <td>Gas fittings: fill port (low side) and vent port (high side)</td>
 <td>Summit Racing (Vintage Air)</td>
 <td>Part numbers and links in §4.5; saw the stubs off</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Slow epoxy (~30 min), foam roller, nitrile gloves</td>
 <td>Hardware store</td>
 <td>~10 g epoxy per unit <em>(est.)</em></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Potting epoxy, flexible, 1:1 cartridge (e.g. MG Chemicals 832FXT),
 with its gun and mixing nozzles</td>
 <td>Electronics supplier (Digi-Key, Newark)</td>
 <td>~60 mL per unit: two 50 mL cartridges, or the 400 mL size for
 several units (§4.5)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>99 % isopropanol and a brush</td>
 <td>Hardware store or pharmacy</td>
 <td>to clean the flux off the HV board before potting</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Pure R134a 12 oz can + charging hose with low-side coupler</td>
 <td>Walmart or an auto-parts store, in person; QC Supply by mail</td>
 <td>No sealer, oil or dye; examples in §4.5</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Vent coupler: R134a high-side manual quick coupler</td>
 <td>Amazon or a tool supplier</td>
 <td>One per fill kit; §4.5</td>
 </tr>
+<tr class="odd">
+<td><em>Only to stack units:</em> per level between two units, two M8
+and two M3 standoffs, all the post length</td>
+<td>Misumi ALSFB13 for one-piece M8 posts of 30–500 mm ($31.15–64.33
+each), or any catalogue standoffs, chained for long gaps</td>
+<td>Female-female, aluminium, brass or steel; the M3 ones no more than 7
+mm across the flats (§4.6)</td>
+</tr>
 <tr class="even">
+<td><em>Only to stack units:</em> nylon M8 and M3 threaded rod, cut into
+30 mm and 20 mm studs, two of each for every unit above the bottom
+one</td>
+<td>Hardware store or McMaster-Carr</td>
+<td>§4.6; the top unit's studs take its own nuts</td>
+</tr>
+<tr class="odd">
 <td>USB-C power: any charger or power bank (5 V, ≥0.5 A), or a
 computer's USB port</td>
 <td>Anywhere</td>
@@ -1799,16 +1875,16 @@ Check yours.</li>
 <h2 id="6-assembly-instructions">6. Assembly instructions</h2>
 <p><strong>You need:</strong> a clear table, gloves, the foam roller,
 mixed slow epoxy in a tray, the potting epoxy in its gun, a toothpick, a
-flat board and a few heavy books, and an adult nearby. <strong>Times are
-hands-on only.</strong></p>
+candle, a flat board and a few heavy books, and an adult nearby.
+<strong>Times are hands-on only.</strong></p>
 <p><strong>The day before:</strong> an adult scrubs the flux off the HV
 board's pocket area with isopropanol (§4.5), and solders the 2 × 5
 header into the readout board if JLCPCB didn't.</p>
 <p><img src="diagrams/13-assembly-exploded.png"
 alt="Exploded view of the assembly order" /></p>
 <p class="caption"><em>Figure 13. Assembly order, bottom to top. Every layer drops over
-the same keyed pins, so nothing can go in upside down or
-shifted.</em></p>
+the same four screws, in keyed holes, so nothing can go in upside down
+or shifted.</em></p>
 <table>
 <thead>
 <tr class="header">
@@ -1820,9 +1896,14 @@ shifted.</em></p>
 <tbody>
 <tr class="odd">
 <td>1</td>
-<td><strong>Make the tray.</strong> Set rails 1–3 on the table as a U.
-Lay the HV board in it, <em>parts up</em>.</td>
-<td>30 s</td>
+<td><strong>Make the base.</strong> Lay a sheet of corrugated cardboard
+on the table (a side of the boards' shipping box). Rub a little candle
+wax on the four screws' threads, so the epoxy can't grip them and they
+come out again for stacking (§4.6). Push them up through the HV board's
+corner holes from its grounded face, the two M8 ones at the back, and
+lay the board on the cardboard, <em>parts up</em>: the heads press into
+the cardboard so the board lies flat.</td>
+<td>1 min</td>
 </tr>
 <tr class="even">
 <td>2</td>
@@ -1832,22 +1913,22 @@ the pressure sensor, on the silkscreen circle.</td>
 </tr>
 <tr class="odd">
 <td>3</td>
-<td><strong>Sheet B.</strong> Wipe it clean with a dry cloth. Lay it on
-the pins, <em>inner-face sticker up</em>.</td>
+<td><strong>Sheet B.</strong> Wipe it clean with a dry cloth. Lower it
+over the screws, <em>inner-face sticker up</em>.</td>
 <td>10 s</td>
 </tr>
 <tr class="even">
 <td>4</td>
 <td><strong>Spacer.</strong> Lay it on the scrap board. Roll a thin coat
 of epoxy across it, so only the frame and ribs pick up glue. Lift it by
-the frame, flip it, and lower it onto sheet B over the pins. Roll a coat
-on its new top face.</td>
+the frame, flip it, and lower it onto sheet B over the screws. Roll a
+coat on its new top face.</td>
 <td>1 min</td>
 </tr>
 <tr class="odd">
 <td>5</td>
-<td><strong>Sheet A.</strong> Lay it on the pins, <em>inner-face sticker
-down</em>.</td>
+<td><strong>Sheet A.</strong> Lower it over the screws, <em>inner-face
+sticker down</em>.</td>
 <td>10 s</td>
 </tr>
 <tr class="even">
@@ -1867,7 +1948,7 @@ A's fill hole, and another around its vent hole.</td>
 </tr>
 <tr class="even">
 <td>8</td>
-<td><strong>Readout board.</strong> Lower it onto the pins, <em>parts
+<td><strong>Readout board.</strong> Lower it over the screws, <em>parts
 up</em>. The header plugs itself in.</td>
 <td>20 s</td>
 </tr>
@@ -1881,9 +1962,9 @@ over the vent hole.</td>
 </tr>
 <tr class="even">
 <td>10</td>
-<td><strong>Close it.</strong> Slide on rail 4 (the one with the
-magnet). Lay the flat board across the rails and put books on it.</td>
-<td>30 s</td>
+<td><strong>Close it.</strong> Turn a nut onto each screw, finger-tight.
+Lay the flat board on the screw ends and put books on it.</td>
+<td>1 min</td>
 </tr>
 <tr class="odd">
 <td></td>
@@ -1904,7 +1985,7 @@ counted). The potting needs 48 hours before the HV comes on.</em></td>
 <tr class="even">
 <td></td>
 <td><strong>Total hands-on</strong></td>
-<td><strong>~6 min per unit</strong></td>
+<td><strong>~7 min per unit</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1912,8 +1993,9 @@ counted). The potting needs 48 hours before the HV comes on.</em></td>
 <ul>
 <li><strong>Glue on the electrode surfaces:</strong> a few smears are
 harmless, but big blobs make dead spots. Roll thin layers.</li>
-<li><strong>A layer upside down:</strong> the keyed pins prevent this.
-If something won't sit flat, don't force it; check the stickers.</li>
+<li><strong>A layer upside down:</strong> the keyed screw holes prevent
+this. If something won't sit flat, don't force it; check the
+stickers.</li>
 <li><strong>Potting in the header pocket:</strong> the header won't make
 contact, and cured potting can't be cleaned out. Wipe the pocket out
 before the readout board goes on.</li>
@@ -1984,9 +2066,8 @@ in step 5.</p>
 </tr>
 <tr class="even">
 <td>Red</td>
-<td>Fault (interlock open, HV fault)</td>
-<td>Check rail 4 is on; unplug and replug; read the error on the
-dashboard</td>
+<td>Fault (no HV, HV fault)</td>
+<td>Unplug and replug; read the error on the dashboard</td>
 </tr>
 </tbody>
 </table>
@@ -1998,11 +2079,10 @@ unit, so it sparkles constantly. A tall stack of books on one corner
 makes almost no difference: muons go straight through.</li>
 <li>Fun experiments:
 <ul>
-<li>Stack two units (with a shelf between them, because of the ports)
-and switch the LEDs to <strong>coincidences only</strong>: what's left
-on the grid is muons, and the offset between the two units' spots gives
-each one's direction (see <a
-href="#15-what-else-it-detects">§15</a>).</li>
+<li>Stack two units on posts (below) and switch the LEDs to
+<strong>coincidences only</strong>: what's left on the grid is muons,
+and the offset between the two units' spots gives each one's direction
+(see <a href="#15-what-else-it-detects">§15</a>).</li>
 <li>Spread units around a room or a school, also in coincidence mode:
 hits in several units at once are air showers.</li>
 <li>With two units, watch the muon rate drop when you carry them to the
@@ -2011,6 +2091,33 @@ basement. A single unit may count <em>more</em> there, from radon.</li>
 means fewer muons.</li>
 </ul></li>
 </ul>
+<p><strong>Stacking units.</strong> Units stack the same way round, on
+posts through their four corner screw holes, from ~4.5 cm to 50 cm apart
+(§4.6).</p>
+<p><img src="diagrams/14-stacking.png"
+alt="Two units stacked on posts" /></p>
+<p class="caption"><em>Figure 14. Two units on posts, seen from the side. The bottom
+unit keeps its screws and the posts screw onto them; nylon studs through
+the corner holes of each unit above join it to the posts below and
+above. M8 at the back, M3 at the front. The inset is one back corner, to
+scale.</em></p>
+<ol type="1">
+<li><strong>The bottom unit:</strong> take its four nuts off and screw a
+post of the chosen length onto each screw end, finger-tight: M8 posts at
+the back, M3 at the front.</li>
+<li><strong>Each unit above:</strong> take its four screws and nuts out.
+Screw a stud halfway into the top of each post, and lower the unit onto
+the studs, parts up.</li>
+<li>Screw the next posts onto the studs' tops, or, on the top unit, its
+nuts.</li>
+<li>Join each unit's OUT to the next one's IN with a USB-C cable
+(§2.12). Spacings over ~30 cm need a 1 m cable.</li>
+</ol>
+<p>At short spacings the ports of a lower unit sit under the unit above.
+To top one up, undo the stack down to it from the top: take the top
+unit's nuts off and lift it off its studs, then unscrew the posts it sat
+on, and so on. Above ~15 cm the hose and the vent coupler reach in from
+the front <em>(est.)</em>.</p>
 <hr />
 <h2 id="9-safety">9. Safety</h2>
 <p><strong>High voltage (~10–12 kV, microamps)</strong></p>
@@ -2019,14 +2126,19 @@ means fewer muons.</li>
 low-voltage readout board, and the bottom is a grounded copper
 plane.</li>
 <li>Every HV part is on the HV board's inner face, buried in potting
-epoxy in a pocket inside the stack. To reach one you would have to slide
-off rail 4, which cuts the HV through the reed switch, then pry the
-readout board off the potting, which is bonded to it.</li>
+epoxy in a pocket inside the stack, and the HV plane is ≥15 mm in from
+every edge, under bakelite sheet B and the glued spacer. To reach either
+you would have to pry the readout board off the cured potting, which
+wrecks the unit. Nothing comes off a finished unit, so there is no
+interlock.</li>
+<li>The firmware keeps the HV off until the gap has been filled, which
+comes after the two-day cure (§4.7, §6). The HV board holds its gate
+drive off unless the readout board is plugged in.</li>
 <li>The supply's current is limited by 10 MΩ. But the HV plane and the
 grounded face of its board form a ~4.0 nF capacitor that holds ~48 µC
 and ~0.3 J at 12 kV, above the 45 µC that the lab-equipment standard IEC
-61010-1 counts as hazardous. That is the reason for the interlock and
-the pocket. It bleeds down with a ~4 s time constant.</li>
+61010-1 counts as hazardous. That is the reason for the potted pocket
+and the glued stack. It bleeds down with a ~4 s time constant.</li>
 <li>So: never open a powered unit. Unplug it and wait 1 minute
 first.</li>
 </ul>
@@ -2107,8 +2219,9 @@ sheet (ePlastics, $16.52–23.03 per 24 × 24 in sheet, one piece each;
 less from bigger sheets)</td>
 </tr>
 <tr class="even">
-<td>Edge rails</td>
-<td>$5–15</td>
+<td>4 nylon screws and nuts (2 M3, 2 M8)</td>
+<td>$5: from McMaster-Carr for 20 units, one pack each of the M3 screws,
+M3 nuts and M8 nuts, two of the M8 screws</td>
 </tr>
 <tr class="odd">
 <td>Gas fittings (fill and vent ports; the limiter is a via)</td>
@@ -2125,17 +2238,21 @@ gloves</td>
 </tr>
 <tr class="even">
 <td><strong>Total</strong></td>
-<td><strong>~$340–370 per unit, ~$6,800–7,400 for 20</strong></td>
+<td><strong>~$340–360 per unit, ~$6,800–7,100 for 20</strong></td>
 </tr>
 </tbody>
 </table>
-<p>That is ~$2,000–2,200 per m² of sensitive area, about 6.0 units.
+<p>That is ~$2,000–2,100 per m² of sensitive area, about 6.0 units.
 Potting from 50 mL cartridges (two a unit, ~$40 each) would add ~$50–70
 a unit <em>(est.)</em>.</p>
 <p><strong>One-time:</strong> R134a can (~$10), charging hose (~$10–20),
 vent coupler (~$10) and the potting cartridge's gun (~$40 for the 50 mL
 size; more for the 400 mL).</p>
-<p><strong>Assembly time:</strong> ~6 min hands-on per unit (~35 min per
+<p><strong>Stacking (only if you stack units):</strong> per level
+between two units, two M8 posts ($31.15–64.33 each made to length by
+Misumi, 30–500 mm) and two M3 posts (a few dollars), plus about a dollar
+of nylon studs for each unit above the bottom one.</p>
+<p><strong>Assembly time:</strong> ~7 min hands-on per unit (~40 min per
 m²), plus a two-day cure.</p>
 <p><strong>Where to save:</strong></p>
 <ol type="1">
@@ -2159,13 +2276,13 @@ more.</p>
 presses two foil electrodes on a sample and uses a 1 kV insulation
 tester. Accept 10¹⁰–10¹² Ω·cm; reject anything above ~10¹³.</li>
 <li><strong>Bench-test the HV board before it is potted</strong>, with
-the readout board plugged into it outside the stack and a magnet on the
-reed switch. An adult runs the supply to no more than 2 kV, with nothing
-touching the HV plane: check the ramp, V_MON and I_MON against the
-numbers in §4.4 and §13. Then test the hardware cap: with the supply
-holding a few hundred volts, drive the comparator's OV_TAP input to ~1.5
-V from a bench supply through 1 kΩ. The MOSFET's gate must stop
-switching and the HV fall.</li>
+the readout board plugged into it outside the stack. An adult runs the
+supply from the RP2040's console (<code>V</code>, firmware/README.md) to
+no more than 2 kV, with nothing touching the HV plane: check the ramp,
+V_MON and I_MON against the numbers in §4.4 and §13. Then test the
+hardware cap: with the supply holding a few hundred volts, drive the
+comparator's OV_TAP input to ~1.5 V from a bench supply through 1 kΩ.
+The MOSFET's gate must stop switching and the HV fall.</li>
 <li><strong>Dry-fit the gas parts.</strong> Cut the ports' stubs and
 check they sit flat on their silkscreen circles; blow through the 0.3 mm
 via to check it is open.</li>
@@ -2191,9 +2308,10 @@ knee drift, the noise rate, and the leak rate straight from the gap
 pressure sensor.</p>
 <p><strong>Second and further units</strong></p>
 <ul>
-<li><strong>Efficiency.</strong> Stack three units: the middle one's
-efficiency is the number of three-unit coincidences divided by the
-top-and-bottom ones. Two stacked units give only a lower bound.</li>
+<li><strong>Efficiency.</strong> Stack three units on posts (§8): the
+middle one's efficiency is the number of three-unit coincidences divided
+by the top-and-bottom ones. Two stacked units give only a lower
+bound.</li>
 <li><strong>Uniformity</strong> across a unit (gap tolerance, rib
 edges), from the same coincidences.</li>
 <li><strong>Time the full assembly with a stopwatch.</strong></li>
@@ -2278,7 +2396,7 @@ a busy Wi-Fi channel may need the units' own network</td>
 <td>Header misses or loses contact</td>
 <td>No HV, or no pressure reading</td>
 <td>Red light at start-up</td>
-<td>Rails' pins line it up; check part heights before ordering</td>
+<td>The screws line it up; check part heights before ordering</td>
 </tr>
 <tr class="odd">
 <td>Leak rate higher than hoped</td>
@@ -2455,15 +2573,21 @@ is ~2 kV/mm, against ~14 kV/mm</td>
 µs a hop; coincidence window 20 µs</td>
 </tr>
 <tr class="odd">
+<td>Screws and stacking</td>
+<td>Nylon screws through the four corners, M8 at the back and M3 at the
+front; units stack on posts through the same holes, ~35–490 mm long, gas
+gaps ~4.5–50 cm apart</td>
+</tr>
+<tr class="even">
 <td>Chance coincidences, two stacked units</td>
 <td>~2 /s in time alone, ~0.04 /s with matching X-Y cells; ~28 /s real
 muons</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Pulse hold time</td>
 <td>~5–20 µs (100 kΩ × pad capacitance)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Dead area</td>
 <td>~9 % ribs; the 45 mm service band and 15 mm frame are outside the
 sensitive area</td>
@@ -2491,8 +2615,8 @@ its other figures are estimates.</p>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>Sealed bakelite RPC, 45 × 48 cm units (this document)</td>
-<td><strong>~$2,000–2,200</strong> of sensitive area, from quotes for 20
-units; ~$340–370 per unit</td>
+<td><strong>~$2,000–2,100</strong> of sensitive area, from quotes for 20
+units; ~$340–360 per unit</td>
 </tr>
 <tr class="even">
 <td>CMS endcap RPCs (RE4 station, built 2010–13)</td>
@@ -2596,7 +2720,7 @@ Hz/cm²</td>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>A child at home; no soldering</td>
-<td><strong>~6 min per unit, ~35 min per m²</strong> hands-on
+<td><strong>~7 min per unit, ~40 min per m²</strong> hands-on
 <em>(est.)</em></td>
 </tr>
 <tr class="even">

@@ -85,7 +85,7 @@ def groups(comps):
 
     add("display", "display", by_sheet["LED grid"],
         "the 462-LED hit display and its 441 0R row hops, drawn and locked by readout_pcb.py")
-    add("mechanical", "mechanical", by_sheet["Mechanical"], "pin holes, fiducials, fill via, vent hole: locked")
+    add("mechanical", "mechanical", by_sheet["Mechanical"], "screw holes, fiducials, fill via, vent hole: locked")
     add("frontend", "analog front end", by_sheet["Front end"],
         "43 comparator cells and 11 LM339s in a row under the descents, locked by readout_pcb.py")
     # The Power sheet holds three functions; split it by its drawn blocks (readout_sch.py).
@@ -133,7 +133,7 @@ def groups(comps):
         "ESP32-C3 module (locked in the front-left corner, antenna at the front edge) with its strap resistors "
         "and decaps", anchor="U6", near=["core", "usb_in"])
     add("hvlink", "interface", by_sheet["HV link"],
-        "the 2x5 header to the HV board (locked, inner face), the reed interlock (locked) and its pull-down",
+        "the 2x5 header to the HV board (locked, inner face) and HV_EN's pull-down",
         anchor="J2", near=["core"], side=None)
     shift = by_sheet["Shift registers"]
     pos = sch_positions("shift.kicad_sch")
@@ -194,11 +194,10 @@ def intent_additions(intent, comps):
                      "why": "JLC's 5 mm rail is attached along this edge and snapped off after assembly"})
     for name, (cx, cy, hw) in (("label-fill", (G.FILL[0], G.FILL[1] - 10.3, 7.5)),
                                ("label-vent", (G.VENT[0], G.VENT[1] - 11.8, 7.0)),
-                               ("label-magnet", (240.0, 6.0, 12.5)),
                                ("label-usb-in", (66.0, 11.0, 3.5)),
                                ("label-usb-out", (77.5, 11.0, 2.5))):
         a, b = kxy(cx - hw, cy + 1.2), kxy(cx + hw, cy - 1.2)
-        keep.append({"name": name, "rect": [a[0], a[1], b[0], b[1]], "sides": ["F"], "allow": ["SW3", "H*", "FID*"],
+        keep.append({"name": name, "rect": [a[0], a[1], b[0], b[1]], "sides": ["F"], "allow": ["H*", "FID*"],
                      "why": "a silkscreen label of readout_pcb.py's"})
     half = 3.9 + G.MCU_RING                  # QFN-56 7x7: pins reach 3.9 mm from the centre
     cx, cy = kxy(*G.MCU[:2])

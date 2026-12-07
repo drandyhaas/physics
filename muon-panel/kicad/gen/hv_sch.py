@@ -43,7 +43,7 @@ def build():
     # ------------------------------------------------------------ link, control, protection, sensor
     lk = Sheet(p, "Control", "control.kicad_sch", title="HV board: header, gate drive, 13 kV hardware cap, gap sensor")
     lk.text("Everything here is low voltage and sits in the header pocket or the LV end of the HV pocket.\n"
-            "The RP2040 on the readout board drives HV_GATE (~100 kHz PWM) and HV_EN (through the reed switch).\n"
+            "The RP2040 on the readout board drives HV_GATE (~100 kHz PWM) and HV_EN.\n"
             "Both are pulled low here, so with the readout board off or absent the supply cannot switch.\n"
             "Hardware cap: when OV_TAP passes 1.225 V (V_MON ~2.90 V, HV ~13.2 kV) the LMV331 pulls EN_INT low,\n"
             "Q2 turns off, EN_N rises and the UCC27511 holds the MOSFET off whatever the firmware does.",
@@ -206,9 +206,9 @@ def build():
 
     # ------------------------------------------------------------ mechanical
     me = Sheet(p, "Mechanical", "mechanical.kicad_sch", title="HV board: holes and fiducials")
-    for i in range(len(G.PINS)):
-        me.sym("Mechanical:MountingHole", ref="H%d" % (i + 1), value="Pin hole",
-               fp="MountingHole:MountingHole_3.2mm_M3", at=(38.1 + 17.78 * i, 63.5), conns={})
+    for i, (ref, x, y, d) in enumerate(G.HOLES):
+        me.sym("Mechanical:MountingHole", ref=ref, value=G.hole_value(d),
+               fp=G.HOLE_FP[d], at=(38.1 + 17.78 * i, 63.5), conns={})
     for i in range(3):
         me.sym("Mechanical:Fiducial", ref="FID%d" % (i + 1), value="Fiducial",
                fp="Fiducial:Fiducial_1mm_Mask2mm", at=(38.1 + 17.78 * i, 101.6), conns={})

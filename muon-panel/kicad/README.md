@@ -43,10 +43,10 @@ ignores.
 
 | Script | Writes |
 |---|---|
-| `gen/geometry.py` | (shared) every mechanical position: board, gas region, pad array, ribs, ports, pockets, header, keyed pin holes |
+| `gen/geometry.py` | (shared) every mechanical position: board, gas region, pad array, ribs, ports, pockets, header, screw holes |
 | `gen/readout_sch.py`, `gen/hv_sch.py`, `spacer.py sch` | the schematics (KiCad 9 format, opened by 10) and the `.kicad_pro`, net classes and `.kicad_dru` |
-| `gen/spacer.py pcb` | the spacer: outline, gas path with filleted corners, pockets, pin holes |
-| `gen/bakelite.py` | the two bakelite sheets: outline, pockets (R1 corners), pin holes, each sheet's own holes, and on User.Drawings the dimensions, hole table and machining notes |
+| `gen/spacer.py pcb` | the spacer: outline, gas path with filleted corners (R15 at the back two), pockets, screw holes |
+| `gen/bakelite.py` | the two bakelite sheets: outline, pockets (R1 corners), screw holes, each sheet's own holes, and on User.Drawings the dimensions, hole table and machining notes |
 | `gen/hv_pcb.py` | the HV board: HV plane, outer ground, and the HV supply **placed and routed** (ladder, divider meander, filter block, plane feed), low-voltage parts placed; every part and all of that copper **locked** |
 | `gen/readout_pcb.py` | the readout board: pad array, strip ties and descents, LED grid, margin buses, the 43 comparator cells and LM339s, and the parts whose place is mechanical, all **locked**; the other band parts left in a pile |
 | `gen/readout_groups.py` | the functional groups and keep-outs for KiCadRoutingTools' placer |
@@ -120,12 +120,12 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   the chain fans all 38 of its signal pins out (`qfn_fanout`) and
   routes the board on a 0.1 mm grid (off it, a 0.05 mm grid, about twice as slow). The decaps sit 3–5 mm out, so
   check they are close enough.
-- **Mechanical parts.** The two USB-Cs sit side by side at the front edge,
-  under one opening in rail 4: IN (J1, x = 66) and OUT (J3, x = 77.5), labelled
+- **Mechanical parts.** The two USB-Cs sit side by side at the front edge:
+  IN (J1, x = 66) and OUT (J3, x = 77.5), labelled
   "5V IN" and "OUT" on the silkscreen. The ESP32-C3 sits in the front-left corner with its antenna (and
   the footprint's keep-out) at the front edge; the right-hand end has no room
-  for it beside the vent port. The reed switch at the front edge, and the
-  header on the inner face over the HV board's socket. The header pins are
+  for it beside the vent port. The header sits on the inner face over the
+  HV board's socket. The header pins are
   checked, pin for pin, against the socket.
 
 ## Still to do
@@ -150,7 +150,7 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   `readout_templates/`), the input monitor (U10, R208) by J1, the crystal,
   the USB data pairs, and the ESP32's strap resistors and decaps (C29–C31,
   R22–R25). Keep-outs hold every placed part 8 mm in from the side edges,
-  where JLC's rails attach, and off the FILL, VENT, magnet and USB labels.
+  where JLC's rails attach, and off the FILL, VENT and USB labels.
 - **Two DRC errors** besides the unrouted band:
   - `footprint_type_mismatch` on U9: KiCad's footprint for the TPS61089
     (`Texas_VQFN-RNR0011A-11`, TI's land pattern) has a 0.2 mm via in its
@@ -282,10 +282,16 @@ These came out of the layout and the datasheet checks, and are now in
 - **HV socket:** HCTL PM254-2-05-S-5.0-P-R, 5.0 mm tall with two locating
   posts (`lib/muon.pretty/PinSocket_2x05_P2.54mm_SMD_PM254-5.0`).
 - **Readout header is THT**, hand-soldered (10 joints).
-- **Keyed pin holes** are `geometry.PINS`: three corners, (7, 30), (200, 474),
-  (4, 240) and (446, 240). The front-left pin stands 30 mm up the side, clear
-  of the ESP32 in that corner. No rotation or flip maps the set onto itself.
-  Check these against the rail drawings.
+- **Screw holes** are `geometry.HOLES`, the same on every layer: Ø3.2 mm for
+  nylon M3 × 16 mm screws at the front corners, (7, 30) and (443, 7), and
+  Ø8.4 mm for nylon M8 × 16 mm screws at the back corners, 7 mm in (symbol
+  values "Screw hole M3" and "Screw hole M8"). The posts that stack units use
+  the same holes. The front-left one stands 30 mm up the side, clear of the
+  ESP32. No rotation or flip maps the set onto itself (`check_keyed()`). No
+  part comes within 4.5 mm of an M3 hole or 16 mm of an M8 one, so the heads
+  and nuts fit. The HV plane and the spacer's gas region have their back
+  corners rounded to `CORNER_R` = 15 mm, which leaves 13 mm between each M8
+  hole and both.
 - **Strip naming.** X strips are the vertical chains, joined by necks on
   the inner face; Y strips are horizontal, joined by vias and outer-face
   bridges (design doc Figure 3).

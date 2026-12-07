@@ -17,7 +17,7 @@ label(ax, 2, 91, "Drawn in stack order: readout board on top, the gas gap, the H
 # readout board (top)
 box(ax, 3, 60, 88, 15, "Readout board (top, parts facing up)",
     "43 channels: pads → LM339 comparators → 74HC165s → RP2040\n"
-    "ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C in + out, 5.2 V and 12 V boosts  ·  reed switch  ·  462-LED hit grid",
+    "ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C in + out, 5.2 V and 12 V boosts  ·  462-LED hit grid",
     fc="#eef5e6", ec="#8fb06a", tsize=13.5, ssize=11.5)
 # gas gap band (the service band, where the header passes, is outside it)
 rect(ax, 3, 50, 70, 6, GAS, GAS_D, lw=1, z=7)
@@ -45,18 +45,14 @@ box(ax, 98, 64, 34, 10, "Phone or computer", "dashboard, merged hits, data strea
 ax.annotate("", xy=(97.6, 68), xytext=(91.4, 66.5), arrowprops=dict(arrowstyle="-|>", color=VIOLET, lw=1.6,
             ls=(0, (4, 3)), mutation_scale=14), zorder=6)
 label(ax, 93, 62.5, "Wi-Fi", size=11, color=VIOLET, weight="semibold")
-box(ax, 3, 80, 36, 8, "Rail 4 magnet", "closes the reed switch → HV allowed", fc="#fff4d6", ec="#d9b44a",
-    tsize=12, ssize=10.5)
-ax.annotate("", xy=(21, 75.4), xytext=(21, 80), arrowprops=dict(arrowstyle="-|>", color="#b38600", lw=1.4,
-            ls=(0, (2, 2)), mutation_scale=12), zorder=6)
-box(ax, 45, 80, 46, 8, "Other units", "ESP-NOW hit lists + shared Wi-Fi clock → coincidences",
+box(ax, 24, 80, 46, 8, "Other units", "ESP-NOW hit lists + shared Wi-Fi clock → coincidences",
     tsize=12, ssize=10.5)
 # the chain: USB-C out to the next unit, round the header's label
 box(ax, 98, 32, 34, 12, "Next unit in a chain", "USB-C out: 5.2 V, and on D+/D-\nan RS-485 link: clock + hits",
     tsize=12.5, ssize=11)
 ax.plot([91.4, 134.2, 134.2], [59, 59, 38], color=LV, lw=2.2, zorder=6, solid_joinstyle="miter")
 arrow(ax, 134.2, 38, 132.5, 38, color=LV, lw=2.2, ms=14)
-ax.annotate("", xy=(68, 75.4), xytext=(68, 79.8), arrowprops=dict(arrowstyle="<|-|>", color=VIOLET, lw=1.6,
+ax.annotate("", xy=(47, 75.4), xytext=(47, 79.8), arrowprops=dict(arrowstyle="<|-|>", color=VIOLET, lw=1.6,
             ls=(0, (4, 3)), mutation_scale=12), zorder=6)
 # legend
 ax.plot([4, 12], [24, 24], color=LV, lw=2.2)
@@ -166,7 +162,7 @@ ax.set_xlim(-8, 128)
 ax.set_ylim(-10, 147)
 ax.axis("off")
 label(ax, -6, 144, "Assembly order (bottom to top)", size=18, weight="semibold")
-label(ax, -6, 139.5, "Exploded view of one unit. Every layer drops over the same keyed pins. "
+label(ax, -6, 139.5, "Exploded view of one unit. Every layer drops over the same four screws. "
       "Service band at the front (drawn wider than it is).", size=12.5, color=TEXT2)
 
 def slab(y, fc, ec, w=62, d=32, x=4, h=1.6, alpha=1.0, z=2):
@@ -204,14 +200,28 @@ HDP = (88, 110, 8, 36)        # header pocket
 FILLP, SENSP = (40, 28), (40, 38)
 VENTP = (425, 28)
 
+def screw(b, xmm, ymm, h, z=3.8, nut=False):
+    """A nylon screw standing up from slab b's top face, optionally with its nut: M8 at the back, M3 in front."""
+    px_, py_ = P(b, xmm, ymm)
+    m8 = ymm > 400
+    ax.plot([px_, px_], [py_, py_ + h], color="#8a8578", lw=6.8 if m8 else 4.2, zorder=z, solid_capstyle="butt")
+    ax.plot([px_, px_], [py_, py_ + h], color="#f3f1ea", lw=5.0 if m8 else 2.6, zorder=z + 0.01,
+            solid_capstyle="butt")
+    if nut:
+        w = 3.4 if m8 else 2.2
+        rect(ax, px_ - w / 2, py_, w, 1.4 if m8 else 1.1, "#f3f1ea", "#8a8578", lw=0.8, z=z + 0.02)
+    return px_, py_
+
+SCREWS = [(7, 30), (443, 7), (7, 473), (443, 473)]   # kicad/gen/geometry.py HOLES: M3 at the front, M8 at the back
+
 def pockets(b, pot=False, z=4):
     quad(b, *HVP, POT if pot else "white", POT_D if pot else "#888888", z, lw=0.9)
     quad(b, *HDP, "white", "#888888", z, lw=0.9)
 
 steps = []
-# 1-2: tray + HV board (parts up), epoxy ring round the sensor
+# 1-2: cardboard, HV board (parts up) with the screws pushed up through it, epoxy ring round the sensor
 y = 4
-b = slab(y, "#d7dbe0", RAIL_D, h=1.2)
+b = slab(y, "#d2b48c", "#8a6a40", h=1.2)
 quad(b, 4, 446, 4, 476, "#e7f0dc", FR4_D, 3, lw=0.9)
 quad(b, 20, 430, 62, 462, HV_L, HV, 3.2, lw=0.8)                  # HV plane
 quad(b, *HVP, POT, POT_D, 3.3, lw=0.8)                             # where the HV parts sit
@@ -222,8 +232,10 @@ quad(b, 92, 106, 14, 30, PART, PART, 3.5, lw=0.4)                  # header sock
 sx, sy = P(b, *SENSP)
 rect(ax, sx - 0.7, sy - 0.25, 1.4, 0.6, PART, PART, z=3.6)          # pressure sensor
 ax.add_patch(Ellipse((sx, sy), 4.6, 1.9, facecolor="none", edgecolor=GLUE, lw=2.6, zorder=3.7))
-label(ax, 24, y - 4.5, "rails 1–3 (tray)", size=11, color=TEXT2)
-steps.append((7, "1", "Rails 1–3 as a tray; HV board in it, parts up"))
+for xs_, ys_ in SCREWS:
+    screw(b, xs_, ys_, 4.5)
+label(ax, 12, y - 4.5, "cardboard; the 4 nylon screws come up through the HV board", size=11, color=TEXT2)
+steps.append((7, "1", "Screws up through the HV board; lay it on cardboard, parts up"))
 steps.append((16, "2", "Epoxy ring round the pressure sensor"))
 
 # 3: sheet B, sensor hole + pocket cut-outs
@@ -301,15 +313,16 @@ for pp, fc, ec, cap in ((FILLP, "#d4b13c", "#8a6d0f", "#2f6db5"), (VENTP, "#d4b1
     rect(ax, px_ - 1.3, py_ + 5.2, 2.6, 1.2, cap, ec, z=6)
 steps.append((98, "9", "Glue on the fill port (blue cap) and the vent port (red cap)"))
 
-# 10: rail 4, flat board, books
+# 10: a nut on each screw, then the flat board and books on the screw ends
+for xs_, ys_ in SCREWS:
+    screw(b, xs_, ys_, 3.2, z=5, nut=True)
+label(ax, 24, 103, "a nylon nut on each screw", size=11, color=TEXT2)
 y = 102
-slab(y, "#d7dbe0", RAIL_D, w=62, d=3, h=2.4)
-label(ax, 4, y - 2.6, "rail 4 (magnet, USB-C opening)", size=11, color=TEXT2)
 slab(y + 6, "#e8d9b5", "#9b8456", w=62, d=26, h=0.9, z=3)
 for k, (bx, bwid, col) in enumerate([(26, 22, "#6a8caf"), (27, 20, "#b05a5a"), (29, 17, "#7a9a6a")]):
     slab(y + 17 + k * 3.2, col, "#333333", w=bwid, d=12, x=bx, h=2.6, z=5 + k)
 label(ax, 57, y + 25, "flat board + books\nwhile it cures", size=11, color=TEXT2)
-steps.append((114, "10", "Slide on rail 4; flat board and books on top while it cures"))
+steps.append((114, "10", "Nuts on, finger-tight; flat board and books on top while it cures"))
 
 for (yy, n, t) in steps:
     ax.add_patch(Circle((88, yy), 3.2, facecolor=TEXT, edgecolor=TEXT, zorder=8))

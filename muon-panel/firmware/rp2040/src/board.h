@@ -19,7 +19,7 @@
 
 // HV supply, through the 2x5 header (design doc 4.4)
 #define PIN_HV_GATE     8    // PWM slice 4 A -> UCC27511 IN+
-#define PIN_HV_EN       9    // through the reed switch (rail 4's magnet) to the HV board
+#define PIN_HV_EN       9    // to the HV board's gate driver enable (100k pull-down)
 #define PIN_VTH_PWM     10   // PWM slice 5 A -> 10k/1uF -> comparator threshold
 
 #define PIN_I2C_SDA     12   // I2C0: BME280 (0x76) here, LPS22HH (0x5C) on the HV board

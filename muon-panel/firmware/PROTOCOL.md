@@ -69,15 +69,13 @@ fault, `set` keeps the last target and `ramp` is 0.
 `T`: its `t`, the µs counter, starts again from zero.
 
 **Fault codes.** Every fault turns the gate drive and HV_EN off. It stays off
-until the ESP32 sends `V 0`, then a new target. There is no interlock field:
-the reed switch sits in the HV_EN line, which the RP2040 drives but can't
-read back, so an open interlock shows as `NR` once HV is asked for.
+until the ESP32 sends `V 0`, then a new target.
 
 | Code | Meaning |
 |---|---|
 | `OV` | measured HV above 12.8 kV for 50 ms (the HV board's comparator cuts it at ~13.2 kV anyway) |
 | `OC` | ladder current more than 8 µA above what the divider draws at the measured voltage, for 0.5 s |
-| `NR` | no response: gate driven for 3 s and the HV still below 300 V. The interlock is open (rail 4 off), the header is unplugged, or the HV board is faulty |
+| `NR` | no response: gate driven for 3 s and the HV still below 300 V. The header is unplugged or not making contact, or the HV board is faulty |
 | `SP` | more than 5 sparks (the HV dropping by >5 % in 10 ms) in 60 s |
 | `PG` | the 12 V rail below 10.5 V: asked for HV without it, or it sagged for 100 ms while on (the boost, or the USB supply, failing) |
 | `SN` | no gap pressure sensor: HV refused, the gap can't be monitored |

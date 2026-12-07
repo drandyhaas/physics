@@ -47,14 +47,39 @@ HV_POCKET = (115.0, 7.0, 415.0, 41.0)
 HDR_POCKET = (88.0, 8.0, 110.0, 36.0)
 HEADER = (99.0, 22.0)        # 2x5 header centre (readout male, HV female)
 
-# alignment-pin holes, keyed: no rotation or flip maps the set onto itself
-PIN_D = 3.2
-PINS = [(7.0, 30.0), (W - 7.0, 7.0), (7.0, L - 7.0), (W - 7.0, L - 7.0),   # front-left pin moved up out of
-                                                                       # the ESP32 module and its antenna
-        (200.0, L - 6.0), (4.0, L / 2), (W - 4.0, L / 2)]
+# holes through every layer (ref, x, y, diameter), the same on every layer: four nylon screws hold the
+# stack together and line it up, M3 at the front corners and M8 at the back ones, and the posts that
+# stack one unit above another use the same holes. The front corners are the only places in the service
+# band a hole fits (the front-left one is 30 mm up the side, clear of the ESP32 module and its antenna);
+# at the back, the HV plane and the gas region have rounded corners to make room for M8.
+# Keyed: no rotation or flip maps the set onto itself.
+M3_D, M8_D = 3.2, 8.4
+HOLES = [("H1", 7.0, 30.0, M3_D), ("H2", W - 7.0, 7.0, M3_D),
+         ("H3", 7.0, L - 7.0, M8_D), ("H4", W - 7.0, L - 7.0, M8_D)]
+SCREWS = [(x, y) for _, x, y, _ in HOLES]
+HOLE_FP = {M3_D: "MountingHole:MountingHole_3.2mm_M3", M8_D: "MountingHole:MountingHole_8.4mm_M8"}
+
+
+def hole_value(d):
+    return "Screw hole M%d" % (3 if d < 5 else 8)
+
+
+CORNER_R = 15.0              # back corners of the gas region and the HV plane: >= 13 mm from the M8 holes
+
+
+def rounded_rect(x0, y0, x1, y1, r_back, n=12):
+    """Rectangle with its two back corners (y1) rounded to r_back, as a point list (design mm)."""
+    import math
+    pts = [(x0, y0), (x1, y0)]
+    for cx, a0 in ((x1 - r_back, 0.0), (x0 + r_back, 90.0)):
+        for k in range(n + 1):
+            a = math.radians(a0 + 90.0 * k / n)
+            pts.append((cx + r_back * math.cos(a), y1 - r_back + r_back * math.sin(a)))
+    return pts
+
 
 # HV board copper (inner face = F.Cu, outer face = B.Cu)
-HV_PLANE = (GX0, GY0, GX1, GY1)          # pulled back >=15 mm from every edge
+HV_PLANE = (GX0, GY0, GX1, GY1)          # pulled back >=15 mm from every edge; back corners R=CORNER_R
 OUTER_GND = (25.0, 25.0, W - 25.0, L - 25.0)  # pulled back 25 mm from every edge
 
 # KiCad placement of the board on its page
@@ -75,13 +100,12 @@ def y_strip_center(m):
 
 
 def check_keyed():
-    import itertools
-    s = {(round(x, 3), round(y, 3)) for x, y in PINS}
+    s = {(round(x, 3), round(y, 3)) for x, y in SCREWS}
     maps = {"rot180": lambda x, y: (W - x, L - y), "flipx": lambda x, y: (W - x, y),
             "flipy": lambda x, y: (x, L - y)}
     for name, f in maps.items():
         t = {(round(a, 3), round(b, 3)) for a, b in (f(x, y) for x, y in s)}
-        assert t != s, "pin pattern is symmetric under " + name
+        assert t != s, "screw pattern is symmetric under " + name
 
 
 check_keyed()

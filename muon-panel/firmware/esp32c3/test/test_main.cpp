@@ -1425,7 +1425,7 @@ TEST(ctl_faults_retry_and_latch) {
   s.ctl.clearFault(s.now);
   s.run(1000);
   CHECK(s.ctl.mode() == mp::Mode::Run && !s.rp.faulted);
-  // Interlock open (NR): retried every 30 s.
+  // No HV (NR): retried every 30 s.
   s.rp.trip("NR");
   s.run(1000);
   CHECK(s.ctl.mode() == mp::Mode::Fault);
@@ -1446,7 +1446,7 @@ TEST(ctl_fault_during_scan) {
   s.run(3000);
   CHECK(s.ctl.mode() == mp::Mode::Scan);
   s.run(120000);
-  s.rp.trip("NR");  // interlock opened early in the scan: no plateau yet
+  s.rp.trip("NR");  // HV lost early in the scan: no plateau yet
   s.run(1000);
   CHECK(s.ctl.mode() == mp::Mode::Fault);
   s.run(31000);

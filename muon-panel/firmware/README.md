@@ -53,9 +53,10 @@ the head of a chain is on USB: a panel with another panel on its IN port
 takes itself off USB, since the cable's D+/D- then carries the chain.
 
 The board runs from USB's 5 V, boosted to a steady 5.2 V, so a computer's
-USB port powers all of it, the 12 V boost for the HV board included. A bare board can't turn the HV on
-all the same: `HV_EN` passes through the reed switch, which only rail 4's
-magnet closes, so with the stack open the firmware's requests get `NR`.
+USB port powers all of it, the 12 V boost for the HV board included. The
+ESP32-C3 keeps the HV off until the gap has been filled (fill mode). The
+console's `V` command sets it directly, so keep that for the bench test in
+the design document (§11).
 
 **Chains.** A cable from one panel's OUT port (J3) to the next one's IN
 (J1) passes power on and joins the two RP2040s (PROTOCOL.md "The chain").

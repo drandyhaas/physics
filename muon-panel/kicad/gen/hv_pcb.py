@@ -44,10 +44,10 @@ def build():
     b_net = ["LADDER_RET"] + ["LAD_B%02d" % k for k in range(1, STAGES)] + ["HV_RAW"]
     ax = [XA0 + P_STAGE * k for k in range(STAGES + 1)]
 
-    # ---------------------------------------------------------- outline, pin holes, fiducials
+    # ---------------------------------------------------------- outline, screw holes, fiducials
     b.outline()
-    for i, (x, y) in enumerate(G.PINS):
-        b.place("H%d" % (i + 1), x, y)
+    for ref, x, y, d in G.HOLES:
+        b.place(ref, x, y)
     for i, (x, y) in enumerate([(20.0, 14.0), (G.W - 20.0, 14.0), (200.0, 5.0)]):   # >= 3.35 mm from the edge (JLC)
         b.place("FID%d" % (i + 1), x, y)
 
@@ -139,7 +139,7 @@ def build():
     b.track([(X_BUS, 40.3), (X_BUS, Y_BUS), (dtop[0] + 2.0, Y_BUS), (dtop[0] + 2.0, dtop[1]), dtop],
             HVW, net="HV_PLANE")
 
-    # ---------------------------------------------------------- header pocket: link, interlock, monitors
+    # ---------------------------------------------------------- header pocket: link and monitors
     b.place("J1", G.HEADER[0], G.HEADER[1], 0)
     for p in b.fps["J1"].Pads():
         if not p.GetNumber():            # the socket's two locating-post holes
@@ -178,8 +178,9 @@ def build():
     # ---------------------------------------------------------- planes
     for y in (28.0, 33.0):       # tie the outer ground to the circuit ground beside the header pocket
         b.via(112.5, y, net="GND", d=0.8, drill=0.4)
-    b.zone(rect_pts(*G.HV_PLANE), F_Cu, net="HV_PLANE", clearance=0.8, priority=1, name="HV plane", solid=True)
-    b.rect(*G.HV_PLANE, pcbnew.F_Mask, width=0, filled=True)          # bare copper toward the gas
+    plane = G.rounded_rect(*G.HV_PLANE, G.CORNER_R)                   # back corners clear of the M8 holes
+    b.zone(plane, F_Cu, net="HV_PLANE", clearance=0.8, priority=1, name="HV plane", solid=True)
+    b.poly(plane, pcbnew.F_Mask, filled=True)                         # bare copper toward the gas
     b.zone(rect_pts(*G.OUTER_GND), B_Cu, net="GND", clearance=0.5, name="outer ground", solid=True)
 
     # ---------------------------------------------------------- silkscreen

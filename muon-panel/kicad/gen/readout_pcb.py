@@ -8,7 +8,7 @@ the Y bridges, the LED grid, the margin buses and every part.
 This script draws and LOCKS everything regular: the pad array, the strip
 ties and descents, the LED grid and its wiring, the margin buses, the 43
 comparator cells with their LM339s, and the parts whose place is
-mechanical (USB-C, ESP32 antenna, header, reed switch, ports, holes).
+mechanical (USB-C, ESP32 antenna, header, ports, holes).
 The other band parts are left in a pile below the board for
 KiCadRoutingTools' placer, and the band is then routed by its router
 (see build.sh). Run with KiCad's Python.
@@ -47,7 +47,7 @@ X_DESC = G.PX0 + 1.2 * D                       # X strip k descends at X_DESC + 
 X_COL = G.PX0 + 2 * D                          # LED column i runs at X_COL + i * PITCH (between chains 1 and 2)
 Y_XTIE = G.PY0 - 1.0                           # X strip ties, just below the array
 PORT_R = {"fill": 9.5, "vent": 11.0}          # keep parts off the ports' rims
-MECH = {"USB": (66.0, 3.9, 0), "USB_OUT": (77.5, 3.9, 0), "ESP": (17.0, 13.1, 180), "REED": (240.0, 2.6, 0),
+MECH = {"USB": (66.0, 3.9, 0), "USB_OUT": (77.5, 3.9, 0), "ESP": (17.0, 13.1, 180),
         "MCU": G.MCU,
         # the three switching chips, off the HV pocket and each between two comparators: the 5.2 V boost
         # beside the USB-C pair it joins (in, and out to the next panel; 31 mm from the nearest comparator, and
@@ -91,8 +91,8 @@ def build():
 
     # ---------------------------------------------------------- outline, holes, fiducials, ports
     b.outline()
-    for i, (x, y) in enumerate(G.PINS):
-        b.place("H%d" % (i + 1), x, y, lock=True)
+    for ref, x, y, d in G.HOLES:
+        b.place(ref, x, y, lock=True)
     for i, (x, y) in enumerate([(G.W - 20.0, 14.0), (G.W - 30.0, G.L - 8.0), (30.0, G.L - 8.0)]):
         b.place("FID%d" % (i + 1), x, y, lock=True)
     for ref, c in b.comps.items():
@@ -273,7 +273,6 @@ def build():
     b.place("J1", *MECH["USB"], lock=True)
     b.place("J3", *MECH["USB_OUT"], lock=True)
     b.place("U6", *MECH["ESP"], lock=True)
-    b.place("SW3", *MECH["REED"], lock=True)
     b.place("U3", *MECH["MCU"], lock=True)
     b.place("U2", *MECH["BUCK"], lock=True)
     b.place("U1", *MECH["BOOST"], lock=True)
@@ -332,8 +331,7 @@ def build():
     b.circle(*G.VENT, 9.5, s, width=0.3)
     b.text("FILL (blue)", G.FILL[0], G.FILL[1] - 10.3, s, size=1.2)
     b.text("VENT (red)", G.VENT[0], G.VENT[1] - 11.8, s, size=1.2)
-    b.text("MUON PANEL READOUT v0.1", G.W / 2 + 15.0, G.L - 8.0, s, size=2.5)     # clear of pin hole H5
-    b.text("magnet here (rail 4)", MECH["REED"][0], 6.0, s, size=1.2)
+    b.text("MUON PANEL READOUT v0.1", G.W / 2 + 15.0, G.L - 8.0, s, size=2.5)     # clear of screw hole H5
     b.text("5V IN", MECH["USB"][0], 11.0, s, size=1.2)                          # the chain: IN from the charger or
     b.text("OUT", MECH["USB_OUT"][0], 11.0, s, size=1.2)                        # the panel before, OUT to the next
 

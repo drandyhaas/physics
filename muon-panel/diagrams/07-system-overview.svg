@@ -91,32 +91,19 @@ z
 " clip-path="url(#pbdea82eea7)" style="fill: #f4f6f8; stroke: #8a96a3; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
-    <path d="M 25.92 129.6 
-L 276.48 129.6 
-Q 280.8 129.6 280.8 125.28 
-L 280.8 76.32 
-Q 280.8 72 276.48 72 
-L 25.92 72 
-Q 21.6 72 21.6 76.32 
-L 21.6 125.28 
-Q 21.6 129.6 25.92 129.6 
-z
-" clip-path="url(#pbdea82eea7)" style="fill: #fff4d6; stroke: #d9b44a; stroke-width: 1.3; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_7">
-    <path d="M 328.32 129.6 
-L 650.88 129.6 
-Q 655.2 129.6 655.2 125.28 
-L 655.2 76.32 
-Q 655.2 72 650.88 72 
-L 328.32 72 
-Q 324 72 324 76.32 
-L 324 125.28 
-Q 324 129.6 328.32 129.6 
+    <path d="M 177.12 129.6 
+L 499.68 129.6 
+Q 504 129.6 504 125.28 
+L 504 76.32 
+Q 504 72 499.68 72 
+L 177.12 72 
+Q 172.8 72 172.8 76.32 
+L 172.8 125.28 
+Q 172.8 129.6 177.12 129.6 
 z
 " clip-path="url(#pbdea82eea7)" style="fill: #f4f6f8; stroke: #8a96a3; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_8">
+   <g id="patch_7">
     <path d="M 709.92 475.2 
 L 946.08 475.2 
 Q 950.4 475.2 950.4 470.88 
@@ -134,7 +121,7 @@ z
    </g>
    <g id="text_2">
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(157.751172 238.426074)">43 channels: pads → LM339 comparators → 74HC165s → RP2040</text>
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(59.230312 252.340625)">ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C in + out, 5.2 V and 12 V boosts  ·  reed switch  ·  462-LED hit grid</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(98.910703 252.340625)">ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C in + out, 5.2 V and 12 V boosts  ·  462-LED hit grid</text>
    </g>
    <g id="text_3">
     <text style="font-weight: 600; font-size: 13.5px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="338.4" y="419.270889" transform="rotate(-0 338.4 419.270889)">HV board (bottom, grounded face down)</text>
@@ -157,25 +144,19 @@ z
     <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #555555" x="828" y="227.201465" transform="rotate(-0 828 227.201465)">dashboard, merged hits, data stream</text>
    </g>
    <g id="text_9">
-    <text style="font-weight: 600; font-size: 12px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="151.2" y="97.677234" transform="rotate(-0 151.2 97.677234)">Rail 4 magnet</text>
+    <text style="font-weight: 600; font-size: 12px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="338.4" y="97.677234" transform="rotate(-0 338.4 97.677234)">Other units</text>
    </g>
    <g id="text_10">
-    <text style="font-size: 10.5px; font-family: 'Inter'; text-anchor: middle; fill: #555555" x="151.2" y="116.13958" transform="rotate(-0 151.2 116.13958)">closes the reed switch → HV allowed</text>
+    <text style="font-size: 10.5px; font-family: 'Inter'; text-anchor: middle; fill: #555555" x="338.4" y="116.13958" transform="rotate(-0 338.4 116.13958)">ESP-NOW hit lists + shared Wi-Fi clock → coincidences</text>
    </g>
    <g id="text_11">
-    <text style="font-weight: 600; font-size: 12px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="489.6" y="97.677234" transform="rotate(-0 489.6 97.677234)">Other units</text>
-   </g>
-   <g id="text_12">
-    <text style="font-size: 10.5px; font-family: 'Inter'; text-anchor: middle; fill: #555555" x="489.6" y="116.13958" transform="rotate(-0 489.6 116.13958)">ESP-NOW hit lists + shared Wi-Fi clock → coincidences</text>
-   </g>
-   <g id="text_13">
     <text style="font-weight: 600; font-size: 12.5px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="828" y="425.315119" transform="rotate(-0 828 425.315119)">Next unit in a chain</text>
    </g>
-   <g id="text_14">
+   <g id="text_12">
     <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(745.768984 446.62668)">USB-C out: 5.2 V, and on D+/D-</text>
     <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(756.789609 459.93625)">an RS-485 link: clock + hits</text>
    </g>
-   <g id="patch_9">
+   <g id="patch_8">
     <path d="M 660.022646 226.330005 
 Q 680.400573 221.399861 699.039808 216.890369 
 " style="fill: none; stroke-dasharray: 6.4,4.8; stroke-dashoffset: 0; stroke: #6a4ce2; stroke-width: 1.6; stroke-linecap: round"/>
@@ -185,38 +166,28 @@ L 694.255262 220.928701
 z
 " style="fill: #6a4ce2; stroke-dasharray: 6.4,4.8; stroke-dashoffset: 0; stroke: #6a4ce2; stroke-width: 1.6; stroke-linecap: round"/>
    </g>
-   <g id="patch_10">
-    <path d="M 151.2 131.60127 
-Q 151.2 146.159684 151.2 159.152852 
-" style="fill: none; stroke-dasharray: 2.8,2.8; stroke-dashoffset: 0; stroke: #b38600; stroke-width: 1.4; stroke-linecap: round"/>
-    <path d="M 153.6 154.352852 
-L 151.2 159.152852 
-L 148.8 154.352852 
-z
-" style="fill: #b38600; stroke-dasharray: 2.8,2.8; stroke-dashoffset: 0; stroke: #b38600; stroke-width: 1.4; stroke-linecap: round"/>
-   </g>
    <g id="line2d_3">
     <path d="M 658.08 280.8 
 L 966.24 280.8 
 L 966.24 432 
 " clip-path="url(#pbdea82eea7)" style="fill: none; stroke: #2f6db5; stroke-width: 2.2; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="patch_11">
-    <path d="M 489.6 134.82819 
-Q 489.6 146.877873 489.6 158.927556 
+   <g id="patch_9">
+    <path d="M 338.4 134.82819 
+Q 338.4 146.877873 338.4 158.927556 
 " style="fill: none; stroke-dasharray: 6.4,4.8; stroke-dashoffset: 0; stroke: #6a4ce2; stroke-width: 1.6; stroke-linecap: round"/>
-    <path d="M 487.2 139.62819 
-L 489.6 134.82819 
-L 492 139.62819 
+    <path d="M 336 139.62819 
+L 338.4 134.82819 
+L 340.8 139.62819 
 z
 " style="fill: #6a4ce2; stroke-dasharray: 6.4,4.8; stroke-dashoffset: 0; stroke: #6a4ce2; stroke-width: 1.6; stroke-linecap: round"/>
-    <path d="M 492 154.127556 
-L 489.6 158.927556 
-L 487.2 154.127556 
+    <path d="M 340.8 154.127556 
+L 338.4 158.927556 
+L 336 154.127556 
 z
 " style="fill: #6a4ce2; stroke-dasharray: 6.4,4.8; stroke-dashoffset: 0; stroke: #6a4ce2; stroke-width: 1.6; stroke-linecap: round"/>
    </g>
-   <g id="patch_12">
+   <g id="patch_10">
     <path d="M 21.6 345.6 
 L 525.6 345.6 
 L 525.6 302.4 
@@ -224,7 +195,7 @@ L 21.6 302.4
 z
 " clip-path="url(#pbdea82eea7)" style="fill: #dcefff; stroke: #7fb3e0; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_13">
+   <g id="patch_11">
     <path d="M 540 345.6 
 L 655.2 345.6 
 L 655.2 302.4 
@@ -232,10 +203,10 @@ L 540 302.4
 z
 " clip-path="url(#pbdea82eea7)" style="fill: #f1f1f1; stroke: #b9b9b9; stroke-linejoin: miter"/>
    </g>
-   <g id="text_15">
+   <g id="text_13">
     <text style="font-size: 12px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="273.6" y="328.365234" transform="rotate(-0 273.6 328.365234)">one sealed gas gap between bakelite sheets A and B  (R134a, +1.5 psi)</text>
    </g>
-   <g id="text_16">
+   <g id="text_14">
     <text style="font-size: 10px; font-family: 'Inter'; fill: #555555" transform="translate(564.45375 321.587891)">service</text>
     <text style="font-size: 10px; font-family: 'Inter'; fill: #555555" transform="translate(569.825625 333.6875)">band</text>
    </g>
@@ -249,12 +220,12 @@ L 626.4 273.6
 L 640.8 273.6 
 " clip-path="url(#pbdea82eea7)" style="fill: none; stroke: #2f6db5; stroke-width: 2.4; stroke-linecap: square"/>
    </g>
-   <g id="patch_14">
+   <g id="patch_12">
     <path d="M 677.676094 324 
 Q 662.397541 324 647.118989 324 
 " style="fill: none; stroke: #2f6db5; stroke-linecap: round"/>
    </g>
-   <g id="patch_15">
+   <g id="patch_13">
     <path d="M 705.6 100.8 
 Q 681.84 142.2 659.304334 181.466691 
 " clip-path="url(#pbdea82eea7)" style="fill: none; stroke: #2f6db5; stroke-width: 2.2; stroke-linecap: round"/>
@@ -264,7 +235,7 @@ L 659.663326 175.216001
 z
 " clip-path="url(#pbdea82eea7)" style="fill: #2f6db5; stroke: #2f6db5; stroke-width: 2.2; stroke-linecap: round"/>
    </g>
-   <g id="patch_16">
+   <g id="patch_14">
     <path d="M 966.24 432 
 Q 960.12 432 956.459675 432 
 " clip-path="url(#pbdea82eea7)" style="fill: none; stroke: #2f6db5; stroke-width: 2.2; stroke-linecap: round"/>
@@ -274,27 +245,27 @@ L 962.059675 429.2
 z
 " clip-path="url(#pbdea82eea7)" style="fill: #2f6db5; stroke: #2f6db5; stroke-width: 2.2; stroke-linecap: round"/>
    </g>
-   <g id="text_17">
+   <g id="text_15">
     <text style="font-weight: 600; font-size: 18px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="14.4" y="28.147852" transform="rotate(-0 14.4 28.147852)">System overview: one unit</text>
    </g>
-   <g id="text_18">
+   <g id="text_16">
     <text style="font-size: 12.5px; font-family: 'Inter'; text-anchor: start; fill: #555555" x="14.4" y="54.947119" transform="rotate(-0 14.4 54.947119)">Drawn in stack order: readout board on top, the gas gap, the HV board underneath.</text>
    </g>
-   <g id="text_19">
+   <g id="text_17">
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #2f6db5" transform="translate(684 314.268799)">2 × 5 pin header, 2.54 mm</text>
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #2f6db5" transform="translate(684 328.18335)">12 V, 3.3 V, GND, GATE, HV_EN,</text>
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #2f6db5" transform="translate(684 342.0979)">V_MON, I_MON, SDA, SCL</text>
    </g>
-   <g id="text_20">
+   <g id="text_18">
     <text style="font-weight: 600; font-size: 11px; font-family: 'Inter'; text-anchor: start; fill: #6a4ce2" x="669.6" y="259.601465" transform="rotate(-0 669.6 259.601465)">Wi-Fi</text>
    </g>
-   <g id="text_21">
+   <g id="text_19">
     <text style="font-size: 11.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="97.2" y="536.98335" transform="rotate(-0 97.2 536.98335)">low-voltage power and data</text>
    </g>
-   <g id="text_22">
+   <g id="text_20">
     <text style="font-size: 11.5px; font-family: 'Inter'; text-anchor: start; fill: #191919" x="97.2" y="569.38335" transform="rotate(-0 97.2 569.38335)">wireless</text>
    </g>
-   <g id="text_23">
+   <g id="text_21">
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #e03b3c" transform="translate(360 544.426074)">High voltage exists only inside the HV board's potted pocket</text>
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #e03b3c" transform="translate(360 558.340625)">and on its plane, under the gas gap. Nothing outside the stack is above 12 V.</text>
    </g>

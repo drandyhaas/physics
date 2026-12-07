@@ -3,7 +3,7 @@
     <KiCad python> bakelite.py        writes kicad/bakelite/sheet_a.kicad_pcb and sheet_b.kicad_pcb
 
 KiCad is used here only as CAD: each board is the sheet's outline (Edge.Cuts: the edge, the two
-pockets, the pin holes and the sheet's own holes), 2.0 mm thick, with a dimensioned drawing, a hole
+pockets, the screw holes and the sheet's own holes), 2.0 mm thick, with a dimensioned drawing, a hole
 table and the machining notes on User.Drawings. gen/fab.py turns them into what a CNC shop needs:
 a STEP (JLCCNC quotes from it), a DXF of the cuts and a PDF of the drawing.
 
@@ -39,7 +39,7 @@ NOTES = [
     "2. Do NOT face, sand or coat the two large faces: they are the walls of a gas",
     "   gap. Keep them clean, dry and unscratched. No oil or coolant on them.",
     "3. Every feature is cut through. Inside corners R1 (a cutter of 2 mm or less).",
-    "4. Tolerances ISO 2768-m, except the pin holes P1-P7: diameter 3.2 +0.1/0,",
+    "4. Tolerances ISO 2768-m, except the screw holes H1-H4: diameter +0.1/0,",
     "   position +/-0.2 mm from the origin.",
     "5. Deburr all edges. No marking or engraving.",
     "6. Origin: the front-left corner, viewed from above as assembled. The part is",
@@ -50,8 +50,8 @@ NOTES = [
 
 def features(sheet):
     """(tag, name, kind, data, size text): every cut in the sheet, for the board and the table."""
-    out = [("P%d" % (i + 1), "Pin hole", "circle", (x, y, G.PIN_D), "dia 3.2 +0.1/0")
-           for i, (x, y) in enumerate(G.PINS)]
+    out = [(ref, G.hole_value(d), "circle", (x, y, d), "dia %.1f +0.1/0" % d)
+           for ref, x, y, d in G.HOLES]
     for tag, name, (x, y), d in SHEETS[sheet]["holes"]:
         out.append((tag, name, "circle", (x, y, d), "dia %.1f" % d))
     for tag, name, r in POCKETS:

@@ -139,13 +139,13 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet:
     already in the quote is refused: delete that line first to upload it again.
   - Edit Specifications, for each sheet:
       Material: Plastic, type Bakelite(Orange) (paper phenolic; Bakelite(Black) is the other).
-      Surface finish: No. Tolerance: ISO 2768 medium (the pin holes are called out on the
+      Surface finish: No. Tolerance: ISO 2768 medium (the screw holes are called out on the
       drawing). Appearance: Standard. Threads: No. Qty: the number of units.
       Product Desc: Board & Block Category > Plastic Rectangular Plate (HS 392690).
       CNC Remark: paste
       "Profile cut from 2.0 mm bakelite sheet. Do not face, sand or coat the two large faces:
        they are the walls of a gas gap. Keep them clean, dry and scratch-free, no oil or
-       coolant on them. Pin holes 3.2 +0.1/0, position +/-0.2 mm (see drawing). Deburr all
+       coolant on them. Screw holes +0.1/0, position +/-0.2 mm (see drawing). Deburr all
        edges. If 2.0 mm sheet is not available, please contact me before machining from
        thicker stock."
   - There is no thickness setting: it comes from the STEP. Whether they cut it from 2.0 mm

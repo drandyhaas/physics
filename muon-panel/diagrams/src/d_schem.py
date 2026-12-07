@@ -134,8 +134,8 @@ with Drawing(show=False) as d:
     elm.Dot(open=True).label("V_MON to the\nRP2040 ADC\n(2.3 V at 10.5 kV)", loc="right", fontsize=12)
     elm.Label().at((-1.2, -4.8)).label(
         "Not shown: the ladder's cold end draws its current from 3.3 V through 100 k\u03a9, read as I_MON on a second ADC pin.\n"
-        "HV_EN, wired through the rail-4 reed switch, must be on before the driver can switch, and a comparator\n"
-        "on V_MON cuts the driver above ~13 kV. Every signal reaches the readout board through the 2 \u00d7 5 header.",
+        "HV_EN, from the RP2040, must be on before the driver can switch, and a comparator on V_MON cuts the\n"
+        "driver above ~13 kV. Every signal reaches the readout board through the 2 \u00d7 5 header.",
         fontsize=11.5, color="#555555", halign="left")
     save(d, "12-hv-supply-schematic")
 print("ok")

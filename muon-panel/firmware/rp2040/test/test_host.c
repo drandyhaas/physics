@@ -129,7 +129,7 @@ static void test_hvctl(void) {
     m = meas(v);
     hvctl_set_target(&h, 9000, &m);
     CHECK(h.sp == 9000);
-    // no response: plant dead (interlock open)
+    // no response: plant dead (header unplugged)
     hvctl_init(&h);
     m = meas(0);
     hvctl_set_target(&h, 10000, &m);

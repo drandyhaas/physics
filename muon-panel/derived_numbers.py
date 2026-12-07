@@ -54,7 +54,10 @@ COST_ROWS = {  # USD per unit for an order of 20 units, (low, high)
     "shipping the boards (~70 kg by UPS at ~USD 8.60/kg)": (30, 30),
     # JLCCNC, 20 of each sheet at USD 20.86, plus USD 300.06 UPS for all 40.
     "2 bakelite pieces": (2 * 20.86 + 300.06 / 20,) * 2,
-    "edge rails": (5, 15),
+    # McMaster-Carr, for 20 units (40 of each part): one pack of 100 M3 screws 92492A721 (USD 16.83)
+    # and of 100 M3 nuts 93800A400 (USD 23.06), two packs of 25 M8 screws 92942A843 (USD 17.02)
+    # and one of 50 M8 nuts 93800A650 (USD 17.63).
+    "4 nylon screws and nuts (2 M3, 2 M8)": ((16.83 + 23.06 + 2 * 17.02 + 17.63) / 20,) * 2,
     "gas fittings (fill port + vent port)": (16, 20),
     "epoxy, ~60 mL potting epoxy (from a 400 mL cartridge), gloves": (20, 35),
     "R134a per fill": (0.5, 0.5),
@@ -67,7 +70,7 @@ print(f"\nSECTION 10: PARTS TOTAL  USD {lo_u:.0f}-{hi_u:.0f} per unit;"
 gf = COST_ROWS["gas fittings (fill port + vent port)"]
 print(f"  gas fittings alone: USD {gf[0] / sens_m2:.0f}-{gf[1] / sens_m2:.0f} per m^2 of sensitive area")
 # Hands-on assembly per unit (section 6), seconds.
-STEPS = [30, 10, 10, 60, 10, 30, 15, 20, 20, 30, 90, 30]
+STEPS = [60, 10, 10, 60, 10, 30, 15, 20, 20, 60, 90, 30]
 t_unit = sum(STEPS) / 60
 print(f"  assembly ~{t_unit:.1f} min per unit -> ~{t_unit / sens_m2:.0f} min per m^2 of sensitive area")
 

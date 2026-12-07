@@ -40,7 +40,6 @@ READOUT = {
     "RGB": "C2843868",                            # XINGLIGHT XL-5050RGBC: cathodes 1 B, 2 R, 3 G
     "BOOTSEL": "C318884",
     "RESET": "C318884",
-    "Reed (interlock)": "C315909",                # Littelfuse 59170-1-S-00-D
     "MT3608": "C84817",                           # 5 V -> 12 V boost for the HV board, 2-24 V in
     "TPS563201": "C116592",
     "TPS61089": "C165129",                        # TPS61089RNRR: input -> 5.2 V for the panel and the next one
