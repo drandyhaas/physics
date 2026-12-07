@@ -487,7 +487,10 @@ def write(out):
                            project.netclass("LED", 0.2, 0.25, priority=12)],
                   patterns=[("+5V", "Power"), ("+12V", "Power"), ("+3V3", "Power"), ("GND", "Power"),
                             ("*VBUS_IN", "Power"), ("*IN_BOOST_VIN", "Power"), ("*IN_BOOST_SW", "Power"),
-                            ("PAD_*", "Pad"), ("*LED_*", "LED")],
+                            ("PAD_*", "Pad"),
+                            # the LED grid only: its columns, rows and the rows' per-cell links (sheet-path names).
+                            # LED_CLK, LED_DATA and LED_LATCH are MCU logic lines on U3's 0.4 mm pitch: Default class.
+                            ("*LED_X*", "LED"), ("*LED_Y*", "LED")],
                   # The pad array is one bare-copper aperture on purpose (design doc 4.3): its via
                   # pads sit 0.3 mm from other strips' diamonds. No paste goes there, so nothing bridges.
                   severities={"solder_mask_bridge": "ignore"},

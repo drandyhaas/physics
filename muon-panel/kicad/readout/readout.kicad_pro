@@ -636,7 +636,11 @@
       },
       {
         "netclass": "LED",
-        "pattern": "*LED_*"
+        "pattern": "*LED_X*"
+      },
+      {
+        "netclass": "LED",
+        "pattern": "*LED_Y*"
       }
     ]
   },
