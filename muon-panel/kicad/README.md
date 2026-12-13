@@ -232,12 +232,13 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
 | spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper, surface finish OSP (there is no copper to finish); no assembly. JLC takes only its listed quantities (5, 10, …), so lay the spacer on any flat sheet at least 450 × 480 mm when rolling glue on it, not on a spare spacer |
 | bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$71 for the pair plus shipping (quote for 460 × 480 mm sheets, December 2026; the 450 mm ones a little less). The DXFs are for cutting them yourself or at a local router shop |
 
-- **Prices for the first 5 units** (JLC and JLCCNC instant quotes, December
-  2026, boards only; parts and assembly show after the BOM and CPL upload):
-  readout \$440.10 (1 oz inner copper \$25.67 of it), HV \$359.11, spacer
-  \$327.65, bakelite \$274.20 for ten sheets (\$245.30 at 10 days) plus
-  \$101.51 shipping. JLC quotes ~\$53–63 shipping per board type alone; one
-  cart ships the three together.
+- **Prices for the first 5 units** (the cart, December 2026, before
+  shipping): readout boards \$475.43 (1 oz inner copper \$25.67 and an
+  ENIG area charge \$35.33 of it) and assembly \$362.12; HV boards
+  \$359.11 and assembly \$202.63; spacers \$327.65; bakelite \$274.20
+  for ten sheets at JLCCNC (\$245.30 at 10 days). \$2,001.14 in all,
+  plus shipping (JLC's estimate alone ~\$53–63 a board type; JLCCNC
+  \$101.51).
 - **Edge rails.** Standard PCBA takes boards up to 460 × 500 mm, rails
   included. JLC's 5 mm rails go on the shorter, 480 mm sides, so the 450 mm
   wide boards become 460 × 480, which the quote page accepts (checked with
