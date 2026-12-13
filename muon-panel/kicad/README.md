@@ -249,7 +249,7 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
   turn each one needs is in `gen/parts.py` (`JLC_ROTATION`, by LCSC
   number); the schematic generators put it in the symbol's "JLCPCB
   Rotation Offset" field, `gen/sync_board.py` carries it onto the
-  footprint, and `fab.py` adds it to the CPL (82 parts on the two boards:
+  footprint, and `fab.py` adds it to the CPL (80 parts: 73 on the readout, 7 on the HV board;
   the SOIC and TSSOP ICs, U1, U2 and U5 on the readout, every SOT-23 and
   SOT-23-5, the HV board's gate driver and its socket). With them, every
   polarised part sat on its footprint in JLC's preview (December 2026).
