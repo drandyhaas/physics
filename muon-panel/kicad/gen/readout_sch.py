@@ -108,7 +108,8 @@ def build():
             "ILIM 220k: 1030000 / 220k = 4.7 A peak (3.9 A at least; the inductor saturates at 5.8 A). FSW 220k to SW:\n"
             "~700 kHz. COMP 10k + 10n: crossover ~13 kHz, under a fifth of the right-half-plane zero (eq. 15-18).\n"
             "EN from the input through 100k/220k (with the 800k inside): 0.63 x VIN, under EN's 7 V at the TVS's 9.2 V.\n"
-            "U10 (INA226, address 0x40) reads R208's drop (10 mOhm: 1 mA per 4 counts, 8 A full scale) and the input.",
+            "U10 (INA226, address 0x40) reads R208's drop (10 mOhm: 1 mA per 4 counts, 8 A full scale) and the input.\n"
+            "NT1 and NT2 are net ties on R208's pads: IN+ and IN- see only the shunt, not the copper that carries the current.",
             (269.24, 76.2))
     pw.sym("Regulator_Switching:TPS61089", ref="U9", value="TPS61089", at=(325.12, 132.08),
            conns={1: "IN_BOOST_FSW", 2: "IN_BOOST_VCC", 3: "IN_BOOST_FB", 4: "IN_BOOST_COMP", 5: "GND", 6: "+5V",
@@ -134,7 +135,12 @@ def build():
         extra={"Note": "shunt, 0.5 W: 68 mW at 2.6 A"})
     pw.sym("Sensor_Energy:INA226", ref="U10", value="INA226", at=(325.12, 228.6),
            conns={1: "GND", 2: "GND", 3: None, 4: "SDA", 5: "SCL", 6: "+3V3", 7: "GND", 8: "VBUS_IN",
-                  9: "IN_BOOST_VIN", 10: "VBUS_IN"})
+                  9: "ISNS_N", 10: "ISNS_P"})
+    # Kelvin sense: each tie sits on one of R208's pads, so the sense lines join the power nets nowhere else
+    pw.sym("Device:NetTie_2", ref="NT1", value="NetTie_2", fp="NetTie:NetTie-2_SMD_Pad0.5mm", at=(297.18, 210.82),
+           conns={1: "VBUS_IN", 2: "ISNS_P"})
+    pw.sym("Device:NetTie_2", ref="NT2", value="NetTie_2", fp="NetTie:NetTie-2_SMD_Pad0.5mm", at=(297.18, 246.38),
+           conns={1: "IN_BOOST_VIN", 2: "ISNS_N"})
     cap(pw, "100n", (360.68, 213.36), "+3V3", ref="C126")
     # 5.2 V -> 12 V boost, for the HV board's gate driver and inductor
     pw.sym("Regulator_Switching:MT3608", ref="U1", value="MT3608", at=(177.8, 101.6),

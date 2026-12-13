@@ -152,12 +152,28 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   DVDD, VBUS_IN, IN_BOOST_VIN) first. A later KiCadRoutingTools will route
   wide power first on its own. Then `gen/build.sh --finish` re-ran
   `stitch.py` (170 GND vias) and refilled the pours.
-- **Review the placement.** Look at the three converter loops (U9, U1 and
-  U2 are locked; their inductors, diodes, caps and resistors are placed
-  from their datasheets' layouts), the input monitor (U10, R208) by J1, the crystal,
-  the USB data pairs, and the ESP32's strap resistors and decaps (C29–C31,
-  R22–R25). Keep-outs hold every placed part 8 mm in from the side edges,
-  where JLC's rails attach, and off the FILL, VENT and USB labels.
+- **Placement reviewed** (December 2026). Keep-outs hold every placed part
+  8 mm in from the side edges, where JLC's rails attach, and off the FILL,
+  VENT and USB labels.
+  - The three converters (U9, U1, U2, locked, laid out from their
+    datasheets) have their input and output caps within ~2.3 mm of the
+    pins. The crystal sits ~6 mm from the RP2040 (XIN 9.7 mm, XOUT 10.5 mm
+    plus 4.1 mm through the 1k). Both USB pairs are full speed: 4 vias and
+    ~11 mm of length mismatch cost nothing at 12 Mbit/s. The ESP32's IO8
+    and IO9 straps sit within ~3 mm of their pins and its 3.3 V caps
+    within ~2 mm.
+  - Left as they are: the RP2040's decaps sit 3.5–7 mm from their pins
+    (the fanout pushed them out), 11 mm for DVDD's pin 23; the ESP32's
+    EN network (R22, C29) is ~15 mm from its EN pin.
+  - The input monitor's sense lines are Kelvin: U10's IN+ and IN- are
+    their own nets (ISNS_P, ISNS_N), joined to R208's pads by the net
+    ties NT1 and NT2. Before, they joined the power nets near J1 and at
+    L3, and ~14 mΩ of track carrying the input current would have read
+    as part of the 10 mΩ shunt.
+  - VBUS_IN, IN_BOOST_VIN and +5V run partly on the inner layers at
+    1 mm, between copper that leaves no room to widen them, and carry
+    up to ~2.6 A on the first panel of a chain (design doc §2.12): order
+    the readout with **1 oz inner copper** (below).
 - **Four known DRC errors**, all left as they are:
   - `footprint_type_mismatch` on U9: KiCad's footprint for the TPS61089
     (`Texas_VQFN-RNR0011A-11`, TI's land pattern) has a 0.2 mm via in its
