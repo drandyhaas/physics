@@ -24,7 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pcbnew  # noqa: E402
 import geometry as G  # noqa: E402
-from pcb_common import Board, F_Cu, B_Cu, In1_Cu, In2_Cu, D as to_design, rect_pts, circle_pts, header_pin  # noqa: E402
+from pcb_common import (Board, F_Cu, B_Cu, In1_Cu, In2_Cu, D as to_design, rect_pts, circle_pts, header_pin,  # noqa: E402
+                        JLC041611_7628, write_stackup)
 from readout_sch import channels  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "readout")
@@ -340,6 +341,7 @@ def build():
     b.text("OUT", MECH["USB_OUT"][0], 11.0, s, size=1.2)                        # the panel before, OUT to the next
 
     b.fill_and_save()
+    write_stackup(b.pcb_path, JLC041611_7628, "ENIG")
     write_brief(b)
     return b
 

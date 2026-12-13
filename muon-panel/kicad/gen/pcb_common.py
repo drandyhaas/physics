@@ -6,6 +6,7 @@ y away from the front edge.
 """
 import math
 import os
+import re
 import subprocess
 import tempfile
 
@@ -390,6 +391,44 @@ class Board:
         txt = open(self.pcb_path).read()
         txt = txt.replace('(paper "A4")', '(paper "A1")', 1)
         open(self.pcb_path, "w").write(txt)
+
+
+# JLCPCB's 4-layer 1.6 mm stack with 1 oz inner copper, as its quote page draws it (December 2026):
+# (layer, type, thickness mm, (material, epsilon_r) or None). The readout is ordered on it (README,
+# "Ordering"): its input and 5.2 V tracks run partly on In1 and In2 and carry up to ~2.6 A.
+JLC041611_7628 = (
+    ("F.Mask", "Top Solder Mask", 0.01, None),
+    ("F.Cu", "copper", 0.035, None),
+    ("dielectric 1", "prepreg", 0.203, ("7628", 4.4)),
+    ("In1.Cu", "copper", 0.030, None),
+    ("dielectric 2", "core", 1.03, ("FR4", 4.6)),
+    ("In2.Cu", "copper", 0.030, None),
+    ("dielectric 3", "prepreg", 0.203, ("7628", 4.4)),
+    ("B.Cu", "copper", 0.035, None),
+    ("B.Mask", "Bottom Solder Mask", 0.01, None),
+)
+
+
+def write_stackup(path, stack, finish):
+    """Declare a board's stackup in its file (replacing any there), and its thickness as the stack's sum.
+
+    A board with no stackup leaves KiCad, and KiCadRoutingTools' power checks, to assume 1 oz on every
+    layer (drandyhaas/KiCadRoutingTools#2222), so the readout states the copper it is ordered with."""
+    rows = []
+    for name, kind, thick, mat in stack:
+        row = '(layer "%s" (type "%s") (thickness %g)' % (name, kind, thick)
+        if mat:
+            row += ' (material "%s") (epsilon_r %g) (loss_tangent 0.02)' % mat
+        rows.append(row + ")")
+    block = ("(stackup\n" + "".join("\t\t\t%s\n" % r for r in rows)
+             + '\t\t\t(copper_finish "%s")\n\t\t\t(dielectric_constraints no)\n\t\t)\n\t\t' % finish)
+    txt = open(path).read()
+    txt = re.sub(r"\(stackup\n.*?\n\t\t\)\n\t\t", "", txt, count=1, flags=re.S)
+    assert txt.count("(setup\n\t\t") == 1
+    txt = txt.replace("(setup\n\t\t", "(setup\n\t\t" + block, 1)
+    txt = re.sub(r"\(general\s*\(thickness [\d.]+\)", "(general\n\t\t(thickness %g)" % sum(s[2] for s in stack),
+                 txt, count=1)
+    open(path, "w").write(txt)
 
 
 def rect_pts(x0, y0, x1, y1):

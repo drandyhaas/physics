@@ -101,7 +101,10 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
 - **Inner layers (In1, In2).** The board is 4 layers, JLC's standard 1.6 mm
   stack with 1 oz inner copper (JLC041611-7628: F.Cu, 0.20 mm, In1, 1.03 mm
   core, In2, 0.20 mm, B.Cu; the default JLC04161H-7628 has 0.5 oz inner
-  copper, too thin for the power tracks on In1 and In2). In1 is a GND plane
+  copper, too thin for the power tracks on In1 and In2). The board file
+  declares that stack (`readout_pcb.py`, `pcb_common.JLC041611_7628`), so
+  KiCad and KiCadRoutingTools' power checks see 1 oz outside and 30 µm
+  inside rather than assuming 1 oz everywhere. In1 is a GND plane
   and In2 a +3V3 plane, under the band only
   (y < 42.7): a plane 0.20 mm from the pad array would add ~700 pF to every
   channel, one under the Y bus ~37 pF. Each pour is drawn over the whole
