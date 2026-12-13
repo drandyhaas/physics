@@ -7,7 +7,8 @@ and the HV supply 6 mm below. Parts only touch the outer pour, so without vias t
 join the circuit's ground only through a few through-hole pins at the left end, and the plane only where
 a GND pad's via happens to land. This puts a GND via on a PITCH grid wherever one fits
 clear of every part, pad, track, hole and keep-out, and saves the board. Run it after routing (build.sh
---finish does); it first removes the vias it placed before (GND vias with no track on them), so it can run again.
+--finish does); it first removes the vias it placed before (GND vias of its own size on its own grid, with no
+track on them), so it can run again. The router's GND vias stay, those with no track too: they join the pours.
 The pours are refilled by build.sh's DRC step.
 """
 import math
@@ -48,11 +49,18 @@ def seg_dist(px, py, ax, ay, bx, by):
 def main(path):
     b = pcbnew.LoadBoard(path)
     gnd = b.FindNet("GND")
-    # 1. remove the earlier stitching: GND vias that no track ends on
+    # 1. remove the earlier stitching: GND vias that no track ends on, of this script's size on its grid. The
+    #    router lays GND vias with no track on them too (pour joins, pad taps), and those must stay.
     ends = {(t.GetStart().x, t.GetStart().y) for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetCode() == gnd.GetNetCode()}
     ends |= {(t.GetEnd().x, t.GetEnd().y) for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetCode() == gnd.GetNetCode()}
+
+    def ours(v):
+        p = v.GetPosition()
+        i, j = (X(p.x) - EDGE - PITCH / 2) / PITCH, (Y(p.y) - Y0 - PITCH / 2) / PITCH
+        return (abs(mm(v.GetWidth(pcbnew.F_Cu)) - VIA_D) < 1e-3 and abs(mm(v.GetDrillValue()) - VIA_DR) < 1e-3
+                and abs(i - round(i)) < 1e-3 and abs(j - round(j)) < 1e-3)
     old = [v for v in b.GetTracks() if v.GetClass() == "PCB_VIA" and v.GetNetCode() == gnd.GetNetCode()
-           and (v.GetPosition().x, v.GetPosition().y) not in ends]
+           and (v.GetPosition().x, v.GetPosition().y) not in ends and ours(v)]
     for v in old:
         b.Remove(v)
 
