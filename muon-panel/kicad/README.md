@@ -24,8 +24,17 @@ beside it. Place and route it with KiCadRoutingTools' skill, then finish:
 
 ```bash
 /plan-pcb-placement full muon-panel/kicad/readout/readout.kicad_pcb
-gen/build.sh --finish    # stitch the band's ground pours, DRC, fab files
+$KPY gen/net_ties.py     # NT1 and NT2 onto R208's pads (Kelvin sense for U10)
+gen/build.sh --finish    # checks the ties, stitches the band's ground pours, DRC, fab files
 ```
+
+The placer can't know that the net ties NT1 and NT2 must sit on the shunt
+R208's pads, so `gen/net_ties.py` puts them there, wherever R208 landed.
+Run it between placement and routing. If the skill has already routed the
+board, run it afterwards and reroute the sense nets at the board's rules,
+for example with KiCadRoutingTools'
+`py_router/route.py readout.kicad_pcb --nets /Power/ISNS_P /Power/ISNS_N /Power/VBUS_IN --track-width 0.2 --via-size 0.5 --via-drill 0.2 --grid-step 0.1 --clearance 0.15 --escalation board --no-fix-drc-settings --layer-costs 1.0 1.5 1.5 1.0`.
+`build.sh --finish` stops if either tie is off its pad.
 
 **After a schematic change, don't regenerate the readout board**: its band is
 placed and (partly) routed by hand. Regenerate the schematic, then bring the

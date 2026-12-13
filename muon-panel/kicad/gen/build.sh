@@ -9,7 +9,8 @@
 # The readout board comes out of readout_pcb.py with its band parts in a pile below the board, and its design
 # brief (readout.design-brief.json) beside it. Place and route it with KiCadRoutingTools' skill
 #   /plan-pcb-placement full muon-panel/kicad/readout/readout.kicad_pcb
-# and then run gen/build.sh --finish.
+# running "$KPY gen/net_ties.py" between placement and routing (it puts the Kelvin net ties NT1 and NT2
+# on the shunt R208's pads, which the placer can't know to do), and then run gen/build.sh --finish.
 #
 # Needs KiCad 10 in /Applications and KiCadRoutingTools (github.com/drandyhaas/KiCadRoutingTools)
 # beside this repo, or at $KRT. Working files go to kicad/work/ (git-ignored).
@@ -35,6 +36,8 @@ if [ $FINISH = 1 ]; then
   # The band's two ground pours meet only at a few through-hole pins otherwise; the inner one is the shield
   # between the comparators and the HV supply. stitch.py removes its own vias and re-places them round the
   # copper as it is now, so run it again after any hand routing.
+  step "readout board: the Kelvin net ties still on R208's pads"
+  "$KPY" net_ties.py --check 2>&1 | grep -v wxApp
   step "readout board: stitch the band's two ground pours"
   "$KPY" stitch.py 2>&1 | grep -v wxApp
 else
