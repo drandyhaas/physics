@@ -173,6 +173,10 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   - `starved_thermal` on J2 pad 4 (+3V3): two of its In2 thermal spokes
     reach an island of the 3.3 V plane that tracks on In2 cut off. The pad
     is joined to +3V3 by its tracks.
+- **27 dangling-copper warnings**, stubs on nets that are connected
+  elsewhere: 15 ends of the right-margin LED row bus (LED_Y), 11 LED
+  column vias at y = 43.5 (LED_X) and one via on RUN. Delete them in
+  KiCad, or leave them.
 - **Route on a machine with 16 GB.** On a 16 GB Apple M4 the readout's
   routing chain takes about 20 minutes and up to about 9 GB of memory, so
   an 8 GB machine swaps. The HV board's step takes about a minute. The
@@ -204,7 +208,7 @@ Run `python3 gen/fab.py` and upload from `fab/<board>/`:
 
 | Board | Upload | Settings |
 |---|---|---|
-| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, stackup **JLC04161H-7628** (the default), ENIG; via covering **Epoxy Filled & Capped**: the board has 358 vias in pads, each declared filled and capped (IPC-4761 Type VII), and JLC charges nothing extra for it at 4 layers (the fill port's 0.3 mm hole is a pad, not a via, so it stays open); remark: *no copper thieving or balancing on any layer: the inner layers are empty over the pads on purpose*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
+| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, stackup **JLC04161H-7628** (the default), ENIG; via covering **Epoxy Filled & Capped**: the board has 358 vias in pads, each declared filled and capped (IPC-4761 Type VII); it adds \$123.73 to an order of 20, about \$6 a board (instant quote, December 2026), and Plugged, which is free, would leave those vias open to wick solder off the pads. The fill port's 0.3 mm hole is a pad, not a via, so it stays open; remark: *no copper thieving or balancing on any layer: the inner layers are empty over the pads on purpose*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
 | hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB** |
 | spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper; no assembly. Ask for no solder mask if the option is offered |
 | bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$71 for the pair plus shipping (quote for 460 × 480 mm sheets, December 2026; the 450 mm ones a little less). The DXFs are for cutting them yourself or at a local router shop |
