@@ -501,7 +501,7 @@ kV)</li>
 its switch node swings between 0 and about 400 V. That square wave
 drives a <strong>Cockcroft–Walton voltage multiplier</strong>, a ladder
 of diodes and capacitors in which each stage adds roughly another 400 V.
-About 36 stages give ~14 kV with no load, or ~12.6 kV while the divider
+About 36 stages give ~14 kV with no load, or ~12.2 kV while the divider
 draws its ~12 µA. The load is only microamps, so the parts are tiny.</p>
 <ul>
 <li>A <strong>10 MΩ resistor and the HV board itself</strong> filter out
@@ -1169,11 +1169,14 @@ mm, 0.37 A). The peak current is ~0.11 A</td>
 about 2× margin</td>
 </tr>
 <tr class="even">
-<td>MLCC 2.2 nF 1 kV 1206, <strong>C0G</strong></td>
+<td>MLCC 2.2 nF <strong>2 kV</strong> 1206, X7R (e.g. JLCPCB
+C41018)</td>
 <td>72</td>
-<td>an X7R part loses about half its capacitance at 400 V, which would
-cut the loaded maximum to ~11.2 kV; a 2 kV X7R (~12.2 kV) is the cheaper
-fallback <em>(est.)</em></td>
+<td>X7R loses capacitance under DC bias: a 2 kV part keeps ~80 % at 400
+V, for a loaded maximum of ~12.2 kV; a 1 kV X7R keeps about half (~11.2
+kV). A 1 kV <strong>C0G</strong> keeps it all (~12.6 kV) and is the
+better part when it can be had: JLCPCB had 2 of its KEMET one (C3849551)
+in December 2026 <em>(est.)</em></td>
 </tr>
 <tr class="odd">
 <td>Resistor strings, 1206</td>
@@ -1211,8 +1214,9 @@ posts</td>
 </table>
 <ul>
 <li><strong>Drive:</strong> ~100 kHz. Loaded by the divider's ~12 µA, 36
-stages reach ~12.6 kV, enough for a 10–12 kV working point; 30 stages
-would top out near 11 kV (<code>derived_numbers.py</code>).</li>
+stages reach ~12.2 kV with the 2 kV X7R capacitors (~12.6 kV with C0G),
+enough for a 10–12 kV working point; 30 stages would top out near 11 kV
+even with C0G (<code>derived_numbers.py</code>).</li>
 <li><strong>No HV output capacitor.</strong> The HV plane and the outer
 ground plane form a ~4.0 nF capacitor through the board, so the 10 MΩ
 alone cuts the ladder's ~40 V of ripple to about a millivolt.</li>
@@ -2180,9 +2184,9 @@ chain have since made it 45, so expect a few dollars more
 <td>HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap
 pressure sensor)</td>
 <td>$71: $1,414.65 for 20 (board $1,036.42; assembly $378.23, of which
-parts $227.29), with the 2 kV X7R ladder capacitors (C41018): JLCPCB had
-only 302 of the C0G ones, enough for 4 boards. C0G would add ~$9 a
-board</td>
+parts $227.29), with the 2 kV X7R ladder capacitors (C41018), the parts
+list's choice: JLCPCB had 302 of the C0G ones at the quote, enough for 4
+boards, and 2 by mid-December. C0G would add ~$9 a board</td>
 </tr>
 <tr class="odd">
 <td>Serpentine spacer board, bare, 2.0 mm</td>
@@ -2338,9 +2342,9 @@ their gas for this reason)</td>
 R134a reached only ~70 %; an oil-coated one reached ~95 % but counted
 ~500 Hz/cm² of noise (small pulses, with an amplifier)</td>
 <td>The first unit's plateau scan and noise rate</td>
-<td>The ladder reaches ~12.6 kV; counting only big streamer pulses
-should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed
-(§2.5)</td>
+<td>The ladder reaches ~12.2 kV (~12.6 kV with C0G capacitors); counting
+only big streamer pulses should cut the noise; if not, fall back to ~5 %
+isobutane, pre-mixed (§2.5)</td>
 </tr>
 <tr class="even">
 <td>FR4 between the HV plane and the outer ground plane</td>
@@ -2513,9 +2517,9 @@ the LED gauge, no relief valve</td>
 </tr>
 <tr class="even">
 <td>HV working point</td>
-<td>~10–12 kV <em>(est.)</em>, ~500 V above the knee; supply max ~12.6
-kV loaded (36 stages, 100 kHz, C0G capacitors); firmware limit 12.5 kV;
-hardware cap ~13.2 kV</td>
+<td>~10–12 kV <em>(est.)</em>, ~500 V above the knee; supply max ~12.2
+kV loaded (36 stages, 100 kHz, 2 kV X7R capacitors; ~12.6 kV with C0G);
+firmware limit 12.5 kV; hardware cap ~13.2 kV</td>
 </tr>
 <tr class="odd">
 <td>HV stored charge</td>

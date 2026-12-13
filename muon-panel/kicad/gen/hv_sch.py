@@ -119,14 +119,15 @@ def build():
     # ------------------------------------------------------------ ladder, filter, divider
     ld = Sheet(p, "Ladder", "ladder.kicad_sch", paper="A2",
                title="HV board: 36-stage Cockcroft-Walton ladder, 10 MOhm filter, 1 GOhm divider")
-    ld.text("Cockcroft-Walton ladder, 36 stages (US1M 1 kV diodes, 2.2 nF 1 kV C0G 1206 capacitors): ~14 kV open,\n"
-            "~12.6 kV loaded by the divider. Top row: push column, driven from SW. Bottom row: smooth column on LADDER_RET.\n"
+    ld.text("Cockcroft-Walton ladder, 36 stages (US1M 1 kV diodes, 2.2 nF 2 kV X7R 1206 capacitors): ~14 kV open,\n"
+            "~12.2 kV loaded by the divider. Top row: push column, driven from SW. Bottom row: smooth column on LADDER_RET.\n"
             "HV_RAW -> 30 x 330k (10 MOhm) -> HV_PLANE, the exposed copper plane over the gas. The plane and the\n"
             "outer ground face form ~4.3 nF, the only output capacitor. 67 x 15M -> V_MON divides it down.\n"
             "On the board: one straight line of parts, neighbours ~400 V apart, all potted (flexible epoxy).\n"
-            "Each diode and capacitor sees ~400 V, up to the TVS's ~540 V: 2x margin on 1 kV parts. C0G, because a\n"
-            "1 kV X7R loses about half its capacitance at 400 V DC and the loaded maximum falls to ~11 kV\n"
-            "(derived_numbers.py). A 2 kV X7R 2.2 nF (e.g. LCSC C41018) is the cheaper fallback.",
+            "Each diode and capacitor sees ~400 V, up to the TVS's ~540 V: 2x margin on the 1 kV diodes. X7R loses\n"
+            "capacitance under DC bias: a 2 kV part at 400 V keeps ~80 % (est.), so the loaded maximum is ~12.2 kV; a 1 kV\n"
+            "X7R would keep about half (~11 kV). A 1 kV C0G (LCSC C3849551) keeps it all (~12.6 kV) when JLC has stock\n"
+            "(derived_numbers.py).",
             (25.4, 22.86))
     a, b = ladder_nets()
     w, X0, YA, YB = 15.24, 25.4, 101.6, 152.4
@@ -135,8 +136,8 @@ def build():
     ld.label("LADDER_RET", (X0, YB), 180)
     for k in range(1, STAGES + 1):
         ak = X0 + w * k
-        cp = ld.sym("Device:C", value="2.2n", at=(ak - w / 2, YA), rot=90, fp=C1206, fields={"Voltage": "1kV C0G"})
-        cs = ld.sym("Device:C", value="2.2n", at=(ak, YB), rot=90, fp=C1206, fields={"Voltage": "1kV C0G"})
+        cp = ld.sym("Device:C", value="2.2n", at=(ak - w / 2, YA), rot=90, fp=C1206, fields={"Voltage": "2kV X7R"})
+        cs = ld.sym("Device:C", value="2.2n", at=(ak, YB), rot=90, fp=C1206, fields={"Voltage": "2kV X7R"})
         du = ld.sym("Diode:US1M", value="US1M", at=(ak - 5.08, ym), rot=270)
         dd = ld.sym("Diode:US1M", value="US1M", at=(ak + 5.08, ym), rot=90)
         # push row: A_{k-1} -> cap -> A_k

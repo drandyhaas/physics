@@ -109,7 +109,7 @@ with Drawing(show=False) as d:
     elm.Diode().endpoints(A1, B1)
     elm.Diode().endpoints(B1, A2)
     elm.Diode().endpoints(A2, B2)
-    elm.Label().at(((xs + B2[0]) / 2 + 0.4, 0.35)).label("Cockcroft–Walton ladder: 2 of ~36 stages shown\n(1 kV fast diodes, 2.2 nF 1 kV C0G caps)",
+    elm.Label().at(((xs + B2[0]) / 2 + 0.4, 0.35)).label("Cockcroft–Walton ladder: 2 of ~36 stages shown\n(1 kV fast diodes, 2.2 nF 2 kV X7R caps)",
                                                      fontsize=11.5, color="#555555")
     top = (B2[0] + 2.0, Cy)
     elm.Dot().at(top).label("ladder top", loc="bottom", fontsize=11.5)

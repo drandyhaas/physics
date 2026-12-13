@@ -149,7 +149,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -161,7 +161,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -644,7 +644,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -656,7 +656,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -817,7 +817,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -829,7 +829,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1432,7 +1432,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1444,7 +1444,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1886,7 +1886,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1898,7 +1898,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -2695,7 +2695,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -2707,7 +2707,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -2868,7 +2868,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -2880,7 +2880,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3202,7 +3202,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3214,7 +3214,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3375,7 +3375,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3387,7 +3387,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3990,7 +3990,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -4002,7 +4002,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -5438,7 +5438,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -5450,7 +5450,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -7259,7 +7259,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -7271,7 +7271,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -9662,7 +9662,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -9674,7 +9674,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -9835,7 +9835,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -9847,7 +9847,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -10008,7 +10008,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -10020,7 +10020,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -10986,7 +10986,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -10998,7 +10998,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -12096,7 +12096,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -12108,7 +12108,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -12711,7 +12711,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -12723,7 +12723,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -13607,7 +13607,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -13619,7 +13619,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -14322,7 +14322,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -14334,7 +14334,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -16023,7 +16023,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -16035,7 +16035,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -16196,7 +16196,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -16208,7 +16208,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -17253,7 +17253,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -17265,7 +17265,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -18149,7 +18149,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -18161,7 +18161,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -18805,7 +18805,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -18817,7 +18817,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -18978,7 +18978,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -18990,7 +18990,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -19151,7 +19151,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -19163,7 +19163,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -20381,7 +20381,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -20393,7 +20393,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -20876,7 +20876,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -20888,7 +20888,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -21049,7 +21049,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -21061,7 +21061,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -21544,7 +21544,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -21556,7 +21556,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -22601,7 +22601,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -22613,7 +22613,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -23096,7 +23096,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -23108,7 +23108,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -27881,7 +27881,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -27893,7 +27893,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -28616,7 +28616,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -28628,7 +28628,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -28950,7 +28950,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -28962,7 +28962,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -30168,7 +30168,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -30180,7 +30180,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -30612,7 +30612,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -30624,7 +30624,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -32198,7 +32198,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -32210,7 +32210,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -32854,7 +32854,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -32866,7 +32866,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -33349,7 +33349,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -33361,7 +33361,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -34245,7 +34245,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -34257,7 +34257,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -34579,7 +34579,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -34591,7 +34591,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -35194,7 +35194,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -35206,7 +35206,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -35929,7 +35929,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -35941,7 +35941,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -36102,7 +36102,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -36114,7 +36114,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -36275,7 +36275,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -36287,7 +36287,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -38617,7 +38617,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -38629,7 +38629,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -38790,7 +38790,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -38802,7 +38802,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -39124,7 +39124,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -39136,7 +39136,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -39458,7 +39458,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -39470,7 +39470,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -41049,7 +41049,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -41061,7 +41061,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -42399,7 +42399,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -42411,7 +42411,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -42572,7 +42572,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -42584,7 +42584,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -44136,7 +44136,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -44148,7 +44148,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -45352,7 +45352,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -45364,7 +45364,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -45525,7 +45525,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -45537,7 +45537,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46181,7 +46181,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46193,7 +46193,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46354,7 +46354,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46366,7 +46366,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46808,7 +46808,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46820,7 +46820,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -47543,7 +47543,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -47555,7 +47555,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -48319,7 +48319,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -48331,7 +48331,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -49537,7 +49537,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -49549,7 +49549,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50032,7 +50032,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50044,7 +50044,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50205,7 +50205,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50217,7 +50217,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50539,7 +50539,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50551,7 +50551,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50873,7 +50873,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50885,7 +50885,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -51046,7 +51046,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -51058,7 +51058,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -51219,7 +51219,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -51231,7 +51231,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -52946,7 +52946,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -52958,7 +52958,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -53119,7 +53119,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -53131,7 +53131,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -55726,7 +55726,7 @@
 				)
 			)
 		)
-		(property "Voltage" "1kV C0G"
+		(property "Voltage" "2kV X7R"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -55738,7 +55738,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3849551"
+		(property "LCSC" "C41018"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)

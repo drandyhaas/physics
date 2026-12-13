@@ -225,9 +225,12 @@ Run `python3 gen/fab.py` and upload from `fab/<board>/`:
 - Every SMD part has an LCSC number (`gen/parts.py`, picked December 2026,
   JLC basic parts where there was one). Stock moves: if a part has run out,
   pick a replacement with the same footprint and update `parts.py`.
-- The ladder's 2.2 nF capacitors are C0G (KEMET, C3849551). Its stock
-  covers only a few boards; the fallback is a 2 kV X7R 1206 2.2 nF
-  (C41018), which costs ~0.4 kV of maximum output (design doc §4.4).
+- The ladder's 2.2 nF capacitors are 2 kV X7R 1206 (C41018; 48,861 in
+  stock in December 2026, against 1,440 for 20 boards). A 1 kV C0G
+  (KEMET, C3849551) would add ~0.4 kV of maximum output (design doc
+  §4.4), but JLC had 2 of them (December 2026). It can be pre-ordered
+  from JLC's parts page at about \$0.15 each; to use it, change the
+  2.2 nF line in `gen/parts.py` and rerun `hv_sch.py` and `fab.py`.
 - The readout's header (C42431818) is through-hole, with 6 mm and 3 mm
   pins: it goes in from the top, 6 mm end down, so ~4.4 mm sticks out under
   the board into the HV board's socket (design doc §4.4).

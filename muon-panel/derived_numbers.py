@@ -413,7 +413,8 @@ for n in (30, 36):
 print(f"  each ladder diode and capacitor: ~{VPP:.0f} V, at most ~540 V (TVS): {1000 / 540:.1f}x margin on 1 kV parts")
 # Class-2 ceramics lose capacitance under DC bias. A 1 kV X7R 1206 keeps roughly half of it at
 # 400 V; a 2 kV part, worked at a fifth of its rating, roughly 80 % (est., from typical curves).
-# C0G doesn't change. The ladder's reach falls with the capacitance:
+# C0G doesn't change. The parts list fits the 2 kV X7R (C0G was out of stock). The ladder's reach
+# falls with the capacitance:
 for name, keep in (("C0G", 1.0), ("2 kV X7R (est. 80 %)", 0.8), ("1 kV X7R (est. 50 %)", 0.5)):
     print(f"  36 stages with {name} 2.2 nF: max ~{ladder(36, C_ST * keep)[1] / 1e3:.1f} kV loaded")
 att = 1 / (2 * math.pi * F_DRV * 10e6 * c_plane)

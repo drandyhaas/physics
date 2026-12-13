@@ -220,7 +220,7 @@ A **boost converter** chops 12 V through an inductor, so its switch node swings
 between 0 and about 400 V. That square wave drives a **Cockcroft–Walton
 voltage multiplier**, a ladder of diodes and capacitors in which each stage
 adds roughly another 400 V. About 36 stages give ~14 kV with no load, or
-~12.6 kV while the divider draws its ~12 µA. The load is only microamps, so
+~12.2 kV while the divider draws its ~12 µA. The load is only microamps, so
 the parts are tiny.
 
 - A **10 MΩ resistor and the HV board itself** filter out the switching
@@ -665,7 +665,7 @@ outer face carries only copper.
 | Inductor 470 µH, ≤4.5 mm tall, saturating above ~0.2 A | 1 | it has to fit under the potting; e.g. Sunlord SWPA5040S471MT (4.0 mm, 0.37 A). The peak current is ~0.11 A |
 | TVS ~500 V | 1 | switch-node clamp |
 | Fast diodes 1 kV (e.g. US1M) | 72 | 36 stages; each diode sees ~400 V, at most ~540 V with the TVS: about 2× margin |
-| MLCC 2.2 nF 1 kV 1206, **C0G** | 72 | an X7R part loses about half its capacitance at 400 V, which would cut the loaded maximum to ~11.2 kV; a 2 kV X7R (~12.2 kV) is the cheaper fallback *(est.)* |
+| MLCC 2.2 nF **2 kV** 1206, X7R (e.g. JLCPCB C41018) | 72 | X7R loses capacitance under DC bias: a 2 kV part keeps ~80 % at 400 V, for a loaded maximum of ~12.2 kV; a 1 kV X7R keeps about half (~11.2 kV). A 1 kV **C0G** keeps it all (~12.6 kV) and is the better part when it can be had: JLCPCB had 2 of its KEMET one (C3849551) in December 2026 *(est.)* |
 | Resistor strings, 1206 | 97 | ~1 GΩ divider (67 × 15 MΩ) and 10 MΩ filter (30 × 330 kΩ); long strings so each part sees only a small share of the voltage. The 15 MΩ parts see up to ~200 V each: use a high-voltage grade (500 V working) |
 | 100 kΩ current-sense resistor | 1 | feeds the ladder's cold end from 3.3 V, so I_MON = 3.3 V − 100 kΩ × the ladder current |
 | Comparator + reference (LMV331, LM4041 1.225 V) | 1 | the divider's bottom 220 kΩ is 127 kΩ + 93.1 kΩ; the comparator watches the 93.1 kΩ tap and cuts the gate driver when it passes 1.225 V: V_MON ~2.9 V, ~13.2 kV |
@@ -673,8 +673,9 @@ outer face carries only copper.
 | 2 × 5 female header, 2.54 mm, SMD, 5 mm tall | 1 | to the readout board; HCTL PM254-2-05-S-5.0-P-R, with two locating posts |
 
 - **Drive:** ~100 kHz. Loaded by the divider's ~12 µA, 36 stages reach
-  ~12.6 kV, enough for a 10–12 kV working point; 30 stages would top out
-  near 11 kV (`derived_numbers.py`).
+  ~12.2 kV with the 2 kV X7R capacitors (~12.6 kV with C0G), enough for a
+  10–12 kV working point; 30 stages would top out near 11 kV even with C0G
+  (`derived_numbers.py`).
 - **No HV output capacitor.** The HV plane and the outer ground plane form
   a ~4.0 nF capacitor through the board, so the 10 MΩ alone cuts the
   ladder's ~40 V of ripple to about a millivolt.
@@ -1278,7 +1279,7 @@ catalogue prices or estimates.
 | Item (per unit, 20 units) | Cost |
 |---|---|
 | Readout board, assembled: 4 layers, ENIG, Standard PCBA (board, 43 channels, 462-LED grid, RP2040, ESP32-C3, USB-C) | \$96: \$1,771.19 for 20 at 2 layers (board \$1,000.01; assembly \$771.18, of which parts \$527.17), plus \$140.60 for 4 layers (20 bare 460 × 480 boards: \$1,020.25 against \$879.65). Quoted at 460 × 460 mm with the parts list of the time, 35 part types; the 5 V power stage and the chain have since made it 45, so expect a few dollars more *(est.)* |
-| HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap pressure sensor) | \$71: \$1,414.65 for 20 (board \$1,036.42; assembly \$378.23, of which parts \$227.29), with the 2 kV X7R ladder capacitors (C41018): JLCPCB had only 302 of the C0G ones, enough for 4 boards. C0G would add ~\$9 a board |
+| HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap pressure sensor) | \$71: \$1,414.65 for 20 (board \$1,036.42; assembly \$378.23, of which parts \$227.29), with the 2 kV X7R ladder capacitors (C41018), the parts list's choice: JLCPCB had 302 of the C0G ones at the quote, enough for 4 boards, and 2 by mid-December. C0G would add ~\$9 a board |
 | Serpentine spacer board, bare, 2.0 mm | \$44: \$883.65 for 20 |
 | Shipping the three boards | ~\$30 *(est.)*: ~70 kg for 20 units, by UPS at the ~\$8.60/kg JLCPCB charges at that weight |
 | 2 bakelite pieces | \$57 machined by JLCCNC from 2.0 mm sheet: \$20.86 a sheet for 20 of each, plus \$300.06 UPS shipping for all 40 (quoted at 460 × 480 mm; the 450 mm ones a little less). Or \$25–45 cut yourself from 0.060 in XX sheet (ePlastics, \$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger sheets) |
@@ -1376,7 +1377,7 @@ Build one complete unit, and run it, before ordering parts for more.
 |---|---|---|---|
 | Bakelite resistivity or surface wrong | Too high: charge-up and lost efficiency. Rough: hot spots and noise | Measuring a sample; the first unit's noise and plateau | Choose the grade by test; try other sheets |
 | Bakelite dries out in dry, sealed gas | Resistivity climbs over months (big experiments add water vapour to their gas for this reason) | Slow efficiency loss that a top-up doesn't fix | Long unit test; consider a humidity source in the gas |
-| Pure R134a: plateau too high, efficiency low, or too noisy | The closest precedents: an untreated (oil-free) bakelite RPC in pure R134a reached only ~70 %; an oil-coated one reached ~95 % but counted ~500 Hz/cm² of noise (small pulses, with an amplifier) | The first unit's plateau scan and noise rate | The ladder reaches ~12.6 kV; counting only big streamer pulses should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed (§2.5) |
+| Pure R134a: plateau too high, efficiency low, or too noisy | The closest precedents: an untreated (oil-free) bakelite RPC in pure R134a reached only ~70 %; an oil-coated one reached ~95 % but counted ~500 Hz/cm² of noise (small pulses, with an amplifier) | The first unit's plateau scan and noise rate | The ladder reaches ~12.2 kV (~12.6 kV with C0G capacitors); counting only big streamer pulses should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed (§2.5) |
 | FR4 between the HV plane and the outer ground plane | It holds ~7.5 kV/mm at 12 kV, continuously, for years | The HV trips or draws current | Hold the first units at 12 kV for months and watch the current monitor. A thicker HV board is the fix: the boards already go through Standard PCBA, which assembles boards over 1.6 mm |
 | Voids in the potting | Corona inside the pocket: noise on the readout above it, and slow erosion | Noise concentrated near the service band; rising HV current | Fill from one end with the nozzle under the surface, let it stand and pop the bubbles (§4.5); watch the first unit's HV current for a week before building more |
 | LED lines leak into the pads | False hits when the LEDs change | Hits with the HV off while the grid flashes | Each line's 1 kΩ + 1 µF slows its edges to ~1 ms (a ~3 mV kick, §4.3); a bigger capacitor slows them more. No blanking, so no dead time |
@@ -1412,7 +1413,7 @@ Build one complete unit, and run it, before ordering parts for more.
 | Sheet bowing between ribs at 1.5 psi | gap ~0.03 mm (~1 %) wider at mid-span *(est.)* |
 | Pressure change per 10 °C | ~39 mbar |
 | Bakelite recovery time τ | 4 ms – 0.4 s (10¹⁰–10¹² Ω·cm) |
-| HV working point | ~10–12 kV *(est.)*, ~500 V above the knee; supply max ~12.6 kV loaded (36 stages, 100 kHz, C0G capacitors); firmware limit 12.5 kV; hardware cap ~13.2 kV |
+| HV working point | ~10–12 kV *(est.)*, ~500 V above the knee; supply max ~12.2 kV loaded (36 stages, 100 kHz, 2 kV X7R capacitors; ~12.6 kV with C0G); firmware limit 12.5 kV; hardware cap ~13.2 kV |
 | HV stored charge | ~48 µC, ~0.3 J at 12 kV (plane to ground ~4.0 nF) |
 | HV monitors | V_MON 2.30 V at 10.5 kV (67 × 15 MΩ over 220 kΩ); I_MON = 3.3 V − 100 kΩ × the ladder current, ~2.1 V at 12 µA |
 | Potting | ~60 mL flexible epoxy (e.g. MG 832FXT), 48 h cure; 12 kV across 6 mm is ~2 kV/mm, against ~14 kV/mm |

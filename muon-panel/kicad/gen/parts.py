@@ -58,7 +58,7 @@ HV = {
     ("100n", "C_0603_1608Metric"): "C14663",
     ("100n", "C_0402_1005Metric"): "C1525",
     ("10u", "C_1206_3216Metric"): "C13585",       # 50 V X5R
-    ("2.2n", "C_1206_3216Metric"): "C3849551",    # KEMET C1206C222JDGACAUTO, C0G 1 kV (see hv_sch.py)
+    ("2.2n", "C_1206_3216Metric"): "C41018",      # 2 kV X7R; a 1 kV C0G (KEMET C1206C222JDGACAUTO, C3849551) reaches ~0.4 kV more but was out of stock (see hv_sch.py)
     ("10", "R_0603_1608Metric"): "C22859",
     ("2.2", "R_0603_1608Metric"): "C22939",
     ("10k", "R_0603_1608Metric"): "C25804",
