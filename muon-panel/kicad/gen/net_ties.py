@@ -9,7 +9,8 @@ IN_BOOST_VIN only at NT1 and NT2. A tie counts only where it sits: its pad 1 mus
 pad, at the end away from the current, and its pad 2 outside it, where the sense track starts. The placer
 knows nothing of this, so this script puts each tie there wherever R208 ended up: pad 1 on the outer half
 of R208's pad, a little to one side of its centre line, pad 2 just beyond the pad. A tie already on its
-pad is left where it is, so the routed board doesn't move.
+pad is left where it is, so the routed board doesn't move. Drop this once KiCadRoutingTools' placer seats
+net ties itself (drandyhaas/KiCadRoutingTools#2221).
 """
 import math
 import os
