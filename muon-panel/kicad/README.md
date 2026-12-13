@@ -140,22 +140,25 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
 
 ## Still to do
 
-- **Place and route the readout's band** with `/plan-pcb-placement full`
-  (above). The committed board has an older placement (December 2026, seed
-  9 of the placement steps `build.sh` used to replay) and nothing in the
-  band routed, the RP2040's nets included: DRC lists 499 unconnected items,
-  plus 21 dangling tracks (the right-margin LED row bus ends) and 22
-  dangling vias (the LED column vias at y = 43.5), which the band routing
-  will reach. After routing, `gen/build.sh --finish` re-runs `stitch.py`
-  (it removes its own vias and re-places them around the new copper) and
-  refills the pours.
+- **The readout is routed** (December 2026): 0 unconnected, 0 schematic
+  parity issues, and the four known DRC errors below. Its placement is the
+  committed one (an earlier `/plan-pcb-placement` result; refitting the
+  three converters' datasheet layouts gives their parts the same poses).
+  The band was routed by the skill's routing chain (`/plan-pcb-routing`:
+  the In1/In2 planes kept as drawn, the RP2040 fanned out, the decaps moved
+  off the fanout, the two USB pairs, then one `route.py` step per route
+  group of `readout.kicad_dru`'s rules), with one extra `route.py` step
+  before the route groups that lays the wide power nets (+3V3, +5V, +12V,
+  DVDD, VBUS_IN, IN_BOOST_VIN) first. A later KiCadRoutingTools will route
+  wide power first on its own. Then `gen/build.sh --finish` re-ran
+  `stitch.py` (170 GND vias) and refilled the pours.
 - **Review the placement.** Look at the three converter loops (U9, U1 and
   U2 are locked; their inductors, diodes, caps and resistors are placed
   from their datasheets' layouts), the input monitor (U10, R208) by J1, the crystal,
   the USB data pairs, and the ESP32's strap resistors and decaps (C29–C31,
   R22–R25). Keep-outs hold every placed part 8 mm in from the side edges,
   where JLC's rails attach, and off the FILL, VENT and USB labels.
-- **Two DRC errors** besides the unrouted band:
+- **Four known DRC errors**, all left as they are:
   - `footprint_type_mismatch` on U9: KiCad's footprint for the TPS61089
     (`Texas_VQFN-RNR0011A-11`, TI's land pattern) has a 0.2 mm via in its
     SW pad, so KiCad expects a through-hole part. U9 is SMD, and `fab.py`'s
@@ -163,14 +166,19 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   - `silk_overlap` between U1's outline and L2's: the 12 V boost's layout
     puts L2 against U1. Nudge L2, or leave it: the fab clips silkscreen
     off pads and other silkscreen is only cosmetic.
-- **Route on a machine with 16 GB.** On a 16 GB Apple M4 a full route of
-  the readout (the earlier `autoroute.py` step) took about 1 h 50 min and peaked at about 10 GB of
-  memory (470 × 500 mm layout: a 0.05 mm grid over the whole board, which
-  the RP2040's 0.4 mm pitch asks for), so an 8 GB machine swaps. The HV
-  board's step takes about a minute. It needs KiCadRoutingTools `main` at
-  095bba30e or later, with its fixes for boards with heavy copper art
-  (December 2026): before them a full pass over this board took hours, the
-  pad array being ~89,000 graphic segments.
+  - `length_out_of_range` on IN_BOOST_SW: KiCad measures 7.4 mm against
+    the 6 mm rule, but the rule counts track lying on pads: 5.2 mm of it
+    runs along L3's 3.7 mm pad and the others, and 2.2 mm is off the pads.
+    The parts sit as TI's layout (SLVSD38C, Figure 11-1) shows.
+  - `starved_thermal` on J2 pad 4 (+3V3): two of its In2 thermal spokes
+    reach an island of the 3.3 V plane that tracks on In2 cut off. The pad
+    is joined to +3V3 by its tracks.
+- **Route on a machine with 16 GB.** On a 16 GB Apple M4 the readout's
+  routing chain takes about 20 minutes and up to about 9 GB of memory, so
+  an 8 GB machine swaps. The HV board's step takes about a minute. The
+  committed readout was routed with KiCadRoutingTools' `qfn-lattice-switch`
+  branch (7f9d212a9) merged with its power-width work (main aef23fcfc),
+  which were not yet on its GitHub `main` (December 2026).
 - **Silkscreen** is clean apart from the U1/L2 overlap above. The USB-Cs (J1, J3) overhang the front edge and the
   ESP32's antenna outline (U6) reaches it on purpose, so a rule in
   `readout.kicad_dru` (written by `readout_sch.py`) lets their silkscreen
@@ -196,7 +204,7 @@ Run `python3 gen/fab.py` and upload from `fab/<board>/`:
 
 | Board | Upload | Settings |
 |---|---|---|
-| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, stackup **JLC04161H-7628** (the default), ENIG; via covering Plugged (the only choice at 4 layers; the fill port's 0.3 mm hole is a pad, not a via, so it stays open); remark: *no copper thieving or balancing on any layer: the inner layers are empty over the pads on purpose*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
+| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, stackup **JLC04161H-7628** (the default), ENIG; via covering **Epoxy Filled & Capped**: the board has 358 vias in pads, each declared filled and capped (IPC-4761 Type VII), and JLC charges nothing extra for it at 4 layers (the fill port's 0.3 mm hole is a pad, not a via, so it stays open); remark: *no copper thieving or balancing on any layer: the inner layers are empty over the pads on purpose*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
 | hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB** |
 | spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper; no assembly. Ask for no solder mask if the option is offered |
 | bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$71 for the pair plus shipping (quote for 460 × 480 mm sheets, December 2026; the 450 mm ones a little less). The DXFs are for cutting them yourself or at a local router shop |
