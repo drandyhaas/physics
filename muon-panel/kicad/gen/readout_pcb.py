@@ -86,7 +86,7 @@ def ydiamond_poly(xc, yc, xl, xr):
 
 
 def build():
-    # 4 layers, JLC's default 1.6 mm stack (JLC04161H-7628): F.Cu, 0.21 mm, In1, 1.065 mm core, In2, 0.21 mm, B.Cu
+    # 4 layers, JLC's 1.6 mm stack with 1 oz inner copper (JLC041611-7628): F.Cu, 0.20 mm, In1, 1.03 mm core, In2, 0.20 mm, B.Cu
     b = Board(os.path.join(OUT, "readout.kicad_sch"), os.path.join(OUT, "readout.kicad_pcb"), layers=4)
     b.silk_refs = False
     b.lock_copper = True
@@ -308,8 +308,8 @@ def build():
     # also names this area: no PAD_ via in it. The X descents start at y = 43.5, above it.
     b.keepout(rect_pts(0.5, 0.5, G.W - 0.5, Y_PLANE), [B_Cu], tracks=True, vias=False, pads=False, pours=False,
               name="analog band")
-    # Inner layers: a GND plane (In1, 0.21 mm under the parts) and a +3V3 plane (In2) under the band only.
-    # Nothing on them above Y_PLANE: a plane 0.21 mm under the pad array would add ~700 pF to every channel,
+    # Inner layers: a GND plane (In1, 0.20 mm under the parts) and a +3V3 plane (In2) under the band only.
+    # Nothing on them above Y_PLANE: a plane 0.20 mm under the pad array would add ~700 pF to every channel,
     # one under the Y bus ~37 pF. Each pour is drawn over the whole board and cut back by a rule area:
     # autoroute.py keeps a planned plane that covers half the board as drawn, but would redraw a smaller one
     # out to the board's edges. In the band, tracks may cross both planes, except In1 under the comparator

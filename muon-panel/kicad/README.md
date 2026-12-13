@@ -90,9 +90,11 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   is nearest the cells and leaves first. Each LM339 sits under its four
   cells with their pull-ups.
 - **Inner layers (In1, In2).** The board is 4 layers, JLC's standard 1.6 mm
-  stack (JLC04161H-7628: F.Cu, 0.21 mm, In1, 1.065 mm core, In2, 0.21 mm,
-  B.Cu). In1 is a GND plane and In2 a +3V3 plane, under the band only
-  (y < 42.7): a plane 0.21 mm from the pad array would add ~700 pF to every
+  stack with 1 oz inner copper (JLC041611-7628: F.Cu, 0.20 mm, In1, 1.03 mm
+  core, In2, 0.20 mm, B.Cu; the default JLC04161H-7628 has 0.5 oz inner
+  copper, too thin for the power tracks on In1 and In2). In1 is a GND plane
+  and In2 a +3V3 plane, under the band only
+  (y < 42.7): a plane 0.20 mm from the pad array would add ~700 pF to every
   channel, one under the Y bus ~37 pF. Each pour is drawn over the whole
   board and cut back by the rule area "no inner copper over the pads and
   buses". The routing chain keeps both as drawn (`route_planes.py
@@ -220,15 +222,22 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
 
 ## Ordering (JLCPCB)
 
-Run `python3 gen/fab.py` and upload from `fab/<board>/`:
+Run `python3 gen/fab.py` and upload from `fab/<board>/`. The first batch
+is **5 units**: 5 of each board and 5 of each bakelite sheet.
 
 | Board | Upload | Settings |
 |---|---|---|
-| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, stackup **JLC04161H-7628** (the default), ENIG; via covering **Epoxy Filled & Capped**: the board has 358 vias in pads, each declared filled and capped (IPC-4761 Type VII); it adds \$123.73 to an order of 20, about \$6 a board (instant quote, December 2026), and Plugged, which is free, would leave those vias open to wick solder off the pads. The fill port's 0.3 mm hole is a pad, not a via, so it stays open; remark: *no copper thieving or balancing on any layer: the inner layers are empty over the pads on purpose*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them). Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
-| hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG; **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB** |
-| spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper; no assembly. Ask for no solder mask if the option is offered |
+| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, **Inner Copper Weight 1 oz**, Specify Stackup: **JLC041611-7628**, ENIG; via covering **Epoxy Filled & Capped**: the board has 358 vias in pads, each declared filled and capped (IPC-4761 Type VII); it adds \$123.73 to an order of 20, about \$6 a board (instant quote, December 2026), and Plugged, which is free, would leave those vias open to wick solder off the pads. The fill port's 0.3 mm hole is a pad, not a via, so it stays open; remark: *no copper thieving or balancing on any layer: the inner layers are empty over the pads on purpose*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them); **Confirm Parts Placement: Yes**, ticking "Do not confirm automatically", so the order waits for the rotation check below. Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
+| hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG (JLC adds an ENIG area charge for the bare HV plane); **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB**; **Confirm Parts Placement: Yes**, not automatically |
+| spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper, surface finish OSP (there is no copper to finish); no assembly. JLC takes only its listed quantities (5, 10, …), so lay the spacer on any flat sheet at least 450 × 480 mm when rolling glue on it, not on a spare spacer |
 | bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$71 for the pair plus shipping (quote for 460 × 480 mm sheets, December 2026; the 450 mm ones a little less). The DXFs are for cutting them yourself or at a local router shop |
 
+- **Prices for the first 5 units** (JLC and JLCCNC instant quotes, December
+  2026, boards only; parts and assembly show after the BOM and CPL upload):
+  readout \$440.10 (1 oz inner copper \$25.67 of it), HV \$359.11, spacer
+  \$327.65, bakelite \$274.20 for ten sheets (\$245.30 at 10 days) plus
+  \$101.51 shipping. JLC quotes ~\$53–63 shipping per board type alone; one
+  cart ships the three together.
 - **Edge rails.** Standard PCBA takes boards up to 460 × 500 mm, rails
   included. JLC's 5 mm rails go on the shorter, 480 mm sides, so the 450 mm
   wide boards become 460 × 480, which the quote page accepts (checked with

@@ -518,8 +518,9 @@ the service edge.
 
 ### 4.3 Readout board (×1 per unit)
 
-**PCB:** 450 × 480 mm, 4-layer, 1.6 mm (JLCPCB's standard stack,
-JLC04161H-7628), **ENIG** finish (flat pads that press evenly onto the
+**PCB:** 450 × 480 mm, 4-layer, 1.6 mm (JLCPCB's stack with 1 oz inner
+copper, JLC041611-7628: the input and 5.2 V tracks that run on the inner
+layers carry up to ~2.6 A on the first panel of a chain, §2.12), **ENIG** finish (flat pads that press evenly onto the
 bakelite). Every part goes on the **top** face, placed by
 JLCPCB's Standard PCBA, which adds its 5 mm edge rails on the 480 mm sides.
 Three fiducials sit well in from the edges (§5).
@@ -536,9 +537,9 @@ Three fiducials sit well in from the edges (§5).
     epoxy seal rings land.
 - **Top layer:** the Y bridges, the channel traces, the LED grid, and a
   **45 mm service band** along the front edge with all the electronics.
-- **Inner layers:** a ground plane (In1, 0.21 mm under the top layer) and a
+- **Inner layers:** a ground plane (In1, 0.20 mm under the top layer) and a
   3.3 V plane (In2) under the service band only, up to y = 42.7 mm, and no
-  copper at all above it. A plane 0.21 mm from the pads would add ~700 pF to
+  copper at all above it. A plane 0.20 mm from the pads would add ~700 pF to
   every channel, and one under the Y bus ~37 pF, so the inner layers stay
   empty over the pads and the buses. In the band, tracks may cross both
   planes, except the ground plane under the comparator row (y = 24–42.7 mm),
@@ -556,7 +557,7 @@ them.
 - **The inner face is the shield.** In the band, the inner face is a
   ground pour that no track crosses, so every part and track has whole
   ground between it and the HV supply; only vias and through-hole pins
-  break it. The ground plane lies 0.21 mm under the comparators and stays
+  break it. The ground plane lies 0.20 mm under the comparators and stays
   whole under their row. GND vias on a 6 mm grid tie the ground plane and
   both pours together all along the band (`kicad/gen/stitch.py`).
 - **Fast lines keep 1 mm from the inputs.** The comparator outputs, the shift
@@ -1061,7 +1062,7 @@ can be watched and typed into by hand.
 
 | Item | Where | Settings / notes |
 |---|---|---|
-| Readout board | JLCPCB PCB + Standard PCBA | 450×480, 4L (JLC04161H-7628), 1.6 mm, ENIG, no copper thieving, no bottom mask over pads, top-side assembly, edge rails added by JLCPCB (460×480 with them); 0.3 mm via under the fill port (a pad, mask opened both sides); Ø3 mm plated vent hole. Solder the 2 × 5 header by hand |
+| Readout board | JLCPCB PCB + Standard PCBA | 450×480, 4L (JLC041611-7628, 1 oz inner copper), 1.6 mm, ENIG, no copper thieving, no bottom mask over pads, top-side assembly, edge rails added by JLCPCB (460×480 with them); 0.3 mm via under the fill port (a pad, mask opened both sides); Ø3 mm plated vent hole. Solder the 2 × 5 header by hand |
 | HV board | JLCPCB PCB + Standard PCBA | 450×480, 2L, 1.6 mm, ENIG; parts on the inner face only; edge rails added by JLCPCB (460×480 with them) |
 | Serpentine spacer | JLCPCB PCB | 2.0 mm FR4, 2-layer with empty copper layers, routed outline |
 | Bakelite pieces ×2 (sheets A and B) | JLCCNC (CNC machining, Bakelite (Orange)) or stock phenolic | 450×480×2 mm, cut from 2 mm sheet; upload each sheet's STEP and drawing PDF (same name) together from `kicad/fab/bakelite/`, whose `ORDER.txt` lists the settings, the remark to paste and the prices |

@@ -163,6 +163,9 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet:
              10             $23.71        $47.42        $165.40 (UPS)
              20             $20.86        $41.72        $300.06 (UPS)
     Shipping: UPS is the site's default; DHL was $1 less for one unit.
+    Re-quoted at 450 x 480 mm for the first batch of 5 units (December 13): $27.42 a sheet,
+    $274.20 for 5 of each ($245.30 at 10 days), $101.51 UPS (DDP) for 8.5 kg. Batch Edit sets
+    both sheets at once; its quantity box takes only the + and - buttons.
     At 20 a sheet is $6.08 of material and $14.49 of machining. Above 20 of a part the site
     gives no instant price ("Manual Quote": submit and they reply in 2-4 hours).
   - Order a spare off-cut to measure its resistivity (design document section 11) before
