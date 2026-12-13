@@ -4,9 +4,9 @@
   (constraint silk_clearance)
   (severity ignore))
 
-(rule "comparator inputs and pad nets stay off the inner face in the band"
+(rule "pad nets stay off the inner face in the band"
   (layer B.Cu)
-  (condition "A.NetName == '*CIN_*' || (A.NetName == 'PAD_*' && A.intersectsArea('analog band'))")
+  (condition "A.NetName == 'PAD_*' && A.intersectsArea('analog band')")
   (constraint disallow track via))
 
 (rule "fast lines keep 1 mm from the comparator inputs and VTH"

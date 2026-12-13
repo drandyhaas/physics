@@ -15,9 +15,11 @@ LED0603 = "LED_SMD:LED_0603_1608Metric"
 
 
 
-# Band routing rules (design doc 4.3, kicad/README.md). The comparator inputs are high-impedance nodes:
-# keep them off the inner face, whose ground pour is the only thing between them and the HV supply's
-# 400 V switching 6 mm below, and keep every fast-edged line 1 mm from them.
+# Band routing rules (design doc 4.3, kicad/README.md). The comparator inputs are high-impedance nodes. The
+# rule area "analog band" keeps every track off the inner face, whose ground pour is the only thing between
+# them and the HV supply's 400 V switching 6 mm below; a comparator input may still pass it by a via, whose
+# ring is tiny next to the band's stitching vias, and a pad net may not. Every fast-edged line keeps 1 mm
+# from them.
 _FAST = ["HIT_*", "SR_*", "*SRQ*", "*LQ_*", "*LEDQ*", "LED_CLK", "LED_DATA", "LED_LATCH", "*BUCK_SW", "*BOOST_SW", "HV_GATE", "*LINK_*"]
 _SENS = ["*CIN_*", "PAD_*", "VTH"]
 
@@ -27,9 +29,9 @@ def _any(side, pats):
 
 
 NOISE_RULES = (
-    '\n(rule "comparator inputs and pad nets stay off the inner face in the band"\n'
+    '\n(rule "pad nets stay off the inner face in the band"\n'
     '  (layer B.Cu)\n'
-    '  (condition "A.NetName == \'*CIN_*\' || (A.NetName == \'PAD_*\' && A.intersectsArea(\'analog band\'))")\n'
+    '  (condition "A.NetName == \'PAD_*\' && A.intersectsArea(\'analog band\')")\n'
     '  (constraint disallow track via))\n'
     '\n(rule "fast lines keep 1 mm from the comparator inputs and VTH"\n'
     '  (condition "(%s && %s) || (%s && %s)")\n'

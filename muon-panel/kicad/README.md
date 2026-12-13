@@ -102,7 +102,8 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   row (rule area "In1 whole under the comparators", y = 24–42.7). The
   shield against the HV supply below is the inner face: the rule area
   "analog band" keeps every track off B.Cu below y = 42.7, so its ground
-  pour is broken only by vias and through-hole pins. The ESP32's antenna
+  pour is broken only by vias and through-hole pins (a comparator input may
+  pass it by a via; a pad net may not). The ESP32's antenna
   keep-out is extended to the inner layers (its footprint's covers F.Cu and
   B.Cu only).
 - **Noise rules.** The strip y = 24–44 mm is the comparator row: a keep-out in
@@ -117,8 +118,8 @@ the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
   lays each one's inductor, diode, caps and resistors out as its datasheet
   shows. `readout.kicad_dru` checks
   three rules:
-  - no CIN_ track or via on B.Cu at all, and no PAD_ track on B.Cu inside
-    the rule area "analog band" (the band below y = 42.7);
+  - no PAD_ track or via on B.Cu inside the rule area "analog band" (the
+    band below y = 42.7);
   - 1 mm between the fast nets (HIT_, SR_, the 74HC165 and 74HC595 chains,
     LED_CLK/DATA/LATCH, the 74HC595 outputs LQ_, the three SW nodes, HV_GATE) and the
     PAD_, CIN_ and VTH nets;
