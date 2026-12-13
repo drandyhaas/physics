@@ -59,6 +59,7 @@ def channels():
 def build():
     p = Project("readout")
     p.parts = parts.READOUT
+    p.rotations = parts.JLC_ROTATION
     chans = channels()
     p.globals |= {"USB_DP", "USB_DM", "RP_TX", "RP_RX", "ESP_EN", "ESP_BOOT", "SYNC",
                   "SR_CLK", "SR_LOAD", "SR_DATA", "LED_DATA", "LED_CLK", "LED_LATCH", "VTH",

@@ -66,6 +66,7 @@ class Project:
         self.footprint_check = True
         self.used = {}             # ref -> (lib_id, set of units)
         self.parts = {}            # (value, footprint name) or value -> LCSC number (parts.py)
+        self.rotations = {}        # LCSC number -> JLC rotation offset, degrees (parts.JLC_ROTATION)
 
     def ref(self, prefix):
         while True:
@@ -205,6 +206,8 @@ class Sheet:
             lcsc = self.p.parts.get((v, fp.split(":")[-1])) or self.p.parts.get(v)
             if lcsc:
                 fields["LCSC"] = lcsc
+        if fields.get("LCSC") in self.p.rotations and "JLCPCB Rotation Offset" not in fields:
+            fields["JLCPCB Rotation Offset"] = "%g" % self.p.rotations[fields["LCSC"]]
         self.p.claim(ref, lib_id, unit)
         placed = Placed(lib_id, ref, at, rot, unit)
         self._symbol(lib_id, ref, value, at, rot, unit, fp, fields, in_bom, on_board, dnp)

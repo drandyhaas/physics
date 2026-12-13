@@ -2352,6 +2352,17 @@
 				)
 			)
 		)
+		(property "JLCPCB Rotation Offset" "-90"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "5110525c-c230-40aa-ba1b-0a3a9ececd4f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(path "/bb9774ed-bc82-5d5a-b559-17b8c36919ec/41d66c5a-984e-5db1-a60d-53a80c9d5666")
 		(sheetname "Control")
 		(sheetfile "control.kicad_sch")
@@ -7441,6 +7452,17 @@
 				(font
 					(size 1.27 1.27)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "JLCPCB Rotation Offset" "180"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "b7b13de0-83d6-425e-a434-c593030d6925")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -13950,6 +13972,17 @@
 				(font
 					(size 1.27 1.27)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "JLCPCB Rotation Offset" "180"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "fac37547-93ba-41d4-99e6-840b9c6f4db3")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -31671,6 +31704,17 @@
 				)
 			)
 		)
+		(property "JLCPCB Rotation Offset" "90"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "189ea1f3-7ae9-4825-b3b2-bb2b2dcdbf7c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(path "/bb9774ed-bc82-5d5a-b559-17b8c36919ec/00bcdb90-a26c-59e0-82df-677244f6b961")
 		(sheetname "Control")
 		(sheetfile "control.kicad_sch")
@@ -43751,6 +43795,17 @@
 				)
 			)
 		)
+		(property "JLCPCB Rotation Offset" "180"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "c82b323d-836b-4607-b147-ab70595fa3f2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(path "/bb9774ed-bc82-5d5a-b559-17b8c36919ec/531245dc-dcca-57b8-81dd-779e46d5572e")
 		(sheetname "Control")
 		(sheetfile "control.kicad_sch")
@@ -44602,6 +44657,18 @@
 				)
 			)
 		)
+		(property "JLCPCB Rotation Offset" "180"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "8354578f-a2bd-4307-8e12-d383b0ae10c8")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/68d10d9d-c1b3-5ea6-abfe-ceca8a01aa3e/43d8010d-bd24-5c41-9ce3-cb647362d765")
 		(sheetname "Boost")
 		(sheetfile "boost.kicad_sch")
@@ -44976,6 +45043,18 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "bf0a4f3f-de3a-429e-9cf3-5061f91fe520")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "JLCPCB Rotation Offset" "180"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "be7ad7a4-318d-4112-9946-66496bfc04ca")
 			(effects
 				(font
 					(size 1.27 1.27)

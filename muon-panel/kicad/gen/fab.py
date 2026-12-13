@@ -59,6 +59,19 @@ def gerbers(board, pcb, out):
     print(f"  {z.relative_to(ROOT)}: {len(files)} files")
 
 
+def rotation_offsets(pcb):
+    """ref -> the footprint's "JLCPCB Rotation Offset" field (parts.JLC_ROTATION, via the schematic)."""
+    text = Path(pcb).read_text()
+    out = {}
+    for m in re.finditer(r'\(footprint "[^"]*"(.*?)\n\t\)', text, re.S):
+        body = m.group(1)
+        ref = re.search(r'\(property "Reference" "([^"]*)"', body)
+        off = re.search(r'\(property "JLCPCB Rotation Offset" "([^"]*)"', body)
+        if ref and off:
+            out[ref.group(1)] = float(off.group(1))
+    return out
+
+
 def positions(pcb):
     """SMD footprints: ref -> (x, y, rot, side). KiCad's Y grows downward; JLC wants Y up."""
     with tempfile.TemporaryDirectory() as t:
@@ -80,6 +93,7 @@ def bom_lines(sch):
 
 def assembly(board, pcb, sch, out):
     pos = positions(pcb)
+    turn = rotation_offsets(pcb)
     bom, hand, placed = [], [], set()
     for line in bom_lines(sch):
         refs = [r.strip() for r in line["Refs"].split(",") if r.strip()]
@@ -114,13 +128,15 @@ def assembly(board, pcb, sch, out):
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in sorted(placed, key=lambda s: (s.rstrip("0123456789"), int("0" + s[len(s.rstrip("0123456789")):]))):
             x, y, rot, side = pos[r]
+            rot += turn.get(r, 0)
             w.writerow([r, f"{x:.4f}mm", f"{y:.4f}mm", "Top" if side == "top" else "Bottom", f"{rot % 360:g}"])
     with open(out / f"{board}_hand.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Value", "Designator", "Footprint", "LCSC", "Why"])
         w.writerows(hand)
     n = sum(len(b[1].split(",")) for b in bom)
-    print(f"  {board}_bom.csv: {len(bom)} lines, {n} parts;  {board}_cpl.csv: {len(placed)} placements")
+    print(f"  {board}_bom.csv: {len(bom)} lines, {n} parts;  {board}_cpl.csv: {len(placed)} placements"
+          f" ({sum(1 for r in placed if r in turn)} turned by their JLCPCB Rotation Offset)")
     if hand:
         print(f"  {board}_hand.csv: {len(hand)} lines JLC won't place:")
         for h in hand:

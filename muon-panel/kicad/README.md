@@ -244,9 +244,21 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
   the spacer's Gerbers, December 2026; a 460 mm board would become 470 and
   be refused). Each assembled board has three 1 mm fiducials at least 5 mm
   from every edge.
-- In JLCPCB's assembly preview, check every part's rotation and pin 1,
-  above all the polarised ones: the LEDs (462 red, one RGB), the BAV99s and
-  US1Ms, the TVS diodes and every IC. The CPL carries KiCad's rotations.
+- **Rotations.** JLC's preview draws some parts turned from KiCad's
+  footprints, because its library starts them from a different zero. The
+  turn each one needs is in `gen/parts.py` (`JLC_ROTATION`, by LCSC
+  number); the schematic generators put it in the symbol's "JLCPCB
+  Rotation Offset" field, `gen/sync_board.py` carries it onto the
+  footprint, and `fab.py` adds it to the CPL (82 parts on the two boards:
+  the SOIC and TSSOP ICs, U1, U2 and U5 on the readout, every SOT-23 and
+  SOT-23-5, the HV board's gate driver and its socket). With them, every
+  polarised part sat on its footprint in JLC's preview (December 2026).
+  Still look at the preview before paying, above all after changing a
+  part: a new LCSC number may need an entry.
+- **In the BOM step**, JLC leaves a few lines unticked: J1 and J3 (two
+  lines, one part), SW1 and SW2 (the same), and the BME280 and LPS22HH,
+  which it marks as hard to place and reviews after the order. Tick them
+  all; re-uploading the BOM or CPL unticks them again.
 - Every SMD part has an LCSC number (`gen/parts.py`, picked December 2026,
   JLC basic parts where there was one). Stock moves: if a part has run out,
   pick a replacement with the same footprint and update `parts.py`.

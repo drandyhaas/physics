@@ -26,6 +26,7 @@ def ladder_nets():
 def build():
     p = Project("hv")
     p.parts = parts.HV
+    p.rotations = parts.JLC_ROTATION
     p.globals |= {"HV_GATE", "HV_EN", "V_MON", "I_MON", "SDA", "SCL", "SW", "LADDER_RET", "HV_RAW",
                   "HV_PLANE", "EN_INT", "OV_TAP", "Q1_G"}
 

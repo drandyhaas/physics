@@ -79,3 +79,31 @@ HV = {
     "LPS22HH": "C2827824",
     "HV link (female, low profile)": "C47355661", # HCTL PM254-2-05-S-5.0-P-R, 5.0 mm body, two posts
 }
+
+
+# JLC's placement preview turns some parts away from KiCad's footprint orientation: its library draws
+# them from a different zero. Each entry is the turn, in degrees counterclockwise seen from the top,
+# that JLC needs added to KiCad's rotation, by LCSC number (two parts on the same footprint can
+# differ: U1 and U2 are both SOT-23-6). Checked part by part in JLC's previews of the readout and HV
+# boards, December 2026; parts not listed sat right. The schematic generators copy each into the symbol's
+# "JLCPCB Rotation Offset" field, gen/sync_board.py carries it onto the board's footprint, and fab.py
+# adds it to the rotation it writes into the CPL.
+JLC_ROTATION = {
+    "C49851": -90,     # INA226, TSSOP-10
+    "C80696": -90,     # 74HC165, TSSOP-16
+    "C5948": -90,      # 74HC595, TSSOP-16
+    "C97521": -90,     # W25Q128JVSIQ, SOIC-8 5.3 mm
+    "C8963": -90,      # SP3485EN, SOIC-8
+    "C7948": -90,      # LM339, SOIC-14
+    "C84817": -90,     # MT3608, SOT-23-6
+    "C116592": 180,    # TPS563201, SOT-23-6
+    "C92489": 90,      # BME280, LGA-8
+    "C2500": 180,      # BAV99, SOT-23
+    # HV board, checked in its own preview the same day
+    "C191027": -90,    # UCC27511, SOT-23-6
+    "C34731": 180,     # LMV331, SOT-23-5
+    "C543058": 180,    # LM4041, SOT-23
+    "C8545": 180,      # 2N7002, SOT-23
+    "C47355661": 90,   # 2 x 5 socket: JLC's model lies across the footprint. It has no pin 1 of its own and
+                       # its contacts and posts are symmetric, so -90 would do as well
+}
