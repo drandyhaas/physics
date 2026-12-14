@@ -8,6 +8,7 @@ schemdraw; `build.sh` runs them). The rest make the films the page links to.
 | `movie.py` | `diagrams/muon-panel-movie.mp4` and its poster `muon-panel-movie.jpg`: the unit assembled (§6), its gas couplers and fill (§7), one muon detected in close-up (§2.3–2.8), then a unit's ~28 muons a second | ~10 min |
 | `pnr_movie.py` | `kicad/renders/hv_pnr.mp4` and `readout_pnr.mp4`: each board placed and routed | ~2–3 min a board |
 | `story.py` | `diagrams/muon-panel-story.mp4`: the schematics drawn, both boards placed and routed, the order, then `muon-panel-movie.mp4` | ~5 min, after the two above |
+| `short.py` | `diagrams/muon-panel-short.mp4`: a 30-second cut for social media, schematic to muon, each step labelled in the corner, with the effects and music but no narration | ~10 min |
 | `filmsound.py` | (used by the two above) narration, effects and music for a film drawn frame by frame | |
 
 Run them from the repository's `muon-panel/` folder, in this order:
@@ -16,6 +17,7 @@ Run them from the repository's `muon-panel/` folder, in this order:
 ~/tools/cadquery-venv/bin/python diagrams/src/movie.py
 python3 diagrams/src/pnr_movie.py            # or: pnr_movie.py hv / readout
 ~/tools/cadquery-venv/bin/python diagrams/src/story.py
+~/tools/cadquery-venv/bin/python diagrams/src/short.py
 ```
 
 Each takes `--silent` to leave the sound out. `movie.py --frames 40,1500`
@@ -69,6 +71,10 @@ The narration, effects and music are made by KiCadRoutingTools'
   event, a bell at each new stage.
 - **Music** is a slow pad under it all, ducked under the voice, the mix
   brought to −16 LUFS.
+- **The short** (`short.py`) has no voice: its music is the sound module's
+  `short_score`, a chord to each step over a pulse at 120 beats a minute,
+  with the scenes' own effects thinned for the speed and a bell at each
+  step, brought to −14 LUFS, the level most sites play at.
 
 Edit a line in `SPOKEN` (`movie.py`) or `LINES` (`pnr_movie.py`, `story.py`)
 and run the script again; the voice speaks numbers and abbreviations as
