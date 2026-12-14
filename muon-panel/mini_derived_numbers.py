@@ -89,7 +89,7 @@ QUOTES = {                                   # five units each
     "HV boards": 60.67, "HV assembly": 162.26,
     "spacers (2.0 mm)": 71.10,
 }
-BAKELITE = 171.80                             # 5 of sheet A + 5 of sheet B, JLCCNC, 10-day build ($196.70 at 5 days)
+BAKELITE = 196.70                             # 5 of sheet A + 5 of sheet B, JLCCNC, 5-day build, as in the cart ($171.80 at 10 days)
 DUTY = 777.02 / 2180.85                       # the full unit's cart: duties over merchandise
 SHIP_JLC, SHIP_CNC = (55.0, 70.0), 37.11      # UPS DDP: JLCPCB estimated for ~6 kg, JLCCNC from its quote page
 jlc = sum(QUOTES.values())

@@ -2499,7 +2499,7 @@ shipping and the bakelite) come to ~$460 a unit, against ~$300 for
 20.</li>
 <li><strong>Build a Muon Panel Mini first</strong> (<a
 href="#mini">muon-panel-mini.md</a>): the same design on
-229 × 257 mm boards, ~$1,170–1,190 for five delivered (December 2026
+229 × 257 mm boards, ~$1,200–1,220 for five delivered (December 2026
 quotes), against ~$3,270 for five full units.</li>
 </ol>
 <hr />
@@ -3502,7 +3502,7 @@ sensors</td>
 <tr class="even">
 <td>Five units from JLCPCB and JLCCNC, with shipping and duties</td>
 <td>$3,270.81 (December 2026 cart)</td>
-<td>~$1,170–1,190 (§7)</td>
+<td>~$1,200–1,220 (§7)</td>
 </tr>
 </tbody>
 </table>
@@ -3899,9 +3899,8 @@ pocket</td>
 </tbody>
 </table>
 <h2 id="mini-7-cost-for-five-units">7. Cost for five units</h2>
-<p>Five units as they stand in the JLCPCB cart (items Y188–Y190), and
-JLCCNC's instant quote for the bakelite, 14 December 2026, before
-coupons:</p>
+<p>Five units as they stand in the cart (JLCPCB items Y188, Y189 and
+Y191; the two JLCCNC sheets), 14 December 2026, before coupons:</p>
 <table>
 <thead>
 <tr class="header">
@@ -3933,12 +3932,12 @@ extended part types $49.60, placement $5.04, placement check $0.45)</td>
 </tr>
 <tr class="odd">
 <td>Bakelite sheets, 5 of A and 5 of B, JLCCNC (Bakelite Orange or
-Black, $19.67 a sheet; 10-day build; $196.70 at 5 days)</td>
-<td>$171.80</td>
+Black, $19.67 a sheet; 5-day build; $171.80 at 10 days)</td>
+<td>$196.70</td>
 </tr>
 <tr class="even">
 <td><strong>Merchandise, JLCPCB and JLCCNC</strong></td>
-<td><strong>$794.43</strong></td>
+<td><strong>$819.33</strong></td>
 </tr>
 <tr class="odd">
 <td>Shipping, UPS (DDP): JLCPCB ~$55–70 for ~6 kg <em>(est.)</em>,
@@ -3948,26 +3947,27 @@ JLCCNC $37.11 (its quote page)</td>
 <tr class="even">
 <td>Customs duties and taxes, at the full order's rate (35.6 %: $777.02
 on $2,180.85) <em>(est.)</em></td>
-<td>~$283</td>
+<td>~$292</td>
 </tr>
 <tr class="odd">
 <td><strong>Total, delivered</strong></td>
-<td><strong>~$1,170–1,190</strong></td>
+<td><strong>~$1,200–1,220</strong></td>
 </tr>
 </tbody>
 </table>
 <p>The full unit's cart for five, by comparison: $2,180.85 of
 merchandise, $293.51 shipping, $777.02 duties, $3,270.81 in all. So five
-Minis cost about 36 % of five full units, for 14 % of their sensitive
-area: ~$235 a unit delivered, ~$10,000 per m² of pads, against
+Minis cost about 37 % of five full units, for 14 % of their sensitive
+area: ~$240 a unit delivered, ~$10,000 per m² of pads, against
 ~$2,240–2,360 per m² for full units in twenties. The Mini is for
 learning the design and testing it, not for covering area cheaply.</p>
 <p><strong>Against $1,000.</strong> The JLCPCB order alone (readout, HV
 and spacer boards) comes to ~$900–915 delivered <em>(est.)</em>. The
-bakelite sheets add ~$270 with their shipping and duty, and take the
-total to ~$1,170–1,190. Coupons (§8) may take ~$60–70 off. The design as
-it stands doesn't reach $1,000 for five; §8 lists what else would save
-money and what each choice costs.</p>
+bakelite sheets add ~$305 with their shipping and duty (~$270 on
+JLCCNC's 10-day build), and take the total to ~$1,200–1,220. Coupons
+(§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000
+for five; §8 lists what else would save money and what each choice
+costs.</p>
 <p><strong>Bought separately, per unit, as for the full unit</strong>
 (<a href="#10-cost-and-time-summary">§10</a>): the
 FL2810 transformer (~$4.30–5.90), two gas ports ($16–20), four nylon
@@ -3997,13 +3997,17 @@ sensor's seal; the full board's filled vias are a second barrier</td>
 </tr>
 <tr class="even">
 <td>✓</td>
-<td><strong>Route the readout without 0.2 mm vias or vias in
-pads</strong></td>
-<td>the full board needed both: $83.87 and $43.93 for five</td>
-<td>The Mini's readout routed with 0.6/0.3 mm vias only, and only two
-vias touch pads (the RP2040's ground pad and one of its supply pins);
-the default Plugged covering is quoted. Epoxy Filled &amp; Capped is the
-cautious choice for those two, at extra cost</td>
+<td><strong>Keep every hole at 0.3 mm or more on the
+readout</strong></td>
+<td>$49.60 for five (TG155 laminate, the 0.2 mm via option and the
+4-wire test it brings), and the full board's $43.93 of filled vias</td>
+<td>The Mini's readout routed with 0.6/0.3 mm vias only; the 13 thermal
+vias in two library footprints (the ESP32's ground pad, the 5.2 V
+boost's SW pad), 0.2 mm in the library, are opened to 0.3 mm
+(<code>mini_readout_pcb.py</code>). Only two vias touch pads (the
+RP2040's ground pad and one of its supply pins); the default Plugged
+covering is quoted, and Epoxy Filled &amp; Capped is the cautious choice
+for those two, at extra cost</td>
 </tr>
 <tr class="odd">
 <td></td>

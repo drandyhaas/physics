@@ -17,7 +17,7 @@ computer connects over Wi-Fi too. Parts come to about $375–395 per unit in an 
 
 **Muon Panel Mini.** The same design on 229 × 257 mm boards, with 8 X + 8 Y
 channels and 64 LEDs (~4 muons a second). It uses the same stack, gas, HV
-supply, electronics and firmware, and five come to ~$1,170–1,190 delivered,
+supply, electronics and firmware, and five come to ~$1,200–1,220 delivered,
 against ~$3,270 for five full units (December 2026 quotes). It has its own
 document: **[Markdown](muon-panel-mini.md)** · **[PDF](muon_panel_mini.pdf)**,
 and the last section of the online page.

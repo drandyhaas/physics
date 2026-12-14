@@ -351,6 +351,16 @@ def build():
     b.text("5V IN", MECH["USB"][0], 11.0, s, size=1.2)                          # the chain: IN from the charger or
     b.text("OUT", MECH["USB_OUT"][0], 11.0, s, size=1.2)                        # the panel before, OUT to the next
 
+    # Two library footprints carry 0.2 mm plated holes: the ESP32 module's ground pad (12) and the TPS61089's SW pad
+    # (1). Every other hole here is 0.3 mm or more, so open them to 0.3 mm: the board then stays in JLC's 0.3 mm via
+    # tier (0.2 mm would add TG155 laminate and a 4-wire test, $49.60 for five) and the pads keep >= 0.1 mm of ring.
+    for ref in ("U6", "U9"):
+        for pad in b.fps[ref].Pads():
+            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH and 0 < pcbnew.ToMM(pad.GetDrillSize().x) < 0.3:
+                assert pcbnew.ToMM(pad.GetSize().x) >= 0.5
+                pad.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.3), pcbnew.FromMM(0.3)))
+                if pcbnew.ToMM(pad.GetSize().x) < 0.52:               # U9's: 0.5 mm leaves a 0.0999 mm ring
+                    pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.52), pcbnew.FromMM(0.52)))
     b.fill_and_save()
     write_stackup(b.pcb_path, JLC041611_7628, "ENIG")
     common.models_one_level_down()

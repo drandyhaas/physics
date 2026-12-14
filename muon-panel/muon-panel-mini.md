@@ -36,7 +36,7 @@ The boards are KiCad projects in `kicad/mini/`, made by the scripts in `kicad/ge
 | HV supply | buck, ZVS oscillator, Coilcraft FL2810 (1:100), 14-stage ladder, up to ~14 kV | the same circuit and parts; its pocket turns a corner |
 | Electronics | RP2040, ESP32-C3 (Wi-Fi, ESP-NOW), USB-C in and out with the RS-485 chain, input monitor, 5.2 V and 12 V boosts, room and gap pressure sensors | the same |
 | Firmware | `firmware/` | the same programs, built with `MUON_MINI` |
-| Five units from JLCPCB and JLCCNC, with shipping and duties | $3,270.81 (December 2026 cart) | ~$1,170–1,190 (§7) |
+| Five units from JLCPCB and JLCCNC, with shipping and duties | $3,270.81 (December 2026 cart) | ~$1,200–1,220 (§7) |
 
 ## 2. What stays the same
 
@@ -168,7 +168,7 @@ The full unit's [§5](muon-panel-design.md#5-ordering-the-parts) applies, with t
 
 ## 7. Cost for five units
 
-Five units as they stand in the JLCPCB cart (items Y188–Y190), and JLCCNC's instant quote for the bakelite, 14 December 2026, before coupons:
+Five units as they stand in the cart (JLCPCB items Y188, Y189 and Y191; the two JLCCNC sheets), 14 December 2026, before coupons:
 
 | Item, five units | Quote |
 |---|---|
@@ -176,15 +176,15 @@ Five units as they stand in the JLCPCB cart (items Y188–Y190), and JLCCNC's in
 | HV boards, assembled: boards $60.67 (ENIG, tented vias), assembly $162.26 (setup $25.75, stencil $8.27, parts $72.56, loading fees for 16 extended part types $49.60, placement $5.04, placement check $0.45) | $222.93 |
 | Spacers, 2.0 mm FR4 | $71.10 |
 | **JLCPCB merchandise** | **$622.63** |
-| Bakelite sheets, 5 of A and 5 of B, JLCCNC (Bakelite Orange or Black, $19.67 a sheet; 10-day build; $196.70 at 5 days) | $171.80 |
-| **Merchandise, JLCPCB and JLCCNC** | **$794.43** |
+| Bakelite sheets, 5 of A and 5 of B, JLCCNC (Bakelite Orange or Black, $19.67 a sheet; 5-day build; $171.80 at 10 days) | $196.70 |
+| **Merchandise, JLCPCB and JLCCNC** | **$819.33** |
 | Shipping, UPS (DDP): JLCPCB ~$55–70 for ~6 kg *(est.)*, JLCCNC $37.11 (its quote page) | ~$90–110 |
-| Customs duties and taxes, at the full order's rate (35.6 %: $777.02 on $2,180.85) *(est.)* | ~$283 |
-| **Total, delivered** | **~$1,170–1,190** |
+| Customs duties and taxes, at the full order's rate (35.6 %: $777.02 on $2,180.85) *(est.)* | ~$292 |
+| **Total, delivered** | **~$1,200–1,220** |
 
-The full unit's cart for five, by comparison: $2,180.85 of merchandise, $293.51 shipping, $777.02 duties, $3,270.81 in all. So five Minis cost about 36 % of five full units, for 14 % of their sensitive area: ~$235 a unit delivered, ~$10,000 per m² of pads, against ~$2,240–2,360 per m² for full units in twenties. The Mini is for learning the design and testing it, not for covering area cheaply.
+The full unit's cart for five, by comparison: $2,180.85 of merchandise, $293.51 shipping, $777.02 duties, $3,270.81 in all. So five Minis cost about 37 % of five full units, for 14 % of their sensitive area: ~$240 a unit delivered, ~$10,000 per m² of pads, against ~$2,240–2,360 per m² for full units in twenties. The Mini is for learning the design and testing it, not for covering area cheaply.
 
-**Against $1,000.** The JLCPCB order alone (readout, HV and spacer boards) comes to ~$900–915 delivered *(est.)*. The bakelite sheets add ~$270 with their shipping and duty, and take the total to ~$1,170–1,190. Coupons (§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000 for five; §8 lists what else would save money and what each choice costs.
+**Against $1,000.** The JLCPCB order alone (readout, HV and spacer boards) comes to ~$900–915 delivered *(est.)*. The bakelite sheets add ~$305 with their shipping and duty (~$270 on JLCCNC's 10-day build), and take the total to ~$1,200–1,220. Coupons (§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000 for five; §8 lists what else would save money and what each choice costs.
 
 **Bought separately, per unit, as for the full unit** ([§10](muon-panel-design.md#10-cost-and-time-summary)): the FL2810 transformer (~$4.30–5.90), two gas ports ($16–20), four nylon screws and nuts (one pack of each does 25 units), slow epoxy, ~65 mL of potting epoxy and gloves ($20–35), and ~$0.50 of R134a. One-time: the R134a can, charging hose, vent coupler and potting gun (~$70).
 
@@ -195,7 +195,7 @@ What each choice saves on five units, from the quotes in §7. The Mini already u
 | | Choice | Saves | Trade-off |
 |---|---|---|---|
 | ✓ | **Tented vias on the HV board**, not epoxy-filled and capped | $68.27 (+$24 duty) | None found: no via lies under the gas or within 8.5 mm of the sensor's seal; the full board's filled vias are a second barrier |
-| ✓ | **Route the readout without 0.2 mm vias or vias in pads** | the full board needed both: $83.87 and $43.93 for five | The Mini's readout routed with 0.6/0.3 mm vias only, and only two vias touch pads (the RP2040's ground pad and one of its supply pins); the default Plugged covering is quoted. Epoxy Filled & Capped is the cautious choice for those two, at extra cost |
+| ✓ | **Keep every hole at 0.3 mm or more on the readout** | $49.60 for five (TG155 laminate, the 0.2 mm via option and the 4-wire test it brings), and the full board's $43.93 of filled vias | The Mini's readout routed with 0.6/0.3 mm vias only; the 13 thermal vias in two library footprints (the ESP32's ground pad, the 5.2 V boost's SW pad), 0.2 mm in the library, are opened to 0.3 mm (`mini_readout_pcb.py`). Only two vias touch pads (the RP2040's ground pad and one of its supply pins); the default Plugged covering is quoted, and Epoxy Filled & Capped is the cautious choice for those two, at extra cost |
 | | **JLCCNC's 10-day build** instead of 5 days | $24.90 | Five days longer |
 | | **Coupons**: JLCPCB's quote pages offer $16–20 off, JLCCNC's $40–50 off, applied at checkout | up to ~$70 | Read each coupon's minimum order |
 | | **Order the PCBs and the bakelite in one shipment** where the site allows, and compare the slower shipping lines at checkout | some of the ~$90 shipping | Slower |
