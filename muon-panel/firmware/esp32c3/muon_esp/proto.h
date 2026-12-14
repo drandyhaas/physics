@@ -29,11 +29,12 @@ struct InfoMsg {
   char ver[24];
   char reset[8];
   char uid[24];
+  uint8_t columns, rows;  // the RP2040's grid (0 if it doesn't say)
 };
 struct HitMsg {
   uint64_t t;  // RP2040 us counter at the first snapshot
-  uint32_t x;  // 22 bits
-  uint32_t y;  // 21 bits
+  uint32_t x;  // cfg::kColumns bits
+  uint32_t y;  // cfg::kRows bits
   uint32_t n;  // snapshots (~6 us each)
   bool chained = false;  // ct is valid: the panel is in a wired chain and has its clock
   uint64_t ct = 0;       // the chain clock (the head panel's RP2040 us counter) at t

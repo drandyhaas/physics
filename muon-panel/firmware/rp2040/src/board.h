@@ -76,10 +76,26 @@
 #define V5_PER_V        ((100e3f + 22e3f) / 22e3f)
 
 // --- channels -----------------------------------------------------------------
+// The readout board's grid: 22 x 21 strips on the full unit's board, 8 x 8 on the Muon Panel Mini's
+// (build with MUON_MINI defined: cmake -DMUON_MINI=ON). The rest follows from these two numbers.
+#ifdef MUON_MINI
+#define NX              8    // X strips (LED columns)
+#define NY              8    // Y strips (LED rows)
+#else
 #define NX              22   // X strips (LED columns)
 #define NY              21   // Y strips (LED rows)
-#define NCH             (NX + NY)      // 43 comparator channels
-#define SR_BITS         48             // six 74LV165As
+#endif
+#define NCH             (NX + NY)               // comparator channels: 43 (16)
+#define SR_CHIPS        ((NCH + 7) / 8)         // 74LV165As: 6 (2)
+#define SR_BITS         (8 * SR_CHIPS)          // their inputs: 48 (16); the last NCH..SR_BITS-1 are tied high
+#define SR_READ_BITS    48                      // bits sr165.pio clocks out each pass, on either board
+#define LED_COL_CHIPS   ((NX + 7) / 8)          // 74HC595s for the columns: 3 (1)
+#define LED_ROW_CHIPS   ((NY + 7) / 8)          // and for the rows: 3 (1)
+#define LED_ROW0        (8 * LED_COL_CHIPS)     // the 74HC595 output of row 0: 24 (8)
+#define LED_BITS        (8 * (LED_COL_CHIPS + LED_ROW_CHIPS))   // the LED chain's outputs: 48 (16)
+#if NX > 32 || NY > 32 || SR_BITS > SR_READ_BITS || LED_BITS > 64
+#error "the grid doesn't fit the 32-bit strip masks or the 48-bit snapshot"
+#endif
 
 // --- HV limits (design doc 4.4, 4.7) ------------------------------------------
 // The HV board's comparator stops the drive at ~14.93 kV (OV_TAP = 1.225 V, from its own reference). The

@@ -1,9 +1,11 @@
-; Clock the six-74LV165A hit-snapshot chain without stopping.
+; Clock the 74LV165A hit-snapshot chain (six on the full board, two on the Mini's) without stopping.
 ;   set pin       = SR_LOAD (SH/LD, active low)
 ;   side-set pin  = SR_CLK
 ;   in pin        = SR_DATA (QH of the last register)
-; Each pass parallel-loads all 48 inputs, then reads 48 bits MSB-first, autopushing two
-; 24-bit words: ~741 cycles, 5.9 us at the full 125 MHz system clock.
+; Each pass parallel-loads all the inputs, then reads 48 bits MSB-first, autopushing two
+; 24-bit words: ~741 cycles, 5.9 us at the full 125 MHz system clock. The Mini's two registers
+; hold 16 inputs: their bits come first and the rest read 0 (chanmap.h's snap_join drops them),
+; so both boards take their snapshots at the same rate.
 ; Timing, against the SN74LV165A's worst case at 3.0-3.6 V, -40 to 85 C (TI: clock-to-QH and
 ; SH/LD-to-QH <= ~21 ns at 50 pF; pulse widths and SH/LD-to-clock set-up <= ~10 ns):
 ;   each IN also raises the clock. The input synchroniser shows IN the pin as it was 2 cycles

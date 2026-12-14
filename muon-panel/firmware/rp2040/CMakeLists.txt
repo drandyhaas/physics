@@ -24,6 +24,12 @@ add_executable(muon_rp2040
     src/linkport.c
 )
 target_compile_options(muon_rp2040 PRIVATE -Wall -Wextra)
+# The Muon Panel Mini's readout board (8 x 8 strips): cmake -DMUON_MINI=ON, which writes muon_rp2040_mini.uf2.
+option(MUON_MINI "Build for the Muon Panel Mini's readout board (8 x 8 strips)" OFF)
+if(MUON_MINI)
+    target_compile_definitions(muon_rp2040 PRIVATE MUON_MINI=1)
+    set_target_properties(muon_rp2040 PROPERTIES OUTPUT_NAME muon_rp2040_mini)
+endif()
 # The crystal is not the Pico's ABM8-272-T3: give it longer to start (SDK note for 3rd-party crystals).
 target_compile_definitions(muon_rp2040 PRIVATE PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64)
 

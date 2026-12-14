@@ -152,13 +152,15 @@ TEST(proto_parse_lines) {
   CHECK(m.kind == mp::MsgKind::Info && !strcmp(m.info.ver, "rp-0.1") && !strcmp(m.info.reset, "por") &&
         !strcmp(m.info.uid, "0123456789ABCDEF"));
 
-  CHECK(parse(framed("H 123456789012345 3fffff 1FFFFF 3"), m) == mp::ParseResult::Ok);
-  CHECK(m.kind == mp::MsgKind::Hit && m.hit.t == 123456789012345ull && m.hit.x == 0x3FFFFF && m.hit.y == 0x1FFFFF &&
-        m.hit.n == 3);
+  char hl[64];
+  snprintf(hl, sizeof hl, "H 123456789012345 %x %X 3", (unsigned)cfg::kAllColumns, (unsigned)cfg::kAllRows);
+  CHECK(parse(framed(hl), m) == mp::ParseResult::Ok);
+  CHECK(m.kind == mp::MsgKind::Hit && m.hit.t == 123456789012345ull && m.hit.x == cfg::kAllColumns &&
+        m.hit.y == cfg::kAllRows && m.hit.n == 3);
   CHECK(parse(framed("H 1 7fffff ffffff 1"), m) == mp::ParseResult::Ok);  // stray high bits masked
-  CHECK(m.hit.x == 0x3FFFFF && m.hit.y == 0x1FFFFF);
-  CHECK(parse(framed("H 5 20 400 3 0 1ffbff"), m) == mp::ParseResult::Ok);  // crosstalk fields: read past
-  CHECK(m.hit.t == 5 && m.hit.x == 0x20 && m.hit.y == 0x400 && m.hit.n == 3);
+  CHECK(m.hit.x == cfg::kAllColumns && m.hit.y == cfg::kAllRows);
+  CHECK(parse(framed("H 5 20 40 3 0 1ffbff"), m) == mp::ParseResult::Ok);  // crosstalk fields: read past
+  CHECK(m.hit.t == 5 && m.hit.x == 0x20 && m.hit.y == 0x40 && m.hit.n == 3);
 
   CHECK(parse(framed("S 18446744073709551615"), m) == mp::ParseResult::Ok);
   CHECK(m.kind == mp::MsgKind::Sync && m.sync.t == 18446744073709551615ull);
@@ -285,10 +287,12 @@ TEST(proto_commands) {
   CHECK(!strcmp(b, "D 100"));
   mp::cmdM(b, sizeof b, 'c');
   CHECK(!strcmp(b, "M c"));
-  mp::cmdL(b, sizeof b, 0x200001, 0x3E00, 2500, 0);
-  CHECK(!strcmp(b, "L 200001 3e00 2500"));
-  mp::cmdL(b, sizeof b, 0xFFFFFFFF, 0xFFFFFFFF, 2500, 250);
-  CHECK(!strcmp(b, "L 3fffff 1fffff 2500 250"));
+  mp::cmdL(b, sizeof b, 0x81, 0x38, 2500, 0);
+  CHECK(!strcmp(b, "L 81 38 2500"));
+  mp::cmdL(b, sizeof b, 0xFFFFFFFF, 0xFFFFFFFF, 2500, 250);   // masked to the grid
+  char want[48];
+  snprintf(want, sizeof want, "L %x %x 2500 250", (unsigned)cfg::kAllColumns, (unsigned)cfg::kAllRows);
+  CHECK(!strcmp(b, want));
   mp::cmdL(b, sizeof b, 0, 0, 0, 0);
   CHECK(!strcmp(b, "L 0 0 0"));
   mp::cmdC(b, sizeof b, "amber", true);
@@ -314,35 +318,46 @@ TEST(gas_density_and_scaling) {
   CHECK(mp::scaleHv(10500, 0, rho, 3000, 12300) == 10500);            // no reading: unscaled
 }
 
+// The gauge's lines on each board (config.h derives them from the grid): band markers, bar columns, the
+// alarm lattice, and the bar's rows at 12 mbar, 50 mbar, the 1.5 psi target and 2.5 psi.
+#ifndef MUON_MINI
+constexpr uint32_t kBandX = 0x200001, kBandY = 0x3E00, kBarX = 0x049248, kAlarmX = 0x222111, kAlarmY = 0x108421;
+constexpr int kRows12 = 1, kRows50 = 5, kRowsTarget = 10, kRows172 = 17;
+#else
+constexpr uint32_t kBandX = 0x81, kBandY = 0x38, kBarX = 0x48, kAlarmX = 0x81, kAlarmY = 0x81;
+constexpr int kRows12 = 0, kRows50 = 2, kRowsTarget = 4, kRows172 = 7;
+#endif
+
 TEST(gas_gauge) {
   mp::GaugeParams p = mp::defaultGaugeParams();
+  CHECK(cfg::kGaugeBarColumns == kBarX && cfg::kGaugeBandColumns == kBandX);
   const int32_t room = 101325;
-  // Vented: no lead, only the band markers (columns 0 and 21, rows 9-13).
+  // Vented: no lead, only the band markers (the outer columns; rows 9-13 of 21, 3-5 of 8).
   mp::GaugeView g = mp::gaugeView(true, room + 200, true, room, p);
   CHECK(g.zone == mp::GaugeZone::Below && !g.flash && g.rows == 0 && g.nPatterns == 1);
-  CHECK(g.pat[0].x == 0x200001 && g.pat[0].y == 0x3E00 && g.pat[0].blinkMs == 0);
-  // 50 mbar: 5 rows from the front in every third column, 3-18; the markers as a second pattern.
+  CHECK(g.pat[0].x == kBandX && g.pat[0].y == kBandY && g.pat[0].blinkMs == 0);
+  // 50 mbar: the bar from the front in every third column; the markers as a second pattern.
   g = mp::gaugeView(true, room + 5000, true, room, p);
-  CHECK(g.zone == mp::GaugeZone::Below && g.rows == 5 && g.nPatterns == 2);
-  CHECK(g.pat[0].x == 0x049248 && g.pat[0].y == 0x1F && g.pat[1].x == 0x200001 && g.pat[1].y == 0x3E00);
-  // 1.5 psi target: green, 10 rows.
+  CHECK(g.zone == mp::GaugeZone::Below && g.rows == kRows50 && g.nPatterns == 2);
+  CHECK(g.pat[0].x == kBarX && g.pat[0].y == (1u << kRows50) - 1 && g.pat[1].x == kBandX && g.pat[1].y == kBandY);
+  // 1.5 psi target: green.
   g = mp::gaugeView(true, room + 10300, true, room, p);
-  CHECK(g.zone == mp::GaugeZone::Band && g.rows == 10 && g.leadPa == 10300);
+  CHECK(g.zone == mp::GaugeZone::Band && g.rows == kRowsTarget && g.leadPa == 10300);
   CHECK(mp::gaugeView(true, room + 9000, true, room, p).zone == mp::GaugeZone::Band);
   CHECK(mp::gaugeView(true, room + 8999, true, room, p).zone == mp::GaugeZone::Below);
   CHECK(mp::gaugeView(true, room + 13800, true, room, p).zone == mp::GaugeZone::Band);
   CHECK(mp::gaugeView(true, room + 13801, true, room, p).zone == mp::GaugeZone::Above);
-  // 2.5 psi: above the band, not yet flashing; the bar can't exceed 21 rows.
+  // 2.5 psi: above the band, not yet flashing; the bar can't exceed the grid's rows.
   g = mp::gaugeView(true, room + 17200, true, room, p);
-  CHECK(g.zone == mp::GaugeZone::Above && !g.flash && g.rows == 17);
-  // 3 psi and above: the alarm flashes, 6 x 5 dots spread over the whole grid (corners included).
+  CHECK(g.zone == mp::GaugeZone::Above && !g.flash && g.rows == kRows172);
+  // 3 psi and above: the alarm flashes, a lattice of dots spread over the whole grid (corners included).
   g = mp::gaugeView(true, room + 20700, true, room, p);
   CHECK(g.zone == mp::GaugeZone::Over && g.flash && g.nPatterns == 1);
-  CHECK(g.pat[0].x == 0x222111 && g.pat[0].y == 0x108421 && g.pat[0].blinkMs == cfg::kGaugeBlinkMs);
+  CHECK(g.pat[0].x == kAlarmX && g.pat[0].y == kAlarmY && g.pat[0].blinkMs == cfg::kGaugeBlinkMs);
   // Brightness: a c x r pattern gives each LED ~1.5 mA / (c + r) (config.h). The alarm's LEDs get over
-  // 3.5x what the whole grid gave (c + r = 43); the bar's at the target over 2.5x.
-  CHECK(__builtin_popcount(cfg::kAlarmColumns) + __builtin_popcount(cfg::kAlarmRows) <= 43 / 3.5);
-  CHECK(__builtin_popcount(cfg::kGaugeBarColumns) + 10 <= 43 / 2.5);
+  // 3.5x what the whole grid gave (c + r = all the strips); the bar's at the target over 2.5x.
+  CHECK(__builtin_popcount(cfg::kAlarmColumns) + __builtin_popcount(cfg::kAlarmRows) <= cfg::kStrips / 3.5);
+  CHECK(__builtin_popcount(cfg::kGaugeBarColumns) + kRowsTarget <= cfg::kStrips / 2.5);
   // Off scale (sensor saturates near 1260 hPa), sensor missing, or no room reading: flash.
   CHECK(mp::gaugeView(true, 126000, true, 110000, p).flash);
   CHECK(mp::gaugeView(true, 20000, true, 20000, p).flash);
@@ -642,7 +657,7 @@ TEST(tsfit_outliers_and_jumps) {
 TEST(coinc_packets) {
   mp::NetHit h[20];
   for (int i = 0; i < 20; ++i)
-    h[i] = {1700000000000000ll + i * 1234, (uint32_t)(1u << (i % 22)), (uint32_t)(1u << (i % 21)), (uint8_t)(i + 1),
+    h[i] = {1700000000000000ll + i * 1234, (uint32_t)(1u << (i % cfg::kColumns)), (uint32_t)(1u << (i % cfg::kRows)), (uint8_t)(i + 1),
             (uint8_t)(mp::kHitSynced | mp::kHitCoinc)};
   uint8_t buf[mp::kPktMax];
   size_t len = mp::encodeHits(513, h, 20, buf, sizeof buf);
@@ -691,9 +706,9 @@ TEST(coinc_cells) {
   CHECK(mp::dilate(1u, 1, 22) == 3u);
   CHECK(mp::dilate(1u << 21, 1, 22) == (3u << 20));
   CHECK(mp::dilate(1u << 20, 2, 21) == (7u << 18));
-  mp::NetHit a{0, 1u << 10, 1u << 10, 1, mp::kHitSynced};
-  mp::NetHit b{0, 1u << 11, 1u << 9, 1, mp::kHitSynced};
-  mp::NetHit c{0, 1u << 12, 1u << 10, 1, mp::kHitSynced};
+  mp::NetHit a{0, 1u << 4, 1u << 4, 1, mp::kHitSynced};
+  mp::NetHit b{0, 1u << 5, 1u << 3, 1, mp::kHitSynced};
+  mp::NetHit c{0, 1u << 6, 1u << 4, 1, mp::kHitSynced};
   CHECK(mp::cellsMatch(a, b, 1));
   CHECK(!mp::cellsMatch(a, c, 1));
   CHECK(mp::cellsMatch(a, c, 2));
@@ -855,7 +870,7 @@ TEST(coinc_two_units_end_to_end) {
     tsf += 1000;
     if (rng.uniform() < 0.030) {
       ++muons;
-      uint32_t x = 1u << (rng.next() % 22), y = 1u << (rng.next() % 21);
+      uint32_t x = 1u << (rng.next() % cfg::kColumns), y = 1u << (rng.next() % cfg::kRows);
       mp::NetHit ha{tsf + (int64_t)(rng.uniform() * 1000), x, y, 1, mp::kHitSynced};
       mp::NetHit hb = ha;
       hb.tsf += (int64_t)lround((rng.uniform() - 0.5) * 60);
@@ -866,13 +881,13 @@ TEST(coinc_two_units_end_to_end) {
     }
     if (rng.uniform() < 0.040) {
       ++singlesA;
-      mp::NetHit h{tsf + (int64_t)(rng.uniform() * 1000), 1u << (rng.next() % 22), 1u << (rng.next() % 21), 1,
+      mp::NetHit h{tsf + (int64_t)(rng.uniform() * 1000), 1u << (rng.next() % cfg::kColumns), 1u << (rng.next() % cfg::kRows), 1,
                    mp::kHitSynced};
       a.addLocal(h, now);
       outA.push_back(h);
     }
     if (rng.uniform() < 0.040) {
-      mp::NetHit h{tsf + (int64_t)(rng.uniform() * 1000), 1u << (rng.next() % 22), 1u << (rng.next() % 21), 1,
+      mp::NetHit h{tsf + (int64_t)(rng.uniform() * 1000), 1u << (rng.next() % cfg::kColumns), 1u << (rng.next() % cfg::kRows), 1,
                    mp::kHitSynced};
       b.addLocal(h, now);
       outB.push_back(h);
@@ -925,10 +940,11 @@ TEST(coinc_logs) {
 
   mp::HitMap m;
   m.add(0x3, 0x1);  // a 2 x 1 patch
-  m.add(1u << 21, 1u << 20);
-  CHECK(m.at(0, 0) == 1 && m.at(0, 1) == 1 && m.at(1, 0) == 0 && m.at(20, 21) == 1 && m.total() == 2);
+  const int lc = cfg::kColumns - 1, lr = cfg::kRows - 1;   // the last column and row
+  m.add(1u << lc, 1u << lr);
+  CHECK(m.at(0, 0) == 1 && m.at(0, 1) == 1 && m.at(1, 0) == 0 && m.at(lr, lc) == 1 && m.total() == 2);
   m.add(1u << 5, 0);  // only an X strip fired: on the X histogram, not the map
-  CHECK(m.onX(0) == 1 && m.onX(1) == 1 && m.onX(21) == 1 && m.onX(5) == 1 && m.onY(0) == 1 && m.onY(20) == 1 &&
+  CHECK(m.onX(0) == 1 && m.onX(1) == 1 && m.onX(lc) == 1 && m.onX(5) == 1 && m.onY(0) == 1 && m.onY(lr) == 1 &&
         m.onY(1) == 0 && m.at(0, 5) == 0 && m.total() == 3);
   m.clear();
   CHECK(m.onX(5) == 0 && m.onY(0) == 0 && m.total() == 0);
@@ -954,6 +970,7 @@ struct FakeRp : public mp::Controller::Out {
   int set = 0;
   double ramp = 0, hv = 0;
   bool faulted = false;
+  int gridC = cfg::kColumns, gridR = cfg::kRows;   // the grid its I line reports
   std::string faultCode = "-";
   double maxHv = 12600;
   // the rest of its state
@@ -1053,7 +1070,7 @@ struct FakeRp : public mp::Controller::Out {
         reply("A G ok");
         break;
       case 'Q':
-        reply(strf("I rp-0.1 por 0123456789ABCDEF"));
+        reply(strf("I rp-0.1 por 0123456789ABCDEF %d %d", gridC, gridR));
         emitT();
         emitP();
         break;
@@ -1096,7 +1113,7 @@ struct FakeRp : public mp::Controller::Out {
     int k = rng.poisson(rate * dtMs / 1000.0);
     for (int i = 0; i < k; ++i) {
       uint64_t t = us - (uint64_t)(rng.uniform() * dtMs * 1000);
-      reply("H " + u64s(t) + strf(" %x %x 2", 1u << (rng.next() % 22), 1u << (rng.next() % 21)));
+      reply("H " + u64s(t) + strf(" %x %x 2", 1u << (rng.next() % cfg::kColumns), 1u << (rng.next() % cfg::kRows)));
     }
     if (nowMs >= nextT) {
       nextT = nowMs + 500;
@@ -1190,11 +1207,11 @@ struct Sim {
   }
 };
 
-// Muons spread evenly: hit i fires X strip i % 22 and Y strip (i * 5) % 21.
+// Muons spread evenly: hit i fires X strip i % columns and Y strip (i * 5) % rows.
 static void evenHits(mp::StripWatch& w, uint32_t n, uint32_t deadX = 0, uint32_t deadY = 0, uint32_t extraX = 0) {
   for (uint32_t i = 0; i < n; ++i) {
-    uint32_t x = (1u << (i % 22)) & ~deadX, y = (1u << ((i * 5) % 21)) & ~deadY;
-    if (extraX && i % 4 == 0) x = extraX;  // a noisy strip: a quarter of all hits, alone
+    uint32_t x = (1u << (i % cfg::kColumns)) & ~deadX, y = (1u << ((i * 5) % cfg::kRows)) & ~deadY;
+    if (extraX && i % 5 < 3) x = extraX;  // a noisy strip: three fifths of all hits, alone
     w.add(x, y);
   }
 }
@@ -1206,14 +1223,16 @@ TEST(strip_watch) {
   CHECK(w.windows() == 0 && w.count() == cfg::kStripWindowHits - 1);
   evenHits(w, 1);
   CHECK(w.windows() == 1 && w.count() == 0 && w.judged());
-  CHECK(w.median() >= 130 && w.median() <= 145);
+  // the busier layer's strips each get about kStripWindowHits / its strip count
+  const uint32_t per = cfg::kStripWindowHits / (cfg::kColumns < cfg::kRows ? cfg::kColumns : cfg::kRows);
+  CHECK(w.median() >= per * 9 / 10 && w.median() <= per + 2);
   CHECK(!w.quietX() && !w.quietY() && !w.noisyX() && !w.noisyY());
   // two dead strips and a noisy one
-  evenHits(w, cfg::kStripWindowHits, 1u << 7, 1u << 12, 1u << 3);
-  CHECK(w.windows() == 2 && w.quietX() == (1u << 7) && w.quietY() == (1u << 12) && w.noisyX() == (1u << 3) &&
+  evenHits(w, cfg::kStripWindowHits, 1u << 5, 1u << 6, 1u << 3);
+  CHECK(w.windows() == 2 && w.quietX() == (1u << 5) && w.quietY() == (1u << 6) && w.noisyX() == (1u << 3) &&
         !w.noisyY());
   char b[64];
-  CHECK(mp::stripNames(w.quietX(), w.quietY(), b, sizeof b) == 8 && strcmp(b, "X07, Y12") == 0);
+  CHECK(mp::stripNames(w.quietX(), w.quietY(), b, sizeof b) == 8 && strcmp(b, "X05, Y06") == 0);
   CHECK(mp::stripNames(0, 0, b, sizeof b) == 0 && b[0] == 0);
   CHECK(mp::stripNames(0x3, 0, b, 6) == 5 && strcmp(b, "X00, ") == 0);  // cut to fit
   // a dead layer: the other one is the yardstick
@@ -1246,23 +1265,23 @@ TEST(ctl_first_fill_scan_run) {
   CHECK(s.ctl.mode() == mp::Mode::Fill);
   CHECK(s.rp.set == 0 && s.rp.mode == 'p');
   CHECK(s.rp.colour == "amber" && !s.rp.blink);
-  CHECK(s.rp.hasPat(0x200001, 0x3E00, 0));  // the band markers
+  CHECK(s.rp.hasPat(kBandX, kBandY, 0));  // the band markers
   CHECK(s.rp.badFrames == 0 && s.rejected == 0);
 
   // Vent on, a minute of trigger: the gap stays near the room.
   s.moveGap(s.rp.roomPa + 1200, 60000);
   CHECK(s.ctl.mode() == mp::Mode::Fill);
-  CHECK(s.rp.hasPat(cfg::kGaugeBarColumns, 0x1, 0));  // 12 mbar: one row
+  if (kRows12) CHECK(s.rp.hasPat(cfg::kGaugeBarColumns, (1u << kRows12) - 1, 0));  // 12 mbar: one row (none on 8 rows)
   // Vent off; taps: 50 mbar, then 103 mbar.
   s.moveGap(s.rp.roomPa + 5000, 500);
   s.run(2000);
-  CHECK(s.rp.hasPat(cfg::kGaugeBarColumns, 0x1F, 0));  // 5 rows
+  CHECK(s.rp.hasPat(cfg::kGaugeBarColumns, (1u << kRows50) - 1, 0));  // 50 mbar
   CHECK(s.ctl.gauge().zone == mp::GaugeZone::Below);
   s.moveGap(s.rp.roomPa + 10300, 500);
   s.run(2000);
   CHECK(s.ctl.gauge().zone == mp::GaugeZone::Band);
   CHECK(s.rp.colour == "green" && !s.rp.blink);
-  CHECK(s.rp.hasPat(cfg::kGaugeBarColumns, 0x3FF, 0));  // 10 rows
+  CHECK(s.rp.hasPat(cfg::kGaugeBarColumns, (1u << kRowsTarget) - 1, 0));  // the target
   // A further small tap inside the band restarts the minute (pressure not settled).
   s.run(40000);
   s.moveGap(s.rp.roomPa + 12000, 500);
@@ -1420,6 +1439,29 @@ TEST(ctl_drive_stall_waits_like_a_trip) {
   CHECK(s.ctl.mode() == mp::Mode::Fault);
   s.run(250000);
   CHECK(s.ctl.mode() == mp::Mode::Run && !s.rp.faulted);
+}
+
+TEST(ctl_grid_mismatch_stops_the_unit) {
+  // The RP2040 reports a grid this build isn't for (the other board): fault GR, latched, HV off.
+  Sim s;
+  s.rp.gridC = cfg::kColumns == 8 ? 22 : 8;
+  s.rp.gridR = cfg::kRows == 8 ? 21 : 8;
+  s.preparePersisted();
+  s.begin();
+  s.run(150000);
+  CHECK(s.ctl.mode() == mp::Mode::Fault && !strcmp(s.ctl.faultCode(), "GR") && s.rp.set == 0);
+  s.run(600000);
+  CHECK(s.ctl.mode() == mp::Mode::Fault && !strcmp(s.ctl.faultCode(), "GR"));
+  // the matching grid, and an older RP2040 that doesn't say: no fault
+  Sim t;
+  t.preparePersisted();
+  t.begin();
+  t.run(150000);
+  CHECK(t.ctl.mode() == mp::Mode::Run);
+  mp::Message m;
+  CHECK(parse(framed("I rp-0.1 por 0123456789ABCDEF"), m) == mp::ParseResult::Ok && m.info.columns == 0);
+  CHECK(parse(framed("I rp-0.1 por 0123456789ABCDEF 8 8"), m) == mp::ParseResult::Ok && m.info.columns == 8 &&
+        m.info.rows == 8);
 }
 
 TEST(ctl_faults_retry_and_latch) {
@@ -1750,6 +1792,7 @@ int main() {
   RUN(ctl_health_amber);
   RUN(ctl_scan_failure_is_amber);
   RUN(ctl_ack_errors_are_logged);
+  RUN(ctl_grid_mismatch_stops_the_unit);
   printf("%d checks, %d failed\n", g_checks, g_fails);
   return g_fails ? 1 : 0;
 }

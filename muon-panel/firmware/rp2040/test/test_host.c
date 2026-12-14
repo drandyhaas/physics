@@ -27,6 +27,12 @@ static void band_names(char names[NCH][4]) {
 
 static int atoi_like(const char *s) { return (s[0] - '0') * 10 + (s[1] - '0'); }
 
+// The 48 bits the PIO clocks out with the inputs in `low` pulled low (firing) and the rest high.
+static uint64_t snap48(uint64_t low) {
+    uint64_t inputs = ((1ull << SR_BITS) - 1) & ~low;
+    return inputs << (SR_READ_BITS - SR_BITS);
+}
+
 static void test_chanmap(void) {
     char names[NCH][4];
     band_names(names);
@@ -40,16 +46,20 @@ static void test_chanmap(void) {
         if (names[i][0] == 'X') CHECK(x == (1u << strip) && y == 0);
         else CHECK(y == (1u << strip) && x == 0);
     }
-    // an idle snapshot: every input high
-    CHECK(snap_active(snap_join(0xFFFFFF, 0xFFFFFF)) == 0);
-    // the first bit the PIO reads (bit 23 of w0) is input 47, a spare; the last (bit 0 of w1) is input 0
-    CHECK(snap_active(snap_join(0xFFFFFF, 0xFFFFFE)) == 1);          // input 0 low = X00
-    CHECK(snap_active(snap_join(0x7FFFFF, 0xFFFFFF)) == 0);          // input 47 is a spare
-    CHECK(snap_active(snap_join(0xFFFFFB, 0xFFFFFF)) == (1ull << 26)); // input 26
+    // a snapshot as the PIO reads it: SR_READ_BITS bits, MSB first; input k is bit k + (SR_READ_BITS - SR_BITS)
+    // (on the Mini's two registers the 32 bits after the chain's 16 read 0: its serial input is grounded)
+    #define SNAP(low) snap_join((uint32_t)(snap48(low) >> 24), (uint32_t)(snap48(low) & 0xFFFFFFu))
+    CHECK(snap_active(SNAP(0)) == 0);                                  // idle: every input high
+    CHECK(snap_active(SNAP(1ull)) == 1);                               // input 0 low = band channel 0, X00
+    const int top = SR_BITS - 1;                                       // the first bit the PIO reads
+    CHECK(snap_active(SNAP(1ull << top)) == (top < NCH ? 1ull << top : 0));   // a spare where the chain has one
+    const int mid = NCH / 2 + 4;
+    CHECK(snap_active(SNAP(1ull << mid)) == (1ull << mid));
     // LED levels: all off = rows high, columns low
-    CHECK(led_levels(0, 0) == (((1ull << NY) - 1) << 24));
+    CHECK(led_levels(0, 0) == (((1ull << NY) - 1) << LED_ROW0));
     uint64_t l = led_levels(1u << 3, 1u << 5);   // X03 on, Y05 on
-    CHECK(((l >> 3) & 1) == 1 && ((l >> (24 + 5)) & 1) == 0 && ((l >> (24 + 4)) & 1) == 1);
+    CHECK(((l >> 3) & 1) == 1 && ((l >> (LED_ROW0 + 5)) & 1) == 0 && ((l >> (LED_ROW0 + 4)) & 1) == 1);
+    CHECK(LED_ROW0 >= NX && LED_ROW0 + NY <= LED_BITS && NCH <= SR_BITS);
 }
 
 static void test_proto(void) {

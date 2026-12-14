@@ -1,2 +1,3 @@
 rp2040/build/
 rp2040/test/test_host
+rp2040/test/test_host_mini

@@ -7,13 +7,15 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "config.h"
+
 namespace mp {
 
 // A hit on a shared clock: the Wi-Fi TSF, or (kHitChain) a wired chain's clock.
 struct NetHit {
   int64_t tsf;    // us, on the clock the flags name
-  uint32_t x;     // 22 bits
-  uint32_t y;     // 21 bits
+  uint32_t x;     // cfg::kColumns bits
+  uint32_t y;     // cfg::kRows bits
   uint8_t n;      // snapshots, clamped to 255
   uint8_t flags;  // kHit*
   uint64_t t = 0; // this unit's RP2040 counter (local hits only; not sent)
@@ -175,7 +177,7 @@ class HitLog {
 // fired or not (the X and Y histograms).
 class HitMap {
  public:
-  static constexpr int kCols = 22, kRows = 21;
+  static constexpr int kCols = cfg::kColumns, kRows = cfg::kRows;
   void add(uint32_t x, uint32_t y);
   void clear();
   uint32_t at(int row, int col) const { return c_[row][col]; }

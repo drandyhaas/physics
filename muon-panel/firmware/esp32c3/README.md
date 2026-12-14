@@ -49,6 +49,8 @@ described in [../PROTOCOL.md](../PROTOCOL.md). This side:
     - `NR`, `PG` and `MN` retry after 30 s.
     - `SN` waits for the sensor.
     - `ST` is only logged.
+    - `GR` (the RP2040's board has the other grid: a full unit's build on a
+      Mini or the other way round) never retries: flash the matching build.
 - **Saved in NVS** (Preferences namespace `muon`): the fill and scan state,
   the curve, the settings (the HV calibration too), the Wi-Fi credentials,
   and how many times the ESP32 has restarted after a brownout or a crash.
@@ -168,6 +170,10 @@ arduino-cli compile \
   --fqbn esp32:esp32:esp32c3:CDCOnBoot=default,DebugLevel=none,PartitionScheme=default \
   --output-dir build muon_esp
 ```
+
+For the Muon Panel Mini's readout board (8 × 8 strips), add
+`--build-property "compiler.cpp.extra_flags=-DMUON_MINI"`, or in the Arduino IDE uncomment
+`#define MUON_MINI` at the top of `config.h`; a build for the wrong grid stops with fault `GR`.
 
 `CDCOnBoot=default` means Disabled. If the build is too big, use
 `PartitionScheme=huge_app`. arduino-cli keeps one version of a core at a

@@ -22,5 +22,5 @@ void band_name(int i, char *buf) {
 uint64_t led_levels(uint32_t x, uint32_t y) {
     uint64_t cols = (uint64_t)(x & ((1u << NX) - 1));
     uint64_t rows = (uint64_t)(~y & ((1u << NY) - 1));
-    return cols | (rows << 24);
+    return cols | (rows << LED_ROW0);
 }

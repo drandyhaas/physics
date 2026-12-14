@@ -140,7 +140,7 @@ uint32_t dilate(uint32_t mask, int tol, int nbits) {
 }
 
 bool cellsMatch(const NetHit& a, const NetHit& b, int tol) {
-  return (dilate(a.x, tol, 22) & b.x) != 0 && (dilate(a.y, tol, 21) & b.y) != 0;
+  return (dilate(a.x, tol, cfg::kColumns) & b.x) != 0 && (dilate(a.y, tol, cfg::kRows) & b.y) != 0;
 }
 
 int CoincEngine::peerFor(const uint8_t mac[6], uint64_t nowMs, uint32_t timeoutMs) {
@@ -334,7 +334,7 @@ void StripWatch::restartWindow() {
 static uint32_t medianOf(const uint16_t* v, int n) {
   uint16_t s[32];
   memcpy(s, v, n * sizeof *v);
-  for (int i = 1; i < n; ++i)  // insertion sort: 22 values
+  for (int i = 1; i < n; ++i)  // insertion sort: a strip count's values
     for (int j = i; j > 0 && s[j - 1] > s[j]; --j) {
       uint16_t t = s[j];
       s[j] = s[j - 1];

@@ -5,7 +5,7 @@ Two programs, one for each processor on the readout board (design document
 
 | | Runs on | Does |
 |---|---|---|
-| [`rp2040/`](rp2040/) | RP2040 (C, Pico SDK) | everything time-critical or safety-related: samples the 43 channels through the 74LV165As (PIO), drives the LED grid, runs the HV loop with its limits and trips, reads both pressure sensors, sets the comparator threshold, timestamps hits; and the wired chain to the panels before and after it (RS-485 on the USB-C cables' D+/D-, its clock and its relaying) |
+| [`rp2040/`](rp2040/) | RP2040 (C, Pico SDK) | everything time-critical or safety-related: samples the 43 channels (16 on the Mini) through the 74LV165As (PIO), drives the LED grid, runs the HV loop with its limits and trips, reads both pressure sensors, sets the comparator threshold, timestamps hits; and the wired chain to the panels before and after it (RS-485 on the USB-C cables' D+/D-, its clock and its relaying) |
 | [`esp32c3/`](esp32c3/) | ESP32-C3-WROOM-02 (C++, Arduino core 3.x or 4.0) | the slow logic: fill mode and the LED pressure gauge, the plateau scan, the density correction, health and the status light, Wi-Fi, the shared clock, coincidences over ESP-NOW or the chain, the dashboard and the data stream |
 | [`PROTOCOL.md`](PROTOCOL.md) | | the UART link between them (text lines with a checksum, 921 600 baud), and the chain between panels |
 
@@ -95,6 +95,23 @@ make -C firmware/rp2040/test           # channel map, protocol, LPS22HH and INA2
 sh firmware/esp32c3/test/run_tests.sh  # protocol, gas, scan, clock fit, coincidences, the state machine
 ```
 
+Each runs its tests twice, built for the full unit's grid and for the Mini's.
+
+## The Muon Panel Mini
+
+The Mini (`../muon-panel-mini.md`) runs the same two programs. Its readout board is the full one with
+an 8 × 8 strip grid instead of 22 × 21, so each program is built with `MUON_MINI` defined; every number
+that depends on the grid (channels, shift-register and LED-chain lengths, masks, the fill gauge's scale
+and the alarm pattern, the dashboard's maps) follows from the grid in `rp2040/src/board.h` and
+`esp32c3/muon_esp/config.h`:
+
+- RP2040: `cmake -B build -G Ninja -DPICO_BOARD=pico -DMUON_MINI=ON`, which writes `build/muon_rp2040_mini.uf2`.
+- ESP32-C3: uncomment `#define MUON_MINI` at the top of `config.h` (Arduino IDE), or add
+  `--build-property "compiler.cpp.extra_flags=-DMUON_MINI"` to the `arduino-cli compile` line.
+
+The RP2040 says its grid in its `I` line; an ESP32 built for the other grid stops with fault `GR`
+rather than show wrong maps.
+
 ## Before trusting it on a real unit
 
 - Bring the HV up the first time on the bench, before potting, at no more
@@ -109,7 +126,7 @@ sh firmware/esp32c3/test/run_tests.sh  # protocol, gas, scan, clock fit, coincid
   assembly) should fire that channel and light its column or row.
 - After the first scan, let it run a few minutes: the dashboard's X and Y
   histograms should be about level, and the health list should say all
-  43 strips fire.
+  43 strips fire (16 on the Mini).
 - Watch `T` on the console during the first scan: `hv` should follow `set`.
 - Confirm the sync pulse: `S` lines once a second, one per pulse.
 - Chain two panels: the head's `chain` shows 2 panels, the other's dashboard

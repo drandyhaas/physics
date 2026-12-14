@@ -206,6 +206,13 @@ ParseResult parseLine(const char* line, size_t len, Message& out) {
       copyStr(m.info.ver, sizeof m.info.ver, tok[1]);
       copyStr(m.info.reset, sizeof m.info.reset, tok[2]);
       copyStr(m.info.uid, sizeof m.info.uid, tok[3]);
+      // the RP2040's grid, columns and rows (older RP2040 firmware sends none: 0 = not said)
+      int32_t gc = 0, gr = 0;
+      m.info.columns = m.info.rows = 0;
+      if (nt > 5 && parseI32(tok[4], gc) && parseI32(tok[5], gr) && gc > 0 && gc <= 32 && gr > 0 && gr <= 32) {
+        m.info.columns = (uint8_t)gc;
+        m.info.rows = (uint8_t)gr;
+      }
       break;
     }
     case 'H': {
@@ -215,8 +222,8 @@ ParseResult parseLine(const char* line, size_t len, Message& out) {
       if (!parseU64(tok[1], m.hit.t) || !parseHex32(tok[2], m.hit.x) || !parseHex32(tok[3], m.hit.y) ||
           !parseU64(tok[4], n64))
         return ParseResult::BadFields;
-      m.hit.x &= (1u << 22) - 1;
-      m.hit.y &= (1u << 21) - 1;
+      m.hit.x &= cfg::kAllColumns;
+      m.hit.y &= cfg::kAllRows;
       m.hit.n = n64 > 0xFFFFFFFFull ? 0xFFFFFFFFu : (uint32_t)n64;
       // tok[5], tok[6]: crosstalk (not used here); tok[7]: the chain clock, in a chain
       m.hit.chained = nt > 7 && parseU64(tok[7], m.hit.ct);
@@ -388,8 +395,8 @@ size_t cmdM(char* out, size_t cap, char mode) {
 }
 
 size_t cmdL(char* out, size_t cap, uint32_t x, uint32_t y, uint32_t holdMs, uint32_t blinkMs) {
-  x &= (1u << 22) - 1;
-  y &= (1u << 21) - 1;
+  x &= cfg::kAllColumns;
+  y &= cfg::kAllRows;
   char hx[9], hy[9];
   putHex(hx, sizeof hx, x);
   putHex(hy, sizeof hy, y);

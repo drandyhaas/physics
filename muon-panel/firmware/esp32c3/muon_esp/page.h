@@ -7,6 +7,10 @@
 // sequential ramp for hit maps, status colours always with a text label).
 #pragma once
 
+#include "config.h"
+#define MP_STR_(x) #x
+#define MP_STR(x) MP_STR_(x)
+
 static const char kPage[] = R"PAGE(<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Muon Panel</title>
@@ -23,7 +27,7 @@ h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 8px}main{max-width:1180p
 .tile{min-width:92px}.tile .v{font-size:22px;font-weight:600}.tile .k{color:var(--t2);font-size:12px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .blink{animation:bl 1s steps(2,start) infinite}@keyframes bl{to{visibility:hidden}}
-canvas{width:100%;display:block}.hm{aspect-ratio:22/22.4}.ch{height:170px}.sm{height:110px}
+canvas{width:100%;display:block}.hm{aspect-ratio:var(--hm)}.ch{height:170px}.sm{height:110px}
 .mh{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:4px 6px}.sx{height:72px}
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:3px 6px;border-bottom:1px solid var(--ln);text-align:left}
@@ -67,7 +71,8 @@ button,input,select{font:inherit;color:inherit;background:var(--s2);border:1px s
 <section class="card"><h2>Events</h2><div id="log"></div><div class="mut" id="diag"></div></section>
 </main><div id="tip" hidden></div>
 <script>
-const $=s=>document.querySelector(s),NC=22,NR=21;
+const $=s=>document.querySelector(s),NC=)PAGE" MP_STR(MP_COLUMNS) R"PAGE(,NR=)PAGE" MP_STR(MP_ROWS) R"PAGE(;
+document.documentElement.style.setProperty('--hm',NC+'/'+(NR+1.4));
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let S=null,since=0,mapMode='live',scanD=null,histD=null,allMap=null,spark=[],lastScan=0,lastHist=0,lastMap=0;
 const grid=()=>new Float32Array(NC*NR),live={},coincM=grid();
@@ -141,7 +146,7 @@ return[eB||rB,t.join('; '),`Restarts: this ESP32 started by ${E.start}; ${E.brow
 function stripCheck(T){const nm=(m,a,n)=>m==(1<<n)-1?['every '+a+' strip']:[...Array(n).keys()].filter(i=>m>>i&1).map(i=>a+String(i).padStart(2,'0'));
 const q=[...nm(T.quietX,'X',NC),...nm(T.quietY,'Y',NR)],z=[...nm(T.noisyX,'X',NC),...nm(T.noisyY,'Y',NR)];
 return[q.length+z.length>0,[q.length?`Strips not firing: ${q.join(', ')} (under a quarter of the median strip's ${T.median} hits)`:'',z.length?`Noisy strips: ${z.join(', ')} (over four times the median)`:''].filter(x=>x).join('; '),
-!T.windows?`Strips: first check after ${T.window} hits in run mode (${T.count} so far)`:T.judged?`All 43 strips firing (median ${T.median} hits a strip in the last ${T.window})`:'Strips: too few hits a strip to judge in the last check']}
+!T.windows?`Strips: first check after ${T.window} hits in run mode (${T.count} so far)`:T.judged?`All ${NC+NR} strips firing (median ${T.median} hits a strip in the last ${T.window})`:'Strips: too few hits a strip to judge in the last check']}
 function kv(o){return Object.entries(o).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('')}
 function render(){const s=S;if(!s)return;$('#uid').textContent=s.unit;document.title='Muon Panel '+s.unit;
 const L=LIGHT[s.light]||LIGHT.off;let lab=L[1];if(s.mode=='fill')lab={below:'Fill: add gas','in band':'Fill: in the target band',above:'Fill: a little high',over:'Fill: too high, let go','no reading':'Fill: no reading'}[s.fill.zone]||'Fill';

@@ -93,7 +93,7 @@ void noteStrips(uint64_t now) {
     mp::stripNames(n[0], n[1], names, sizeof names);
     len += snprintf(b + len, sizeof b - len, "noisy strips: %s. ", names);
   }
-  if (!len) snprintf(b, sizeof b, "all 43 strips firing again");
+  if (!len) snprintf(b, sizeof b, "all %d strips firing again", cfg::kStrips);
   events.add((uint32_t)(now / 1000), b);
   memcpy(lastQ, q, sizeof q);
   memcpy(lastN, n, sizeof n);

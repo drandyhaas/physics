@@ -6,6 +6,19 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// The readout board's grid: 22 x 21 strips on the full unit, 8 x 8 on the Muon Panel Mini. Build for the
+// Mini by defining MUON_MINI: uncomment the line below, or pass -DMUON_MINI (README.md). Every grid-sized
+// number in this firmware and its dashboard follows from these two. The RP2040 reports its own grid at
+// start-up (I line) and a mismatch stops the unit with fault GR.
+// #define MUON_MINI
+#ifdef MUON_MINI
+#define MP_COLUMNS 8
+#define MP_ROWS 8
+#else
+#define MP_COLUMNS 22
+#define MP_ROWS 21
+#endif
+
 namespace cfg {
 
 // ---- Version -------------------------------------------------------------
@@ -39,7 +52,8 @@ constexpr int32_t kFillTargetPa = 10300;      // 1.5 psi above the room
 constexpr int32_t kFillBandLowPa = 9000;      // green from ~1.3 psi ...
 constexpr int32_t kFillBandHighPa = 13800;    // ... to ~2.0 psi
 constexpr int32_t kOverPressurePa = 20700;    // 3 psi: the alarm (kAlarmColumns x kAlarmRows) flashes
-constexpr int32_t kGaugePaPerRow = 1000;      // 10 mbar per LED row: 21 rows = 0-210 mbar
+constexpr int32_t kGaugeTopPa = 21000;        // the gauge's full scale, 210 mbar over all the rows ...
+constexpr int32_t kGaugePaPerRow = kGaugeTopPa / MP_ROWS;   // ... 10 mbar a row on 21 rows (26.25 on 8)
 constexpr uint32_t kGaugeHoldMs = 2500;       // gauge patterns expire unless refreshed (each P line)
 constexpr uint32_t kGaugeBlinkMs = 250;       // flash half-period
 constexpr uint32_t kFillHoldMs = 60000;       // a minute in the band ends fill mode
@@ -136,18 +150,32 @@ constexpr int kStreamPort = 2323;             // newline-delimited JSON for a la
 constexpr int kMaxStreamClients = 3;
 
 // ---- Grid -------------------------------------------------------------
-constexpr int kColumns = 22;                  // X strips, bit k = column k, left to right
-constexpr int kRows = 21;                     // Y strips, row 0 nearest the service edge
+constexpr int kColumns = MP_COLUMNS;          // X strips, bit k = column k, left to right
+constexpr int kRows = MP_ROWS;                // Y strips, row 0 nearest the service edge
+constexpr int kStrips = kColumns + kRows;     // comparator channels: 43 (16)
+static_assert(kColumns <= 32 && kRows <= 32, "strip masks are 32 bits");
 constexpr uint32_t kAllColumns = (1u << kColumns) - 1;
 constexpr uint32_t kAllRows = (1u << kRows) - 1;
 // The grid is a row/column matrix with 1k on every line: a pattern of c columns x r rows lights each of
 // its LEDs with ~1.5 mA / (c + r), against 0.75 mA for a hit's one LED. So the gauge lights few lines:
-// its bar every third column (columns 3-18), its band markers columns 0 and 21; the RP2040 shows the
-// two in turn (mode p). The alarm is a lattice of 30 dots over the whole grid, ~140 uA each (the full
-// grid gave ~35 uA).
-constexpr uint32_t kGaugeBarColumns = 1u << 3 | 1u << 6 | 1u << 9 | 1u << 12 | 1u << 15 | 1u << 18;
+// its bar every third column (3-18 of 22; 3 and 6 of 8), its band markers the two outer columns; the RP2040
+// shows the two in turn (mode p). The alarm is a sparse lattice: lines spread evenly over the grid, about
+// 2 of every 7 columns and 1 of every 4 rows (6 x 5 = 30 dots on the full grid, ~140 uA each; the 4
+// corners of the Mini's, ~375 uA each), at least 3.5 x what the whole grid gives each LED (~35 uA, ~95 uA).
+constexpr uint32_t everyThirdInside(int n) {          // columns 3, 6, ... short of the last
+  uint32_t m = 0;
+  for (int c = 3; c < n - 1; c += 3) m |= 1u << c;
+  return m;
+}
+constexpr uint32_t spread(int lines, int n) {         // `lines` of n, evenly from the first to the last
+  uint32_t m = 0;
+  for (int i = 0; i < lines; ++i) m |= 1u << ((2 * i * (n - 1) + (lines - 1)) / (2 * (lines - 1)));
+  return m;
+}
+constexpr uint32_t kGaugeBarColumns = everyThirdInside(kColumns);
 constexpr uint32_t kGaugeBandColumns = 1u | 1u << (kColumns - 1);
-constexpr uint32_t kAlarmColumns = 1u | 1u << 4 | 1u << 8 | 1u << 13 | 1u << 17 | 1u << 21;
-constexpr uint32_t kAlarmRows = 1u | 1u << 5 | 1u << 10 | 1u << 15 | 1u << 20;
+constexpr uint32_t kAlarmColumns = spread(kColumns * 2 / 7, kColumns);
+constexpr uint32_t kAlarmRows = spread(kRows / 4, kRows);
+static_assert(kColumns * 2 / 7 >= 2 && kRows / 4 >= 2, "the alarm needs two lines each way");
 
 }  // namespace cfg

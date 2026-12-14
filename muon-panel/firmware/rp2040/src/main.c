@@ -277,7 +277,7 @@ static const char *reset_cause(void) {
 static void send_info(bool to_link) {
     char uid[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
     pico_get_unique_board_id_string(uid, sizeof uid);
-    emit(to_link, "I %s %s %s", FW_VERSION, reset_cause(), uid);
+    emit(to_link, "I %s %s %s %d %d", FW_VERSION, reset_cause(), uid, NX, NY);
 }
 
 static void send_t(bool to_link) {

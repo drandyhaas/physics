@@ -13,7 +13,7 @@ static uint64_t shown = ~0ull;
 
 // Each line moves through 1k/1uF (~1 ms), so the shift itself can be slow and plain.
 static void shift_out(uint64_t levels) {
-    for (int p = 47; p >= 0; p--) {           // the first bit shifted ends at U35 QH (output 47)
+    for (int p = LED_BITS - 1; p >= 0; p--) { // the first bit shifted ends at the last QH (output LED_BITS-1)
         gpio_put(PIN_LED_DATA, (levels >> p) & 1);
         busy_wait_at_least_cycles(30);
         gpio_put(PIN_LED_CLK, 1);

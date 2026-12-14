@@ -24,7 +24,7 @@
 
 typedef struct {
     bool used;
-    uint32_t x, y;                 // columns (22 bits), rows (21 bits)
+    uint32_t x, y;                 // columns (NX bits), rows (NY bits)
     uint32_t start_ms, until_ms;   // until_ms 0 = no expiry
     uint32_t blink_ms;             // half-period, 0 = steady
 } ledpat_one_t;

@@ -104,6 +104,16 @@ void Controller::onMessage(const Message& m, uint64_t nowMs) {
       if (expected) qPending_ = false;
       if (first) notef("RP2040 firmware %s, reset cause %s", info_.ver, info_.reset);
       else if (!expected) rpRebooted(info_.reset, nowMs);
+      // The RP2040 says its board's grid (the full unit's 22 x 21, or the Mini's 8 x 8): this firmware must be
+      // built for the same one (config.h, MUON_MINI), or every hit map, coincidence and gauge would be wrong.
+      if (info_.columns && (info_.columns != cfg::kColumns || info_.rows != cfg::kRows) &&
+          strcmp(faultCode_, "GR") != 0) {
+        char t[120];
+        snprintf(t, sizeof t, "the readout board has %d x %d strips, this ESP32 firmware is built for %d x %d: "
+                 "flash the matching build", info_.columns, info_.rows, cfg::kColumns, cfg::kRows);
+        enterFault("GR", t, nowMs);
+        faultLatched_ = true;   // no retry clears it: a firmware build does
+      }
       break;
     }
     case MsgKind::Hit:
