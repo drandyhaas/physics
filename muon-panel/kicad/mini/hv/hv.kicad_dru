@@ -1,0 +1,12 @@
+(version 1)
+
+(rule "HV nodes keep 0.8 mm from everything (potted, IPC-2221 coated)"
+  (condition "A.NetClass == 'HV'")
+  (constraint clearance (min 0.8mm)))
+(rule "HV plane keeps 20 mm from low-voltage copper on the inner face"
+  (layer "F.Cu")
+  (condition "A.NetName == 'HV_PLANE' && B.NetClass != 'HV'")
+  (constraint clearance (min 20mm)))
+(rule "LPS22HH pads keep the footprint's own 0.13 mm corner spacing"
+  (condition "A.memberOfFootprint('U4') && B.memberOfFootprint('U4')")
+  (constraint clearance (min 0.12mm)))

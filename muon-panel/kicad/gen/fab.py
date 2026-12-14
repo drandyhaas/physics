@@ -186,10 +186,6 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet:
     gives no instant price ("Manual Quote": submit and they reply in 2-4 hours).
   - JLCCNC sells finished parts only, so measure the resistivity (design document section 11)
     on one sheet of the first batch before buying for many units.
-
-Cutting it yourself, or at a local CNC router shop: bakelite_sheet_A.dxf / _B.dxf hold every cut,
-1:1 in mm, with the origin at the front-left corner. Paper phenolic chips and dulls cutters; use a
-carbide bit, dust extraction and a mask. The drawing PDF has the same numbers for marking out.
 """
 
 

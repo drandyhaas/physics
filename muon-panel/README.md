@@ -15,6 +15,13 @@ computer connects over Wi-Fi too. Parts come to about $375–395 per unit in an 
 📄 **[Read it online](https://drandyhaas.github.io/physics/muon-panel/)** ·
 **[PDF](muon_panel_design.pdf)** · **[Markdown](muon-panel-design.md)**
 
+**Muon Panel Mini.** The same design on 229 × 257 mm boards, with 8 X + 8 Y
+channels and 64 LEDs (~4 muons a second). It uses the same stack, gas, HV
+supply, electronics and firmware, and five come to ~$1,180–1,200 delivered,
+against ~$3,270 for five full units (December 2026 quotes). It has its own
+document: **[Markdown](muon-panel-mini.md)** · **[PDF](muon_panel_mini.pdf)**,
+and the last section of the online page.
+
 > **Untested concept.** Every building block has a track record in particle
 > physics, but this combination has not been built. The document's test plan
 > (§11) tests the bakelite and the HV board on the bench, then builds and runs one

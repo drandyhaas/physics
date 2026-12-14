@@ -1,0 +1,218 @@
+# Muon Panel Mini: the same detector, smaller
+
+**The full Muon Panel's design on 229 × 257 mm boards, with 8 X + 8 Y channels instead of 22 + 21. It uses the same stack, gas, HV supply, readout circuit and firmware, at about a third of the price for five units.**
+
+> **Status: untested concept**, like the full unit ([muon-panel-design.md](muon-panel-design.md)). Everything that document says about the physics, the gas, the HV supply's circuit, the readout circuit, filling, everyday use and safety applies to the Mini, except where this document says otherwise. The Mini is also the cheapest way to run the full design's test plan ([§11 there](muon-panel-design.md#11-test-plan-before-you-scale-up)) before ordering full-size units. Numbers marked *(est.)* are estimates.
+
+The boards are KiCad projects in `kicad/mini/`, made by the scripts in `kicad/gen/mini/`, which reuse the full unit's generators. The arithmetic is in `mini_derived_numbers.py`.
+
+---
+
+## Contents
+
+1. [What it is](#1-what-it-is)
+2. [What stays the same](#2-what-stays-the-same)
+3. [What changes, and why](#3-what-changes-and-why)
+4. [Drawings](#4-drawings)
+5. [Boards and files](#5-boards-and-files)
+6. [Ordering](#6-ordering)
+7. [Cost for five units](#7-cost-for-five-units)
+8. [Ways to spend less](#8-ways-to-spend-less)
+9. [Building one](#9-building-one)
+10. [Risks particular to the Mini](#10-risks-particular-to-the-mini)
+
+---
+
+## 1. What it is
+
+| | Full unit | Mini |
+|---|---|---|
+| Size, every layer | 450 × 480 mm | 229 × 257 mm |
+| Sensitive area (pads) | 418 × 399 mm, 0.167 m² | 152 × 152 mm, 0.023 m² |
+| Channels | 22 X + 21 Y, 19 mm pitch | 8 X + 8 Y, the same 19 mm pitch and diamond pads |
+| LED display | 462 LEDs | 64 LEDs |
+| Muons through it at sea level | ~28 a second | ~4 a second (~14,000 an hour) |
+| Gas gap | one 2 mm gap of R134a, sealed | the same |
+| HV supply | buck, ZVS oscillator, Coilcraft FL2810 (1:100), 14-stage ladder, up to ~14 kV | the same circuit and parts; its pocket turns a corner |
+| Electronics | RP2040, ESP32-C3 (Wi-Fi, ESP-NOW), USB-C in and out with the RS-485 chain, input monitor, 5.2 V and 12 V boosts, room and gap pressure sensors | the same |
+| Firmware | `firmware/` | the same programs, built with `MUON_MINI` |
+| Five units from JLCPCB and JLCCNC, with shipping and duties | $3,270.81 (December 2026 cart) | ~$1,180–1,200 (§7) |
+
+## 2. What stays the same
+
+The Mini is the full unit with fewer channels: the same layers in the same order, made the same way, and assembled, filled and run the same way.
+
+- **The stack** ([§3.2](muon-panel-design.md#32-cross-section-of-the-stack)): HV board at the bottom (grounded face down), bakelite sheet B, the 2 mm FR4 spacer, sheet A, and the readout board on top, pads down. The HV supply sits in a pocket through the three middle layers, potted, and the 2 × 5 header in a second, unpotted pocket.
+- **The gas** ([§2.5, §2.10, §4.5](muon-panel-design.md#25-why-r134a-gas)): pure R134a from a car-AC can, through the same fill and vent ports, the same 0.4 mm flow-limiter via, and the same fill target (~1.5 psi above the room).
+- **The HV board's circuit**: unchanged, part for part (`kicad/mini/hv/` is generated from the same `hv_sch.py`). It has the same 14 stages, the same transformer, the same 1 GΩ divider and 10 MΩ filter, the same monitors and ~14.9 kV hardware stop, and the same gap pressure sensor. Ladder stages are 16 mm apart, as on the full board, and the push pairs, diodes, smooth pairs and divider sit in the same rows. ([§2.9, §4.4](muon-panel-design.md#44-hv-board-1-per-unit))
+- **The readout board's circuit**: unchanged except for the number of channels. The power path, the USB-C chain with its SP3485 links, the INA226, the two boosts and the buck, the RP2040, the ESP32-C3, the room sensor, the status LED and the HV link are the full board's sheets. Each channel is the same cell (100 kΩ, 1 kΩ, BAV99, a quarter of an LM339, 10 kΩ), on the same threshold network, and the LED grid is wired the same way. ([§4.3](muon-panel-design.md#43-readout-board-1-per-unit))
+- **Screws, assembly, filling, everyday use, safety**: as in [§4.6 and §6–§9](muon-panel-design.md#6-assembly-instructions), on smaller boards. Four nylon M3 screws go in the same keyed corner pattern, and Minis stack on posts like full units.
+
+## 3. What changes, and why
+
+### 3.1 Sixteen channels
+
+8 X strips and 8 Y strips of 19 mm. The readout board carries:
+
+- 4 LM339s for the 16 channels, with no spare (the full board: 11 for 43, one spare);
+- 2 74LV165As (16 inputs, all used);
+- 2 74HC595s (8 column lines, 8 row lines);
+- 64 LEDs and 56 0 Ω row jumpers.
+
+The channels run along the band in the full board's interleaved order: X00, Y07, X01, Y06, … X07, Y00.
+
+### 3.2 The HV pocket turns a corner
+
+On the full unit the HV supply is one 300 mm line along the front band: the drive, 14 stages at a 16 mm pitch, then the filter. A 229 mm front edge can't hold that line. Shrinking the stage pitch would have changed the supply's spacing, and so would folding the ladder back on itself, which puts the cold end beside the hot end. So the line turns one corner instead:
+
+- **Front leg** (y 7–41 mm, as on the full board): the buck, the oscillator, the transformer and stages 1–3, at the full board's places 26 mm further left.
+- **Side leg** (a second 45 mm band down the right-hand edge, the pocket 7 mm from the edge and 34 mm wide, as at the front): stages 4–14 and the filter block. The layout is the full board's turned 90°: push pairs on the outer side, 16.5 mm from the board's edge, where the outer ground plane isn't; then the diodes, the smooth pairs, and the divider on the inner side.
+- **The corner**: only two links between stage 3 and stage 4, and the divider, go round it. The push-row link cuts across the pocket's chamfered outer corner, which leaves 14 mm of glued wall to the front-right screw hole.
+- **The plane feed**: the filter's output and the divider's top run under the spacer frame to the plane's rounded back-right corner, as on the full board they run under the frame at the front.
+
+Checked on the routed board with the same field check as the full board (`kicad/gen/mini/`):
+
+| | Full HV board | Mini HV board |
+|---|---|---|
+| Least gap between ladder nodes on different parts | 3.6 mm | 3.63 mm |
+| Highest field between any two HV nets (at 14.1 kV) | 0.87 kV/mm | 0.87 kV/mm |
+| Closest low-voltage copper to anything above 3 kV | 14.2 mm | 17.0 mm |
+| Push-column copper (stray capacitance) | 332 mm², none over the outer ground | 343 mm², none over the outer ground |
+| Vias under the gas; nearest to the sensor's seal | none; 8.5 mm | none; 8.5 mm |
+| DRC | 2 known warnings (the two ground-tie vias) | the same 2 |
+
+One fiducial was moved 45 mm away from the filter block: it is copper with no net, and the first layout had it 7 mm from the 14 kV end.
+
+### 3.3 Three gas channels; the vent at the back
+
+The serpentine spacer has 2 ribs instead of 7, making 3 channels of ~48 mm (the full unit's are 42.5–50 mm). Rib width and stop distance, frame width and the rounded back corners are the full unit's. With three channels the gas goes in at the front-left and leaves at the back-right. So the vent hole, its side channel and the vent port sit in a widened back frame behind the third channel, not in the front band. The fill hole, the pressure sensor and their side channel are where they are on the full unit.
+
+### 3.4 A smaller HV plane
+
+The plane (154 × 158 mm) faces the outer ground through 1.6 mm of FR4 with ~0.57 nF instead of ~4.0 nF. Its numbers (`mini_derived_numbers.py`):
+
+| | Full unit | Mini |
+|---|---|---|
+| Ripple on the plane, after the 10 MΩ filter | ~2 mV | ~16 mV |
+| Ripple reaching a comparator input | ~0.5 mV | ~2 mV, 60× under the 100 mV threshold |
+| Bleed-down time constant through the divider | ~4 s | ~0.6 s |
+| Charge on the plane at 14 kV | ~60 µC | ~8 µC, under IEC 61010-1's 45 µC hazardous-live line |
+
+### 3.5 The rest of the band
+
+- The header pocket and the 2 × 5 header move 26 mm left, to x 62–84 mm (header at x 73, y 20), so the HV pocket can start at x 89.
+- The second LM339 sits 4 mm right of its channels' centre, clear of the header.
+- The USB-C connectors, the ESP32 module, the RP2040 and the three switching regulators keep the full board's fixed places. The rest of the band's parts are placed and routed the same way: KiCadRoutingTools, from the board's design brief.
+- Over the HV pocket's side leg and the back frame, the readout board carries a ground pour on both faces, stitched together, like the band.
+
+### 3.6 Firmware
+
+The same two programs. The strip grid is one setting in each (`rp2040/src/board.h`, `esp32c3/muon_esp/config.h`), and every number that depends on it follows from it: channel count, register chain lengths, masks, the dashboard's maps. Build both for the Mini with `MUON_MINI` defined (`firmware/README.md`, "The Muon Panel Mini"). The RP2040 reports its grid at start-up, and an ESP32 built for the other grid stops with fault `GR`. On the 8 × 8 grid:
+
+- **Fill gauge:** 26.25 mbar a row instead of 10 (the same 210 mbar over all the rows). The 1.5 psi target lights 4 rows, the band markers are the two outer columns, and the bar is columns 3 and 6.
+- **Over-pressure alarm:** the four corner LEDs flash, each at ~375 µA, four times what the whole grid gives.
+
+Both programs' host tests run for both grids.
+
+## 4. Drawings
+
+![The Mini seen from above](diagrams/mini-01-top-view.png)
+
+*Figure M1. The Mini from above. The HV supply lies in an L-shaped pocket underneath: along the front band, then up the right-hand side. The vent port sits in the back frame.*
+
+![The Mini's spacer](diagrams/mini-02-spacer.png)
+
+*Figure M2. The spacer: 3 channels between 2 ribs. The gas goes in at the front-left, by the pressure sensor, and out at the back-right.*
+
+![The Mini beside the full unit](diagrams/mini-03-size.png)
+
+*Figure M3. The Mini beside a full unit, to scale. The HV supply's pocket (dashed red) holds the same circuit in both.*
+
+## 5. Boards and files
+
+| What | Where | Made by |
+|---|---|---|
+| Geometry: sizes, pockets, holes, ports | `kicad/gen/mini/geometry.py` | |
+| Readout board (4 layers) | `kicad/mini/readout/` | `mini_readout_sch.py`, `mini_readout_pcb.py`, then KiCadRoutingTools' `/plan-pcb-placement full` |
+| HV board (2 layers) | `kicad/mini/hv/` | `mini_hv_sch.py` (the full `hv_sch.py`), `mini_hv_pcb.py`, then `autoroute.py` for the low-voltage nets |
+| Spacer (2.0 mm FR4, no copper) | `kicad/mini/spacer/` | `mini_spacer.py` |
+| Bakelite sheets A and B | `kicad/mini/bakelite/` | `mini_bakelite.py` |
+| Fab and assembly files, all named `mini_*` | `kicad/mini/fab/` (made, not kept in git) | `mini_fab.py` |
+| The whole build | | `kicad/gen/mini/build.sh` (and `--finish` after the readout is routed) |
+
+`kicad/mini/README.md` lists each board's state and its order settings.
+
+## 6. Ordering
+
+The full unit's [§5](muon-panel-design.md#5-ordering-the-parts) applies, with the Mini's files from `kicad/mini/fab/`. The board settings are in `kicad/mini/README.md`. In short:
+
+| Item | Where | Settings |
+|---|---|---|
+| Readout board | JLCPCB PCB + Standard PCBA | 229 × 257 mm, 4 layers, JLC041611-7628 stack (1 oz inner copper), 1.6 mm, ENIG, top-side assembly, edge rails added by JLCPCB (239 × 257 with them); «RVIA»; the 0.4 mm fill-port hole left open (remark); solder the 2 × 5 header by hand |
+| HV board | JLCPCB PCB + Standard PCBA | 229 × 257 mm, 2 layers, 1.6 mm, ENIG, vias tented (§8), top-side assembly, edge rails added by JLCPCB; solder the transformer by hand |
+| Spacer | JLCPCB PCB | 2.0 mm FR4, 2 layers with empty copper, routed outline |
+| Bakelite sheets A and B | JLCCNC | 229 × 257 × 2 mm, Bakelite (Orange or Black: the same price); STEP and PDF from `kicad/mini/fab/bakelite/` |
+| Transformer | Coilcraft FL2810-1L, one per unit | as for the full unit |
+| Gas fittings, screws, epoxy, potting, R134a | as for the full unit | the same parts; potting ~65 mL per unit, as for the full unit's pocket |
+
+## 7. Cost for five units
+
+JLCPCB and JLCCNC instant quotes for five units, 14 December 2026, before coupons:
+
+| Item, five units | Quote |
+|---|---|
+| Readout boards, assembled: boards $107.24 (4 layers, JLC041611-7628 with 1 oz inner copper, ENIG), assembly $220.65 (setup $25.75, stencil $8.27, parts $105.27, loading fees for 23 extended part types $71.30, placement $9.47) | $327.89 |
+| HV boards, assembled: boards $64.74 (ENIG, tented vias), assembly $161.81 (setup $25.75, stencil $8.27, parts $72.56, loading fees for 16 extended part types $49.60, placement $5.04) | $226.55 |
+| Spacers, 2.0 mm FR4 | $75.14 |
+| **JLCPCB merchandise** | **$629.58** |
+| Bakelite sheets, 5 of A and 5 of B, JLCCNC (Bakelite Orange or Black, $19.67 a sheet; 10-day build; $196.70 at 5 days) | $171.80 |
+| **Merchandise, JLCPCB and JLCCNC** | **$801.38** |
+| Shipping, UPS (DDP): JLCPCB ~$55–70 for ~6 kg *(est.)*, JLCCNC $37.11 (its quote page) | ~$90–110 |
+| Customs duties and taxes, at the full order's rate (35.6 %: $777.02 on $2,180.85) *(est.)* | ~$285 |
+| **Total, delivered** | **~$1,180–1,200** |
+
+The full unit's cart for five, by comparison: $2,180.85 of merchandise, $293.51 shipping, $777.02 duties, $3,270.81 in all. So five Minis cost about 36 % of five full units, for 14 % of their sensitive area: ~$240 a unit delivered, ~$10,000 per m² of pads, against ~$2,240–2,360 per m² for full units in twenties. The Mini is for learning the design and testing it, not for covering area cheaply.
+
+**Against $1,000.** The JLCPCB order alone (readout, HV and spacer boards) comes to ~$915 delivered *(est.)*. The bakelite sheets add ~$270 with their shipping and duty, and take the total to ~$1,180–1,200. Coupons (§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000 for five; §8 lists what else would save money and what each choice costs.
+
+**Bought separately, per unit, as for the full unit** ([§10](muon-panel-design.md#10-cost-and-time-summary)): the FL2810 transformer (~$4.30–5.90), two gas ports ($16–20), four nylon screws and nuts (one pack of each does 25 units), slow epoxy, ~65 mL of potting epoxy and gloves ($20–35), and ~$0.50 of R134a. One-time: the R134a can, charging hose, vent coupler and potting gun (~$70).
+
+## 8. Ways to spend less
+
+What each choice saves on five units, from the quotes in §7. The Mini already uses the ones marked ✓.
+
+| | Choice | Saves | Trade-off |
+|---|---|---|---|
+| ✓ | **Tented vias on the HV board**, not epoxy-filled and capped | $68.27 (+$24 duty) | None found: no via lies under the gas or within 8.5 mm of the sensor's seal; the full board's filled vias are a second barrier |
+| ✓ | **Route the readout without 0.2 mm vias or vias in pads** | up to $128 on the full board's options (0.2 mm vias $83.87, filled vias $43.93) | «RVIAS» |
+| | **JLCCNC's 10-day build** instead of 5 days | $24.90 | Five days longer |
+| | **Coupons**: JLCPCB's quote pages offer $16–20 off, JLCCNC's $40–50 off, applied at checkout | up to ~$70 | Read each coupon's minimum order |
+| | **Order the PCBs and the bakelite in one shipment** where the site allows, and compare the slower shipping lines at checkout | some of the ~$90 shipping | Slower |
+| | **Check Via Plating Method** on the HV board and the spacer | up to ~$8 | The HV board's and the spacer's quotes above each carry a ~$4 "Via Plating Method" line; it appeared when filled vias were tried and stayed after they were unchosen. Neither board needs a special plating: set it to Not Specified |
+| | **Bakelite Black instead of Orange** | nothing: the same price | |
+| | **HASL instead of ENIG on the HV board** | ~$27 | Not recommended: the plane presses on sheet B, and ENIG is flat |
+| | **Order 10 instead of 5** | per unit, the setup, stencil and loading fees (~$83 a board design) are shared by twice as many | More units to pay for at once |
+| | **Economic instead of Standard assembly** | ~$25 a board design | Not possible as designed: both boards carry an LPS22HH, which only Standard assembly places |
+
+The quotes don't move with the choice of five or so; what costs most per unit is assembly's fixed fees and the bakelite's machining, not the boards' area.
+
+## 9. Building one
+
+As the full unit ([§6](muon-panel-design.md#6-assembly-instructions)), with these differences:
+
+- **Step 2:** the HV seal bead runs along the L-shaped pocket's two outer edges (the front and the right-hand side) and across both its ends.
+- **Step 6:** the potting goes in from the top of the side leg, the ladder's hot end, and follows the ladder round the corner toward the transformer. Keep the nozzle under the surface through the corner, where air would otherwise be trapped. About 65 mL, as for the full unit.
+- **Step 9:** the vent port sits in the back frame (its silkscreen circle), not in the front band.
+- **Step 10:** a flat board about 20 × 20 cm and fewer books; roll the spacer's glue on any flat sheet at least 230 × 260 mm.
+- **Firmware:** flash the `MUON_MINI` builds (`firmware/README.md`).
+
+## 10. Risks particular to the Mini
+
+| Risk | What it would do | How it would show | Fallback |
+|---|---|---|---|
+| A void in the potting at the pocket's corner | Corona or a spark at stages 3–4 (~3–4 kV) | Sparks (`SP`), noise on the comparators near the front-right | Pot slowly round the corner, nozzle down; the corner stages are the lowest-voltage part of the side leg |
+| The three-channel serpentine flushes air less well than eight channels | A slow first fill | The gauge reaches its band but the plateau scan finds a high knee | Vent for longer on the first fill (§7 of the design document) |
+| More ripple on the smaller plane | Noise at the comparators | Count rate with the HV on but below the knee | 60× margin estimated; a higher threshold costs little efficiency in streamer mode |
+| The vent port in the back frame | Its base overhangs no part, but the back frame is narrower than the band | A leak at the port | The seal ring on sheet A and the port's rim are the full unit's |
+
+Everything else in the full design's risk list ([§12](muon-panel-design.md#12-risks-and-open-questions)) applies as written.

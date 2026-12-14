@@ -2,7 +2,8 @@
 # Rebuilds everything in this directory from source:
 #   diagrams/src/*.py      -> diagrams/*.png, diagrams/*.svg
 #   muon-panel-design.md   -> index.html (the page served on GitHub Pages)
-#   index.html             -> muon_panel_design.pdf
+#   muon-panel-mini.md     -> the page's last section, "Muon Panel Mini" (mini_section.py)
+#   index.html             -> muon_panel_design.pdf; the Mini's section alone -> muon_panel_mini.pdf
 # Needs: python3 with matplotlib and schemdraw, the Inter font, pandoc, and
 # Google Chrome (or Chromium) for the PDF.
 set -euo pipefail
@@ -47,9 +48,18 @@ pandoc muon-panel-design.md -f gfm -t html5 --standalone \
 # (CSS can't tell: em:only-child ignores text, so "the peak *is* the error"
 # would match too.)
 perl -0pi -e 's{<p><em>((?:(?!</em>).)*)</em></p>}{<p class="caption"><em>$1</em></p>}gs' index.html
+# The Muon Panel Mini's document as the page's last section, and as a page of its own for its PDF.
+mini=$(mktemp --suffix=.html)
+trap 'rm -f "$head" "$mini"' EXIT
+python3 mini_section.py index.html --page "$mini"
 
 chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
 "$chrome" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \
   --virtual-time-budget=10000 \
   --print-to-pdf="$PWD/muon_panel_design.pdf" "file://$PWD/index.html" 2>/dev/null
-echo "built index.html and muon_panel_design.pdf"
+cp "$mini" mini_page.html
+"$chrome" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \
+  --virtual-time-budget=10000 \
+  --print-to-pdf="$PWD/muon_panel_mini.pdf" "file://$PWD/mini_page.html" 2>/dev/null
+rm -f mini_page.html
+echo "built index.html, muon_panel_design.pdf and muon_panel_mini.pdf"

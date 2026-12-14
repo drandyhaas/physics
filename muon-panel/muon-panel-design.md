@@ -6,6 +6,8 @@
 
 All figures are in the `diagrams/` folder next to this file, as PNG for reading and SVG for printing or editing. The arithmetic behind the numbers is in `derived_numbers.py`.
 
+**A smaller version, the [Muon Panel Mini](muon-panel-mini.md)**, is this design on 229 × 257 mm boards with 8 X + 8 Y channels: the same stack, HV supply, electronics and firmware, for about a third of the price of five full units. It has its own document; on the web page it is the last section.
+
 ---
 
 ## Contents
@@ -520,14 +522,7 @@ they are made.
   for one, \$20.86 a sheet for 20 of each, plus shipping (December 2026
   instant quote, for the sheets at 460 × 480 mm; 450 mm ones cost a little
   less). Whether they cut it from 2 mm sheet shows only in their
-  review after you order. Or an adult cuts them from stock sheet: US paper
-  phenolic comes in inches, and 0.060 in (1.5 mm) XX is the nearest. Two
-  thinner sheets make the header pocket ~5.0 mm deep, the height of the HV
-  board's female header (§4.4), so check that fit or use a shorter header.
-  The spacer board is a ready template: it has the same holes and
-  pockets, and its gas channels end where the sheets' holes go. No US
-  online service found in December 2026 machines paper phenolic for less;
-  the shops that route it quote on request.
+  review after you order.
 - **Files:** `kicad/gen/fab.py` writes, for each sheet, a STEP file (JLCCNC
   quotes from it), a DXF of every cut, and a dimensioned drawing with a hole
   table and the machining notes, into `kicad/fab/bakelite/` (§5). Every cut
@@ -1175,7 +1170,7 @@ can be watched and typed into by hand.
 | HV board | JLCPCB PCB + Standard PCBA | 450×480, 2L, 1.6 mm, ENIG; via covering **Epoxy Filled & Capped** (no via is left open near the sensor's gas seal); parts on the inner face only; edge rails added by JLCPCB (460×480 with them). Solder the transformer by hand, or have JLCPCB fit it (below) |
 | Transformer for the HV board: Coilcraft [FL2810-1L](https://www.coilcraft.com/en-us/products/transformers/power-transformers/ccfl-transformers/fl/fl2810-1l/), 1 per unit (a spare or two besides) | [Coilcraft](https://www.coilcraft.com/en-us/products/transformers/power-transformers/ccfl-transformers/fl/fl2810-1l/), or a distributor (Mouser carries Coilcraft) | ~\$4.30–5.90 each (Coilcraft's page, December 2026: €5.13 for one, ~\$5.86 on its FL series page). The letter after "1L" is only the packaging: the parts list's FL2810-1LD is a 13" reel, so for a few, take the loose or cut-tape option the page offers. JLCPCB doesn't stock it: solder its 9 gull-wing pins by hand (`kicad/fab/hv/hv_hand.csv`), or add it to the assembly by JLCPCB's Global Sourcing or by sending them the parts (Consigned Parts). Unbranded "FL2810-1L" copies sell for less; the simulation used the Coilcraft part's figures |
 | Serpentine spacer | JLCPCB PCB | 2.0 mm FR4, 2-layer with empty copper layers, routed outline |
-| Bakelite pieces ×2 (sheets A and B) | JLCCNC (CNC machining, Bakelite (Orange)) or stock phenolic | 450×480×2 mm, cut from 2 mm sheet; upload each sheet's STEP and drawing PDF (same name) together from `kicad/fab/bakelite/`, whose `ORDER.txt` lists the settings, the remark to paste and the prices |
+| Bakelite pieces ×2 (sheets A and B) | JLCCNC (CNC machining, Bakelite (Orange)) | 450×480×2 mm, cut from 2 mm sheet; upload each sheet's STEP and drawing PDF (same name) together from `kicad/fab/bakelite/`, whose `ORDER.txt` lists the settings, the remark to paste and the prices |
 | Nylon M3 × 16 mm pan head Phillips screws, 4 per unit | McMaster-Carr 92492A721 (\$16.83 per 100) | Nylon, not metal (§4.6). One pack does 25 units |
 | Nylon M3 hex nuts, 4 per unit | McMaster-Carr 93800A400 (\$23.06 per 100) | One pack does 25 units |
 | Gas fittings: fill port (low side) and vent port (high side) | Summit Racing (Vintage Air) | Part numbers and links in §4.5; saw the stubs off |
@@ -1404,7 +1399,7 @@ catalogue prices or estimates.
 | HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap pressure sensor), and its transformer | ~\$93 *(est.)*: quoted at \$1,723.13 for 20 (boards \$1,344.90, with filled and capped vias; assembly \$378.23, of which parts \$227.29) with an earlier supply. The present parts list costs ~\$1.50 a board more at JLCPCB's prices for 20 (\$12.69 against \$11.20), plus ~\$0.75 of loading fees for its 5 more part types; and the transformer, ~\$4.30–5.90, is bought apart and soldered by hand |
 | Serpentine spacer board, bare, 2.0 mm | \$44: \$883.65 for 20 |
 | Shipping the three boards | ~\$30 *(est.)*: ~70 kg for 20 units, by UPS at the ~\$8.60/kg JLCPCB charges at that weight |
-| 2 bakelite pieces | \$57 machined by JLCCNC from 2.0 mm sheet: \$20.86 a sheet for 20 of each, plus \$300.06 UPS shipping for all 40 (quoted at 460 × 480 mm; the 450 mm ones a little less). Or \$25–45 cut yourself from 0.060 in XX sheet (ePlastics, \$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger sheets) |
+| 2 bakelite pieces | \$57 machined by JLCCNC from 2.0 mm sheet: \$20.86 a sheet for 20 of each, plus \$300.06 UPS shipping for all 40 (quoted at 460 × 480 mm; the 450 mm ones a little less). |
 | 4 nylon M3 screws and nuts | \$2: one pack of each from McMaster-Carr for 20 units |
 | Gas fittings (fill and vent ports; the limiter is a via) | \$16–20 (two Vintage Air ports at \$7.99, plus shipping) |
 | Epoxy glue, ~60 mL of potting epoxy (from a 400 mL cartridge), gloves | \$20–35 |
@@ -1431,9 +1426,9 @@ two-day cure.
    are per order, and its large-size fee only doubles from 5 boards to 20.
    For 5 units the quoted items (boards, their shipping and the bakelite)
    come to ~\$460 a unit, against ~\$300 for 20.
-2. **Try kitchen countertop laminate (HPL) instead of phenolic sheet.** Its
-   melamine surface may have the wrong resistivity, so measure a sample and
-   build one unit with it first.
+2. **Build a Muon Panel Mini first** ([muon-panel-mini.md](muon-panel-mini.md)):
+   the same design on 229 × 257 mm boards, ~\$1,180 for five delivered
+   (December 2026 quotes), against ~\$3,270 for five full units.
 
 ---
 
@@ -1498,8 +1493,8 @@ Build one complete unit, and run it, before ordering parts for more.
   peak is the wireless clock error. Narrow the ~100 µs window to fit it.
   Chained by cable, the peak should sit within a snapshot (~6 µs) of zero;
   its offset is the chain's per-hop delay.
-- **Compare surfaces:** smooth untreated phenolic against kitchen HPL or
-  any other candidate sheet, a unit each.
+- **Compare surfaces:** JLCCNC's two paper-phenolic grades, Bakelite
+  (Orange) and Bakelite (Black), a unit each.
 - **Run for 6+ months** to learn the real top-up interval and look for ageing.
 
 ---
@@ -1526,7 +1521,7 @@ Build one complete unit, and run it, before ordering parts for more.
 | Gas pressure bows the sheets between ribs (~1 % wider gap mid-span at 1.5 psi, `derived_numbers.py`) | The field there is ~1 % lower | Faint stripes halfway between ribs on the hit map | Well inside the ~5 % working-point margin |
 | Trigger held with the vent coupler off | Gap overpressure: ~20 psi after 4–12 s can crack a sheet or a glue joint | The LED gauge flashes red | Tap, don't hold; the vent coupler tied to the hose; an adult holds the can |
 | The 0.4 mm hole comes out blocked (mask, epoxy, via fill) or far off size | No fill, or a slow or fast one | Blowing through it; the gauge during the first fill | Mask-free pad, ENIG, the order's remark to leave it unfilled, keep epoxy off it; fallback orifice (§4.5) |
-| Sourcing (bakelite sheet, gas fittings, potting) | Not all from JLC | Ordering | Stock phenolic; auto-parts fittings |
+| Sourcing (bakelite sheet, gas fittings, potting) | Not all from JLC | Ordering | JLCCNC's other grade, Bakelite (Black); auto-parts fittings |
 | R134a sales restrictions | Some states | Before buying | Check local rules |
 
 ---

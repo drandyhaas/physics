@@ -1,0 +1,350 @@
+(kicad_sch (version 20250114) (generator "muon_gen") (generator_version "9.0")
+(uuid "9c19369d-81e2-5609-b096-e90aef355463")
+(paper "A3")
+(title_block (title "Readout: holes, gas ports, fiducials") (date "2026-12-05") (rev "0.1") (company "Muon Panel"))
+(lib_symbols
+		(symbol "Mechanical:Fiducial"
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "FID"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fiducial"
+				(at 0 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Fiducial Marker"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "fiducial marker"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Fiducial*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Fiducial_0_1"
+				(circle
+					(center 0 0)
+					(radius 1.27)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Mechanical:MountingHole"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole"
+				(at 0 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting Hole without connection"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MountingHole_0_1"
+				(circle
+					(center 0 0)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Mechanical:MountingHole_Pad"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole_Pad"
+				(at 0 4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting Hole with connection"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*Pad*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_0_1"
+				(circle
+					(center 0 1.27)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_1_1"
+				(pin input line
+					(at 0 -2.54 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+)
+(text "Parts with no circuit: the four corner screw holes, the fiducials and the two gas ports. Positions are in design coordinates\n(mm from the board's front-left corner seen from above; kicad/gen/mini/geometry.py) and are placed by mini_readout_pcb.py." (exclude_from_sim no) (at 15.24 15.24 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "534b3c84-872c-47f1-8ff0-e76ed255fd5a"))
+(rectangle (start 15.24 33.02) (end 116.84 86.36) (stroke (width 0) (type dash)) (fill (type none)) (uuid "3e452647-0d66-44b0-aed4-14bc38f7b0b4"))
+(text "Corner screw holes" (exclude_from_sim no) (at 17.145 34.925 0) (effects (font (size 1.778 1.778) (bold yes)) (justify left top)) (uuid "2aae22e2-cafa-4858-b07c-ec7a1a5061e1"))
+(text "For the four nylon M3 screws; the same on every\nlayer, and the stacking posts use them too.\nKeyed: no rotation or flip maps the set onto itself." (exclude_from_sim no) (at 17.78 39.37 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "47ccf7ce-20ee-4c2b-ad30-6dc7c6e8fff4"))
+(symbol (lib_id "Mechanical:MountingHole") (at 30.48 66.04 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "bbbd65ec-0e9b-5442-8815-b210d06b3b82") (property "Reference" "H1" (at 30.48 60.96 0) (effects (font (size 1.27 1.27)))) (property "Value" "Screw hole M3" (at 30.48 62.865 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 30.48 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 30.48 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Mounting Hole without connection" (at 30.48 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))  (instances (project "readout" (path "/f667bf9e-b815-5e04-a045-9d9f9997a4c9/None" (reference "H1") (unit 1)))))
+(text "(7, 30)" (exclude_from_sim no) (at 25.4 71.12 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "30be09d9-8241-44ef-88d6-b82ed52f8638"))
+(symbol (lib_id "Mechanical:MountingHole") (at 53.34 66.04 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "ef7b275d-5912-5692-b437-8dbd9dcbd4ee") (property "Reference" "H2" (at 53.34 60.96 0) (effects (font (size 1.27 1.27)))) (property "Value" "Screw hole M3" (at 53.34 62.865 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 53.34 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 53.34 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Mounting Hole without connection" (at 53.34 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))  (instances (project "readout" (path "/f667bf9e-b815-5e04-a045-9d9f9997a4c9/None" (reference "H2") (unit 1)))))
+(text "(222, 7)" (exclude_from_sim no) (at 48.26 71.12 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "72b74248-c550-4dee-9c98-a664b0f3f322"))
+(symbol (lib_id "Mechanical:MountingHole") (at 76.2 66.04 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "3d972736-9b1e-5319-9be2-1557bf3ae8ec") (property "Reference" "H3" (at 76.2 60.96 0) (effects (font (size 1.27 1.27)))) (property "Value" "Screw hole M3" (at 76.2 62.865 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 76.2 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 76.2 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Mounting Hole without connection" (at 76.2 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))  (instances (project "readout" (path "/f667bf9e-b815-5e04-a045-9d9f9997a4c9/None" (reference "H3") (unit 1)))))
+(text "(7, 250)" (exclude_from_sim no) (at 71.12 71.12 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "5e97e766-c389-4de7-8d83-14f0d617782e"))
+(symbol (lib_id "Mechanical:MountingHole") (at 99.06 66.04 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "1b521eb1-5a5a-5d9d-afc0-44a60c6f8e41") (property "Reference" "H4" (at 99.06 60.96 0) (effects (font (size 1.27 1.27)))) (property "Value" "Screw hole M3" (at 99.06 62.865 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 99.06 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 99.06 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Mounting Hole without connection" (at 99.06 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))  (instances (project "readout" (path "/f667bf9e-b815-5e04-a045-9d9f9997a4c9/None" (reference "H4") (unit 1)))))
+(text "(222, 250)" (exclude_from_sim no) (at 93.98 71.12 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "bf831b2f-1199-4edb-8aa7-2095cdd761b1"))
+(rectangle (start 121.92 33.02) (end 198.12 86.36) (stroke (width 0) (type dash)) (fill (type none)) (uuid "ef516fca-3e48-4b34-8df9-df0382bace44"))
+(text "Fiducials" (exclude_from_sim no) (at 123.825 34.925 0) (effects (font (size 1.778 1.778) (bold yes)) (justify left top)) (uuid "30666a0f-88a8-4478-b3f9-aa4bb8b58fd9"))
+(text "Three, for the assembler's\npick-and-place vision." (exclude_from_sim no) (at 124.46 39.37 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "a9984c79-2afa-4de7-ae44-c3e0b45545be"))
+(symbol (lib_id "Mechanical:Fiducial") (at 134.62 66.04 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "c87a6a01-165e-5456-b229-6847de8bea52") (property "Reference" "FID1" (at 134.62 60.96 0) (effects (font (size 1.27 1.27)))) (property "Value" "Fiducial" (at 134.62 62.865 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm" (at 134.62 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 134.62 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Fiducial Marker" (at 134.62 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))  (instances (project "readout" (path "/f667bf9e-b815-5e04-a045-9d9f9997a4c9/None" (reference "FID1") (unit 1)))))
+(symbol (lib_id "Mechanical:Fiducial") (at 154.94 66.04 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "d722e95a-2505-51f7-863c-64cb89f5e768") (property "Reference" "FID2" (at 154.94 60.96 0) (effects (font (size 1.27 1.27)))) (property "Value" "Fiducial" (at 154.94 62.865 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm" (at 154.94 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 154.94 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Fiducial Marker" (at 154.94 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))  (instances (project "readout" (path "/f667bf9e-b815-5e04-a045-9d9f9997a4c9/None" (reference "FID2") (unit 1)))))
+(symbol (lib_id "Mechanical:Fiducial") (at 175.26 66.04 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "c78c8cf4-a603-5977-bd70-e7d9a423c2f9") (property "Reference" "FID3" (at 175.26 60.96 0) (effects (font (size 1.27 1.27)))) (property "Value" "Fiducial" (at 175.26 62.865 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm" (at 175.26 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 175.26 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Fiducial Marker" (at 175.26 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))  (instances (project "readout" (path "/f667bf9e-b815-5e04-a045-9d9f9997a4c9/None" (reference "FID3") (unit 1)))))
+(rectangle (start 15.24 91.44) (end 198.12 132.08) (stroke (width 0) (type dash)) (fill (type none)) (uuid "0299bc40-5993-4951-8a7b-514914a30f5c"))
+(text "Gas ports" (exclude_from_sim no) (at 17.145 93.345 0) (effects (font (size 1.778 1.778) (bold yes)) (justify left top)) (uuid "6ed03864-180e-4b81-bb28-c78b29be7056"))
+(text "H8: the 0.4 mm flow-limiter via under the fill port, at (40, 28): a pad with the solder mask\nopen on both sides, no net. H9: the 3 mm plated vent hole, at (140, 235)." (exclude_from_sim no) (at 17.78 97.79 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "d0455b01-a770-422a-b926-460b4a94db04"))
+(symbol (lib_id "Mechanical:MountingHole_Pad") (at 38.1 119.38 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "0f770112-a84c-5c7d-a256-7ac6bc786c65") (property "Reference" "H8" (at 38.1 113.03 0) (effects (font (size 1.27 1.27)))) (property "Value" "Flow limiter 0.4 mm" (at 38.1 114.935 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "muon:FlowLimiterVia_0.4mm" (at 38.1 119.38 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 38.1 119.38 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Mounting Hole with connection" (at 38.1 119.38 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "e539af47-0001-5f54-910e-f2f80eabb593")) (instances (project "readout" (path "/f667bf9e-b815-5e04-a045-9d9f9997a4c9/None" (reference "H8") (unit 1)))))
+(no_connect (at 38.1 121.92) (uuid "054fdb58-d95f-400d-a090-89f5a4148244"))
+(symbol (lib_id "Mechanical:MountingHole_Pad") (at 76.2 119.38 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (fields_autoplaced yes) (uuid "50328a6f-d81a-57e0-8e51-23f801693087") (property "Reference" "H9" (at 76.2 113.03 0) (effects (font (size 1.27 1.27)))) (property "Value" "Vent hole 3 mm" (at 76.2 114.935 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "muon:VentHole_3mm" (at 76.2 119.38 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "~" (at 76.2 119.38 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Mounting Hole with connection" (at 76.2 119.38 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "0ea95164-9be8-596d-8e97-af65ec1a97c7")) (instances (project "readout" (path "/f667bf9e-b815-5e04-a045-9d9f9997a4c9/None" (reference "H9") (unit 1)))))
+(no_connect (at 76.2 121.92) (uuid "f4020b46-83a7-48ba-8b36-c1eda0b388e8"))
+(embedded_fonts no))
