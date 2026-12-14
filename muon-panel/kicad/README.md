@@ -250,9 +250,9 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
   shipping): readout boards \$559.30 (1 oz inner copper \$25.67, an
   ENIG area charge \$35.33 and the 0.2 mm via option \$83.87 of it) and
   assembly \$370.25; HV boards \$469.57 (filled vias \$110.46 of it)
-  and assembly \$202.64 (quoted with the earlier HV supply: re-upload its
-  BOM and CPL); spacers \$327.65; bakelite \$274.20 for ten
-  sheets at JLCCNC (\$245.30 at 10 days). \$2,203.61 in all, plus
+  and assembly \$220.39 (without the transformer, fitted by hand);
+  spacers \$327.65; bakelite \$274.20 for ten
+  sheets at JLCCNC (\$245.30 at 10 days). \$2,221.36 in all, plus
   shipping (JLC's estimate alone ~\$53–63 a board type; JLCCNC
   \$101.51).
 - **Edge rails.** Standard PCBA takes boards up to 460 × 500 mm, rails
@@ -270,10 +270,8 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
   the SOIC and TSSOP ICs, U1, U2 and U5 on the readout, every SOT-23,
   SOT-23-5 and SOT-23-6, the HV board's SC-70-5 buffer and its socket).
   With them, every polarised part sat
-  on its footprint in JLC's preview (December 2026), except the HV board's
-  AO3400A (Q3, Q4) and 74LVC1G17 (U6), which came with its new supply: their
-  entries follow JLC's usual SOT-23 and SC-70-5 turn, not yet seen in the
-  preview.
+  on its footprint in JLC's preview (December 2026; the HV board's new
+  supply checked again, the 2CL71S and BAT54WS by their cathode bands).
   Still look at the preview before paying, above all after changing a
   part: a new LCSC number may need an entry.
 - **In the BOM step**, JLC leaves a few lines unticked: J1 and J3 (two

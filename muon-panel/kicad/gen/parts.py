@@ -115,8 +115,8 @@ JLC_ROTATION = {
     "C34731": 180,     # LMV331, SOT-23-5
     "C543058": 180,    # LM4041, SOT-23
     "C8545": 180,      # 2N7002, SOT-23
-    "C20917": 180,     # AO3400A, SOT-23 (as the other SOT-23s; not yet seen in JLC's preview)
-    "C10425": 180,     # SN74LVC1G17, SC-70-5 (as the SOT-23-5s; not yet seen in JLC's preview)
+    "C20917": 180,     # AO3400A, SOT-23 (checked in JLC's preview, December 2026)
+    "C10425": 180,     # SN74LVC1G17, SC-70-5 (checked in JLC's preview, December 2026)
     "C47355661": 90,   # 2 x 5 socket: JLC's model lies across the footprint. It has no pin 1 of its own and
                        # its contacts and posts are symmetric, so -90 would do as well
 }
