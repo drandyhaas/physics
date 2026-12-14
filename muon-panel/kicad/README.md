@@ -74,9 +74,14 @@ ignores.
 | `gen/fab.py` | `fab/<board>/`: Gerber + drill zip; for the readout and HV boards the JLC BOM and CPL, and a list of parts to fit by hand. `fab/bakelite/`: each sheet's STEP, DXF and drawing PDF, and `ORDER.txt` |
 | KiCadRoutingTools `/plan-pcb-placement full` | places the readout's band parts (power, MCU, radio, shift registers, LED drivers) by function, the converters' parts as their datasheets show, and routes the board with `/plan-pcb-routing` at its own rules (best effort, finished by hand) |
 | KiCadRoutingTools `autoroute.py` | routes the HV board's low-voltage nets at its own rules (`--board-rules`; complete) |
+| `gen/models3d.py` | `lib/muon.3dshapes/`: STEP models of the four parts KiCad's library has none for (the readout's TS-1187A buttons, HRO TYPE-C-31-M-12 sockets and TPS61089 VQFN, the HV board's PM254 2 × 5 socket); `pcb_common.MODELS` points the boards at them |
+| `gen/renders.py` | `renders/`: every board in 3D (top, bottom, angled, and the service band close up) and 2D (each copper layer with its silkscreen), each schematic sheet at 200 dpi, and the readout, HV and spacer boards as GLB files with their parts, which `renders/view.html` shows in a browser |
 
-The scripts run with two Pythons: the schematic scripts with any Python 3,
-the board scripts with KiCad's own (`pcbnew`), as `build.sh` does.
+The scripts run with three Pythons: the schematic scripts with any Python 3,
+the board scripts with KiCad's own (`pcbnew`), as `build.sh` does, and
+`models3d.py` and `renders.py` with one that has CadQuery 2.8, PyMuPDF and
+Pillow (pip; Python 3.12). `renders.py` takes about an hour, most of it
+raytracing the readout; `renders.py hv` redoes one board.
 
 ## How the readout board is laid out
 

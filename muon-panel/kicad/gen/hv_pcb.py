@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pcbnew  # noqa: E402
 import geometry as G  # noqa: E402
-from pcb_common import Board, F_Cu, B_Cu, rect_pts, header_pin  # noqa: E402
+from pcb_common import Board, F_Cu, B_Cu, rect_pts, header_pin, set_3d_models  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "hv")
 STAGES = 36
@@ -203,6 +203,7 @@ def build():
     for fp in b.board.GetFootprints():
         fp.SetLocked(True)
     b.fill_and_save()
+    set_3d_models(b.pcb_path)
     return b
 
 

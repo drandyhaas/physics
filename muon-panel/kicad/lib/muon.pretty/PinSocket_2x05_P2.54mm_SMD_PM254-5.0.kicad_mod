@@ -28,4 +28,5 @@
 	(pad "" np_thru_hole circle (at 0 -3.81) (size 1.2 1.2) (drill 1.2) (layers "*.Cu" "*.Mask"))
 	(pad "" np_thru_hole circle (at 0 3.81) (size 1.2 1.2) (drill 1.2) (layers "*.Cu" "*.Mask"))
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/muon.3dshapes/PinSocket_2x05_P2.54mm_SMD_PM254-5.0.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

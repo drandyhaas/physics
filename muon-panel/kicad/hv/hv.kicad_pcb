@@ -31857,6 +31857,17 @@
 			(uuid "f3d17d06-50c2-40e4-abaf-5bd554a26343")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../lib/muon.3dshapes/PinSocket_2x05_P2.54mm_SMD_PM254-5.0.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")

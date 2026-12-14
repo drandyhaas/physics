@@ -15696,7 +15696,7 @@
 			(uuid "f5ea2e00-126d-4f28-a0d7-9fd4951a1afc")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/Texas_VQFN-RNR0011A-11.step"
+		(model "${KIPRJMOD}/../lib/muon.3dshapes/Texas_VQFN-RNR0011A-11.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -93095,7 +93095,7 @@
 			(uuid "150f7f64-eab5-4daa-998a-c94237cfd6d2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
+		(model "${KIPRJMOD}/../lib/muon.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -117948,7 +117948,7 @@
 			(uuid "b813de9e-e7a7-4e26-ac24-cd4a0f454b8b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_Push_1P1T_XKB_TS-1187A.step"
+		(model "${KIPRJMOD}/../lib/muon.3dshapes/SW_Push_1P1T_XKB_TS-1187A.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -137769,7 +137769,7 @@
 			(uuid "9ca3ba6f-8b6b-4b29-bb5d-ede7640ba689")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
+		(model "${KIPRJMOD}/../lib/muon.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -220285,7 +220285,7 @@
 			(uuid "2c50166b-0b24-4108-a7f5-1d0ec4db0651")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_Push_1P1T_XKB_TS-1187A.step"
+		(model "${KIPRJMOD}/../lib/muon.3dshapes/SW_Push_1P1T_XKB_TS-1187A.step"
 			(offset
 				(xyz 0 0 0)
 			)

@@ -782,6 +782,101 @@ alt="Schematic of the HV supply" /></p>
 drawn. The capacitor at the output is the HV board itself, not a part.
 Gate drive, enable and the two monitor signals come and go through the
 2.54 mm header from the RP2040 on the readout board.</em></p>
+<h3 id="37-pictures-and-3d-files-of-the-boards">3.7 Pictures and 3D
+files of the boards</h3>
+<p>Full-size pictures of every board and schematic sheet, made from the
+KiCad files by <code>kicad/gen/renders.py</code>. The 3D renders come
+from KiCad's raytracer with every part's model in place; the 2D views
+show each copper layer and its silkscreen as the PCB editor does. The
+GLB files are the boards and their parts in 3D, for a browser
+(<em>view</em>) or any 3D program; they leave out the copper, which
+would make the readout's 435 MB.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Board</th>
+<th>3D renders</th>
+<th>2D copper layers</th>
+<th>3D file</th>
+<th>Schematic sheets</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Readout</td>
+<td><a href="kicad/renders/readout_3d_top.png">top</a>, <a
+href="kicad/renders/readout_3d_bottom.png">bottom</a>, <a
+href="kicad/renders/readout_3d_iso.png">angled</a>, <a
+href="kicad/renders/readout_3d_strip.png">service band</a></td>
+<td><a href="kicad/renders/readout_2d_top.png">top</a>, <a
+href="kicad/renders/readout_2d_in1.png">inner 1</a>, <a
+href="kicad/renders/readout_2d_in2.png">inner 2</a>, <a
+href="kicad/renders/readout_2d_bottom.png">bottom</a></td>
+<td><a href="kicad/renders/view.html?m=readout">view</a>, <a
+href="kicad/renders/readout.glb">GLB</a></td>
+<td><a href="kicad/renders/readout_sch_1_overview.png">overview</a>, <a
+href="kicad/renders/readout_sch_2_power.png">power</a>, <a
+href="kicad/renders/readout_sch_3_mcu.png">MCU</a>, <a
+href="kicad/renders/readout_sch_4_wireless.png">wireless</a>, <a
+href="kicad/renders/readout_sch_5_hv_link.png">HV link</a>, <a
+href="kicad/renders/readout_sch_6_front_end.png">front end</a>, <a
+href="kicad/renders/readout_sch_7_shift_registers.png">shift
+registers</a>, <a href="kicad/renders/readout_sch_8_led_grid.png">LED
+grid</a>, <a
+href="kicad/renders/readout_sch_9_mechanical.png">mechanical</a>, <a
+href="kicad/renders/readout_sch_10_chain.png">chain</a></td>
+</tr>
+<tr class="even">
+<td>HV</td>
+<td><a href="kicad/renders/hv_3d_top.png">top</a>, <a
+href="kicad/renders/hv_3d_bottom.png">bottom</a>, <a
+href="kicad/renders/hv_3d_iso.png">angled</a>, <a
+href="kicad/renders/hv_3d_strip.png">service band</a></td>
+<td><a href="kicad/renders/hv_2d_top.png">top</a>, <a
+href="kicad/renders/hv_2d_bottom.png">bottom</a></td>
+<td><a href="kicad/renders/view.html?m=hv">view</a>, <a
+href="kicad/renders/hv.glb">GLB</a></td>
+<td><a href="kicad/renders/hv_sch_1_overview.png">overview</a>, <a
+href="kicad/renders/hv_sch_2_control.png">control</a>, <a
+href="kicad/renders/hv_sch_3_boost.png">boost</a>, <a
+href="kicad/renders/hv_sch_4_ladder.png">ladder</a>, <a
+href="kicad/renders/hv_sch_5_mechanical.png">mechanical</a></td>
+</tr>
+<tr class="odd">
+<td>Spacer</td>
+<td><a href="kicad/renders/spacer_3d_top.png">top</a>, <a
+href="kicad/renders/spacer_3d_bottom.png">bottom</a>, <a
+href="kicad/renders/spacer_3d_iso.png">angled</a></td>
+<td><a href="kicad/renders/spacer_2d_top.png">outline</a></td>
+<td><a href="kicad/renders/view.html?m=spacer">view</a>, <a
+href="kicad/renders/spacer.glb">GLB</a></td>
+<td><a href="kicad/renders/spacer_sch_1_overview.png">holes</a></td>
+</tr>
+<tr class="even">
+<td>Bakelite sheets</td>
+<td>—</td>
+<td><a href="kicad/renders/bakelite_a_2d_top.png">sheet A</a>, <a
+href="kicad/renders/bakelite_b_2d_top.png">sheet B</a></td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>KiCad's library has no 3D model for four of the parts: the readout's
+two buttons, its two USB-C sockets and its 5.2 V boost converter (U9),
+and the HV board's 2 × 5 socket. <code>kicad/gen/models3d.py</code>
+draws them from their footprints and datasheets.</p>
+<h3 id="38-animation-assembly-filling-and-a-detection">3.8 Animation:
+assembly, filling and a detection</h3>
+<p><a href="diagrams/muon-panel-movie.mp4"><img
+src="diagrams/muon-panel-movie.jpg"
+alt="Still from the animation: a streamer in the gas gap" /></a></p>
+<p class="caption"><em>Click to play (81 s). The assembly of §6, the gas couplers and
+the fill of §7, then one muon: the electrons it frees, the avalanches,
+the streamer, the pulse on one X and one Y chain of pads, and the LED
+where they cross (§2.3–2.8, thicknesses exaggerated 5×). Last, a unit's
+~28 muons a second. Drawn by <code>diagrams/src/movie.py</code> from the
+boards' KiCad 3D models.</em></p>
 <hr />
 <h2 id="4-detailed-design">4. Detailed design</h2>
 <h3 id="41-bakelite-electrodes-2-per-unit">4.1 Bakelite electrodes (×2

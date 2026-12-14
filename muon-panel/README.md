@@ -58,6 +58,8 @@ charge in §4.4, works out the gap volume, estimates how far the sheets bow in
 | `muon_panel_design.pdf` | the same, built for print |
 | `diagrams/` | the 13 figures, as PNG and SVG |
 | `diagrams/src/` | the Python that draws them (matplotlib and schemdraw) |
+| `diagrams/muon-panel-movie.mp4` | an 81 s animation: assembly, the gas couplers and the fill, then a muon detected (`diagrams/src/movie.py`) |
+| `kicad/renders/` | pictures of every board and schematic sheet, and the boards as GLB 3D files (`kicad/gen/renders.py`) |
 | `derived_numbers.py` | the arithmetic behind §1, §2.12, §4.4, §4.5, §10, §12, §14 and §15 |
 | `build.sh` | redraws the figures and rebuilds the page and the PDF |
 

@@ -431,6 +431,33 @@ def write_stackup(path, stack, finish):
     open(path, "w").write(txt)
 
 
+# Footprints whose library model is missing (KiCad 10 ships none for these) or that have none, and the
+# model gen/models3d.py makes for each. ${KIPRJMOD} is the board's folder, a sibling of lib/.
+MODELS = {name: "${KIPRJMOD}/../lib/muon.3dshapes/%s.step" % name for name in (
+    "SW_Push_1P1T_XKB_TS-1187A",
+    "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+    "Texas_VQFN-RNR0011A-11",
+    "PinSocket_2x05_P2.54mm_SMD_PM254-5.0",
+)}
+
+
+def set_3d_models(path):
+    """Point each footprint named in MODELS at its model, in place of any it carries. Text edit, so a
+    placed and routed board changes only in those lines."""
+    def fix(m):
+        name = m.group(1).split(":")[-1]
+        if name not in MODELS:
+            return m.group(0)
+        fp = re.sub(r"\n\t\t\(model .*?\n\t\t\)(?=\n)", "", m.group(0), flags=re.S)
+        block = ('\n\t\t(model "%s"\n\t\t\t(offset\n\t\t\t\t(xyz 0 0 0)\n\t\t\t)\n\t\t\t(scale\n'
+                 '\t\t\t\t(xyz 1 1 1)\n\t\t\t)\n\t\t\t(rotate\n\t\t\t\t(xyz 0 0 0)\n\t\t\t)\n\t\t)' % MODELS[name])
+        return fp[:-3] + block + fp[-3:]
+    txt = open(path).read()
+    new = re.sub(r'\n\t\(footprint "([^"]+)".*?\n\t\)', fix, txt, flags=re.S)
+    if new != txt:
+        open(path, "w").write(new)
+
+
 def rect_pts(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 

@@ -18,7 +18,7 @@ import sys
 
 import pcbnew
 
-from pcb_common import netlist, STD_FP, PROJ_FP
+from pcb_common import netlist, STD_FP, PROJ_FP, set_3d_models
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKIP_FIELDS = ("Footprint", "Datasheet", "Description", "Reference", "Value")
@@ -115,6 +115,7 @@ def main(name):
     orphans = sorted(r for r in have if r not in comps and not r.startswith(("REF", "H", "FID", "#")))
 
     board.Save(pcb)
+    set_3d_models(pcb)
     print("%s: %d footprints had value/field/link changes" % (name, changed_fields))
     for title, items in (("added (place these)", added), ("footprint swapped", swapped),
                          ("pad nets changed (check the copper on these pads)", renetted),
