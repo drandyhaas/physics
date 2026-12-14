@@ -48,7 +48,8 @@ print(f"  units per m^2: {1 / sens_m2:.1f} of sensitive area, {1 / unit_m2:.1f} 
 COST_ROWS = {  # USD per unit for an order of 20 units, (low, high)
     # JLCPCB instant quotes for 20, December 2026 (ENIG, Standard PCBA): the readout's 4-layer
     # boards with the 0.2 mm via option, and its assembly.
-    "readout board, 4 layers, assembled": ((1581.32 + 771.18) / 20,) * 2,
+    # The room sensor has since changed from a BME280 (USD 11.65 at JLCPCB) to an LPS22HH (USD 5.19).
+    "readout board, 4 layers, assembled": ((1581.32 + 771.18) / 20 - (11.65 - 5.19),) * 2,
     # The HV board was quoted (1723.13 for 20) with an earlier supply. Its present parts list
     # prices 12.69 - 11.20 a board more at JLCPCB's prices for 20 (their parts API, December
     # 2026), with 5 more extended part types at USD 3 an order; and the transformer (Coilcraft

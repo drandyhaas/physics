@@ -47,7 +47,7 @@ READOUT = {
     "TPS61089": "C165129",                        # TPS61089RNRR: input -> 5.2 V for the panel and the next one
     "INA226": "C49851",                           # INA226AIDGSR: the input's current and voltage, I2C 0x40
     "W25Q128JVSIQ": "C97521",
-    "BME280": "C92489",
+    "LPS22HH": "C2827824",                        # the room pressure sensor, 0x5D (the gap one on the HV board is 0x5C)
     "74LV165A": "C201716",                        # TI SN74LV165APWR: <= ~20 ns clock to QH at 3.3 V (the 74HC165's
                                                   # ~130 ns left no margin at a 5.9 us snapshot); same pinout
     "74HC595": "C5948",
@@ -109,7 +109,6 @@ JLC_ROTATION = {
     "C7948": -90,      # LM339, SOIC-14
     "C84817": -90,     # MT3608, SOT-23-6
     "C116592": 180,    # TPS563201, SOT-23-6
-    "C92489": 90,      # BME280, LGA-8
     "C2500": 180,      # BAV99, SOT-23
     # HV board, checked in its own preview the same day
     "C34731": 180,     # LMV331, SOT-23-5

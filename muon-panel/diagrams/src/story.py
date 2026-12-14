@@ -64,7 +64,7 @@ LINES = {
 ORDER_CAPS = ["The Gerbers, the BOMs and the placement files from kicad/gen/fab.py go up; the bakelite STEPs go to JLCCNC",
               "The options kicad/README.md lists for each board",
               "Every assembled part matched to its LCSC number; the header and the HV transformer are soldered by hand",
-              "The placement checked part by part: 83 parts carry a rotation offset for JLCPCB's models",
+              "The placement checked part by part: 82 parts carry a rotation offset for JLCPCB's models",
               "The first batch of five units, as quoted in December 2026 (before shipping)",
               "Made, assembled and shipped: about two weeks"]
 ORDER_LINES = ["The board files go to J L C P C B, and the bakelite sheets to J L C C N C.",
@@ -225,8 +225,8 @@ def ordering(film):
         elif ph == 3:
             d.text((x0, 140), "Placement preview: each part's rotation and pin 1", font=f_m, fill=(30, 32, 38))
             img.paste(strip, (x0, 200), strip)
-            n = int(u * 83)
-            d.text((x0, 220 + strip.height), "%d of 83 turned parts checked" % n, font=f_t, fill=(40, 150, 80) if n >= 83 else (30, 32, 38))
+            n = int(u * 82)
+            d.text((x0, 220 + strip.height), "%d of 82 turned parts checked" % n, font=f_t, fill=(40, 150, 80) if n >= 82 else (30, 32, 38))
         elif ph == 4:
             n = min(len(prices), int(u * len(prices) * 1.3) + 1)
             for k, (key, val) in enumerate(prices[:n]):

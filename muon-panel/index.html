@@ -322,8 +322,8 @@ unknown, see §12)</em></td>
 </tr>
 <tr class="even">
 <td>Parts cost</td>
-<td>~$380–400 per unit for an order of 20 (JLCPCB and JLCCNC quotes,
-December 2026), ~$2,280–2,400 per m² of sensitive area</td>
+<td>~$375–395 per unit for an order of 20 (JLCPCB and JLCCNC quotes,
+December 2026), ~$2,240–2,360 per m² of sensitive area</td>
 </tr>
 </tbody>
 </table>
@@ -587,12 +587,12 @@ and the density creeps down. The sensor measures the leak rate within
 days.</li>
 </ul>
 <p>When the density drops, the firmware lowers the HV in proportion,
-which keeps E/N where the last scan put it. The readout board's BME280
-reads the room's pressure, so the unit also knows the gap's
-<strong>lead</strong> over the room. When that lead is gone, air can
-start to seep in, and the light turns amber. Air that does get in raises
-the voltage the gas needs, which no pressure reading shows; the weekly
-re-scan catches it.</p>
+which keeps E/N where the last scan put it. A second LPS22HH, on the
+readout board, reads the room's pressure, so the unit also knows the
+gap's <strong>lead</strong> over the room. When that lead is gone, air
+can start to seep in, and the light turns amber. Air that does get in
+raises the voltage the gas needs, which no pressure reading shows; the
+weekly re-scan catches it.</p>
 <p>The first time the unit powers up, it sweeps the HV upward and
 measures the hit rate at each step (mostly muons; <a
 href="#15-what-else-it-detects">§15</a> lists what else counts). The
@@ -1130,9 +1130,9 @@ bias resistors so an idle line reads idle</td>
 <td>also feeds the HV board's 3.3 V</td>
 </tr>
 <tr class="even">
-<td>BME280</td>
+<td>LPS22HH (the gap sensor's part; I²C address 0x5D, SA0 high)</td>
 <td>1</td>
-<td>room pressure, temperature, humidity</td>
+<td>room pressure and temperature: the fill gauge's reference</td>
 </tr>
 <tr class="odd">
 <td>Threshold RC (1 kΩ, 10 µF)</td>
@@ -1848,8 +1848,8 @@ cap.</p>
 <p>A fault holds until the ESP32-C3 clears it. If the ESP32-C3 says
 nothing for 30 s, the HV goes off. The hardware watchdog restarts the
 RP2040, with the HV off, if the loop ever stops.</p></li>
-<li><p>Reads the gap pressure sensor through the header and the BME280
-once a second.</p></li>
+<li><p>Reads the gap pressure sensor through the header and the room one
+on its own board once a second.</p></li>
 <li><p>Sets the comparator threshold through PWM.</p></li>
 <li><p>Latches its µs counter on the ESP32-C3's once-a-second sync
 pulse, so it can report every hit on the shared clock.</p></li>
@@ -1885,7 +1885,7 @@ rate) and set the HV ~500 V above it.</li>
 sensor, relative to its value at the last scan. Don't rescale with room
 P/T: the sealed gap's density doesn't follow the weather (§2.11).</li>
 <li>Log every hit, the gap's pressure and temperature, and the room's
-from the BME280.</li>
+from the readout board's LPS22HH.</li>
 <li>Serve a live hit map, rate plots, the weather correlation, the gap's
 lead over room pressure and its leak rate over Wi-Fi, on a dashboard at
 the unit's address, and every hit as a line of JSON on TCP port 2323 for
@@ -2409,13 +2409,14 @@ are catalogue prices or estimates.</p>
 <tr class="odd">
 <td>Readout board, assembled: 4 layers, ENIG, Standard PCBA (board, 43
 channels, 462-LED grid, RP2040, ESP32-C3, USB-C)</td>
-<td>$118: boards $1,581.32 for 20 (4 layers, 460 × 480 with JLCPCB's
+<td>$111: boards $1,581.32 for 20 (4 layers, 460 × 480 with JLCPCB's
 rails, 1 oz inner copper, filled and capped vias, and the 0.2 mm via
 option with the TG155 laminate and 4-wire test JLCPCB adds to it),
 assembly $771.18 (of which parts $527.17; quoted at 460 × 460 mm with
 the parts list of the time, 35 part types: the 5 V power stage and the
 chain have since made it 46, so expect a few dollars more
-<em>(est.)</em>)</td>
+<em>(est.)</em>); and the room sensor has since changed from a BME280 to
+an LPS22HH, which JLCPCB lists at $5.19 against $11.65</td>
 </tr>
 <tr class="even">
 <td>HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap
@@ -2463,11 +2464,11 @@ gloves</td>
 </tr>
 <tr class="even">
 <td><strong>Total</strong></td>
-<td><strong>~$380–400 per unit, ~$7,600–8,000 for 20</strong></td>
+<td><strong>~$375–395 per unit, ~$7,500–7,900 for 20</strong></td>
 </tr>
 </tbody>
 </table>
-<p>That is ~$2,280–2,400 per m² of sensitive area, about 6.0 units.
+<p>That is ~$2,240–2,360 per m² of sensitive area, about 6.0 units.
 Potting from 50 mL cartridges (two a unit, ~$40 each) would add ~$50–70
 a unit <em>(est.)</em>.</p>
 <p><strong>One-time:</strong> R134a can (~$10), charging hose (~$10–20),
@@ -2874,8 +2875,8 @@ its other figures are estimates.</p>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
 <td>Sealed bakelite RPC, 45 × 48 cm units (this document)</td>
-<td><strong>~$2,280–2,400</strong> of sensitive area, from quotes for 20
-units; ~$380–400 per unit</td>
+<td><strong>~$2,240–2,360</strong> of sensitive area, from quotes for 20
+units; ~$375–395 per unit</td>
 </tr>
 <tr class="even">
 <td>CMS endcap RPCs (RE4 station, built 2010–13)</td>

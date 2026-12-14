@@ -6,7 +6,7 @@
 
 )
 (text "USB-C in, input monitor, 5.2 V boost,\n12 V boost for the HV board, 3.3 V buck." (exclude_from_sim no) (at 38.1 82.55 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "16db225b-4bed-4b5b-8a7a-a8327c3d3426"))
-(text "RP2040, flash, crystal, threshold and\nADC filters, rail monitors, BME280." (exclude_from_sim no) (at 127 82.55 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "e2eb3069-2c5a-4cb6-bc09-ae50e3960ba3"))
+(text "RP2040, flash, crystal, threshold and\nADC filters, rail monitors, room sensor." (exclude_from_sim no) (at 127 82.55 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "e2eb3069-2c5a-4cb6-bc09-ae50e3960ba3"))
 (text "ESP32-C3 module: Wi-Fi, ESP-NOW,\nthe sync pulse." (exclude_from_sim no) (at 215.9 82.55 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "a811fa5f-a51a-4b86-99c1-bdb1139671bc"))
 (text "The 2 x 5 header to the HV board." (exclude_from_sim no) (at 304.8 82.55 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "dbba03d6-56bb-4a63-ac06-9129f6382311"))
 (text "43 pad channels: bleed, clamp and\nan LM339 comparator each." (exclude_from_sim no) (at 38.1 123.19 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "48352c41-1630-46f0-85a3-a23925228f3b"))

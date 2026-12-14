@@ -49,7 +49,7 @@ constexpr int32_t kGapSensorMaxPa = 125500;
 constexpr int32_t kJumpPa = 1500;             // gap pressure moving this much ...
 constexpr uint32_t kJumpWindowMs = 10000;     // ... within this window = a coupler went on
 constexpr double kBootDensityChange = 0.05;   // at boot, gap density this far from the last scan's = refill
-constexpr uint32_t kRoomStaleMs = 600000;     // a missing BME280 reading may reuse the last one this long
+constexpr uint32_t kRoomStaleMs = 600000;     // a missing room-sensor reading may reuse the last one this long
 
 // ---- Plateau scan (§2.11, §4.7) -----------------------------------------
 constexpr int kScanStartV = 8000;             // first scan starts here (later ones ~1.5 kV below the last knee)

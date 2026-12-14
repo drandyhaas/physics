@@ -231,8 +231,7 @@ raytracing the readout; `renders.py hv` redoes one board.
 - **Run ERC/DRC after any edit.** The readout board ignores one DRC check
   on purpose, `solder_mask_bridge`: the pad array is one bare-copper
   aperture (design doc §4.3), and its via pads sit 0.3 mm from other strips.
-  No paste goes there, so nothing can bridge. The readout ERC keeps one
-  warning: BME280 SDO tied to GND beside a power flag.
+  No paste goes there, so nothing can bridge. The readout ERC is clean.
 
 ## Ordering (JLCPCB)
 
@@ -266,7 +265,7 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
   turn each one needs is in `gen/parts.py` (`JLC_ROTATION`, by LCSC
   number); the schematic generators put it in the symbol's "JLCPCB
   Rotation Offset" field, `gen/sync_board.py` carries it onto the
-  footprint, and `fab.py` adds it to the CPL (83 parts: 73 on the readout, 10 on the HV board;
+  footprint, and `fab.py` adds it to the CPL (82 parts: 72 on the readout, 10 on the HV board;
   the SOIC and TSSOP ICs, U1, U2 and U5 on the readout, every SOT-23,
   SOT-23-5 and SOT-23-6, the HV board's SC-70-5 buffer and its socket).
   With them, every polarised part sat
@@ -275,7 +274,7 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
   Still look at the preview before paying, above all after changing a
   part: a new LCSC number may need an entry.
 - **In the BOM step**, JLC leaves a few lines unticked: J1 and J3 (two
-  lines, one part), SW1 and SW2 (the same), and the BME280 and LPS22HH,
+  lines, one part), SW1 and SW2 (the same), and the LPS22HH (U5 here, U4 on the HV board),
   which it marks as hard to place and reviews after the order. Tick them
   all; re-uploading the BOM or CPL unticks them again.
 - Every SMD part has an LCSC number (`gen/parts.py`, picked December 2026,
@@ -293,6 +292,15 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
 
 These came out of the layout and the datasheet checks, and are now in
 `muon-panel-design.md`:
+
+- **Room sensor: an LPS22HH** (December 2026), in place of the BME280, which
+  JLC ran out of (and of the BMP280). The room's pressure is all the firmware
+  uses (the fill gauge's reference); humidity was only shown. U5 is the HV
+  board's gap sensor part at address 0x5D (SA0 and CS high), in the BME280's
+  place: `sync_board.py` swapped the footprint, its old fan-out was removed
+  and KiCadRoutingTools' `route.py` routed +3V3, SDA and SCL to it, with the
+  board's own copper read-only; pad 3 (reserved, grounded) has its own GND
+  via. `readout.kicad_dru` allows the footprint's 0.13 mm corner-pad gaps.
 
 - **HV supply redrawn around a transformer** (December 2026). The
   36-stage ladder, simulated to steady state (`gen/hv_sim/cw_ladder.py

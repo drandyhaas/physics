@@ -20,7 +20,6 @@ add_executable(muon_rp2040
     src/chanmap.c
     src/proto.c
     src/hvctl.c
-    src/bme280_comp.c
     src/link.c
     src/linkport.c
 )

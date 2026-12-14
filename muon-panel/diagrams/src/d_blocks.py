@@ -17,7 +17,7 @@ label(ax, 2, 91, "Drawn in stack order: readout board on top, the gas gap, the H
 # readout board (top)
 box(ax, 3, 60, 88, 15, "Readout board (top, parts facing up)",
     "43 channels: pads → LM339 comparators → 74LV165As → RP2040\n"
-    "ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C in + out, 5.2 V and 12 V boosts  ·  462-LED hit grid",
+    "ESP32-C3 Wi-Fi  ·  room pressure sensor  ·  USB-C in + out, 5.2 V and 12 V boosts  ·  462-LED hit grid",
     fc="#eef5e6", ec="#8fb06a", tsize=13.5, ssize=11.5)
 # gas gap band (the service band, where the header passes, is outside it)
 rect(ax, 3, 50, 70, 6, GAS, GAS_D, lw=1, z=7)
@@ -27,7 +27,7 @@ rect(ax, 75, 50, 16, 6, "#f1f1f1", "#b9b9b9", lw=1, z=7)
 label(ax, 80.8, 53, "service\nband", size=10, ha="center", color=TEXT2, z=8)
 # HV board (bottom)
 box(ax, 3, 31, 88, 15, "HV board (bottom, grounded face down)",
-    "in a potted pocket: gate driver, 800 V MOSFET, 36-stage ladder → HV plane\n"
+    "in a potted pocket: buck, oscillator, 1:100 transformer, 14-stage ladder → HV plane\n"
     "over-voltage comparator  ·  LPS22HH gap pressure sensor (in the gas)",
     fc="#fdecec", ec="#d98c8c", tsize=13.5, ssize=11.5)
 # the header between the boards, through the service band

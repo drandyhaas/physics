@@ -59,7 +59,7 @@ light only the hits they see together.
 | Operating voltage | ~10–12 kV inside *(est.)*; no touchable conductor is above 12 V |
 | Hands-on assembly | ~7 min per unit, including the first fill (the glue and the potting cure for two days, not counted) |
 | Maintenance | A half-minute top-up when the status light turns amber *(interval unknown, see §12)* |
-| Parts cost | ~\$380–400 per unit for an order of 20 (JLCPCB and JLCCNC quotes, December 2026), ~\$2,280–2,400 per m² of sensitive area |
+| Parts cost | ~\$375–395 per unit for an order of 20 (JLCPCB and JLCCNC quotes, December 2026), ~\$2,240–2,360 per m² of sensitive area |
 
 ---
 
@@ -301,8 +301,8 @@ sensor sees each one:
   within days.
 
 When the density drops, the firmware lowers the HV in proportion, which keeps
-E/N where the last scan put it. The readout board's BME280 reads the room's
-pressure, so the unit also knows the gap's **lead** over the room. When that
+E/N where the last scan put it. A second LPS22HH, on the readout board, reads
+the room's pressure, so the unit also knows the gap's **lead** over the room. When that
 lead is gone, air can start to seep in, and the light turns amber. Air that
 does get in raises the voltage the gas needs, which no pressure reading
 shows; the weekly re-scan catches it.
@@ -632,7 +632,7 @@ ground, the other to 3.3 V), a quarter of an LM339, 10 kΩ pull-up. **Per unit:*
 | 5.2 V → 12 V boost (MT3608, 10 µH, Schottky) | 1 | 11.9 V for the HV board's drive (its buck), through the header |
 | Sense dividers, 100 kΩ / 22 kΩ + 100 nF | 2 | the RP2040 reads the 12 V rail (GP28) and the 5.2 V rail (GP29) |
 | 5.2 V → 3.3 V buck regulator | 1 | also feeds the HV board's 3.3 V |
-| BME280 | 1 | room pressure, temperature, humidity |
+| LPS22HH (the gap sensor's part; I²C address 0x5D, SA0 high) | 1 | room pressure and temperature: the fill gauge's reference |
 | Threshold RC (1 kΩ, 10 µF) | 1 | from RP2040 PWM; 1 kΩ so the 44 comparator inputs' bias current moves VTH by ~11 mV at most |
 | 100 nF on VTH beside each LM339 | 11 | holds the shared threshold at every chip, so one comparator switching can't kick it for its neighbours |
 | 10 pF, **not fitted** | 4 | pads on U40's four inputs (X00, Y20, X01, Y19), the ones nearest the ESP32's antenna; fit only if they pick up Wi-Fi (§11) |
@@ -1088,8 +1088,8 @@ can be watched and typed into by hand.
   A fault holds until the ESP32-C3 clears it. If the ESP32-C3 says nothing
   for 30 s, the HV goes off. The hardware watchdog restarts the RP2040,
   with the HV off, if the loop ever stops.
-- Reads the gap pressure sensor through the header and the BME280 once a
-  second.
+- Reads the gap pressure sensor through the header and the room one on its
+  own board once a second.
 - Sets the comparator threshold through PWM.
 - Latches its µs counter on the ESP32-C3's once-a-second sync pulse, so it
   can report every hit on the shared clock.
@@ -1121,7 +1121,7 @@ can be watched and typed into by hand.
      sensor, relative to its value at the last scan. Don't rescale with room
      P/T: the sealed gap's density doesn't follow the weather (§2.11).
    - Log every hit, the gap's pressure and temperature, and the room's from
-     the BME280.
+     the readout board's LPS22HH.
    - Serve a live hit map, rate plots, the weather correlation, the gap's
      lead over room pressure and its leak rate over Wi-Fi, on a dashboard
      at the unit's address, and every hit as a line of JSON on TCP port
@@ -1393,7 +1393,7 @@ catalogue prices or estimates.
 
 | Item (per unit, 20 units) | Cost |
 |---|---|
-| Readout board, assembled: 4 layers, ENIG, Standard PCBA (board, 43 channels, 462-LED grid, RP2040, ESP32-C3, USB-C) | \$118: boards \$1,581.32 for 20 (4 layers, 460 × 480 with JLCPCB's rails, 1 oz inner copper, filled and capped vias, and the 0.2 mm via option with the TG155 laminate and 4-wire test JLCPCB adds to it), assembly \$771.18 (of which parts \$527.17; quoted at 460 × 460 mm with the parts list of the time, 35 part types: the 5 V power stage and the chain have since made it 46, so expect a few dollars more *(est.)*) |
+| Readout board, assembled: 4 layers, ENIG, Standard PCBA (board, 43 channels, 462-LED grid, RP2040, ESP32-C3, USB-C) | \$111: boards \$1,581.32 for 20 (4 layers, 460 × 480 with JLCPCB's rails, 1 oz inner copper, filled and capped vias, and the 0.2 mm via option with the TG155 laminate and 4-wire test JLCPCB adds to it), assembly \$771.18 (of which parts \$527.17; quoted at 460 × 460 mm with the parts list of the time, 35 part types: the 5 V power stage and the chain have since made it 46, so expect a few dollars more *(est.)*); and the room sensor has since changed from a BME280 to an LPS22HH, which JLCPCB lists at \$5.19 against \$11.65 |
 | HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap pressure sensor), and its transformer | ~\$93 *(est.)*: quoted at \$1,723.13 for 20 (boards \$1,344.90, with filled and capped vias; assembly \$378.23, of which parts \$227.29) with an earlier supply. The present parts list costs ~\$1.50 a board more at JLCPCB's prices for 20 (\$12.69 against \$11.20), plus ~\$0.75 of loading fees for its 5 more part types; and the transformer, ~\$4.30–5.80, is bought apart and soldered by hand |
 | Serpentine spacer board, bare, 2.0 mm | \$44: \$883.65 for 20 |
 | Shipping the three boards | ~\$30 *(est.)*: ~70 kg for 20 units, by UPS at the ~\$8.60/kg JLCPCB charges at that weight |
@@ -1402,9 +1402,9 @@ catalogue prices or estimates.
 | Gas fittings (fill and vent ports; the limiter is a via) | \$16–20 (two Vintage Air ports at \$7.99, plus shipping) |
 | Epoxy glue, ~60 mL of potting epoxy (from a 400 mL cartridge), gloves | \$20–35 |
 | R134a per fill | ~\$0.50 |
-| **Total** | **~\$380–400 per unit, ~\$7,600–8,000 for 20** |
+| **Total** | **~\$375–395 per unit, ~\$7,500–7,900 for 20** |
 
-That is ~\$2,280–2,400 per m² of sensitive area, about 6.0 units. Potting from
+That is ~\$2,240–2,360 per m² of sensitive area, about 6.0 units. Potting from
 50 mL cartridges (two a unit, ~\$40 each) would add ~\$50–70 a unit *(est.)*.
 
 **One-time:** R134a can (~\$10), charging hose (~\$10–20), vent coupler (~\$10)
@@ -1568,7 +1568,7 @@ quotes for 20 units (§10); its other figures are estimates.
 
 | Design | What it is | Cost per m² |
 |---|---|---|
-| **Muon Panel** | Sealed bakelite RPC, 45 × 48 cm units (this document) | **~\$2,280–2,400** of sensitive area, from quotes for 20 units; ~\$380–400 per unit |
+| **Muon Panel** | Sealed bakelite RPC, 45 × 48 cm units (this document) | **~\$2,240–2,360** of sensitive area, from quotes for 20 units; ~\$375–395 per unit |
 | CMS endcap RPCs (RE4 station, built 2010–13) | 144 double-gap bakelite chambers, ~230 m², flowing gas | ~CHF 9,600 for the chambers alone; ~CHF 18,000 for the whole project (CHF 4.2 M). About \$10,000 and \$20,000 |
 | LHCb RPC costing (2001; LHCb used wire chambers instead) | 480 small double-gap bakelite chambers, 207 m² | ~CHF 280 per gas gap; ~CHF 1,250 per chamber; ~CHF 4,400 with electronics, power and gas system |
 | EEE school telescopes | Three glass multigap RPCs of ~1.3 m², flowing gas | ~€10,000–12,500 (a complete telescope is €40–50k for ~4 m²) |

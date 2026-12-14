@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../src/bme280_comp.h"
+#include "../src/lps22hh.h"
 #include "../src/chanmap.h"
 #include "../src/evbuild.h"
 #include "../src/hvctl.h"
@@ -75,21 +75,15 @@ static void test_proto(void) {
     CHECK(!proto_parse("\xF0\x13garbage*ZZ", true, &m));
 }
 
-// Bosch's worked example (BMP280 datasheet 3.12; the BME280 uses the same T and P formulas).
-static void test_bme280(void) {
-    bme280_calib_t c = {.T1 = 27504, .T2 = 26435, .T3 = -1000, .P1 = 36477, .P2 = -10685, .P3 = 3024,
-                        .P4 = 2855, .P5 = 140, .P6 = -7, .P7 = 15500, .P8 = -14600, .P9 = 6000};
-    int32_t tf;
-    int32_t t = bme280_temp(&c, 519888, &tf);
-    CHECK(tf == 128422);
-    CHECK(t == 2508);
-    uint32_t p = bme280_press(&c, 415148, tf);
-    CHECK(fabs(p / 256.0 - 100653.27) < 0.05);   // the integer formula gives 100653.254 Pa
-    // calibration parsing: H4/H5 share register 0xE5
-    uint8_t a[26] = {0}, b[7] = {0x6A, 0x01, 0x00, 0x13, 0x25, 0x03, 0x1E};
-    bme280_calib_t d;
-    bme280_parse_calib(a, b, &d);
-    CHECK(d.H2 == 362 && d.H3 == 0 && d.H4 == (0x13 << 4 | 0x5) && d.H5 == (0x03 << 4 | 0x2) && d.H6 == 30);
+// The LPS22HH's output registers: 1013.25 hPa and 25.00 degC, then 256 hPa and -5.50 degC (TEMP_OUT is signed).
+static void test_lps22hh(void) {
+    uint8_t d[5] = {0x00, 0x54, 0x3F, 0xC4, 0x09};   // 1013.25 x 4096 = 0x3F5400; 2500 = 0x09C4
+    int32_t pa, c;
+    lps22hh_convert(d, &pa, &c);
+    CHECK(pa == 101325 && c == 2500);
+    uint8_t e[5] = {0x00, 0x00, 0x10, 0xDA, 0xFD};   // 0x100000 = 256 hPa; -550 = 0xFDDA
+    lps22hh_convert(e, &pa, &c);
+    CHECK(pa == 25600 && c == -550);
 }
 
 static hv_meas_t meas(float v) {
@@ -567,7 +561,7 @@ int main(void) {
     test_chanmap();
     test_evbuild();
     test_proto();
-    test_bme280();
+    test_lps22hh();
     test_hvctl();
     test_hvctl_monitors();
     test_ledpat();

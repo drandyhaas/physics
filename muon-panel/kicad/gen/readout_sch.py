@@ -246,7 +246,7 @@ def build():
             pw.label(net, (x + 12.7, y), 0)
 
     # ------------------------------------------------------------ MCU
-    mc = Sheet(p, "MCU", "mcu.kicad_sch", title="Readout: RP2040, flash, BME280, threshold, status")
+    mc = Sheet(p, "MCU", "mcu.kicad_sch", title="Readout: RP2040, flash, room sensor, threshold, status")
     gp = {0: "RP_TX", 1: "RP_RX", 2: "SR_CLK", 3: "SR_LOAD", 4: "SR_DATA", 5: "LED_DATA", 6: "LED_CLK",
           7: "LED_LATCH", 8: "HV_GATE", 9: "HV_EN", 10: "VTH_PWM", 11: None, 12: "SDA", 13: "SCL",
           14: "ESP_EN", 15: "ESP_BOOT", 16: "STAT_R", 17: "STAT_G", 18: "STAT_B", 19: "SYNC", 20: "LINK_IN_TX",
@@ -283,7 +283,7 @@ def build():
     mc.text("GPIO map: GP0/1 UART to the ESP32-C3; GP2-4 74LV165A chain\n"
             "(PIO); GP5-7 74HC595 chain; GP8 HV gate PWM (slice 4A);\n"
             "GP9 HV enable (100k pull-down, sheet HV link); GP10 threshold\n"
-            "PWM (5A); GP11 spare; GP12/13 I2C0 (BME280 + gap sensor);\n"
+            "PWM (5A); GP11 spare; GP12/13 I2C0 (room + gap sensors);\n"
             "GP14/15 ESP32-C3 EN/BOOT (the RP2040 can flash it); GP16-18\n"
             "status LED; GP19 sync pulse from the ESP32-C3; GP20-22 chain\n"
             "link in (UART1, DE); GP23-25 chain link out (PIO UART, DE);\n"
@@ -395,20 +395,20 @@ def build():
         mc.junction(mid)
         mc.junction((cx, mid[1]))
         mc.label(net, (cx + 7.62, mid[1]), 0)
-    # I2C + BME280
-    mc.box(307.34, 165.1, 406.4, 248.92, "I2C pull-ups and BME280")
-    mc.text("BME280: air pressure, temperature and humidity;\n"
-            "I2C (CSB high), address 0x76 (SDO low). R17,\n"
+    # I2C + room pressure sensor
+    mc.box(307.34, 165.1, 406.4, 248.92, "I2C pull-ups and room sensor")
+    mc.text("LPS22HH: the room's air pressure (and its own\n"
+            "temperature); the same part as the gap sensor.\n"
+            "I2C (CS high), address 0x5D (SA0 high). R17,\n"
             "R18 pull up the bus, which also reaches the\n"
             "HV board's LPS22HH (0x5C) through the HV link.", (309.88, 171.45))
     res(mc, "4.7k", (317.5, 210.82), "+3V3", "SDA")
     res(mc, "4.7k", (327.66, 210.82), "+3V3", "SCL")
-    u5 = mc.sym("Sensor:BME280", ref="U5", value="BME280", at=(368.3, 215.9),
-                conns={1: "~", 2: "+3V3", 3: "SDA", 4: "SCL", 5: "GND", 6: "+3V3", 7: "GND", 8: "~"})
-    mc.wire(u5.pin(8), (u5.pin(8)[0], u5.pin(6)[1] - 2.54), (u5.pin(6)[0], u5.pin(6)[1] - 2.54))
-    mc.junction((u5.pin(6)[0], u5.pin(6)[1] - 2.54))
-    mc.wire(u5.pin(1), (u5.pin(1)[0], u5.pin(7)[1] + 2.54), (u5.pin(7)[0], u5.pin(7)[1] + 2.54))
-    mc.junction((u5.pin(7)[0], u5.pin(7)[1] + 2.54))
+    u5 = mc.sym("Sensor_Pressure:LPS22HH", ref="U5", value="LPS22HH", at=(368.3, 215.9),
+                conns={1: "+3V3", 10: "~", 2: "SCL", 4: "SDA", 5: "+3V3", 6: "+3V3", 7: None, 8: "GND"})
+    v10, v1 = u5.pin(10), u5.pin(1)
+    mc.wire(v10, (v10[0], v1[1] - 2.54), (v1[0], v1[1] - 2.54))
+    mc.junction((v1[0], v1[1] - 2.54))
     cap(mc, "100n", (337.82, 210.82), "+3V3")
     # status LED: common supply, cathodes through resistors to GPIOs (active low)
     # XL-5050RGBC pads: cathodes 1 B, 2 R, 3 G; anodes 4-6 (the symbol's pin names don't match it)
@@ -765,7 +765,7 @@ def build():
 
     # root sheet symbols
     about = {pw: "USB-C in, input monitor, 5.2 V boost,\n12 V boost for the HV board, 3.3 V buck.",
-             mc: "RP2040, flash, crystal, threshold and\nADC filters, rail monitors, BME280.",
+             mc: "RP2040, flash, crystal, threshold and\nADC filters, rail monitors, room sensor.",
              wl: "ESP32-C3 module: Wi-Fi, ESP-NOW,\nthe sync pulse.",
              hl: "The 2 x 5 header to the HV board.",
              fe: "43 pad channels: bleed, clamp and\nan LM339 comparator each.",
@@ -808,7 +808,11 @@ def write(out):
                       '  (condition "((A.memberOfFootprint(\'J1\') || A.memberOfFootprint(\'J3\') || A.memberOfFootprint(\'U6\')) && B.Layer == \'Edge.Cuts\')'
                       ' || ((B.memberOfFootprint(\'J1\') || B.memberOfFootprint(\'J3\') || B.memberOfFootprint(\'U6\')) && A.Layer == \'Edge.Cuts\')")\n'
                       '  (constraint silk_clearance)\n'
-                      '  (severity ignore))\n' + NOISE_RULES,
+                      '  (severity ignore))\n'
+                      # the room sensor's footprint puts its corner pads 0.13 mm apart (as on the HV board's U4)
+                      '\n(rule "LPS22HH pads keep the footprint\'s own 0.13 mm corner spacing"\n'
+                      '  (condition "A.memberOfFootprint(\'U5\') && B.memberOfFootprint(\'U5\')")\n'
+                      '  (constraint clearance (min 0.12mm)))\n' + NOISE_RULES,
                   )
     return proj
 

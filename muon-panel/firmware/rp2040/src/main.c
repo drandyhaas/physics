@@ -300,7 +300,8 @@ static void send_p(bool to_link) {
     char g[40], r[48];
     if (sens.gap_ok) snprintf(g, sizeof g, "%ld %ld", (long)sens.gap_pa, (long)sens.gap_c100);
     else strcpy(g, "- -");
-    if (sens.room_ok) snprintf(r, sizeof r, "%ld %ld %ld", (long)sens.room_pa, (long)sens.room_c100, (long)sens.room_rh100);
+    // the room's humidity field stays in the line, always "-": the room sensor (an LPS22HH) has none
+    if (sens.room_ok) snprintf(r, sizeof r, "%ld %ld -", (long)sens.room_pa, (long)sens.room_c100);
     else strcpy(r, "- - -");
     emit(to_link, "P %llu %s %s", (unsigned long long)time_us_64(), g, r);
 }

@@ -91,7 +91,7 @@ Each side's pure logic builds and runs on a Mac or Linux with the system
 compiler, no SDK needed:
 
 ```sh
-make -C firmware/rp2040/test           # channel map, protocol, BME280 and INA226 maths, HV loop and trips, LED patterns, the chain link
+make -C firmware/rp2040/test           # channel map, protocol, LPS22HH and INA226 maths, HV loop and trips, LED patterns, the chain link
 sh firmware/esp32c3/test/run_tests.sh  # protocol, gas, scan, clock fit, coincidences, the state machine
 ```
 

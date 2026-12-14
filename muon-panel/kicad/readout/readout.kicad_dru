@@ -4,6 +4,10 @@
   (constraint silk_clearance)
   (severity ignore))
 
+(rule "LPS22HH pads keep the footprint's own 0.13 mm corner spacing"
+  (condition "A.memberOfFootprint('U5') && B.memberOfFootprint('U5')")
+  (constraint clearance (min 0.12mm)))
+
 (rule "pad nets stay off the inner face in the band"
   (layer B.Cu)
   (condition "A.NetName == 'PAD_*' && A.intersectsArea('analog band')")

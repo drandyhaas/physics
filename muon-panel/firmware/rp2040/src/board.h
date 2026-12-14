@@ -22,7 +22,7 @@
 #define PIN_HV_EN       9    // the HV board's enable: its buck and its oscillator's gate supply (100k pull-down)
 #define PIN_VTH_PWM     10   // PWM slice 5 A -> 10k/1uF -> comparator threshold
 
-#define PIN_I2C_SDA     12   // I2C0: BME280 (0x76) here, LPS22HH (0x5C) on the HV board
+#define PIN_I2C_SDA     12   // I2C0: LPS22HH (0x5D) here, LPS22HH (0x5C) on the HV board, INA226 (0x40)
 #define PIN_I2C_SCL     13
 
 #define PIN_ESP_EN      14   // ESP32-C3 EN (10k pull-up, 1uF)
