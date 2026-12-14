@@ -142,7 +142,7 @@ def build():
         lk.power(net, (x + 12.7, y), 270 if net == "GND" else 90)
 
     # ------------------------------------------------------------ drive: buck, oscillator, transformer, monitors
-    dv = Sheet(p, "Drive", "drive.kicad_sch", title="HV board: buck, ZVS oscillator, transformer, current and voltage monitors")
+    dv = Sheet(p, "Drive", "drive.kicad_sch", title="HV board: buck, ZVS oscillator, transformer, monitors")
     dv.text("HV_GATE's duty sets the buck's output: VBUS = 3.0 V x duty, capped at 2.6 V by the firmware. VBUS feeds a self-oscillating\n"
             "push-pull (Q3, Q4: a Mazzilli ZVS driver) on T1's centre-tapped primary, resonating with C14 at ~36 kHz. T1 (Coilcraft\n"
             "FL2810-1LD, 1:100) puts ~630 x VBUS peak to peak on SEC, which drives the ladder (sheet Ladder): ~6.6 kV of HV per volt\n"
@@ -338,7 +338,7 @@ def build():
 def write(out):
     import project
     proj, root = build()
-    write_project(proj, root, out)
+    write_project(proj, root, out, rev="0.2")    # the transformer-driven supply
     sheets = [[proj.root_uuid, "Root"]] + [[sh.sheet_uuid, sh.name] for sh in proj.sheets]
     hv = project.netclass("HV", 0.8, 0.3, priority=1)
     # Rules are checked last-first: the more specific a rule, the later it goes. The ladder's own spacing

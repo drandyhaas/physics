@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator "muon_gen") (generator_version "9.0")
 (uuid "9dab4c22-7ed0-5839-937e-6c33a8078586")
 (paper "A3")
-(title_block (title "HV board: buck, ZVS oscillator, transformer, current and voltage monitors") (date "2026-12-05") (rev "0.1") (company "Muon Panel"))
+(title_block (title "HV board: buck, ZVS oscillator, transformer, monitors") (date "2026-12-05") (rev "0.2") (company "Muon Panel"))
 (lib_symbols
 		(symbol "Device:C"
 			(pin_numbers

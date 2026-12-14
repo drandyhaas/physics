@@ -144,7 +144,7 @@ def label(img, k):
     text = "%d/%d  %s" % (k + 1, len(STEPS), STEPS[k])
     tw = d.textlength(text, font=f)
     # top left, except on the order, whose own title is there: its bottom strip is free
-    y = H - 30 - 64 if STEPS[k] == "Ordering" else 30
+    y = H - 14 - 64 if STEPS[k] == "Ordering" else 30
     d.rounded_rectangle([36, y, 36 + tw + 44, y + 64], 14, fill=(12, 14, 18, 215))
     d.text((58, y + 32), text, font=f, fill=(245, 245, 245), anchor="lm")
     return img

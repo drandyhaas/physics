@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator "muon_gen") (generator_version "9.0")
 (uuid "95c780a0-e211-50b0-93c9-9c2c521179e1")
 (paper "A2")
-(title_block (title "HV board: 14-stage ladder, ripple filter, 1 GOhm divider") (date "2026-12-05") (rev "0.1") (company "Muon Panel"))
+(title_block (title "HV board: 14-stage ladder, ripple filter, 1 GOhm divider") (date "2026-12-05") (rev "0.2") (company "Muon Panel"))
 (lib_symbols
 		(symbol "Device:C"
 			(pin_numbers

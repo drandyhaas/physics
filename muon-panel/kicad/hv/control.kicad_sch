@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator "muon_gen") (generator_version "9.0")
 (uuid "909c539c-62bb-5ffa-9e98-ddc34dfe2097")
 (paper "A3")
-(title_block (title "HV board: header, drive control, 15 kV cap, gap sensor") (date "2026-12-05") (rev "0.1") (company "Muon Panel"))
+(title_block (title "HV board: header, drive control, 15 kV cap, gap sensor") (date "2026-12-05") (rev "0.2") (company "Muon Panel"))
 (lib_symbols
 		(symbol "74xGxx:74LVC1G17"
 			(exclude_from_sim no)

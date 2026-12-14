@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator "muon_gen") (generator_version "9.0")
 (uuid "c17a3eec-a51f-568d-bcc4-56903d7cb80c")
 (paper "A3")
-(title_block (title "HV board: holes and fiducials") (date "2026-12-05") (rev "0.1") (company "Muon Panel"))
+(title_block (title "HV board: holes and fiducials") (date "2026-12-05") (rev "0.2") (company "Muon Panel"))
 (lib_symbols
 		(symbol "Mechanical:Fiducial"
 			(exclude_from_sim no)

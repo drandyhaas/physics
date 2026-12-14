@@ -418,10 +418,10 @@ class Sheet:
         return "\n".join(out) + "\n"
 
 
-def write_project(project, root, outdir):
-    """Write the root and every child sheet into outdir."""
+def write_project(project, root, outdir, rev="0.1"):
+    """Write the root and every child sheet into outdir, each title block marked with this revision."""
     os.makedirs(outdir, exist_ok=True)
     root.is_root = True
     for sh in [root] + project.sheets:
         with open(os.path.join(outdir, sh.filename), "w") as f:
-            f.write(sh.render())
+            f.write(sh.render(rev=rev))
