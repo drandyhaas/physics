@@ -248,10 +248,10 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
 - **Prices for the first 5 units** (the cart, December 2026, before
   shipping): readout boards \$559.30 (1 oz inner copper \$25.67, an
   ENIG area charge \$35.33 and the 0.2 mm via option \$83.87 of it) and
-  assembly \$370.25; HV boards \$469.57 (filled vias \$110.46 of it)
+  assembly \$329.74; HV boards \$469.57 (filled vias \$110.46 of it)
   and assembly \$220.39 (without the transformer, fitted by hand);
   spacers \$327.65; bakelite \$274.20 for ten
-  sheets at JLCCNC (\$245.30 at 10 days). \$2,221.36 in all, plus
+  sheets at JLCCNC (\$245.30 at 10 days). \$2,180.85 in all, plus
   shipping (JLC's estimate alone ~\$53–63 a board type; JLCCNC
   \$101.51).
 - **Edge rails.** Standard PCBA takes boards up to 460 × 500 mm, rails

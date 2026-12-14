@@ -184,10 +184,10 @@ def build():
         top = part.pin(1)
         pw.wire((top[0], rail), top)
         pw.junction((top[0], rail))
-    # 5.2 V -> 12 V boost, for the HV board's gate driver and inductor
+    # 5.2 V -> 12 V boost, for the HV board's drive (its buck)
     pw.box(15.24, 157.48, 119.38, 248.92, "12 V boost (MT3608): +12V")
-    pw.text("U1 boosts +5V to +12V for the HV board's gate driver and\n"
-            "boost inductor (header pin 2). FB 51k/2.7k: 0.6 V x\n"
+    pw.text("U1 boosts +5V to +12V for the HV board's drive, its\n"
+            "buck (header pin 2). FB 51k/2.7k: 0.6 V x\n"
             "(1 + 51/2.7) = 11.9 V. EN tied to IN: always on.", (17.78, 163.83))
     u1 = pw.sym("Regulator_Switching:MT3608", ref="U1", value="MT3608", at=(40.64, 190.5),
                 conns={1: "BOOST_SW", 2: "GND", 3: "BOOST_FB", 4: "~", 5: "+5V"})
@@ -485,14 +485,15 @@ def build():
                   9: "SDA", 10: "SCL"}, stub=5.08)
     hl.text("Pin 2 (+12V) has GND on both sides (pin 1 across, pin 4 along its row), so a solder bridge on this\n"
             "hand-soldered header can't put 12 V on the 3.3 V rail.", (17.78, 39.37))
-    hl.text("+12V: from U1 (sheet Power) for the HV board's gate driver and boost inductor.\n"
-            "+3V3: the HV board's comparator, reference and pressure sensor.\n"
-            "HV_GATE: GP8's ~100 kHz PWM to the gate driver (pulled low on the HV board).\n"
+    hl.text("+12V: from U1 (sheet Power) for the HV board's drive: its buck, then its oscillator.\n"
+            "+3V3: the HV board's comparator, reference, enable buffer and pressure sensor.\n"
+            "HV_GATE: GP8's 100 kHz PWM; its duty sets the HV board's buck, VBUS = 3.0 V x duty,\n"
+            "    and so the HV (pulled low on the HV board).\n"
             "HV_EN: GP9, straight from the RP2040; R26 holds it low, so the HV stays off\n"
             "    while the RP2040 boots or resets.\n"
-            "V_MON: the HV divider's output, HV / 4567, into ADC0 through 1k + 1n (sheet MCU).\n"
+            "V_MON: the HV divider's output, HV / 5581, into ADC0 through 1k + 1n (sheet MCU).\n"
             "I_MON: 3.3 V - 100k x the ladder's current, into ADC1 the same way.\n"
-            "SDA, SCL: I2C0 to the HV board's LPS22HH gap-pressure sensor (address 0x5C).",
+            "SDA, SCL: I2C0 to the HV board's LPS22HH gap-pressure sensor (0x5C); the room one here is 0x5D.",
             (17.78, 86.36))
     res(hl, "100k", (121.92, 66.04), "HV_EN", "GND", extra={"Note": "HV off while the RP2040 boots or resets"})
 

@@ -168,8 +168,8 @@ def ordering(film):
                ("Via covering", "epoxy filled and capped (readout, HV)"),
                ("Remark", "leave the 0.40 mm fill hole at (90, -502) open"),
                ("Assembly", "Standard PCBA, top side; confirm the placement first")]
-    prices = [("Readout boards", "$559.30"), ("Readout assembly", "$370.25"), ("HV boards", "$469.57"),
-              ("HV assembly", "$202.64"), ("Spacers", "$327.65"), ("Bakelite sheets (JLCCNC)", "$274.20")]
+    prices = [("Readout boards", "$559.30"), ("Readout assembly", "$329.74"), ("HV boards", "$469.57"),
+              ("HV assembly", "$220.39"), ("Spacers", "$327.65"), ("Bakelite sheets (JLCCNC)", "$274.20")]
     steps = ["Upload the files", "Board options", "Parts: BOM + placement", "Check the placement", "Cart", "Made and shipped"]
     timeline = [(0.0, 3.0), (3.0, 7.0), (7.0, 10.0), (10.0, 12.5), (12.5, 15.5), (15.5, 19.0)]
     caps = ORDER_CAPS
@@ -237,7 +237,7 @@ def ordering(film):
                 y = 150 + len(prices) * 70 + 20
                 d.line([x0, y, x0 + 900, y], fill=(30, 32, 38), width=2)
                 d.text((x0, y + 20), "Total, before shipping", font=f_t, fill=(30, 32, 38))
-                d.text((x0 + 900, y + 20), "$2,203.61", font=f_t, fill=(30, 32, 38), anchor="ra")
+                d.text((x0 + 900, y + 20), "$2,180.85", font=f_t, fill=(30, 32, 38), anchor="ra")
         else:
             stages = ["Boards made", "Parts placed", "Bakelite cut", "Shipped"]
             for k, s in enumerate(stages):
