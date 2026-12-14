@@ -459,6 +459,10 @@ print(f"  pocket 6 mm deep: 12 kV is {12 / 6:.0f} kV/mm through the potting (fle
       f" or ~{12 / 0.6:.0f} kV/cm on average if it were air (air breaks down near 30)")
 print(f"  a flat void in it sees ~eps_r x {12 / 6:.0f} = ~{3 * 12 / 6:.0f} kV/mm, over air's ~3: voids discharge,"
       f" so fill without bubbles")
+# Highest over the tallest parts at the ladder's hot end: the top diodes (SMA, ~2.4 mm) leave ~3.6 mm.
+for kv in (12.0, 14.1):
+    print(f"  over the hot end's diodes (6 - 2.4 = 3.6 mm to the readout's ground): {kv / 3.6:.1f} kV/mm at {kv} kV;"
+          f" a void there sees ~{3.3 * kv / 3.6:.0f} kV/mm")
 # Divider: 67 x 15M on top, 97.6k + 82.5k below; OV_TAP = 82.5/180.1 of V_MON trips at 1.225 V.
 R_TOP, R_A, R_B, V_REF = 67 * 15e6, 97.6e3, 82.5e3, 1.225
 k_mon = (R_A + R_B) / (R_TOP + R_A + R_B)

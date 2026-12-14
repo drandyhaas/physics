@@ -704,8 +704,11 @@ outer face carries only copper.
     sheet B to the board in front of and beside the pocket (§6, step 2), so
     no air layer leads from the pocket to the edge.
   - **The pocket is filled with potting epoxy** during assembly (§4.5).
-    Through 6 mm of it the full 12 kV is only ~2 kV/mm, against the
-    ~14 kV/mm it holds. Left as air, the same 6 mm would average ~20 kV/cm, close to the
+    Through 6 mm of it 12 kV averages ~2 kV/mm, against the ~14 kV/mm it
+    holds. It is highest over the tallest parts at the ladder's hot end:
+    the top diodes stand ~2.4 mm, leaving ~3.6 mm to the readout board's
+    ground, so ~3.3 kV/mm there (~3.9 kV/mm at the firmware's 14.1 kV
+    limit). Left as air, the same 6 mm would average ~20 kV/cm, close to the
     ~30 kV/cm at which air breaks down, and sharp part edges would glow
     (corona) long before that, making noise right under the readout.
   - **The header pocket**: a 2 × 5 female header, 2.54 mm, 5 mm tall, and
@@ -850,7 +853,8 @@ November 2026; any equivalent that meets the same numbers will do.
 - **Potting epoxy.** About 60 mL per unit of a **flexible** epoxy potting
   compound, 1:1, from a dual cartridge with a static mixing nozzle: e.g.
   [MG Chemicals 832FXT](https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/assets/1/26/832FXT_-_Data_Sheet.pdf).
-  - It holds ~14 kV/mm, about seven times the pocket's ~2 kV/mm. It is soft
+  - It holds ~14 kV/mm, about seven times the pocket's average ~2 kV/mm and
+    four times its highest, ~3.3 kV/mm over the ladder's top diodes. It is soft
     (Shore 80A), so it doesn't crack the 1206 capacitors, and it bonds to the
     readout board's ground pour above it, so no air layer forms where the
     field is highest.
@@ -872,12 +876,15 @@ November 2026; any equivalent that meets the same numbers will do.
   - **Fill without bubbles.** A bubble sees about three times the field
     around it, more than air holds, so it would glow (corona). Work at
     ~25 °C, when the compound runs thinnest. Squeeze until both halves flow,
-    fit the mixer and throw away the first 2 cm. Start at one end with the
-    tip on the pocket floor and keep it under the surface, so one front
-    pushes the air ahead of it along the 300 mm; slow down at the
+    fit the mixer and throw away the first 2 cm. Start at the ladder's hot
+    end, the end of the pocket away from the header, with the tip on the
+    pocket floor, and keep it under the surface, so one front pushes the
+    air ahead of it along the 300 mm to the cold end; slow down at the
     transformer and the inductors so it flows underneath them. Let it stand 15 minutes, pop
     any bubbles on top with a toothpick, and leave it domed ~1 mm above the
-    top so the readout board squeezes it instead of trapping air.
+    top so the readout board squeezes it instead of trapping air. With a
+    vacuum chamber, better still: mix into a cup, degas it, then pour it
+    the same way within its working time.
   - **Cure:** 48 hours, not below 20 °C, before the HV comes on. It is black
     and can't be removed, so the HV board can't be repaired afterwards. Keep
     a cup of the leftover mix to check that it cured.
@@ -1235,7 +1242,7 @@ flat board about 40 × 40 cm and a few heavy books, and an adult nearby.
 | 3 | **Sheet B.** Wipe it clean with a dry cloth. Lower it over the screws; the keyed holes let it go on only one way. | 10 s |
 | 4 | **Spacer.** Lay it on the flat sheet, *printed side down*. Roll a thin coat of epoxy across it, so only the frame and ribs pick up glue. Lift it by the frame, flip it (printed side up), and lower it onto sheet B over the screws. Roll a coat on its new top face. | 1 min |
 | 5 | **Sheet A.** Lower it over the screws. | 10 s |
-| 6 | **Pot the HV pocket.** An adult fills the long pocket with potting epoxy from one end, the nozzle under the surface, until it domes slightly above the top (§4.5). Keep it out of the small header pocket. Let it stand 15 minutes (not counted) and pop any bubbles with a toothpick. | 30 s |
+| 6 | **Pot the HV pocket.** An adult fills the long pocket with potting epoxy from the end away from the header pocket (the ladder's hot end), the nozzle under the surface, until it domes slightly above the top (§4.5). Keep it out of the small header pocket. Let it stand 15 minutes (not counted) and pop any bubbles with a toothpick. | 30 s |
 | 7 | **Port seals.** Squeeze a ring of epoxy around sheet A's fill hole, and another around its vent hole. | 15 s |
 | 8 | **Readout board.** Lower it over the screws, *parts up*. The header plugs itself in. | 20 s |
 | 9 | **Ports.** Dab epoxy on the *rim* of each port's base (stubs already cut off, §4.5) and press it onto its silkscreen circle: the blue-capped fill port over the via, the red-capped vent port over the vent hole. | 20 s |
@@ -1506,8 +1513,8 @@ Build one complete unit, and run it, before ordering parts for more.
 | Pure R134a: plateau too high, efficiency low, or too noisy | The closest precedents: an untreated (oil-free) bakelite RPC in pure R134a reached only ~70 %; an oil-coated one reached ~95 % but counted ~500 Hz/cm² of noise (small pulses, with an amplifier) | The first unit's plateau scan and noise rate | The supply can go to 14.1 kV (its simulated reach is ~17 kV); counting only big streamer pulses should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed (§2.5) |
 | The HV supply gives less than simulated | The ladder's reach rests on figures not measured: the transformer's coupling and self-capacitance, the 2CL71S's ~1 pF, the X7R capacitors' loss at ~600 V | The bench test (§11): the duty at 4 kV; on the first unit, the duty at the working point | ~17 kV simulated against a 10–12 kV need leaves ~40 % of margin. The firmware's PI loop trims the feed-forward up to ±0.3 of duty, and `DS` trips a supply that can't reach its set-point |
 | The oscillator starts in its fast mode | Started hard into an uncharged ladder (ngspice: VBUS stepped to ≥0.8 V), it can lock at ~350 kHz, drawing up to ~0.6 A at a few kV | `DS` faults; the scope on the primary | The firmware always ramps the drive up from zero, which starts it cleanly; `DS` turns it off within 5 s, and the retry ramps again |
-| FR4 between the HV plane and the outer ground plane | It holds ~7.5 kV/mm at 12 kV, continuously, for years | The HV trips or draws current | Hold the first units at 12 kV for months and watch the current monitor. A thicker HV board is the fix: the boards already go through Standard PCBA, which assembles boards over 1.6 mm |
-| Voids in the potting | Corona inside the pocket: noise on the readout above it, and slow erosion | Noise concentrated near the service band; rising HV current | Fill from one end with the nozzle under the surface, let it stand and pop the bubbles (§4.5); watch the first unit's HV current for a week before building more |
+| FR4 between the HV plane and the outer ground plane | It holds ~7.5 kV/mm at 12 kV, continuously, for years | The HV trips or draws current | Keep the working point at or below 12 kV: the 14.1 kV the firmware allows (8.8 kV/mm) is reserve, not a place to run. Hold the first units at 12 kV for months and watch the current monitor. A thicker HV board is the fix: the boards already go through Standard PCBA, which assembles boards over 1.6 mm |
+| Voids in the potting | Corona inside the pocket: noise on the readout above it, and slow erosion. The field is highest, ~3.3 kV/mm at 12 kV, over the top diodes at the ladder's hot end | Noise concentrated near the service band; rising HV current | Fill from the hot end with the nozzle under the surface, let it stand and pop the bubbles, or degas it (§4.5); watch the first unit's HV current for a week before building more |
 | LED lines leak into the pads | False hits when the LEDs change | Hits with the HV off while the grid flashes | Each line's 1 kΩ + 1 µF slows its edges to ~1 ms (a ~3 mV kick, §4.3); a bigger capacitor slows them more. No blanking, so no dead time |
 | Wireless clock agrees worse than ~30 µs | More chance coincidences, or real ones missed | The time-difference peak (§11) | Widen the window; matching X-Y cells keeps chance coincidences low; a busy Wi-Fi channel may need the units' own network |
 | Header misses or loses contact | No HV, or no pressure reading | Red light at start-up | The screws line it up; check part heights before ordering |
@@ -1544,7 +1551,7 @@ Build one complete unit, and run it, before ordering parts for more.
 | HV working point | ~10–12 kV *(est.)*, ~500 V above the knee; VBUS ≈ 1.6–1.9 V. Supply ~6.6 kV per volt of VBUS, ~17 kV at most (14 stages, ~36 kHz, simulated); firmware limit 14.1 kV (OV trip 14.4 kV); hardware cap ~14.9 kV |
 | HV stored charge | ~48 µC, ~0.3 J at 12 kV (plane to ground ~4.0 nF) |
 | HV monitors | V_MON 1.88 V at 10.5 kV (67 × 15 MΩ over 180 kΩ); I_MON = 3.3 V − 100 kΩ × the ladder current, ~2.1 V at 12 µA |
-| Potting | ~60 mL flexible epoxy (e.g. MG 832FXT), 48 h cure; 12 kV across 6 mm is ~2 kV/mm, against ~14 kV/mm |
+| Potting | ~60 mL flexible epoxy (e.g. MG 832FXT), 48 h cure; 12 kV across 6 mm is ~2 kV/mm on average, ~3.3 kV/mm over the hot end's diodes, against ~14 kV/mm |
 | Channel pitch | 19 mm → ~5.5 mm rms resolution |
 | Channels | 43 per unit (22 X + 21 Y) |
 | LEDs | 462 per unit, one per 19 × 19 mm cell; lines slowed to 1 ms edges, ≤3 mV on the pads, no dead time |

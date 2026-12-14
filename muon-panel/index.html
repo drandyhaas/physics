@@ -1254,11 +1254,13 @@ block ≥11.5 mm, and nothing at HV runs along the front wall. A bead of
 epoxy bonds sheet B to the board in front of and beside the pocket (§6,
 step 2), so no air layer leads from the pocket to the edge.</li>
 <li><strong>The pocket is filled with potting epoxy</strong> during
-assembly (§4.5). Through 6 mm of it the full 12 kV is only ~2 kV/mm,
-against the ~14 kV/mm it holds. Left as air, the same 6 mm would average
-~20 kV/cm, close to the ~30 kV/cm at which air breaks down, and sharp
-part edges would glow (corona) long before that, making noise right
-under the readout.</li>
+assembly (§4.5). Through 6 mm of it 12 kV averages ~2 kV/mm, against the
+~14 kV/mm it holds. It is highest over the tallest parts at the ladder's
+hot end: the top diodes stand ~2.4 mm, leaving ~3.6 mm to the readout
+board's ground, so ~3.3 kV/mm there (~3.9 kV/mm at the firmware's 14.1
+kV limit). Left as air, the same 6 mm would average ~20 kV/cm, close to
+the ~30 kV/cm at which air breaks down, and sharp part edges would glow
+(corona) long before that, making noise right under the readout.</li>
 <li><strong>The header pocket</strong>: a 2 × 5 female header, 2.54 mm,
 5 mm tall, and the supply's low-voltage control parts (the comparator,
 its reference, the enable buffer and the drive level's filter), left
@@ -1543,10 +1545,11 @@ cartridge with a static mixing nozzle: e.g. <a
 href="https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/assets/1/26/832FXT_-_Data_Sheet.pdf">MG
 Chemicals 832FXT</a>.
 <ul>
-<li>It holds ~14 kV/mm, about seven times the pocket's ~2 kV/mm. It is
-soft (Shore 80A), so it doesn't crack the 1206 capacitors, and it bonds
-to the readout board's ground pour above it, so no air layer forms where
-the field is highest.</li>
+<li>It holds ~14 kV/mm, about seven times the pocket's average ~2 kV/mm
+and four times its highest, ~3.3 kV/mm over the ladder's top diodes. It
+is soft (Shore 80A), so it doesn't crack the 1206 capacitors, and it
+bonds to the readout board's ground pour above it, so no air layer forms
+where the field is highest.</li>
 <li><strong>Why not silicone.</strong> The usual potting silicones
 (platinum, addition-cure) stay gummy wherever they touch wet amine-cured
 epoxy or flux residue, and here the potting goes in while the walls'
@@ -1566,12 +1569,14 @@ isopropanol, and let it dry for half an hour.</li>
 times the field around it, more than air holds, so it would glow
 (corona). Work at ~25 °C, when the compound runs thinnest. Squeeze until
 both halves flow, fit the mixer and throw away the first 2 cm. Start at
-one end with the tip on the pocket floor and keep it under the surface,
-so one front pushes the air ahead of it along the 300 mm; slow down at
-the transformer and the inductors so it flows underneath them. Let it
+the ladder's hot end, the end of the pocket away from the header, with
+the tip on the pocket floor, and keep it under the surface, so one front
+pushes the air ahead of it along the 300 mm to the cold end; slow down
+at the transformer and the inductors so it flows underneath them. Let it
 stand 15 minutes, pop any bubbles on top with a toothpick, and leave it
 domed ~1 mm above the top so the readout board squeezes it instead of
-trapping air.</li>
+trapping air. With a vacuum chamber, better still: mix into a cup, degas
+it, then pour it the same way within its working time.</li>
 <li><strong>Cure:</strong> 48 hours, not below 20 °C, before the HV
 comes on. It is black and can't be removed, so the HV board can't be
 repaired afterwards. Keep a cup of the leftover mix to check that it
@@ -2150,9 +2155,10 @@ face.</td>
 <tr class="even">
 <td>6</td>
 <td><strong>Pot the HV pocket.</strong> An adult fills the long pocket
-with potting epoxy from one end, the nozzle under the surface, until it
-domes slightly above the top (§4.5). Keep it out of the small header
-pocket. Let it stand 15 minutes (not counted) and pop any bubbles with a
+with potting epoxy from the end away from the header pocket (the
+ladder's hot end), the nozzle under the surface, until it domes slightly
+above the top (§4.5). Keep it out of the small header pocket. Let it
+stand 15 minutes (not counted) and pop any bubbles with a
 toothpick.</td>
 <td>30 s</td>
 </tr>
@@ -2622,18 +2628,21 @@ again</td>
 <td>FR4 between the HV plane and the outer ground plane</td>
 <td>It holds ~7.5 kV/mm at 12 kV, continuously, for years</td>
 <td>The HV trips or draws current</td>
-<td>Hold the first units at 12 kV for months and watch the current
-monitor. A thicker HV board is the fix: the boards already go through
-Standard PCBA, which assembles boards over 1.6 mm</td>
+<td>Keep the working point at or below 12 kV: the 14.1 kV the firmware
+allows (8.8 kV/mm) is reserve, not a place to run. Hold the first units
+at 12 kV for months and watch the current monitor. A thicker HV board is
+the fix: the boards already go through Standard PCBA, which assembles
+boards over 1.6 mm</td>
 </tr>
 <tr class="odd">
 <td>Voids in the potting</td>
 <td>Corona inside the pocket: noise on the readout above it, and slow
-erosion</td>
+erosion. The field is highest, ~3.3 kV/mm at 12 kV, over the top diodes
+at the ladder's hot end</td>
 <td>Noise concentrated near the service band; rising HV current</td>
-<td>Fill from one end with the nozzle under the surface, let it stand
-and pop the bubbles (§4.5); watch the first unit's HV current for a week
-before building more</td>
+<td>Fill from the hot end with the nozzle under the surface, let it
+stand and pop the bubbles, or degas it (§4.5); watch the first unit's HV
+current for a week before building more</td>
 </tr>
 <tr class="even">
 <td>LED lines leak into the pads</td>
@@ -2808,7 +2817,8 @@ kV</td>
 <tr class="odd">
 <td>Potting</td>
 <td>~60 mL flexible epoxy (e.g. MG 832FXT), 48 h cure; 12 kV across 6 mm
-is ~2 kV/mm, against ~14 kV/mm</td>
+is ~2 kV/mm on average, ~3.3 kV/mm over the hot end's diodes, against
+~14 kV/mm</td>
 </tr>
 <tr class="even">
 <td>Channel pitch</td>
