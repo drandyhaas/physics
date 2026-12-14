@@ -59,7 +59,7 @@ light only the hits they see together.
 | Operating voltage | ~10–12 kV inside *(est.)*; no touchable conductor is above 12 V |
 | Hands-on assembly | ~7 min per unit, including the first fill (the glue and the potting cure for two days, not counted) |
 | Maintenance | A half-minute top-up when the status light turns amber *(interval unknown, see §12)* |
-| Parts cost | ~\$340–360 per unit for an order of 20 (JLCPCB and JLCCNC quotes, December 2026), ~\$2,000–2,100 per m² of sensitive area |
+| Parts cost | ~\$375–395 per unit for an order of 20 (JLCPCB and JLCCNC quotes, December 2026), ~\$2,250–2,400 per m² of sensitive area |
 
 ---
 
@@ -1358,8 +1358,8 @@ catalogue prices or estimates.
 
 | Item (per unit, 20 units) | Cost |
 |---|---|
-| Readout board, assembled: 4 layers, ENIG, Standard PCBA (board, 43 channels, 462-LED grid, RP2040, ESP32-C3, USB-C) | \$96: \$1,771.19 for 20 at 2 layers (board \$1,000.01; assembly \$771.18, of which parts \$527.17), plus \$140.60 for 4 layers (20 bare 460 × 480 boards: \$1,020.25 against \$879.65). Quoted at 460 × 460 mm with the parts list of the time, 35 part types; the 5 V power stage and the chain have since made it 45, so expect a few dollars more *(est.)* |
-| HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap pressure sensor) | \$71: \$1,414.65 for 20 (board \$1,036.42; assembly \$378.23, of which parts \$227.29), with the 2 kV X7R ladder capacitors (C41018), the parts list's choice: JLCPCB had 302 of the C0G ones at the quote, enough for 4 boards, and 2 by mid-December. C0G would add ~\$9 a board |
+| Readout board, assembled: 4 layers, ENIG, Standard PCBA (board, 43 channels, 462-LED grid, RP2040, ESP32-C3, USB-C) | \$118: boards \$1,581.32 for 20 (4 layers, 460 × 480 with JLCPCB's rails, 1 oz inner copper, filled and capped vias, and the 0.2 mm via option with the TG155 laminate and 4-wire test JLCPCB adds to it), assembly \$771.18 (of which parts \$527.17; quoted at 460 × 460 mm with the parts list of the time, 35 part types: the 5 V power stage and the chain have since made it 46, so expect a few dollars more *(est.)*) |
+| HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap pressure sensor) | \$86: \$1,723.13 for 20 (boards \$1,344.90, with filled and capped vias; assembly \$378.23, of which parts \$227.29), with the 2 kV X7R ladder capacitors (C41018), the parts list's choice: JLCPCB had 302 of the C0G ones at the quote, enough for 4 boards, and 2 by mid-December. C0G would add ~\$9 a board |
 | Serpentine spacer board, bare, 2.0 mm | \$44: \$883.65 for 20 |
 | Shipping the three boards | ~\$30 *(est.)*: ~70 kg for 20 units, by UPS at the ~\$8.60/kg JLCPCB charges at that weight |
 | 2 bakelite pieces | \$57 machined by JLCCNC from 2.0 mm sheet: \$20.86 a sheet for 20 of each, plus \$300.06 UPS shipping for all 40 (quoted at 460 × 480 mm; the 450 mm ones a little less). Or \$25–45 cut yourself from 0.060 in XX sheet (ePlastics, \$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger sheets) |
@@ -1367,9 +1367,9 @@ catalogue prices or estimates.
 | Gas fittings (fill and vent ports; the limiter is a via) | \$16–20 (two Vintage Air ports at \$7.99, plus shipping) |
 | Epoxy glue, ~60 mL of potting epoxy (from a 400 mL cartridge), gloves | \$20–35 |
 | R134a per fill | ~\$0.50 |
-| **Total** | **~\$340–360 per unit, ~\$6,700–7,100 for 20** |
+| **Total** | **~\$375–395 per unit, ~\$7,500–7,900 for 20** |
 
-That is ~\$2,000–2,100 per m² of sensitive area, about 6.0 units. Potting from
+That is ~\$2,250–2,400 per m² of sensitive area, about 6.0 units. Potting from
 50 mL cartridges (two a unit, ~\$40 each) would add ~\$50–70 a unit *(est.)*.
 
 **One-time:** R134a can (~\$10), charging hose (~\$10–20), vent coupler (~\$10)
@@ -1526,7 +1526,7 @@ quotes for 20 units (§10); its other figures are estimates.
 
 | Design | What it is | Cost per m² |
 |---|---|---|
-| **Muon Panel** | Sealed bakelite RPC, 45 × 48 cm units (this document) | **~\$2,000–2,100** of sensitive area, from quotes for 20 units; ~\$340–360 per unit |
+| **Muon Panel** | Sealed bakelite RPC, 45 × 48 cm units (this document) | **~\$2,250–2,400** of sensitive area, from quotes for 20 units; ~\$375–395 per unit |
 | CMS endcap RPCs (RE4 station, built 2010–13) | 144 double-gap bakelite chambers, ~230 m², flowing gas | ~CHF 9,600 for the chambers alone; ~CHF 18,000 for the whole project (CHF 4.2 M). About \$10,000 and \$20,000 |
 | LHCb RPC costing (2001; LHCb used wire chambers instead) | 480 small double-gap bakelite chambers, 207 m² | ~CHF 280 per gas gap; ~CHF 1,250 per chamber; ~CHF 4,400 with electronics, power and gas system |
 | EEE school telescopes | Three glass multigap RPCs of ~1.3 m², flowing gas | ~€10,000–12,500 (a complete telescope is €40–50k for ~4 m²) |

@@ -65,7 +65,7 @@ ORDER_CAPS = ["The Gerbers, the BOMs and the placement files from kicad/gen/fab.
               "The options kicad/README.md lists for each board",
               "Every assembled part matched to its LCSC number; the header is soldered by hand",
               "The placement checked part by part: 80 parts carry a rotation offset for JLCPCB's models",
-              "The first batch of five units, as quoted in December 2026 (before the HV board's via filling and shipping)",
+              "The first batch of five units, as quoted in December 2026 (before shipping)",
               "Made, assembled and shipped: about two weeks"]
 ORDER_LINES = ["The board files go to J L C P C B, and the bakelite sheets to J L C C N C.",
                "Each board's options, as the README lists them.",
@@ -163,13 +163,13 @@ def ordering(film):
     options = [("Quantity", "5 of each board, 5 of each bakelite sheet"),
                ("Size", "450 × 480 mm (460 × 480 with the edge rails)"),
                ("Layers", "readout 4, HV 2, spacer 2"), ("Thickness", "1.6 mm; the spacer 2.0 mm"),
-               ("Readout stackup", "JLC041611-7628, 1 oz inner copper"),
+               ("Readout stackup", "JLC041611-7628, 1 oz inner copper, 0.2 mm vias"),
                ("Surface finish", "ENIG (the spacer OSP)"),
                ("Via covering", "epoxy filled and capped (readout, HV)"),
                ("Remark", "leave the 0.40 mm fill hole at (90, -502) open"),
                ("Assembly", "Standard PCBA, top side; confirm the placement first")]
-    prices = [("Readout boards", "$475.43"), ("Readout assembly", "$362.12"), ("HV boards", "$359.11"),
-              ("HV assembly", "$202.63"), ("Spacers", "$327.65"), ("Bakelite sheets (JLCCNC)", "$274.20")]
+    prices = [("Readout boards", "$559.30"), ("Readout assembly", "$370.25"), ("HV boards", "$469.57"),
+              ("HV assembly", "$202.64"), ("Spacers", "$327.65"), ("Bakelite sheets (JLCCNC)", "$274.20")]
     steps = ["Upload the files", "Board options", "Parts: BOM + placement", "Check the placement", "Cart", "Made and shipped"]
     timeline = [(0.0, 3.0), (3.0, 7.0), (7.0, 10.0), (10.0, 12.5), (12.5, 15.5), (15.5, 19.0)]
     caps = ORDER_CAPS
@@ -237,7 +237,7 @@ def ordering(film):
                 y = 150 + len(prices) * 70 + 20
                 d.line([x0, y, x0 + 900, y], fill=(30, 32, 38), width=2)
                 d.text((x0, y + 20), "Total, before shipping", font=f_t, fill=(30, 32, 38))
-                d.text((x0 + 900, y + 20), "$2,001.14", font=f_t, fill=(30, 32, 38), anchor="ra")
+                d.text((x0 + 900, y + 20), "$2,203.61", font=f_t, fill=(30, 32, 38), anchor="ra")
         else:
             stages = ["Boards made", "Parts placed", "Bakelite cut", "Shipped"]
             for k, s in enumerate(stages):
