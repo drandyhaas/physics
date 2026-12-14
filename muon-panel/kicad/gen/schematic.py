@@ -56,6 +56,56 @@ def _label_justify(angle):
     return "left bottom" if angle % 360 in (0, 90) else "right bottom"
 
 
+_FLIP = {"left": "right", "right": "left"}
+
+
+def _stored_field(angle, justify, rot):
+    """A symbol field's (angle, justify) as stored, so that it draws at the absolute angle (0 or 90)
+    with the given justification. KiCad draws a field at stored angle + the symbol's rotation and
+    turns 180/270 back to 0/90 by swapping left and right."""
+    s = (angle - rot) % 180
+    if (s + rot) % 360 != angle % 360 and justify in _FLIP:
+        justify = _FLIP[justify]
+    return s, justify
+
+
+def auto_fields(lib_id, rot, unit):
+    """Readable default places for the Reference and Value of small parts, as (dx, dy, angle,
+    justify) from the symbol's origin; a field left out stays where the library puts it.
+
+    Power symbols: the value just past the symbol, horizontal. Two-pin parts drawn on a line (R, L,
+    diodes, LEDs, net ties): upright, the reference over the value beside the body; lying down, the
+    reference above and the value below. Capacitors keep the library's places when upright."""
+    pins = [p for p in symlib.pins(lib_id) if p.unit in (0, unit) and not p.hidden]
+    x0, y0, x1, y1 = symlib.body_bbox(lib_id, unit)
+    out = {}
+    if symlib.is_power(lib_id):
+        a = (symlib.pins(lib_id)[0].rot + rot) % 360
+        ext = max(abs(v) for v in (x0, y0, x1, y1)) if (x0, y0, x1, y1) != (0, 0, 0, 0) else 2.54
+        if a in (0, 180):
+            d = ext + 0.75
+            if a == 0:
+                out["Value"] = (d, 0, 0, "left")
+            else:
+                out["Value"] = (-d, 0, 0, "right")
+        return out
+    if len(pins) != 2:
+        return out
+    (ax, ay), (bx, by) = [(_rot(p.x, p.y, rot)) for p in pins]
+    corners = [_rot(cx, cy, rot) for cx in (x0, x1) for cy in (y0, y1)]
+    hw = max(abs(c[0]) for c in corners)       # half extents, screen axes
+    hh = max(abs(c[1]) for c in corners)
+    if abs(ax - bx) < 1e-6 and abs(ax) < 1e-6:          # upright
+        if lib_id == "Device:C":
+            return out
+        out["Reference"] = (hw + 0.9, -1.27, 0, "left")
+        out["Value"] = (hw + 0.9, 1.27, 0, "left")
+    elif abs(ay - by) < 1e-6 and abs(ay) < 1e-6:        # lying down
+        out["Reference"] = (0, -hh - 1.5, 0, "center")
+        out["Value"] = (0, hh + 1.5, 0, "center")
+    return out
+
+
 class Project:
     def __init__(self, name):
         self.name = name
@@ -161,9 +211,21 @@ class Sheet:
             % (q(name), shape, fmt(at[0]), fmt(at[1]), angle, _font(justify=just), q(uid(rng=self._rng)),
                fmt(at[0]), fmt(at[1]), angle, _font(justify=just, hide=True)))
 
-    def text(self, s, at, size=1.27, bold=False):
+    def text(self, s, at, size=1.27, bold=False, justify="left top"):
+        """A note; at is its top-left corner (multi-line notes grow downward)."""
         self.items.append("(text %s (exclude_from_sim no) (at %s %s 0) %s (uuid %s))"
-                          % (q(s), fmt(at[0]), fmt(at[1]), _font(size, "left bottom", bold=bold), q(uid(rng=self._rng))))
+                          % (q(s), fmt(at[0]), fmt(at[1]), _font(size, justify, bold=bold), q(uid(rng=self._rng))))
+
+    def heading(self, s, at, size=1.778):
+        """A block's title, bold, top-left at at."""
+        self.text(s, at, size=size, bold=True)
+
+    def box(self, x0, y0, x1, y1, title=None):
+        """A dashed frame around a functional block, with its title inside the top-left corner."""
+        self.items.append("(rectangle (start %s %s) (end %s %s) (stroke (width 0) (type dash)) (fill (type none))"
+                          " (uuid %s))" % (fmt(x0), fmt(y0), fmt(x1), fmt(y1), q(uid(rng=self._rng))))
+        if title:
+            self.heading(title, (x0 + 1.905, y0 + 1.905))
 
     def power(self, net, at, out_angle):
         """A power symbol whose body points along out_angle."""
@@ -178,7 +240,9 @@ class Sheet:
 
     # ---- symbols ----
     def sym(self, lib_id, ref=None, value=None, at=(0, 0), rot=0, unit=1, fp=None, fields=None,
-            conns=None, stub=2.54, in_bom=None, on_board=None, dnp=False, ref_prefix=None):
+            conns=None, stub=2.54, in_bom=None, on_board=None, dnp=False, ref_prefix=None, fields_at=None):
+        """fields_at: field name -> (dx, dy[, angle[, justify]]) from the symbol's origin (screen axes,
+        absolute angle 0 or 90, justify left/right/center), or None to hide that field."""
         from sexpr import find as _find
         _lib, _name = lib_id.split(":")
         _flat = symlib.flat(_lib, _name)
@@ -210,7 +274,7 @@ class Sheet:
             fields["JLCPCB Rotation Offset"] = "%g" % self.p.rotations[fields["LCSC"]]
         self.p.claim(ref, lib_id, unit)
         placed = Placed(lib_id, ref, at, rot, unit)
-        self._symbol(lib_id, ref, value, at, rot, unit, fp, fields, in_bom, on_board, dnp)
+        self._symbol(lib_id, ref, value, at, rot, unit, fp, fields, in_bom, on_board, dnp, fields_at=fields_at)
         if conns is not None:
             self.connect(placed, conns, stub)
         return placed
@@ -252,7 +316,7 @@ class Sheet:
             raise KeyError("%s has no pins %s" % (placed.ref, sorted(extra)))
 
     def _symbol(self, lib_id, ref, value, at, rot, unit, fp, fields, in_bom=True, on_board=True, dnp=False,
-                hide_ref=False):
+                hide_ref=False, fields_at=None):
         self.lib_ids.add(lib_id)
         if value is None:
             value = symlib.prop(lib_id, "Value")
@@ -261,17 +325,34 @@ class Sheet:
         from sexpr import findall, find
         for pr in findall(symlib.flat(lib, name), "property"):
             at_ = find(pr, "at")
+            eff = find(pr, "effects")
             hidden = bool(find(pr, "hide")) or any(
                 isinstance(e, list) and e[0] == "effects" and (find(e, "hide") or "hide" in e) for e in pr)
-            lib_props[str(pr[1])] = (float(at_[1]), float(at_[2]), float(at_[3]) if len(at_) > 3 else 0, hidden)
+            j = find(eff, "justify") if eff else None
+            just = " ".join(str(v) for v in j[1:]) if j else None
+            lib_props[str(pr[1])] = (float(at_[1]), float(at_[2]), float(at_[3]) if len(at_) > 3 else 0, hidden, just)
+        place = auto_fields(lib_id, rot, unit)
+        place.update(fields_at or {})
 
         def field(key, val, hide=None):
-            lx, ly, la, lhid = lib_props.get(key, (0, 0, 0, True))
-            rx, ry = _rot(lx, ly, rot)
-            ang = int((la + rot) % 180)
+            lx, ly, la, lhid, ljust = lib_props.get(key, (0, 0, 0, True, None))
             h = lhid if hide is None else hide
-            return "(property %s %s (at %s %s %d) %s)" % (q(key), q(val), fmt(at[0] + rx), fmt(at[1] - ry), ang,
-                                                          _font(hide=h))
+            pl = place.get(key, False)
+            if pl is None:                   # hidden on request
+                h = True
+            if pl and not h:
+                dx, dy = pl[0], pl[1]
+                ang, just = _stored_field(pl[2] if len(pl) > 2 else 0, pl[3] if len(pl) > 3 else "left", rot)
+                x, y = at[0] + dx, at[1] + dy
+            else:
+                # as the symbol editor places it: the position turns with the symbol; the stored angle
+                # and justification stay the library's (KiCad applies the symbol's rotation when drawing)
+                rx, ry = _rot(lx, ly, rot)
+                x, y = at[0] + rx, at[1] - ry
+                ang, just = int(la) % 360, ljust
+            j = just if just and just != "center" else None
+            return "(property %s %s (at %s %s %d) %s)" % (q(key), q(val), fmt(x), fmt(y), ang,
+                                                          _font(justify=j, hide=h))
 
         props = [field("Reference", ref, hide=True if hide_ref else False),
                  field("Value", value, hide=False if not hide_ref or "PWR_FLAG" in lib_id or True else True),

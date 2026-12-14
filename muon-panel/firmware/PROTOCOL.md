@@ -41,7 +41,7 @@ Every message is one line of ASCII:
 | Line | When | Fields |
 |---|---|---|
 | `I <ver> <reset> <uid>` | at boot, and in reply to `Q` | firmware version (e.g. `rp-0.1`); reset cause: `wdt` (its watchdog: the firmware hung), `run` (the RUN pin: the RESET button), `dbg` (a debugger) or `por` (power on, which includes a brownout); the RP2040's flash unique ID (16 hex digits) |
-| `H <t> <x> <y> <n> <cx> <cy> [<ct>]` | every hit | `t` = the RP2040's µs counter at the hit's first snapshot (decimal, 64-bit); `x` = X channels that fired (hex, bit k = X strip k, 22 bits); `y` = Y channels (hex, bit m = Y strip m, 21 bits); `n` = how many ~5 µs snapshots it lasted; `cx`, `cy` = X and Y channels left out of `x` and `y` as crosstalk (hex; see below); `ct` = the chain clock at `t` (decimal µs), only when the panel is in a chain and has the chain's clock. A reader may stop after `n` |
+| `H <t> <x> <y> <n> <cx> <cy> [<ct>]` | every hit | `t` = the RP2040's µs counter at the hit's first snapshot (decimal, 64-bit); `x` = X channels that fired (hex, bit k = X strip k, 22 bits); `y` = Y channels (hex, bit m = Y strip m, 21 bits); `n` = how many ~10 µs snapshots it lasted; `cx`, `cy` = X and Y channels left out of `x` and `y` as crosstalk (hex; see below); `ct` = the chain clock at `t` (decimal µs), only when the panel is in a chain and has the chain's clock. A reader may stop after `n` |
 | `S <t>` | each rising edge on GP19 | the RP2040's µs counter at the edge |
 | `T <t> <state> <set> <ramp> <hv> <i> <duty> <vth> <v12> <pg> <fault> <sparks> <vin> <iin> <v5>` | 2 per second | `state` = `off`, `ramp`, `on` or `fault`; `set` = the target (V); `ramp` = the ramping set-point (V); `hv` = measured (V); `i` = ladder current (nA); `duty` = gate duty (ppm); `vth` = comparator threshold (mV); `v12` = the HV board's 12 V rail, made from the 5.2 V rail by the readout board's MT3608 (mV); `pg` = 1 if it is at least 10.5 V; `fault` = fault code or `-`; `sparks` = sparks counted in the last 60 s; `vin`, `iin` = the input on J1 from the INA226, averaged over ~1 s (mV, mA; `-` if it doesn't answer); `v5` = the 5.2 V rail the board runs on, the lowest it fell (averaged over ~4 ms) since the last `T` (mV). A reader should accept a line that ends at `sparks` (older RP2040 firmware) |
 | `P <t> <gap_pa> <gap_c> <room_pa> <room_c> <room_rh>` | 1 per second | gap pressure (Pa, from the LPS22HH in the gas) and its chip temperature (0.01 °C); room pressure (Pa), temperature (0.01 °C) and humidity (0.01 %RH) from the BME280. A sensor that does not answer gives `-` in its fields |
@@ -73,22 +73,24 @@ until the ESP32 sends `V 0`, then a new target.
 
 | Code | Meaning |
 |---|---|
-| `OV` | measured HV above 12.8 kV for 50 ms (the HV board's comparator cuts it at ~13.2 kV anyway) |
+| `OV` | measured HV above 12.6 kV for 50 ms. The HV board's comparator cuts it at ~13.2 kV anyway, from its own reference; 12.6 kV keeps the firmware's trip below that even with the reading 2.5 % low (the +3V3 rail high, uncalibrated: `G`) |
 | `OC` | ladder current more than 8 µA above what the divider draws at the measured voltage, for 0.5 s |
 | `NR` | no response: gate driven for 3 s and the HV still below 300 V. The header is unplugged or not making contact, or the HV board is faulty |
 | `SP` | more than 5 sparks (the HV dropping by >5 % in 10 ms) in 60 s |
 | `PG` | the 12 V rail below 10.5 V: asked for HV without it, or it sagged for 100 ms while on (the boost, or the USB supply, failing) |
 | `SN` | no gap pressure sensor: HV refused, the gap can't be monitored |
+| `MN` | the monitor lines implausible at a start, so the HV is refused: with the gate off, I_MON below 90 % of full scale, or V_MON above 200 V once the supply has been off for 30 s (or since the RP2040 started). One of their header pins isn't making contact (with the whole HV board missing, `SN` refuses first): V_MON and I_MON then float (only 1 kΩ to 1 nF on the readout board), and `NR` could no longer see a missing HV. The text gives both readings. A restart of the RP2040 with the plane still charged also trips it; the retry 30 s later finds the plane bled down |
 | `ST` | a channel stuck on (fired continuously for 10 ms); it is masked for 1 s. Not a trip: HV stays on. The text names the channel |
 
 ## ESP32 → RP2040
 
 | Line | Meaning |
 |---|---|
-| `V <volts>` | HV target, 0–12 500. The RP2040 ramps to it at ≤ 100 V/s up (down at once). `V 0` turns the supply off and clears a fault. Sending the same target again changes nothing. In a fault, a non-zero target is refused (`A V err <code>`) |
+| `V <volts>` | HV target, 0–12 300. The RP2040 ramps to it at ≤ 100 V/s up (down at once). `V 0` turns the supply off and clears a fault. Sending the same target again changes nothing. In a fault, a non-zero target is refused (`A V err <code>`) |
 | `D <mV>` | comparator threshold, 10–1000 mV (default 100) |
 | `M <a\|c\|p\|o>` | LED grid mode: `a` all hits (the RP2040 lights every hit itself, for 50 ms; the default); `c` coincidences (the RP2040 lights nothing itself; the ESP32 sends `L` for hits that matched); `p` pattern (only `L` patterns, e.g. the fill gauge); `o` off. Every `M` clears all `L` patterns |
-| `L <x> <y> <hold_ms> [<blink_ms>]` | light the LEDs where columns `x` (hex, 22 bits) cross rows `y` (hex, 21 bits) for `hold_ms` (0 = until `L 0 0 0`, which clears every pattern). With `blink_ms`, the pattern flashes on and off with that half-period. Up to 16 patterns are shown at once (OR-ed); a 17th replaces the oldest. Ignored in mode `a` and `o` |
+| `L <x> <y> <hold_ms> [<blink_ms>]` | light the LEDs where columns `x` (hex, 22 bits) cross rows `y` (hex, 21 bits) for `hold_ms` (0 = until `L 0 0 0`, which clears every pattern). With `blink_ms`, the pattern flashes on and off with that half-period. Up to 16 patterns at once; a 17th replaces the oldest. The grid is a plain row/column matrix, so two patterns driven together would show as every chosen column × every chosen row: in mode `p` they take turns, 4 ms each, and each shows as itself; in mode `c` they are OR-ed, like mode `a`'s hits. Each line has its own 1 kΩ, so a pattern of c columns × r rows lights each of its LEDs with ~1.5 mA / (c + r) (one LED 0.75 mA, the whole grid ~35 µA): keep big patterns sparse. Ignored in mode `a` and `o` |
+| `G <factor>` | this unit's V_MON calibration, 0.9–1.1; 1.0 from each start until the ESP32 sends it. The RP2040 multiplies its HV reading by it: its ADC's reference is the bare +3V3 rail (±2.5 %), and V_MON is not ratiometric. The factor is the rail's measured voltage / 3.300, or, with an HV probe on the plane, the present factor × probe / `hv`. The ESP32 keeps it in NVS and sends it before any `V` once the link is up or the RP2040 restarts, and with each keep-alive. `A G err bad` outside the range |
 | `C <colour> [blink]` | status LED: `off`, `green`, `blue`, `amber`, `red`; `blink` = 1 to flash at 1 Hz. The RP2040 forces red on any fault it trips itself |
 | `Q` | ask for `I`, `T`, `P` and `W` at once |
 | `N <hex>` | a packet for every other panel in the chain, at most 94 bytes (188 hex digits). It goes both ways along the chain and reaches each panel's ESP32 once, as `N <unit> <hex>`. Dropped if there is no chain. **No `A` reply** (they come often) |

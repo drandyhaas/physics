@@ -1,7 +1,7 @@
 # Muon Panel
 
 A design for a cosmic-muon detector that a 12-year-old can put together at
-home in about six minutes of hands-on work, and that then runs for years with
+home in about seven minutes of hands-on work, and that then runs for years with
 no maintenance beyond a half-minute top-up of gas. Each unit is one sealed
 resistive plate chamber, 45 × 48 cm, about the largest board JLCPCB will assemble whole:
 a 2 mm gas gap between two bakelite sheets, filled from a can of car-AC
@@ -17,7 +17,8 @@ computer connects over Wi-Fi too. Parts come to about $340–360 per unit in an 
 
 > **Untested concept.** Every building block has a track record in particle
 > physics, but this combination has not been built. The document's test plan
-> (§11) starts with 10 × 10 cm cells before any full-size parts are ordered.
+> (§11) tests the bakelite and the HV board on the bench, then builds and runs one
+> complete unit before parts for more are ordered.
 
 The document covers the working principles (avalanche, streamer, resistive-plate
 self-quench, Shockley–Ramo pickup, X and Y from a single layer of diamond pads),
@@ -36,7 +37,7 @@ This repository's convention is that a document's numbers come from a script
 beside it. This one's mostly do not yet. They are engineering estimates and
 back-of-envelope arithmetic done in the text, and the uncertain ones are marked
 *(est.)*: operating voltage, efficiency, plateau, leak rate and cost above all.
-They become measurements when the test cells in §11 are built. The one curve
+They become measurements when the first unit in §11 is built and run. The one curve
 that looks like data, the plateau scan in Figure 6, is labelled as illustrative.
 
 Sections 14 and 15, which compare the design with published detectors and go
@@ -56,10 +57,11 @@ charge in §4.4, works out the gap volume, estimates how far the sheets bow in
 | `muon-panel-design.md` | the document (source) |
 | `index.html` | the same, built for the web; served on GitHub Pages |
 | `muon_panel_design.pdf` | the same, built for print |
-| `diagrams/` | the 13 figures, as PNG and SVG |
-| `diagrams/src/` | the Python that draws them (matplotlib and schemdraw) |
-| `diagrams/muon-panel-movie.mp4` | an 81 s animation: assembly, the gas couplers and the fill, then a muon detected (`diagrams/src/movie.py`) |
-| `kicad/renders/` | pictures of every board and schematic sheet, and the boards as GLB 3D files (`kicad/gen/renders.py`) |
+| `diagrams/` | the 14 figures, as PNG and SVG |
+| `diagrams/src/` | the Python that draws them (matplotlib and schemdraw), and the films' scripts (`diagrams/src/README.md`) |
+| `diagrams/muon-panel-movie.mp4` | a narrated film: assembly, the gas couplers and the fill, then a muon detected (`diagrams/src/movie.py`) |
+| `diagrams/muon-panel-story.mp4` | the longer film: the schematics drawn, both boards placed and routed, the order, then the film above (`diagrams/src/story.py`) |
+| `kicad/renders/` | pictures of every board and schematic sheet, the boards as GLB 3D files (`kicad/gen/renders.py`), and each board's placement and routing film (`diagrams/src/pnr_movie.py`) |
 | `derived_numbers.py` | the arithmetic behind §1, §2.12, §4.4, §4.5, §10, §12, §14 and §15 |
 | `build.sh` | redraws the figures and rebuilds the page and the PDF |
 

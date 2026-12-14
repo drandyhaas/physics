@@ -184,8 +184,8 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet:
     both sheets at once; its quantity box takes only the + and - buttons.
     At 20 a sheet is $6.08 of material and $14.49 of machining. Above 20 of a part the site
     gives no instant price ("Manual Quote": submit and they reply in 2-4 hours).
-  - Order a spare off-cut to measure its resistivity (design document section 11) before
-    buying for many units.
+  - JLCCNC sells finished parts only, so measure the resistivity (design document section 11)
+    on one sheet of the first batch before buying for many units.
 
 Cutting it yourself, or at a local CNC router shop: bakelite_sheet_A.dxf / _B.dxf hold every cut,
 1:1 in mm, with the origin at the front-left corner. Paper phenolic chips and dulls cutters; use a

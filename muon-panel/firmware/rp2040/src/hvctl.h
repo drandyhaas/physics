@@ -27,6 +27,7 @@ typedef struct {
     float duty;                // output, 0..HV_DUTY_MAX
     // trip timers (s)
     float t_ov, t_oc, t_nr, t_pg, t_sn;
+    float t_off;               // since the supply was last driven, up to HV_BLEED_S (judging V_MON at a start)
     // spark detection: the last 10 ms of readings at 1 kHz
     float vring[10];
     int vpos;
@@ -38,8 +39,9 @@ typedef struct {
 void hvctl_init(hvctl_t *h);
 
 // A new target from the ESP32 or the console. Returns NULL if accepted, else the fault code
-// it was refused with ("PG", "SN"). Target 0 turns the supply off and clears a fault.
+// it was refused with ("PG", "SN", "MN"). Target 0 turns the supply off and clears a fault.
 // A non-zero target while in a fault is refused with the fault's own code.
+// Starting from off, the monitor lines must look right (board.h): if not, it trips "MN".
 const char *hvctl_set_target(hvctl_t *h, float target_v, const hv_meas_t *m);
 
 // One control step. dt in s, now in s.

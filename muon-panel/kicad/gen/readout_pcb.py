@@ -100,7 +100,7 @@ def build():
     for i, (x, y) in enumerate([(G.W - 20.0, 14.0), (G.W - 30.0, G.L - 8.0), (30.0, G.L - 8.0)]):
         b.place("FID%d" % (i + 1), x, y, lock=True)
     for ref, c in b.comps.items():
-        if c["footprint"].endswith("FlowLimiterVia_0.3mm"):
+        if c["footprint"].endswith("FlowLimiterVia_0.4mm"):
             b.place(ref, *G.FILL, lock=True)
         elif c["footprint"].endswith("VentHole_3mm"):
             b.place(ref, *G.VENT, lock=True)

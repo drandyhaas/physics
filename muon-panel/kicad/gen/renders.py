@@ -1,6 +1,6 @@
 """Pictures of every board and schematic, and a 3D file of each board, for the design page.
 
-    python3 gen/renders.py [name ...]   (a Python with pymupdf and pillow; kicad-cli 10)
+    python3 gen/renders.py [--sch-only | --boards-only] [name ...]   (a Python with pymupdf and pillow; kicad-cli 10)
 
 writes renders/, one set per board (all of them, or those named):
   <board>_3d_top.png, _3d_bottom.png, _3d_iso.png   KiCad's 3D raytracer (kicad-cli pcb render)
@@ -205,13 +205,17 @@ def schematics(sch, name, tmp):
         png(Image.frombytes("RGB", (pm.width, pm.height), pm.samples), "%s_sch_%d_%s.png" % (name, i + 1, t))
 
 
-def main(names):
+def main(names, what="all"):
     os.makedirs(OUT, exist_ok=True)
     for name in names:
         cfg = BOARDS[name]
         pcb = os.path.join(KICAD, cfg["pcb"])
         print(name)
         with tempfile.TemporaryDirectory() as tmp:
+            if what == "sch":
+                if cfg.get("sch"):
+                    schematics(os.path.join(KICAD, cfg["sch"]), name, tmp)
+                continue
             for tag, layers in cfg["layers"]:
                 layers_2d(pcb, name, tag, layers, tmp)
             if cfg.get("flat"):
@@ -219,9 +223,15 @@ def main(names):
             board3d = with_thickness(pcb, cfg["thickness"], tmp) if "thickness" in cfg else pcb
             render_3d(board3d, name, cfg.get("strip"), tmp)
             glb(board3d, name, tmp)
-            if cfg.get("sch"):
+            if cfg.get("sch") and what == "all":
                 schematics(os.path.join(KICAD, cfg["sch"]), name, tmp)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or list(BOARDS))
+    args = sys.argv[1:]
+    what = "all"
+    for flag, w in (("--sch-only", "sch"), ("--boards-only", "boards")):
+        if flag in args:
+            args.remove(flag)
+            what = w
+    main(args or list(BOARDS), what)

@@ -13,9 +13,11 @@ READOUT = {
     ("15p", "C_0603_1608Metric"): "C1644",
     ("10p", "C_0603_1608Metric"): "C1634",        # 50 V C0G; not fitted (DNP)        # crystal load: the ABM8-272-T3 is CL = 10 pF
     ("10u", "C_0805_2012Metric"): "C440198",      # 50 V X5R
+    ("10u", "C_0603_1608Metric"): "C19702",       # 10 V X5R: the threshold filter (VTH, ~0.1 V)
     ("22u", "C_1206_3216Metric"): "C12891",       # 25 V X5R; 1206 so two still give ~20 uF at 3.3 V
     ("0R", "R_0603_1608Metric"): "C21189",
     ("27", "R_0603_1608Metric"): "C25190",
+    ("100", "R_0603_1608Metric"): "C22775",       # the status LED's green and blue
     ("330", "R_0603_1608Metric"): "C23138",
     ("1k", "R_0603_1608Metric"): "C21190",
     ("2.7k", "R_0603_1608Metric"): "C13167",

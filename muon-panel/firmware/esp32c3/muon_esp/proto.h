@@ -34,7 +34,7 @@ struct HitMsg {
   uint64_t t;  // RP2040 us counter at the first snapshot
   uint32_t x;  // 22 bits
   uint32_t y;  // 21 bits
-  uint32_t n;  // snapshots (~5 us each)
+  uint32_t n;  // snapshots (~10 us each)
   bool chained = false;  // ct is valid: the panel is in a wired chain and has its clock
   uint64_t ct = 0;       // the chain clock (the head panel's RP2040 us counter) at t
 };
@@ -130,6 +130,7 @@ class LineAssembler {
 // Command bodies (no checksum: frameLine adds it). Values are clamped to
 // the protocol's ranges. Each returns the body length (0 on overflow).
 size_t cmdV(char* out, size_t cap, int volts);
+size_t cmdG(char* out, size_t cap, float cal);  // this unit's V_MON calibration, 0.90-1.10
 size_t cmdD(char* out, size_t cap, int mv);
 size_t cmdM(char* out, size_t cap, char mode);  // 'a', 'c', 'p', 'o'
 size_t cmdL(char* out, size_t cap, uint32_t x, uint32_t y, uint32_t holdMs, uint32_t blinkMs);

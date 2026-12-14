@@ -148,7 +148,7 @@ label(ax, 104.5, 43, "vent port + vent coupler\n(open only while filling)", size
 label(ax, 104.5, 51.5, "air, then gas,\nhisses out", size=11.5, color=BLUE)
 label(ax, 71, 43.8, "then sealed at ~1.5 psi above room pressure", size=12, ha="center", color=TEXT)
 # steps
-steps = ["1  USB-C in; vent coupler on, knob down.", "2  Hose on the fill port; hold ~1 min.",
+steps = ["1  USB-C in; vent coupler on, knob down.", "2  Hose on the fill port; hold ~½ min.",
          "3  Vent coupler off. Tap to green.", "4  Unclick; wait for the scan."]
 for i, t in enumerate(steps):
     label(ax, 40 + (i % 2) * 44, 4 - (i // 2) * 6.2, t, size=12.5)
@@ -216,9 +216,9 @@ def pockets(b, pot=False, z=4):
     quad(b, *HDP, "white", "#888888", z, lw=0.9)
 
 steps = []
-# 1-2: cardboard, HV board (parts up) with the screws pushed up through it, epoxy ring round the sensor
+# 1-2: the HV board (parts up) on the table, standing on the screws pushed up through it; the sensor's ring
 y = 4
-b = slab(y, "#d2b48c", "#8a6a40", h=1.2)
+b = slab(y, "#e7f0dc", FR4_D, h=0.9)
 quad(b, 4, 446, 4, 476, "#e7f0dc", FR4_D, 3, lw=0.9)
 quad(b, 20, 430, 62, 462, HV_L, HV, 3.2, lw=0.8)                  # HV plane
 quad(b, *HVP, POT, POT_D, 3.3, lw=0.8)                             # where the HV parts sit
@@ -231,16 +231,18 @@ rect(ax, sx - 0.7, sy - 0.25, 1.4, 0.6, PART, PART, z=3.6)          # pressure s
 ax.add_patch(Ellipse((sx, sy), 4.6, 1.9, facecolor="none", edgecolor=GLUE, lw=2.6, zorder=3.7))
 for xs_, ys_ in SCREWS:
     screw(b, xs_, ys_, 4.5)
-label(ax, 12, y - 4.5, "cardboard; the 4 nylon screws come up through the HV board", size=11, color=TEXT2)
-steps.append((7, "1", "Screws up through the HV board; lay it on cardboard, parts up"))
-steps.append((16, "2", "Epoxy ring round the pressure sensor"))
+label(ax, 12, y - 4.5, "the 4 nylon screws come up through the HV board, which stands on their heads", size=11, color=TEXT2)
+steps.append((7, "1", "Screws up through the HV board; lay it on the table, parts up"))
+gl = [P(b, 113, 43), P(b, 113, 5), P(b, 417, 5), P(b, 417, 43)]     # bead in front of the HV pocket
+ax.plot([q[0] for q in gl], [q[1] for q in gl], color=GLUE, lw=2.2, zorder=3.7, solid_capstyle="round")
+steps.append((16, "2", "Epoxy ring round the sensor; a bead along the HV pocket's front"))
 
 # 3: sheet B, sensor hole + pocket cut-outs
 y = 22
 b = slab(y, BAKE, BAKE_D, h=1.4)
 hole(b, *SENSP)
 pockets(b)
-steps.append((28, "3", "Bakelite sheet B (sticker up)"))
+steps.append((28, "3", "Bakelite sheet B"))
 
 # 4: spacer with glue
 y = 39
@@ -261,7 +263,7 @@ for k in range(7):
 for (x0, y0_, x1, y1_) in [(8, 472, 442, 472), (8, 66, 442, 66), (8, 8, 8, 472), (442, 8, 442, 472)]:
     p0, p1 = P(b, x0, y0_), P(b, x1, y1_)
     ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color=GLUE, lw=1.5, zorder=4)
-steps.append((45, "4", "Serpentine spacer, epoxy rolled on both faces"))
+steps.append((45, "4", "Serpentine spacer, printed side up, epoxy rolled on both faces"))
 
 # 5: sheet A with fill and vent holes, pocket cut-outs; 6: epoxy rings round both
 y = 56
@@ -272,11 +274,11 @@ pockets(bA, pot=True)
 for hp in (FILLP, VENTP):
     fx, fy = P(bA, *hp)
     ax.add_patch(Ellipse((fx, fy), 4.6, 1.9, facecolor="none", edgecolor=GLUE, lw=2.6, zorder=5))
-steps.append((61, "5", "Bakelite sheet A (sticker down)"))
+steps.append((61, "5", "Bakelite sheet A"))
 
 # 6: the pocket already shown potted (lavender)
 cx, cy = P(bA, 250, 24)
-label(ax, cx + 6, 73.5, "potting fills the HV pocket;\nthe header pocket stays empty",
+label(ax, cx + 6, 73.5, "potting fills the HV pocket;\nthe header pocket stays unpotted",
       size=11, color=POT_D, ha="center")
 leader(ax, cx, cy + 0.3, cx + 1, 71.4)
 steps.append((70, "6", "Fill the HV pocket with potting epoxy; let it stand, pop the bubbles"))
@@ -310,16 +312,16 @@ for pp, fc, ec, cap in ((FILLP, "#d4b13c", "#8a6d0f", "#2f6db5"), (VENTP, "#d4b1
     rect(ax, px_ - 1.3, py_ + 5.2, 2.6, 1.2, cap, ec, z=6)
 steps.append((98, "9", "Glue on the fill port (blue cap) and the vent port (red cap)"))
 
-# 10: a nut on each screw, then the flat board and books on the screw ends
+# 10: a nut on each screw, then a towel, a flat board and books on the LED area, behind the ports
 for xs_, ys_ in SCREWS:
     screw(b, xs_, ys_, 3.2, z=5, nut=True)
 label(ax, 24, 103, "a nylon nut on each screw", size=11, color=TEXT2)
 y = 102
-slab(y + 6, "#e8d9b5", "#9b8456", w=62, d=26, h=0.9, z=3)
-for k, (bx, bwid, col) in enumerate([(26, 22, "#6a8caf"), (27, 20, "#b05a5a"), (29, 17, "#7a9a6a")]):
+slab(y + 8.2, "#e8d9b5", "#9b8456", w=48, d=22, x=11.5, h=0.9, z=3)
+for k, (bx, bwid, col) in enumerate([(27, 20, "#6a8caf"), (28, 18, "#b05a5a"), (30, 15, "#7a9a6a")]):
     slab(y + 17 + k * 3.2, col, "#333333", w=bwid, d=12, x=bx, h=2.6, z=5 + k)
-label(ax, 57, y + 25, "flat board + books\nwhile it cures", size=11, color=TEXT2)
-steps.append((114, "10", "Nuts on, finger-tight; flat board and books on top while it cures"))
+label(ax, 57, y + 25, "flat board + books on the LED\narea, clear of the ports", size=11, color=TEXT2)
+steps.append((114, "10", "Nuts on, finger-tight; a board and books on the LED area while it cures"))
 
 for (yy, n, t) in steps:
     ax.add_patch(Circle((88, yy), 3.2, facecolor=TEXT, edgecolor=TEXT, zorder=8))

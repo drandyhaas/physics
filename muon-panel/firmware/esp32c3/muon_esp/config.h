@@ -24,17 +24,21 @@ constexpr uint32_t kQReplyWindowMs = 1500;    // an I line this soon after our Q
 constexpr int kThresholdMvDefault = 100;      // comparator threshold sent with D (10-1000 mV)
 
 // ---- HV limits ----------------------------------------------------------
-constexpr int kHvMaxV = 12500;                // the RP2040 accepts 0-12 500
+constexpr int kHvMaxV = 12300;                // the RP2040 accepts 0-12 300 (its OV trip is 12.6 kV)
 constexpr int kWorkMinV = 3000;               // the density-scaled working point is clamped to this range
-constexpr int kWorkMaxV = 12300;
+constexpr int kWorkMaxV = 12100;              // ... 200 V under the scan's top
 constexpr int kDefaultWorkV = 11000;          // used only if the very first scan finds no plateau
 constexpr int kHvDeadbandV = 20;              // don't resend V for smaller density corrections
+// The RP2040 multiplies its V_MON reading by this unit's calibration (command G), as its ADC's reference
+// is the bare +3V3 rail: the rail's measured voltage / 3.300, or the present factor x HV probe / reading.
+constexpr float kHvCalMin = 0.90f;
+constexpr float kHvCalMax = 1.10f;
 
 // ---- Fill mode and the LED gauge (design doc §2.10, §4.5, §7) ----------
 constexpr int32_t kFillTargetPa = 10300;      // 1.5 psi above the room
 constexpr int32_t kFillBandLowPa = 9000;      // green from ~1.3 psi ...
 constexpr int32_t kFillBandHighPa = 13800;    // ... to ~2.0 psi
-constexpr int32_t kOverPressurePa = 20700;    // 3 psi: the whole grid flashes
+constexpr int32_t kOverPressurePa = 20700;    // 3 psi: the alarm (kAlarmColumns x kAlarmRows) flashes
 constexpr int32_t kGaugePaPerRow = 1000;      // 10 mbar per LED row: 21 rows = 0-210 mbar
 constexpr uint32_t kGaugeHoldMs = 2500;       // gauge patterns expire unless refreshed (each P line)
 constexpr uint32_t kGaugeBlinkMs = 250;       // flash half-period
@@ -51,7 +55,7 @@ constexpr uint32_t kRoomStaleMs = 600000;     // a missing BME280 reading may re
 constexpr int kScanStartV = 8000;             // first scan starts here (later ones ~1.5 kV below the last knee)
 constexpr int kScanBelowKneeV = 1500;
 constexpr int kScanMinV = 3000;               // the down-sweep stops here
-constexpr int kScanMaxV = 12500;
+constexpr int kScanMaxV = kHvMaxV;
 constexpr int kScanStepV = 100;
 constexpr uint32_t kScanSettleMs = 3000;      // after the HV arrives, before counting
 constexpr uint32_t kScanDwellMs = 20000;      // ~600 counts at 30 Hz: ~4 % per point
@@ -136,5 +140,14 @@ constexpr int kColumns = 22;                  // X strips, bit k = column k, lef
 constexpr int kRows = 21;                     // Y strips, row 0 nearest the service edge
 constexpr uint32_t kAllColumns = (1u << kColumns) - 1;
 constexpr uint32_t kAllRows = (1u << kRows) - 1;
+// The grid is a row/column matrix with 1k on every line: a pattern of c columns x r rows lights each of
+// its LEDs with ~1.5 mA / (c + r), against 0.75 mA for a hit's one LED. So the gauge lights few lines:
+// its bar every third column (columns 3-18), its band markers columns 0 and 21; the RP2040 shows the
+// two in turn (mode p). The alarm is a lattice of 30 dots over the whole grid, ~140 uA each (the full
+// grid gave ~35 uA).
+constexpr uint32_t kGaugeBarColumns = 1u << 3 | 1u << 6 | 1u << 9 | 1u << 12 | 1u << 15 | 1u << 18;
+constexpr uint32_t kGaugeBandColumns = 1u | 1u << (kColumns - 1);
+constexpr uint32_t kAlarmColumns = 1u | 1u << 4 | 1u << 8 | 1u << 13 | 1u << 17 | 1u << 21;
+constexpr uint32_t kAlarmRows = 1u | 1u << 5 | 1u << 10 | 1u << 15 | 1u << 20;
 
 }  // namespace cfg

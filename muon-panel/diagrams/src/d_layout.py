@@ -99,7 +99,7 @@ label(ax, 490, 545, "One of 4 nylon M3\nscrews, nut on top.\nThe holes are keyed
 leader(ax, 446, 477, 486, 545)
 label(ax, -260, 175, "Pressure sensor, in the gas,\non the HV board underneath", size=12.5)
 leader(ax, SENS[0] - 3, SENS[1] + 2, -40, 170)
-label(ax, -260, 95, "Fill port (IN, low side), glued\nover the 0.3 mm flow-limiter via", size=12.5, weight="semibold")
+label(ax, -260, 95, "Fill port (IN, low side), glued\nover the 0.4 mm flow-limiter hole", size=12.5, weight="semibold")
 leader(ax, FILL[0] - 7, FILL[1] + 4, -40, 90)
 label(ax, -260, -45, "2 × 5 header; its pocket\nbelow (dashed grey)", size=12.5)
 leader(ax, 92, 18, -60, -40)

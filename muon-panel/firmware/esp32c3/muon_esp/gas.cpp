@@ -45,7 +45,6 @@ GaugeParams defaultGaugeParams() {
 
 GaugeView gaugeView(bool gapOk, int32_t gapPa, bool roomOk, int32_t roomPa, const GaugeParams& p) {
   GaugeView g;
-  const uint32_t allX = cfg::kAllColumns, allY = cfg::kAllRows;
   bool offScale = !gapOk || gapPa <= p.sensorMinPa || gapPa >= p.sensorMaxPa;
   if (offScale || !roomOk) {
     g.zone = GaugeZone::NoReading;
@@ -66,7 +65,7 @@ GaugeView gaugeView(bool gapOk, int32_t gapPa, bool roomOk, int32_t roomPa, cons
   if (g.flash) {
     g.rows = cfg::kRows;
     g.nPatterns = 1;
-    g.pat[0] = {allX, allY, cfg::kGaugeBlinkMs};
+    g.pat[0] = {cfg::kAlarmColumns, cfg::kAlarmRows, cfg::kGaugeBlinkMs};
     return g;
   }
   // Bar: rows 0..rows-1, rounded to the nearest row.
@@ -80,11 +79,10 @@ GaugeView gaugeView(bool gapOk, int32_t gapPa, bool roomOk, int32_t roomPa, cons
     int32_t lo = i * p.paPerRow, hi = (i + 1) * p.paPerRow;
     if (hi > p.bandLowPa && lo <= p.bandHighPa) band |= 1u << i;
   }
-  const uint32_t inner = allX & ~(1u | (1u << (cfg::kColumns - 1)));
-  const uint32_t edges = 1u | (1u << (cfg::kColumns - 1));
   g.nPatterns = 0;
-  if (rows > 0) g.pat[g.nPatterns++] = {inner, (rows >= 32 ? 0xFFFFFFFFu : ((1u << rows) - 1)) & allY, 0};
-  g.pat[g.nPatterns++] = {edges, band, 0};
+  if (rows > 0)
+    g.pat[g.nPatterns++] = {cfg::kGaugeBarColumns, (rows >= 32 ? 0xFFFFFFFFu : ((1u << rows) - 1)) & cfg::kAllRows, 0};
+  g.pat[g.nPatterns++] = {cfg::kGaugeBandColumns, band, 0};
   return g;
 }
 

@@ -35,15 +35,17 @@ struct GaugeView {
   GaugeZone zone = GaugeZone::NoReading;
   int32_t leadPa = 0;
   int rows = 0;       // rows lit in the bar
-  bool flash = false; // whole grid flashing
+  bool flash = false; // the alarm flashing
   int nPatterns = 0;
   GaugePattern pat[2];
 };
 
-// Rows light from the front (row 0, the service edge) in columns 1-20,
-// 10 mbar per row; columns 0 and 21 mark the target band. Above the
+// Rows light from the front (row 0, the service edge) in every third
+// column (3-18), 10 mbar per row; columns 0 and 21 mark the target band.
+// Two patterns, which the RP2040 shows in turn (mode p). Above the
 // over-pressure limit, or with the gap sensor off its scale (or missing,
-// or no room reading to compare with), the whole grid flashes.
+// or no room reading to compare with), the alarm flashes: a lattice of
+// dots over the whole grid (config.h).
 GaugeView gaugeView(bool gapOk, int32_t gapPa, bool roomOk, int32_t roomPa, const GaugeParams& p);
 
 // ---- A coupler going on: the gap pressure jumps --------------------------

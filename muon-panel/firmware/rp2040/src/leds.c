@@ -4,18 +4,10 @@
 
 #include "board.h"
 #include "chanmap.h"
+#include "ledpat.h"
 #include "pico/stdlib.h"
 
-#define NPAT 16
-
-typedef struct {
-    bool used;
-    uint32_t x, y;
-    uint32_t start_ms, until_ms;   // until_ms 0 = no expiry
-    uint32_t blink_ms;
-} pattern_t;
-
-static pattern_t pats[NPAT];
+static ledpat_t pats;                  // ledpat.h: OR-ed in modes a and c, one at a time in mode p
 static char mode = 'a';
 static uint64_t shown = ~0ull;
 
@@ -34,61 +26,51 @@ static void shift_out(uint64_t levels) {
 }
 
 void leds_init(void) {
-    const uint pins[] = {PIN_LED_DATA, PIN_LED_CLK, PIN_LED_LATCH, PIN_STAT_R, PIN_STAT_G, PIN_STAT_B};
-    for (unsigned k = 0; k < sizeof pins / sizeof pins[0]; k++) {
-        gpio_init(pins[k]);
-        gpio_put(pins[k], k >= 3);             // status LED cathodes high = off
-        gpio_set_dir(pins[k], GPIO_OUT);
+    const uint lines[] = {PIN_LED_DATA, PIN_LED_CLK, PIN_LED_LATCH};
+    for (unsigned k = 0; k < sizeof lines / sizeof lines[0]; k++) {
+        gpio_init(lines[k]);
+        gpio_put(lines[k], 0);
+        gpio_set_dir(lines[k], GPIO_OUT);
     }
-    memset(pats, 0, sizeof pats);
+    // The status LED's cathodes (board.h): green and blue sink ~3-7 mA through their 100R (~13 mA if
+    // the pinout puts red on one), so their pads get the strongest drive.
+    const uint stat_pins[] = {PIN_STAT_R, PIN_STAT_G, PIN_STAT_B};
+    for (unsigned k = 0; k < sizeof stat_pins / sizeof stat_pins[0]; k++) {
+        gpio_init(stat_pins[k]);
+        gpio_put(stat_pins[k], 1);             // cathode high = off
+        gpio_set_drive_strength(stat_pins[k], GPIO_DRIVE_STRENGTH_12MA);
+        gpio_set_dir(stat_pins[k], GPIO_OUT);
+    }
+    ledpat_clear(&pats);
     shown = ~0ull;
     leds_tick(0);
-}
-
-static void add(uint32_t x, uint32_t y, uint32_t hold, uint32_t blink, uint32_t now) {
-    int slot = -1;
-    uint32_t oldest = 0;
-    for (int k = 0; k < NPAT; k++) {
-        if (!pats[k].used) { slot = k; break; }
-        uint32_t age = now - pats[k].start_ms;
-        if (slot < 0 || age > oldest) { slot = k; oldest = age; }
-    }
-    pats[slot] = (pattern_t){true, x, y, now, hold ? now + hold : 0, blink};
-    if (hold && pats[slot].until_ms == 0) pats[slot].until_ms = 1;   // avoid the "no expiry" value
 }
 
 void leds_set_mode(char m) {
     if (m != 'a' && m != 'c' && m != 'p' && m != 'o') return;
     mode = m;
-    memset(pats, 0, sizeof pats);
+    ledpat_clear(&pats);
 }
 
 char leds_mode(void) { return mode; }
 
 void leds_hit(uint32_t x, uint32_t y, uint32_t now) {
-    if (mode == 'a') add(x, y, LED_HOLD_MS, 0, now);
+    if (mode == 'a') ledpat_add(&pats, x, y, LED_HOLD_MS, 0, now);
 }
 
 bool leds_pattern(uint32_t x, uint32_t y, uint32_t hold, uint32_t blink, uint32_t now) {
     if (mode != 'c' && mode != 'p') return false;
     if (!x && !y && !hold) {
-        memset(pats, 0, sizeof pats);
+        ledpat_clear(&pats);
         return true;
     }
-    add(x, y, hold, blink, now);
+    ledpat_add(&pats, x, y, hold, blink, now);
     return true;
 }
 
 void leds_tick(uint32_t now) {
-    uint32_t x = 0, y = 0;
-    for (int k = 0; k < NPAT; k++) {
-        pattern_t *p = &pats[k];
-        if (!p->used) continue;
-        if (p->until_ms && (int32_t)(now - p->until_ms) >= 0) { p->used = false; continue; }
-        if (p->blink_ms && ((now - p->start_ms) / p->blink_ms) % 2) continue;
-        x |= p->x;
-        y |= p->y;
-    }
+    uint32_t x, y;
+    ledpat_lines(&pats, mode == 'p', now, &x, &y);
     if (mode == 'o') x = y = 0;
     uint64_t lv = led_levels(x, y);
     if (lv != shown) {

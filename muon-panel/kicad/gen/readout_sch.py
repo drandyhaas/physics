@@ -68,13 +68,24 @@ def build():
     p.globals |= {"HIT_" + c for c in chans} | {"PAD_" + c for c in chans}
     p.globals |= {"LED_X%02d" % i for i in range(G.NX)} | {"LED_Y%02d" % m for m in range(G.NY)}
 
-    def res(sh, value, at, n1, n2, rot=0, fp=R0603, ref=None, extra=None):
+    def res(sh, value, at, n1, n2, rot=0, fp=R0603, ref=None, extra=None, fields_at=None):
         f = dict(extra or {})
-        return sh.sym("Device:R", ref=ref, value=value, at=at, rot=rot, fp=fp, fields=f, conns={1: n1, 2: n2})
+        return sh.sym("Device:R", ref=ref, value=value, at=at, rot=rot, fp=fp, fields=f, conns={1: n1, 2: n2},
+                      fields_at=fields_at)
 
-    def cap(sh, value, at, n1, n2="GND", rot=0, fp=C0603, extra=None, ref=None):
+    def cap(sh, value, at, n1, n2="GND", rot=0, fp=C0603, extra=None, ref=None, fields_at=None):
         f = dict(extra or {})
-        return sh.sym("Device:C", ref=ref, value=value, at=at, rot=rot, fp=fp, fields=f, conns={1: n1, 2: n2})
+        return sh.sym("Device:C", ref=ref, value=value, at=at, rot=rot, fp=fp, fields=f, conns={1: n1, 2: n2},
+                      fields_at=fields_at)
+
+    def join(sh, a, b, net=None, side=0):
+        """Wire part a's pin 2 to part b's pin 1 (one above the other), the joint labelled net."""
+        pa, pb = a.pin(2), b.pin(1)
+        mid = (pa[0], round((pa[1] + pb[1]) / 2, 4))
+        sh.wire(pa, mid)
+        sh.wire(mid, pb)
+        if net:
+            sh.label(net, mid, side)
 
     root = Sheet(p, "Root", "readout.kicad_sch", paper="A3", title="Muon Panel readout board",
                  comments=("450 x 480 mm, 4 layers, 1.6 mm, ENIG. All parts on the top face (Standard PCBA).",
@@ -83,104 +94,156 @@ def build():
 
     # ------------------------------------------------------------ power
     pw = Sheet(p, "Power", "power.kicad_sch",
-               title="Readout: USB-C in, input monitor, 5.2 V boost, 12 V boost for the HV board, 3.3 V buck")
-    pw.text("USB-C in, 5 V only (no Power Delivery): R1 and R2, 5.1k on each CC pin, ask any USB-C charger, power bank\n"
-            "or computer port for its default 5 V. The panel takes ~2 W at most. U9 (TPS61089) boosts whatever arrives\n"
-            "(down to ~3 V) to +5V = 5.2 V, which runs the whole board and goes on through J3 to the next panel: each\n"
-            "panel starts its hop afresh, so four panels run from one 3 A charger (design doc 2.12). U10 (INA226) reads\n"
-            "the input's current through R208 and its voltage. The MT3608 boosts +5V to 12 V for the HV board (header\n"
-            "pin 2): 0.6 V x (1 + 51k/2.7k) = 11.9 V. The RP2040 reads +12V through 100k/22k and keeps the HV off below\n"
-            "10.5 V, and reads +5V through R206/R207 on GP29. U1, R1-R3, C4 and R199 were the USB-PD parts' references;\n"
-            "U9, U10, L3, R208-R215 and C118-C126 are numbered after the chain's parts: no other part's shifted.",
-            (25.4, 25.4))
-    pw.sym("Connector:USB_C_Receptacle_USB2.0_16P", ref="J1", value="USB-C",
-           fp="Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", at=(50.8, 101.6), fields={"LCSC": "C165948"},
-           conns={"A1": "GND", "A4": "VBUS_IN", "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP",
-                  "A7": "USB_DM", "B7": "USB_DM", "A8": None, "B8": None, "SH": "GND"})
-    pw.sym("Device:D_Zener", value="SMAJ5.0A", fp="Diode_SMD:D_SMA", at=(101.6, 152.4), rot=90,
-           fields={"Note": "TVS, unidirectional: clamps VBUS spikes (9.2 V) below U9's 14.5 V and U10's 40 V"},
-           conns={1: "VBUS_IN", 2: "GND"})
-    cap(pw, "10u", (116.84, 152.4), "VBUS_IN", fp=C0805, extra={"Voltage": "25V"})
-    cap(pw, "10u", (127.0, 152.4), "VBUS_IN", fp=C0805, extra={"Voltage": "25V"})
-    cap(pw, "100n", (137.16, 152.4), "VBUS_IN")
+               title="Readout: USB-C in, input monitor, boosts, 3.3 V buck")
+    pw.text("Power path: USB-C in (5 V only, no Power Delivery) -> R208, U10's current shunt -> U9 boosts whatever arrives (down to ~3 V)\n"
+            "to +5V = 5.2 V. +5V runs the whole board and goes on through J3 (sheet Chain) to the next panel: each panel starts its hop\n"
+            "afresh, so four panels run from one 3 A charger (design doc 2.12). The panel takes ~2 W at most. From +5V, U1 makes +12V for\n"
+            "the HV board and U2 makes +3V3. The RP2040 reads +12V (R15/R16) and +5V (R206/R207) on sheet MCU and keeps the HV off\n"
+            "below 10.5 V. U1, R1-R3, C4 and R199 kept the references of the earlier USB-PD parts; U9, U10, L3, R208-R215 and\n"
+            "C118-C126 are numbered after the chain's parts, so no other part's reference shifted.",
+            (15.24, 15.24))
+    # USB-C input: VBUS_IN drawn as a rail from J1 through the caps and the TVS to the shunt
+    rail = 63.5
+    pw.box(15.24, 30.48, 129.54, 152.4, "USB-C input")
+    pw.text("R1, R2: 5.1k Rd on CC1 and CC2 ask any USB-C charger,\n"
+            "power bank or computer port for its default 5 V.\n"
+            "D1 (SMAJ5.0A, unidirectional TVS) clamps VBUS spikes at\n"
+            "9.2 V, under U9's 14.5 V and U10's 40 V.", (17.78, 36.83))
+    pw.text("USB_DP/USB_DM: to the RP2040's USB through 27 Ohm\n"
+            "(sheet MCU) and to U7, the chain's link-in (sheet Chain).", (17.78, 125.73))
+    j1 = pw.sym("Connector:USB_C_Receptacle_USB2.0_16P", ref="J1", value="USB-C",
+                fp="Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", at=(35.56, 78.74), fields={"LCSC": "C165948"},
+                conns={"A1": "GND", "A4": "VBUS_IN", "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP",
+                       "A7": "USB_DM", "B7": "USB_DM", "A8": None, "B8": None, "SH": "GND"})
+    d1 = pw.sym("Device:D_Zener", value="SMAJ5.0A", fp="Diode_SMD:D_SMA", at=(115.57, rail + 7.62), rot=270,
+                fields={"Note": "TVS, unidirectional: clamps VBUS spikes (9.2 V) below U9's 14.5 V and U10's 40 V"},
+                conns={1: "~", 2: "GND"})
+    c1 = cap(pw, "10u", (88.9, rail + 7.62), "~", fp=C0805, extra={"Voltage": "25V"})
+    c2 = cap(pw, "10u", (97.79, rail + 7.62), "~", fp=C0805, extra={"Voltage": "25V"})
+    c3 = cap(pw, "100n", (106.68, rail + 7.62), "~")
     # input -> 5.2 V boost (TPS61089, SLVSD38C section 9.2). It runs this panel and every panel after it: ~2.6 A in
     # at 4.3 V on the first of four, worst case (design doc 2.12).
-    pw.text("Input -> 5.2 V boost (TPS61089, 2.7-12 V in, 7 A switch; TI SLVSD38C 9.2). FB 33k/10k: 1.212 V x 4.3 = 5.21 V.\n"
-            "ILIM 220k: 1030000 / 220k = 4.7 A peak (3.9 A at least; the inductor saturates at 5.8 A). FSW 220k to SW:\n"
+    pw.box(215.9, 30.48, 406.4, 152.4, "5.2 V boost (TPS61089): +5V for the board and the chain")
+    pw.text("U9: 2.7-12 V in, 7 A switch (TI SLVSD38C 9.2). FB 33k/10k: 1.212 V x 4.3 = 5.21 V.\n"
+            "ILIM 220k: 1030000 / 220k = 4.7 A peak (3.9 A at least; L3 saturates at 5.8 A). FSW 220k to SW:\n"
             "~700 kHz. COMP 10k + 10n: crossover ~13 kHz, under a fifth of the right-half-plane zero (eq. 15-18).\n"
-            "EN from the input through 100k/220k (with the 800k inside): 0.63 x VIN, under EN's 7 V at the TVS's 9.2 V.\n"
-            "U10 (INA226, address 0x40) reads R208's drop (10 mOhm: 1 mA per 4 counts, 8 A full scale) and the input.\n"
-            "NT1 and NT2 are net ties on R208's pads: IN+ and IN- see only the shunt, not the copper that carries the current.",
-            (269.24, 76.2))
-    pw.sym("Regulator_Switching:TPS61089", ref="U9", value="TPS61089", at=(325.12, 132.08),
+            "EN from the input through 100k/220k (with the 800k inside): 0.63 x VIN, under EN's 7 V at the\n"
+            "TVS's 9.2 V.", (218.44, 36.83))
+    pw.sym("Regulator_Switching:TPS61089", ref="U9", value="TPS61089", at=(294.64, 73.66),
            conns={1: "IN_BOOST_FSW", 2: "IN_BOOST_VCC", 3: "IN_BOOST_FB", 4: "IN_BOOST_COMP", 5: "GND", 6: "+5V",
                   7: "IN_BOOST_EN", 8: "IN_BOOST_ILIM", 9: "IN_BOOST_VIN", 10: "IN_BOOST_BST", 11: "IN_BOOST_SW"})
-    pw.sym("Device:L", ref="L3", value="2.2u", fp="Inductor_SMD:L_APV_ANR4030", at=(289.56, 106.68),
+    pw.sym("Device:L", ref="L3", value="2.2u", fp="Inductor_SMD:L_APV_ANR4030", at=(241.3, 63.5), rot=90,
            conns={1: "IN_BOOST_VIN", 2: "IN_BOOST_SW"}, fields={"Note": "Isat 5.8 A, above ILIM's 5.5 A at most"})
-    res(pw, "220k", (279.4, 132.08), "IN_BOOST_FSW", "IN_BOOST_SW", ref="R209", extra={"Note": "FSW: ~700 kHz"})
-    res(pw, "220k", (370.84, 157.48), "IN_BOOST_ILIM", "GND", ref="R210", extra={"Note": "ILIM: 4.7 A peak"})
-    res(pw, "33k", (370.84, 106.68), "+5V", "IN_BOOST_FB", ref="R211", extra={"Note": "1.212 V x (1 + 33/10) = 5.21 V"})
-    res(pw, "10k", (370.84, 132.08), "IN_BOOST_FB", "GND", ref="R212")
-    res(pw, "10k", (383.54, 157.48), "IN_BOOST_COMP", "IN_BOOST_CZ", ref="R213")
-    cap(pw, "10n", (396.24, 157.48), "IN_BOOST_CZ", ref="C118")
-    res(pw, "100k", (279.4, 157.48), "IN_BOOST_VIN", "IN_BOOST_EN", ref="R214")
-    res(pw, "220k", (279.4, 182.88), "IN_BOOST_EN", "GND", ref="R215")
-    cap(pw, "10u", (294.64, 182.88), "IN_BOOST_VCC", fp=C0805, ref="C119", extra={"Note": "VCC: over 1 uF effective"})
-    cap(pw, "100n", (307.34, 182.88), "IN_BOOST_BST", "IN_BOOST_SW", ref="C120")
-    cap(pw, "100n", (320.04, 182.88), "IN_BOOST_VIN", ref="C121")
-    cap(pw, "22u", (332.74, 182.88), "IN_BOOST_VIN", fp=C1206, ref="C122", extra={"Note": "boost input"})
+    res(pw, "220k", (241.3, 73.66), "IN_BOOST_FSW", "IN_BOOST_SW", rot=90, ref="R209", extra={"Note": "FSW: ~700 kHz"})
+    res(pw, "220k", (241.3, 119.38), "IN_BOOST_ILIM", "GND", ref="R210", extra={"Note": "ILIM: 4.7 A peak"})
+    r211 = res(pw, "33k", (307.34, 119.38), "+5V", "~", ref="R211", extra={"Note": "1.212 V x (1 + 33/10) = 5.21 V"})
+    r212 = res(pw, "10k", (307.34, 132.08), "~", "GND", ref="R212")
+    join(pw, r211, r212, "IN_BOOST_FB")
+    r213 = res(pw, "10k", (360.68, 119.38), "IN_BOOST_COMP", "~", ref="R213")
+    c118 = cap(pw, "10n", (360.68, 132.08), "~", ref="C118")
+    join(pw, r213, c118, "IN_BOOST_CZ")
+    r214 = res(pw, "100k", (334.01, 119.38), "IN_BOOST_VIN", "~", ref="R214")
+    r215 = res(pw, "220k", (334.01, 132.08), "~", "GND", ref="R215")
+    join(pw, r214, r215, "IN_BOOST_EN")
+    cap(pw, "10u", (251.46, 119.38), "IN_BOOST_VCC", fp=C0805, ref="C119", extra={"Note": "VCC: over 1 uF effective"})
+    cap(pw, "100n", (241.3, 83.82), "IN_BOOST_BST", "IN_BOOST_SW", rot=90, ref="C120")
+    cap(pw, "100n", (220.98, 119.38), "IN_BOOST_VIN", ref="C121")
+    cap(pw, "22u", (231.14, 119.38), "IN_BOOST_VIN", fp=C1206, ref="C122", extra={"Note": "boost input"})
     for i, ref in enumerate(("C123", "C124", "C125")):
-        cap(pw, "22u", (345.44 + 12.7 * i, 182.88), "+5V", fp=C1206, ref=ref, extra={"Note": "5.2 V out"})
+        cap(pw, "22u", (266.7 + 10.16 * i, 119.38), "+5V", fp=C1206, ref=ref, extra={"Note": "5.2 V out"})
+    pw.text("input", (219.71, 132.08))
+    pw.text("output (+5V)", (265.43, 132.08))
     # the input's current and voltage
-    res(pw, "10m", (279.4, 223.52), "VBUS_IN", "IN_BOOST_VIN", fp="Resistor_SMD:R_1206_3216Metric", ref="R208",
-        extra={"Note": "shunt, 0.5 W: 68 mW at 2.6 A"})
-    pw.sym("Sensor_Energy:INA226", ref="U10", value="INA226", at=(325.12, 228.6),
-           conns={1: "GND", 2: "GND", 3: None, 4: "SDA", 5: "SCL", 6: "+3V3", 7: "GND", 8: "VBUS_IN",
-                  9: "ISNS_N", 10: "ISNS_P"})
+    pw.box(132.08, 30.48, 213.36, 152.4, "Input current and voltage")
+    pw.text("U10 (INA226, I2C address 0x40:\n"
+            "A0 = A1 = GND) reads R208's drop\n"
+            "(10 mOhm: 1 mA per 4 counts, 8 A full\n"
+            "scale) and the input voltage (Vbus).\n"
+            "NT1, NT2: net ties on R208's own pads,\n"
+            "so IN+ and IN- see only the shunt.", (134.62, 36.83))
+    r208 = res(pw, "10m", (158.75, rail), "~", "~", rot=90, fp="Resistor_SMD:R_1206_3216Metric", ref="R208",
+               extra={"Note": "shunt, 0.5 W: 68 mW at 2.6 A"})
+    u10 = pw.sym("Sensor_Energy:INA226", ref="U10", value="INA226", at=(175.26, 104.14),
+                 conns={1: "GND", 2: "~", 3: None, 4: "SDA", 5: "SCL", 6: "+3V3", 7: "GND", 8: "VBUS_IN",
+                        9: "ISNS_N", 10: "ISNS_P"})
+    a1, a0 = u10.pin(1), u10.pin(2)          # A0 joins A1's ground: address 0x40
+    pw.wire(a0, (a1[0] + 2.54, a0[1]), (a1[0] + 2.54, a1[1]))
+    pw.junction((a1[0] + 2.54, a1[1]))
     # Kelvin sense: each tie sits on one of R208's pads, so the sense lines join the power nets nowhere else
-    pw.sym("Device:NetTie_2", ref="NT1", value="NetTie_2", fp="NetTie:NetTie-2_SMD_Pad0.5mm", at=(297.18, 210.82),
-           conns={1: "VBUS_IN", 2: "ISNS_P"})
-    pw.sym("Device:NetTie_2", ref="NT2", value="NetTie_2", fp="NetTie:NetTie-2_SMD_Pad0.5mm", at=(297.18, 246.38),
-           conns={1: "IN_BOOST_VIN", 2: "ISNS_N"})
-    cap(pw, "100n", (360.68, 213.36), "+3V3", ref="C126")
+    nt1 = pw.sym("Device:NetTie_2", ref="NT1", value="NetTie_2", fp="NetTie:NetTie-2_SMD_Pad0.5mm", at=(149.86, rail + 5.08),
+                 rot=270, conns={1: "~", 2: "ISNS_P"})
+    nt2 = pw.sym("Device:NetTie_2", ref="NT2", value="NetTie_2", fp="NetTie:NetTie-2_SMD_Pad0.5mm", at=(167.64, rail + 5.08),
+                 rot=270, conns={1: "~", 2: "ISNS_N"})
+    cap(pw, "100n", (203.2, 104.14), "+3V3", ref="C126")
+    # the input rail: J1's VBUS -> C1-C3, D1 -> R208 (VBUS_IN) -> IN_BOOST_VIN
+    vb = j1.pin("A4")
+    pw.wire((vb[0] + 2.54, rail), (r208.pin(1)[0], rail))
+    pw.wire(r208.pin(2), (182.88, rail))
+    pw.label("IN_BOOST_VIN", (182.88, rail), 0)
+    for part in (c1, c2, c3, d1, nt1, nt2):
+        top = part.pin(1)
+        pw.wire((top[0], rail), top)
+        pw.junction((top[0], rail))
     # 5.2 V -> 12 V boost, for the HV board's gate driver and inductor
-    pw.sym("Regulator_Switching:MT3608", ref="U1", value="MT3608", at=(177.8, 101.6),
-           conns={1: "BOOST_SW", 2: "GND", 3: "BOOST_FB", 4: "+5V", 5: "+5V"})
-    res(pw, "5.1k", (88.9, 76.2), "CC1", "GND", extra={"Note": "Rd: USB-C sink"})
-    res(pw, "2.7k", (215.9, 127.0), "BOOST_FB", "GND", ref="R199")
-    cap(pw, "10u", (157.48, 127.0), "+5V", fp=C0805, extra={"Voltage": "25V", "Note": "boost input"})
-    res(pw, "5.1k", (101.6, 76.2), "CC2", "GND", extra={"Note": "Rd: USB-C sink"})
-    res(pw, "51k", (215.9, 101.6), "+12V", "BOOST_FB", extra={"Note": "0.6 V x (1 + 51/2.7) = 11.9 V"})
-    pw.sym("Device:L", ref="L2", value="10u", fp="Inductor_SMD:L_APV_ANR4030", at=(165.1, 76.2),
+    pw.box(15.24, 157.48, 119.38, 248.92, "12 V boost (MT3608): +12V")
+    pw.text("U1 boosts +5V to +12V for the HV board's gate driver and\n"
+            "boost inductor (header pin 2). FB 51k/2.7k: 0.6 V x\n"
+            "(1 + 51/2.7) = 11.9 V. EN tied to IN: always on.", (17.78, 163.83))
+    u1 = pw.sym("Regulator_Switching:MT3608", ref="U1", value="MT3608", at=(40.64, 190.5),
+                conns={1: "BOOST_SW", 2: "GND", 3: "BOOST_FB", 4: "~", 5: "+5V"})
+    en, vin = u1.pin(4), u1.pin(5)
+    pw.wire(en, (en[0] - 2.54, en[1]), (vin[0] - 2.54, vin[1]))
+    pw.junction((vin[0] - 2.54, vin[1]))
+    r1 = res(pw, "5.1k", (76.2, 74.93), "~", "GND", extra={"Note": "Rd: USB-C sink"})
+    r199 = res(pw, "2.7k", (76.2, 233.68), "~", "GND", ref="R199")
+    cap(pw, "10u", (25.4, 220.98), "+5V", fp=C0805, extra={"Voltage": "25V", "Note": "boost input"})
+    r2 = res(pw, "5.1k", (66.04, 74.93), "~", "GND", extra={"Note": "Rd: USB-C sink"})
+    for pin, r in (("A5", r1), ("B5", r2)):      # CC1 -> R1, CC2 -> R2 (the outer pin to the farther resistor)
+        cc = j1.pin(pin)
+        pw.wire((cc[0] + 2.54, cc[1]), (r.pin(1)[0], cc[1]), r.pin(1))
+    r3 = res(pw, "51k", (76.2, 220.98), "+12V", "~", extra={"Note": "0.6 V x (1 + 51/2.7) = 11.9 V"})
+    join(pw, r3, r199, "BOOST_FB")
+    pw.sym("Device:L", ref="L2", value="10u", fp="Inductor_SMD:L_APV_ANR4030", at=(88.9, 182.88), rot=90,
            conns={1: "+5V", 2: "BOOST_SW"})
-    pw.sym("Device:D_Schottky", ref="D46", value="B5819W", fp="Diode_SMD:D_SOD-123", at=(195.58, 76.2),
+    pw.sym("Device:D_Schottky", ref="D46", value="B5819W", fp="Diode_SMD:D_SOD-123", at=(88.9, 195.58), rot=180,
            conns={1: "+12V", 2: "BOOST_SW"})
-    cap(pw, "10u", (233.68, 101.6), "+12V", fp=C0805, ref="C113", extra={"Voltage": "25V"})
-    cap(pw, "10u", (246.38, 101.6), "+12V", fp=C0805, ref="C114", extra={"Voltage": "25V"})
+    cap(pw, "10u", (50.8, 220.98), "+12V", fp=C0805, ref="C113", extra={"Voltage": "25V"})
+    cap(pw, "10u", (60.96, 220.98), "+12V", fp=C0805, ref="C114", extra={"Voltage": "25V"})
     # buck
-    pw.text("5.2 V -> 3.3 V buck (TPS563201, 3 A; 4.5-17 V in). Feeds the RP2040, ESP32-C3, logic, LEDs,\n"
-            "and the HV board's sensor and comparator through the header.", (25.4, 195.58))
-    pw.sym("Regulator_Switching:TPS563201", ref="U2", value="TPS563201", at=(101.6, 228.6),
+    pw.box(121.92, 157.48, 236.22, 248.92, "3.3 V buck (TPS563201): +3V3")
+    pw.text("U2 (3 A; 4.5-17 V in) makes +3V3 from +5V for the RP2040,\n"
+            "ESP32-C3, logic, LEDs, and the HV board's sensor and\n"
+            "comparator (header pin 3). FB 33k/10k: 0.768 V x\n"
+            "(1 + 33/10) = 3.30 V. EN pulled up to +5V: always on.", (124.46, 163.83))
+    pw.sym("Regulator_Switching:TPS563201", ref="U2", value="TPS563201", at=(154.94, 193.04),
            conns={1: "GND", 2: "BUCK_SW", 3: "+5V", 4: "BUCK_FB", 5: "BUCK_EN", 6: "BUCK_BST"})
-    res(pw, "100k", (63.5, 228.6), "+5V", "BUCK_EN")
-    cap(pw, "10u", (50.8, 254.0), "+5V", fp=C0805, extra={"Voltage": "25V"})
-    cap(pw, "100n", (63.5, 254.0), "+5V")
-    cap(pw, "100n", (142.24, 215.9), "BUCK_BST", "BUCK_SW")
-    pw.sym("Device:L", value="2.2u", fp="Inductor_SMD:L_APV_ANR4030", at=(162.56, 215.9),
+    res(pw, "100k", (129.54, 223.52), "+5V", "BUCK_EN")
+    cap(pw, "10u", (139.7, 223.52), "+5V", fp=C0805, extra={"Voltage": "25V"})
+    cap(pw, "100n", (149.86, 223.52), "+5V")
+    cap(pw, "100n", (200.66, 185.42), "BUCK_BST", "BUCK_SW", rot=90)
+    pw.sym("Device:L", value="2.2u", fp="Inductor_SMD:L_APV_ANR4030", at=(200.66, 198.12), rot=90,
            conns={1: "BUCK_SW", 2: "+3V3"})
-    res(pw, "33k", (185.42, 228.6), "+3V3", "BUCK_FB", extra={"Note": "0.768 V x (1 + 33/10) = 3.30 V"})
-    res(pw, "10k", (185.42, 254.0), "BUCK_FB", "GND")
-    cap(pw, "22u", (205.74, 241.3), "+3V3", fp=C1206)
-    cap(pw, "22u", (218.44, 241.3), "+3V3", fp=C1206)
+    r5 = res(pw, "33k", (195.58, 223.52), "+3V3", "~", extra={"Note": "0.768 V x (1 + 33/10) = 3.30 V"})
+    r6 = res(pw, "10k", (195.58, 236.22), "~", "GND")
+    join(pw, r5, r6, "BUCK_FB")
+    cap(pw, "22u", (170.18, 223.52), "+3V3", fp=C1206)
+    cap(pw, "22u", (180.34, 223.52), "+3V3", fp=C1206)
     # +5V is U9's output; the input nets carry flags of their own
+    pw.box(238.76, 157.48, 297.18, 248.92, "Power flags")
+    pw.text("For ERC: these nets are driven\n"
+            "by parts ERC can't see as a\n"
+            "source. +5V needs none: U9's\n"
+            "VOUT pin drives it.", (241.3, 163.83))
     for i, net in enumerate(("+12V", "+3V3", "GND", "VBUS_IN", "IN_BOOST_VIN")):
-        x = 279.4 + 20.32 * i
-        pw.pwr_flag((x, 50.8), 90)
-        pw.wire((x, 50.8), (x, 55.88))
-        if net.startswith("+") or net == "GND":
-            pw.power(net, (x, 55.88), 270)
+        x, y = 248.92, 189.23 + 12.7 * i
+        pw.pwr_flag((x, y), 90)
+        pw.wire((x, y), (x + 12.7, y))
+        if net.startswith("+"):
+            pw.power(net, (x + 12.7, y), 90)
+        elif net == "GND":
+            pw.power(net, (x + 12.7, y), 270)
         else:
-            pw.label(net, (x, 55.88), 270)
+            pw.label(net, (x + 12.7, y), 0)
 
     # ------------------------------------------------------------ MCU
     mc = Sheet(p, "MCU", "mcu.kicad_sch", title="Readout: RP2040, flash, BME280, threshold, status")
@@ -194,229 +257,428 @@ def build():
                 14: 17, 15: 18, 16: 27, 17: 28, 18: 29, 19: 30, 20: 31, 21: 32, 22: 34, 23: 35, 24: 36,
                 25: 37, 26: 38, 27: 39, 28: 40, 29: 41}
     conns = {gpio_pin[g]: n for g, n in gp.items()}
-    conns.update({1: "+3V3", 23: "DVDD", 45: "DVDD", 44: "+3V3", 48: "+3V3", 43: "+3V3", 57: "GND",
+    # the four +3V3 supply pins share one bar, and so do the two DVDD pins
+    conns.update({1: "~", 23: "~", 45: "DVDD", 44: "~", 48: "+3V3", 43: "~", 57: "GND",
                   19: "GND", 20: "XIN", 21: "XOUT", 24: "SWCLK", 25: "SWDIO", 26: "RUN",
                   46: "USB_DM_RP", 47: "USB_DP_RP", 51: "QSPI_SD3", 52: "QSPI_SCLK", 53: "QSPI_SD0",
                   54: "QSPI_SD2", 55: "QSPI_SD1", 56: "QSPI_SS"})
-    mc.sym("MCU_RaspberryPi:RP2040", ref="U3", value="RP2040", at=(203.2, 139.7), fields={"LCSC": "C2040"},
-           conns=conns, stub=5.08)
-    mc.text("GPIO map: GP0/1 UART to ESP32-C3; GP2-4 74HC165 chain (PIO); GP5-7 74HC595 chain;\n"
-            "GP8 HV gate PWM (slice 4A); GP9 HV enable (100k pull-down on the HV link sheet); GP10 threshold PWM (5A);\n"
-            "GP12/13 I2C0 (BME280 + gap sensor); GP14/15 ESP32-C3 EN/BOOT (RP2040 can flash it);\n"
-            "GP16-18 status LED; GP19 sync pulse from ESP32-C3; GP20-22 the chain link in (UART1, DE);\n"
-            "GP23-25 the chain link out (PIO UART, DE); GP26-29 ADC (V_MON, I_MON, the 12 V rail, the 5.2 V rail).",
-            (25.4, 279.4))
-    mc.sym("Memory_Flash:W25Q16JVSS", ref="U4", value="W25Q128JVSIQ", at=(76.2, 101.6),
+    local = {g: n for g, n in gp.items() if n and n not in p.globals}
+    for g in local:
+        conns[gpio_pin[g]] = "~"
+    mc.box(119.38, 30.48, 223.52, 182.88, "RP2040")
+    u3 = mc.sym("MCU_RaspberryPi:RP2040", ref="U3", value="RP2040", at=(162.56, 124.46), fields={"LCSC": "C2040"},
+                conns=conns, stub=5.08)
+    for g, n in local.items():           # local nets in a second column, clear of the global labels
+        x_, y_ = u3.pin(gpio_pin[g])
+        mc.wire((x_, y_), (x_ + 20.32, y_))
+        mc.label(n, (x_ + 20.32, y_), 0)
+    for a_, b_ in ((48, 44), (45, 23)):
+        y_bar = u3.pin(a_)[1] - 5.08
+        mc.wire((u3.pin(a_)[0], y_bar), (u3.pin(b_)[0], y_bar))
+    for n in (43, 1, 44, 23):
+        x_, y_ = u3.pin(n)
+        mc.wire((x_, y_), (x_, y_ - 5.08))
+        if n not in (44, 23):
+            mc.junction((x_, y_ - 5.08))
+    mc.text("GPIO map: GP0/1 UART to the ESP32-C3; GP2-4 74HC165 chain\n"
+            "(PIO); GP5-7 74HC595 chain; GP8 HV gate PWM (slice 4A);\n"
+            "GP9 HV enable (100k pull-down, sheet HV link); GP10 threshold\n"
+            "PWM (5A); GP11 spare; GP12/13 I2C0 (BME280 + gap sensor);\n"
+            "GP14/15 ESP32-C3 EN/BOOT (the RP2040 can flash it); GP16-18\n"
+            "status LED; GP19 sync pulse from the ESP32-C3; GP20-22 chain\n"
+            "link in (UART1, DE); GP23-25 chain link out (PIO UART, DE);\n"
+            "GP26-29 ADC (V_MON, I_MON, the 12 V rail, the 5.2 V rail).",
+            (121.92, 36.83))
+    mc.box(15.24, 30.48, 116.84, 86.36, "QSPI flash")
+    mc.text("U4: 16 MB flash holding the firmware\n"
+            "(W25Q128JVSIQ; the symbol is the\n"
+            "W25Q16JVSS, same pinout).", (17.78, 36.83))
+    mc.sym("Memory_Flash:W25Q16JVSS", ref="U4", value="W25Q128JVSIQ", at=(83.82, 66.04),
            conns={1: "QSPI_SS", 2: "QSPI_SD1", 3: "QSPI_SD2", 4: "GND", 5: "QSPI_SD0", 6: "QSPI_SCLK",
                   7: "QSPI_SD3", 8: "+3V3"})
-    cap(mc, "100n", (101.6, 76.2), "+3V3")
+    cap(mc, "100n", (106.68, 66.04), "+3V3")
     # boot / reset
-    res(mc, "1k", (50.8, 160.02), "QSPI_SS", "BOOT_SW")
-    mc.sym("Switch:SW_Push", value="BOOTSEL", fp="Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", at=(66.04, 177.8),
-           conns={1: "BOOT_SW", 2: "GND"})
-    res(mc, "10k", (88.9, 160.02), "+3V3", "RUN")
-    mc.sym("Switch:SW_Push", value="RESET", fp="Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", at=(104.14, 177.8),
-           conns={1: "RUN", 2: "GND"})
+    mc.box(15.24, 121.92, 116.84, 172.72, "Boot and reset")
+    mc.text("BOOTSEL at reset: R7 pulls QSPI_SS low, so the\n"
+            "RP2040 starts its USB boot loader. RESET pulls RUN\n"
+            "low; R8 holds it high.", (17.78, 128.27))
+    r7 = res(mc, "1k", (25.4, 154.94), "QSPI_SS", "~")
+    sw1 = mc.sym("Switch:SW_Push", value="BOOTSEL", fp="Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", at=(40.64, 163.83),
+                 conns={1: "~", 2: "GND"})
+    r8 = res(mc, "10k", (68.58, 154.94), "+3V3", "~")
+    sw2 = mc.sym("Switch:SW_Push", value="RESET", fp="Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", at=(83.82, 163.83),
+                 conns={1: "~", 2: "GND"})
+    for r, sw, net in ((r7, sw1, "BOOT_SW"), (r8, sw2, "RUN")):
+        corner = (r.pin(2)[0], sw.pin(1)[1])
+        mc.wire(r.pin(2), corner, sw.pin(1))
+        mc.label(net, corner, 270)
     # crystal
-    mc.sym("Device:Crystal_GND24", value="12MHz", fp="Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", at=(76.2, 218.44),
-           conns={1: "XIN", 2: "GND", 3: "XTAL_O"})
-    res(mc, "1k", (101.6, 218.44), "XOUT", "XTAL_O")
-    cap(mc, "15p", (55.88, 241.3), "XIN")
-    cap(mc, "15p", (96.52, 241.3), "XTAL_O")
+    mc.box(15.24, 177.8, 116.84, 226.06, "Crystal")
+    mc.text("12 MHz (ABM8-272-T3, CL 10 pF), 15p each side.\n"
+            "R9 (1k) in XOUT limits the crystal's drive.", (17.78, 184.15))
+    y1 = mc.sym("Device:Crystal_GND24", value="12MHz", fp="Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", at=(55.88, 203.2),
+                conns={1: "~", 2: "GND", 3: "~"})
+    r9 = res(mc, "1k", (82.55, 203.2), "XOUT", "~", rot=270)
+    c11 = cap(mc, "15p", (40.64, 213.36), "~")
+    c12 = cap(mc, "15p", (71.12, 213.36), "~")
+    xi, xo = y1.pin(1), y1.pin(3)
+    mc.wire((30.48, xi[1]), xi)
+    mc.label("XIN", (30.48, xi[1]), 180)
+    mc.wire(xo, r9.pin(2))
+    for c, x_ in ((c11, 40.64), (c12, 71.12)):
+        mc.wire((x_, xi[1]), c.pin(1))
+        mc.junction((x_, xi[1]))
+    mc.wire((71.12, xo[1]), (71.12, xo[1] - 5.08))
+    mc.label("XTAL_O", (71.12, xo[1] - 5.08), 90)
     # USB series resistors
-    res(mc, "27", (40.64, 50.8), "USB_DP", "USB_DP_RP", rot=90)
-    res(mc, "27", (40.64, 63.5), "USB_DM", "USB_DM_RP", rot=90)
+    mc.box(15.24, 91.44, 116.84, 116.84, "USB")
+    mc.text("27 Ohm in series with the RP2040's\n"
+            "USB pair (USB_DP/USB_DM: sheet Power).", (17.78, 97.79))
+    res(mc, "27", (71.12, 104.14), "USB_DP", "USB_DP_RP", rot=90)
+    res(mc, "27", (71.12, 111.76), "USB_DM", "USB_DM_RP", rot=90)
     # decoupling
+    mc.box(226.06, 30.48, 317.5, 101.6, "Decoupling")
+    mc.text("+3V3: a 100n at each IOVDD pin (C13-C18),\n"
+            "10u bulk (C19), 1u at VREG_VIN (C20).\n"
+            "DVDD (1.1 V from the RP2040's regulator,\n"
+            "VREG_VOUT): 1u (C21), 100n at each DVDD pin.", (228.6, 36.83))
     for i in range(6):
-        cap(mc, "100n", (264.16 + 10.16 * i, 50.8), "+3V3")
-    cap(mc, "10u", (325.12, 50.8), "+3V3", fp=C0805)
-    cap(mc, "1u", (264.16, 76.2), "+3V3", extra={"Note": "VREG_VIN"})
-    cap(mc, "1u", (274.32, 76.2), "DVDD", extra={"Note": "VREG_VOUT"})
-    cap(mc, "100n", (284.48, 76.2), "DVDD")
-    cap(mc, "100n", (294.64, 76.2), "DVDD")
+        cap(mc, "100n", (231.14 + 10.16 * i, 63.5), "+3V3")
+    cap(mc, "10u", (292.1, 63.5), "+3V3", fp=C0805)
+    cap(mc, "1u", (231.14, 88.9), "+3V3", extra={"Note": "VREG_VIN"})
+    cap(mc, "1u", (251.46, 88.9), "DVDD", extra={"Note": "VREG_VOUT"})
+    cap(mc, "100n", (261.62, 88.9), "DVDD")
+    cap(mc, "100n", (271.78, 88.9), "DVDD")
     # threshold, ADC inputs
-    res(mc, "10k", (279.4, 116.84), "VTH_PWM", "VTH", rot=90)
-    cap(mc, "1u", (294.64, 127.0), "VTH")
-    res(mc, "1k", (279.4, 142.24), "V_MON", "V_MON_ADC", rot=90)
-    cap(mc, "1n", (294.64, 152.4), "V_MON_ADC")
-    res(mc, "1k", (279.4, 167.64), "I_MON", "I_MON_ADC", rot=90)
-    cap(mc, "1n", (294.64, 177.8), "I_MON_ADC")
-    res(mc, "100k", (325.12, 116.84), "+12V", "V12_SENSE")
-    res(mc, "22k", (325.12, 142.24), "V12_SENSE", "GND")
-    cap(mc, "100n", (337.82, 142.24), "V12_SENSE")
+    mc.box(226.06, 106.68, 304.8, 203.2, "Threshold and ADC inputs")
+    mc.text("VTH: GP10's PWM through 1k + 10u (10 ms),\n"
+            "one line to all 11 LM339s (sheet Front end).\n"
+            "1k, not 10k: the 44 LM339 + inputs' bias\n"
+            "current (25 nA typ., 250 nA max., out of the\n"
+            "pins) lifts VTH by at most ~11 mV through it\n"
+            "(~110 mV through 10k). V_MON and I_MON from\n"
+            "the HV board: 1k + 1n into ADC0 and ADC1.", (228.6, 113.03))
+    # 1k feed: the 44 LM339 + inputs' bias current (25 nA typ., 250 nA max., out of the pins) lifts VTH by
+    # at most ~11 mV through it (~110 mV through 10k); 10 uF keeps the 10 ms filter
+    filt = []
+    filt.append(res(mc, "1k", (248.92, 137.16), "VTH_PWM", "~", rot=90))
+    filt.append(cap(mc, "10u", (259.08, 144.78), "~", extra={"Note": "1k x 10 uF = 10 ms"}))
+    filt.append(res(mc, "1k", (248.92, 160.02), "V_MON", "~", rot=90))
+    filt.append(cap(mc, "1n", (259.08, 167.64), "~"))
+    filt.append(res(mc, "1k", (248.92, 182.88), "I_MON", "~", rot=90))
+    filt.append(cap(mc, "1n", (259.08, 190.5), "~"))
+    for (r, c), out in zip(zip(filt[0::2], filt[1::2]), ("VTH", "V_MON_ADC", "I_MON_ADC")):
+        node = (259.08, r.pin(2)[1])
+        mc.wire(r.pin(2), node, (271.78, node[1]))
+        mc.wire(node, c.pin(1))
+        mc.junction(node)
+        mc.label(out, (271.78, node[1]), 0)
+    # the 12 V and 5.2 V rails into ADC2 and ADC3
+    mc.box(307.34, 106.68, 406.4, 160.02, "Rail monitors")
+    mc.text("+12V and +5V through 100k/22k (x 0.18) into\n"
+            "ADC2 (GP28) and ADC3 (GP29): 2.16 V at 12 V,\n"
+            "0.94 V at 5.2 V; each reads to 18 V.", (309.88, 113.03))
+    r15 = res(mc, "100k", (317.5, 132.08), "+12V", "~")
+    r16 = res(mc, "22k", (317.5, 144.78), "~", "GND")
+    c27 = cap(mc, "100n", (330.2, 144.78), "~")
     # the 5.2 V rail, U9's output (R206, R207, C117 numbered after the chain's parts)
-    res(mc, "100k", (353.06, 116.84), "+5V", "V5_SENSE", ref="R206",
-        extra={"Note": "+5V x 22/122: 0.94 V at 5.2 V; reads to 18 V"})
-    res(mc, "22k", (353.06, 142.24), "V5_SENSE", "GND", ref="R207")
-    cap(mc, "100n", (365.76, 142.24), "V5_SENSE", ref="C117")
+    r206 = res(mc, "100k", (363.22, 132.08), "+5V", "~", ref="R206",
+               extra={"Note": "+5V x 22/122: 0.94 V at 5.2 V; reads to 18 V"})
+    r207 = res(mc, "22k", (363.22, 144.78), "~", "GND", ref="R207")
+    c117 = cap(mc, "100n", (375.92, 144.78), "~", ref="C117")
+    for top, bot, c, net in ((r15, r16, c27, "V12_SENSE"), (r206, r207, c117, "V5_SENSE")):
+        join(mc, top, bot)
+        mid = (top.pin(2)[0], round((top.pin(2)[1] + bot.pin(1)[1]) / 2, 4))
+        cx = c.pin(1)[0]
+        mc.wire(mid, (cx, mid[1]), (cx + 7.62, mid[1]))
+        mc.wire((cx, mid[1]), c.pin(1))
+        mc.junction(mid)
+        mc.junction((cx, mid[1]))
+        mc.label(net, (cx + 7.62, mid[1]), 0)
     # I2C + BME280
-    res(mc, "4.7k", (320.04, 190.5), "+3V3", "SDA")
-    res(mc, "4.7k", (332.74, 190.5), "+3V3", "SCL")
-    mc.sym("Sensor:BME280", ref="U5", value="BME280", at=(370.84, 220.98),
-           conns={1: "GND", 2: "+3V3", 3: "SDA", 4: "SCL", 5: "GND", 6: "+3V3", 7: "GND", 8: "+3V3"})
-    cap(mc, "100n", (393.7, 190.5), "+3V3")
+    mc.box(307.34, 165.1, 406.4, 248.92, "I2C pull-ups and BME280")
+    mc.text("BME280: air pressure, temperature and humidity;\n"
+            "I2C (CSB high), address 0x76 (SDO low). R17,\n"
+            "R18 pull up the bus, which also reaches the\n"
+            "HV board's LPS22HH (0x5C) through the HV link.", (309.88, 171.45))
+    res(mc, "4.7k", (317.5, 210.82), "+3V3", "SDA")
+    res(mc, "4.7k", (327.66, 210.82), "+3V3", "SCL")
+    u5 = mc.sym("Sensor:BME280", ref="U5", value="BME280", at=(368.3, 215.9),
+                conns={1: "~", 2: "+3V3", 3: "SDA", 4: "SCL", 5: "GND", 6: "+3V3", 7: "GND", 8: "~"})
+    mc.wire(u5.pin(8), (u5.pin(8)[0], u5.pin(6)[1] - 2.54), (u5.pin(6)[0], u5.pin(6)[1] - 2.54))
+    mc.junction((u5.pin(6)[0], u5.pin(6)[1] - 2.54))
+    mc.wire(u5.pin(1), (u5.pin(1)[0], u5.pin(7)[1] + 2.54), (u5.pin(7)[0], u5.pin(7)[1] + 2.54))
+    mc.junction((u5.pin(7)[0], u5.pin(7)[1] + 2.54))
+    cap(mc, "100n", (337.82, 210.82), "+3V3")
     # status LED: common supply, cathodes through resistors to GPIOs (active low)
     # XL-5050RGBC pads: cathodes 1 B, 2 R, 3 G; anodes 4-6 (the symbol's pin names don't match it)
-    mc.sym("Device:LED_RGB", value="RGB", fp="LED_SMD:LED_RGB_5050-6", at=(355.6, 76.2),
-           conns={1: "STK_B", 2: "STK_R", 3: "STK_G", 4: "+3V3", 5: "+3V3", 6: "+3V3"})
-    res(mc, "330", (370.84, 50.8), "STAT_R", "STK_R")
-    res(mc, "330", (381.0, 50.8), "STAT_G", "STK_G")
-    res(mc, "330", (391.16, 50.8), "STAT_B", "STK_B")
+    mc.box(320.04, 30.48, 406.4, 101.6, "Status LED")
+    mc.text("XL-5050RGBC: common anode on +3V3; cathodes (pads\n"
+            "1 B, 2 R, 3 G; the symbol's pin names don't match\n"
+            "the part) through R19-R21 to GP16-18, active low.\n"
+            "Red 330; green and blue 100 (Vf ~2.8 V: 3-7 mA\n"
+            "at the GPIO's 12 mA drive).", (322.58, 36.83))
+    d2 = mc.sym("Device:LED_RGB", value="RGB", fp="LED_SMD:LED_RGB_5050-6", at=(381.0, 76.2),
+                conns={1: "STK_B", 2: "STK_R", 3: "STK_G", 4: "~", 5: "~", 6: "~"})
+    xa = d2.pin(6)[0] + 5.08
+    for n in (4, 5, 6):
+        mc.wire(d2.pin(n), (xa, d2.pin(n)[1]))
+    mc.wire((xa, d2.pin(4)[1]), (xa, d2.pin(6)[1] - 5.08))
+    mc.junction((xa, d2.pin(5)[1]))
+    mc.junction((xa, d2.pin(6)[1]))
+    mc.power("+3V3", (xa, d2.pin(6)[1] - 5.08), 90)
+    res(mc, "330", (342.9, 68.58), "STAT_R", "STK_R", rot=90)
+    res(mc, "100", (342.9, 76.2), "STAT_G", "STK_G", rot=90, extra={"Note": "green/blue Vf ~2.8 V: 3-7 mA (GPIO at 12 mA drive)"})
+    res(mc, "100", (342.9, 83.82), "STAT_B", "STK_B", rot=90, extra={"Note": "green/blue Vf ~2.8 V: 3-7 mA (GPIO at 12 mA drive)"})
     # SWD test pads
+    mc.box(119.38, 187.96, 223.52, 248.92, "SWD and supply test pads")
+    mc.text("Pads only (not in the BOM): SWD for a debug probe,\n"
+            "and the 3.3 V supply.", (121.92, 194.31))
     for i, n in enumerate(("SWCLK", "SWDIO", "GND", "+3V3")):
         mc.sym("Connector:TestPoint", value=n if not n.startswith("+") else "3V3", fp="TestPoint:TestPoint_Pad_D1.0mm",
-               at=(40.64 + 12.7 * i, 254.0), conns={1: n}, in_bom=False)
+               at=(134.62 + 17.78 * i, 220.98), conns={1: n}, in_bom=False)
 
     # ------------------------------------------------------------ wireless
     wl = Sheet(p, "Wireless", "wireless.kicad_sch", title="Readout: ESP32-C3 Wi-Fi, ESP-NOW and sync")
-    wl.text("Keep copper out from under the module's antenna on both layers (board edge).\n"
-            "The RP2040 can reset (ESP_EN) and boot-strap (ESP_BOOT = IO9) the ESP32-C3 and flash it over the UART.\n"
-            "IO4 sends the once-a-second TSF sync pulse to the RP2040.", (25.4, 25.4))
-    wl.sym("RF_Module:ESP32-C3-WROOM-02", ref="U6", value="ESP32-C3-WROOM-02", at=(152.4, 127.0),
+    wl.text("U6, the ESP32-C3 module, does the panel's Wi-Fi and ESP-NOW and sends the once-a-second TSF sync pulse to the RP2040 on IO4 (SYNC).\n"
+            "It talks to the RP2040 over a UART (RP_TX/RP_RX); the RP2040 can reset it (ESP_EN), boot-strap it (ESP_BOOT = IO9) and flash it\n"
+            "over that UART. Keep copper out from under the module's antenna on both layers (board edge).", (15.24, 15.24))
+    wl.box(15.24, 33.02, 198.12, 139.7, "ESP32-C3-WROOM-02")
+    wl.text("EN: 10k + 1u, a power-on delay\n"
+            "for the module's reset.\n"
+            "IO2, IO8, IO9: strapping pins,\n"
+            "pulled high for a normal boot from\n"
+            "flash; the RP2040 pulls ESP_BOOT\n"
+            "low through reset to enter the\n"
+            "serial boot loader.", (17.78, 39.37))
+    wl.sym("RF_Module:ESP32-C3-WROOM-02", ref="U6", value="ESP32-C3-WROOM-02", at=(142.24, 104.14),
            fields={"LCSC": "C2934560"},
            conns={1: "+3V3", 2: "ESP_EN", 3: "SYNC", 4: None, 5: None, 6: None, 7: "ESP_IO8", 8: "ESP_BOOT",
                   9: "GND", 10: None, 11: "RP_TX", 12: "RP_RX", 13: "ESP_USB_DM", 14: "ESP_USB_DP",
                   15: None, 16: "ESP_IO2", 17: None, 18: None}, stub=5.08)
-    res(wl, "10k", (88.9, 76.2), "+3V3", "ESP_EN")
-    cap(wl, "1u", (88.9, 101.6), "ESP_EN")
-    res(wl, "10k", (76.2, 160.02), "+3V3", "ESP_BOOT")
-    res(wl, "10k", (63.5, 160.02), "+3V3", "ESP_IO8")
-    res(wl, "10k", (50.8, 160.02), "+3V3", "ESP_IO2")
-    cap(wl, "10u", (203.2, 76.2), "+3V3", fp=C0805)
-    cap(wl, "100n", (215.9, 76.2), "+3V3")
+    r22 = res(wl, "10k", (25.4, 96.52), "+3V3", "~")
+    c29 = cap(wl, "1u", (25.4, 109.22), "~")
+    join(wl, r22, c29, "ESP_EN")
+    res(wl, "10k", (63.5, 101.6), "+3V3", "ESP_BOOT")
+    res(wl, "10k", (73.66, 101.6), "+3V3", "ESP_IO8")
+    res(wl, "10k", (83.82, 101.6), "+3V3", "ESP_IO2")
+    cap(wl, "10u", (172.72, 104.14), "+3V3", fp=C0805)
+    cap(wl, "100n", (182.88, 104.14), "+3V3")
+    wl.box(203.2, 33.02, 299.72, 96.52, "Test pads")
+    wl.text("Pads only (not in the BOM). TP5, TP6: the\n"
+            "ESP32-C3's own USB (IO18/IO19, its USB\n"
+            "serial/JTAG), to flash it directly; TP7, TP8:\n"
+            "its UART to the RP2040.", (205.74, 39.37))
     for i, n in enumerate(("ESP_USB_DP", "ESP_USB_DM", "RP_TX", "RP_RX")):
         wl.sym("Connector:TestPoint", value=n, fp="TestPoint:TestPoint_Pad_D1.0mm",
-               at=(228.6 + 12.7 * i, 190.5), conns={1: n}, in_bom=False)
+               at=(218.44 + 20.32 * i, 71.12), conns={1: n}, in_bom=False)
 
     # ------------------------------------------------------------ HV link
     hl = Sheet(p, "HV link", "hvlink.kicad_sch", title="Readout: header to the HV board")
-    hl.text("2 x 5, 2.54 mm male header, long pins, plastic body on top and pins through the board,\n"
-            "into the HV board's low-profile female header in the header pocket (design doc 4.4).\n"
-            "HV_EN comes straight from the RP2040 (GP9); its pull-down keeps the HV off while the RP2040 boots or resets.",
-            (25.4, 25.4))
+    hl.text("J2: 2 x 5, 2.54 mm male header, long pins, plastic body on top and pins through the board, into the HV board's\n"
+            "low-profile female socket in the header pocket (design doc 4.4). The two boards' inner faces meet, so socket\n"
+            "contact n takes header pin n (hv_pcb.py checks every contact against this header's position).", (15.24, 15.24))
+    hl.box(15.24, 33.02, 198.12, 119.38, "Header J2")
     hl.sym("Connector_Generic:Conn_02x05_Odd_Even", ref="J2", value="HV link",
-           fp="Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical", at=(152.4, 101.6),
-           conns={1: "GND", 2: "+12V", 3: "GND", 4: "+3V3", 5: "HV_GATE", 6: "HV_EN", 7: "V_MON", 8: "I_MON",
+           fp="Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical", at=(60.96, 66.04),
+           conns={1: "GND", 2: "+12V", 3: "+3V3", 4: "GND", 5: "HV_GATE", 6: "HV_EN", 7: "V_MON", 8: "I_MON",
                   9: "SDA", 10: "SCL"}, stub=5.08)
-    res(hl, "100k", (127.0, 165.1), "HV_EN", "GND", extra={"Note": "HV off while the RP2040 boots or resets"})
+    hl.text("Pin 2 (+12V) has GND on both sides (pin 1 across, pin 4 along its row), so a solder bridge on this\n"
+            "hand-soldered header can't put 12 V on the 3.3 V rail.", (17.78, 39.37))
+    hl.text("+12V: from U1 (sheet Power) for the HV board's gate driver and boost inductor.\n"
+            "+3V3: the HV board's comparator, reference and pressure sensor.\n"
+            "HV_GATE: GP8's ~100 kHz PWM to the gate driver (pulled low on the HV board).\n"
+            "HV_EN: GP9, straight from the RP2040; R26 holds it low, so the HV stays off\n"
+            "    while the RP2040 boots or resets.\n"
+            "V_MON: the HV divider's output, HV / 4567, into ADC0 through 1k + 1n (sheet MCU).\n"
+            "I_MON: 3.3 V - 100k x the ladder's current, into ADC1 the same way.\n"
+            "SDA, SCL: I2C0 to the HV board's LPS22HH gap-pressure sensor (address 0x5C).",
+            (17.78, 86.36))
+    res(hl, "100k", (121.92, 66.04), "HV_EN", "GND", extra={"Note": "HV off while the RP2040 boots or resets"})
 
     # ------------------------------------------------------------ front end
     fe = Sheet(p, "Front end", "frontend.kicad_sch", paper="A2",
-               title="Readout: 43 pad channels (100k bleed, 1k + BAV99 clamp, LM339, 10k pull-up)")
-    fe.text("Each pad channel: PAD -> 100k to GND (holds the pad at 0 V, stretches the pulse to ~5-20 us);\n"
-            "1k + BAV99 clamp into the LM339's - input; VTH on the + input. Output pulls low while the pad is above VTH.\n"
-            "PAD_Xnn nets are the bottom-layer diamond chains of X strip nn (vertical, 20 mm); PAD_Ynn the Y strips.",
-            (25.4, 22.86))
+               title="Readout: 43 pad channels and their comparators")
+    fe.text("Each pad channel: PAD -> 100k to GND (holds the pad at 0 V, stretches the pulse to ~5-20 us); 1k into the LM339's - input (CIN), with the\n"
+            "BAV99 clamping CIN between GND and +3V3; VTH (the threshold, sheet MCU) on the + input. The open-collector output pulls HIT low while\n"
+            "the pad is above VTH; 10k pulls it up to +3V3. HIT_* go to the 74HC165 chain (sheet Shift registers).\n"
+            "PAD_Xnn nets are the bottom-layer diamond chains of X strip nn (vertical, 20 mm); PAD_Ynn the Y strips. Channels run in the band's order,\n"
+            "left to right: X00, Y20, X01, Y19, ... X21; U40 takes the first four.",
+            (17.78, 15.24))
     units = [(c // 4, c % 4 + 1) for c in range(44)]
     unit_pins = {1: (2, 4, 5), 2: (1, 6, 7), 3: (13, 10, 11), 4: (14, 8, 9)}   # out, -, +
     cols, rows = 4, 11
     for n in range(44):
         col, row = n // rows, n % rows
-        x0, y0 = 38.1 + 142.24 * col, 50.8 + 30.48 * row
+        x0, ys = 33.02 + 137.16 * col, 63.5 + 25.4 * row      # the PAD label's end, the signal line
+        xa, xb = x0 + 5.08, x0 + 30.48                         # the pad node, the comparator-input node
+        xu = xb + 20.32
         chip, unit = units[n]
         ref = "U%d" % (40 + chip)
         o, m, pl = unit_pins[unit]
         if n < len(chans):
             ch = chans[n]
-            res(fe, "100k", (x0, y0 + 10.16), "PAD_" + ch, "GND")
-            res(fe, "1k", (x0 + 20.32, y0), "PAD_" + ch, "CIN_" + ch, rot=90)
-            fe.sym("Diode:BAV99", value="BAV99", at=(x0 + 45.72, y0 + 10.16), conns={1: "GND", 3: "CIN_" + ch, 2: "+3V3"})
-            fe.sym("Comparator:LM339", ref=ref, unit=unit, value="LM339", fp="Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
-                   at=(x0 + 81.28, y0 + 5.08), conns={o: "HIT_" + ch, m: "CIN_" + ch, pl: "VTH"})
-            res(fe, "10k", (x0 + 111.76, y0 + 5.08), "+3V3", "HIT_" + ch)
+            rb = res(fe, "100k", (xa, ys + 3.81), "~", "GND")
+            rs = res(fe, "1k", (xa + 12.7, ys), "~", "~", rot=90)
+            d = fe.sym("Diode:BAV99", value="BAV99", at=(xb, ys + 7.62), rot=180, conns={1: "GND", 3: "~", 2: "+3V3"},
+                       fields_at={"Reference": (0, 5.08, 0, "center"), "Value": (0, 7.62, 0, "center")})
+            u = fe.sym("Comparator:LM339", ref=ref, unit=unit, value="LM339", fp="Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+                       at=(xu, ys - 2.54), conns={o: "~", m: "~", pl: "VTH"})
+            rp = res(fe, "10k", (xu + 15.24, ys - 6.35), "+3V3", "~")
+            fe.wire((x0, ys), (xa, ys), rs.pin(1))
+            fe.wire((xa, ys), rb.pin(1))
+            fe.junction((xa, ys))
+            fe.label("PAD_" + ch, (x0, ys), 180)
+            fe.wire(rs.pin(2), (xb, ys), u.pin(m))
+            fe.wire((xb, ys), d.pin(3))
+            fe.junction((xb, ys))
+            fe.label("CIN_" + ch, (xb, ys), 0)
+            out = u.pin(o)
+            fe.wire(out, (xu + 15.24, out[1]), (xu + 20.32, out[1]))
+            fe.wire((xu + 15.24, out[1]), rp.pin(2))
+            fe.junction((xu + 15.24, out[1]))
+            fe.label("HIT_" + ch, (xu + 20.32, out[1]), 0)
         else:   # the spare comparator: + at VTH, - at GND, so its output stays off
             fe.sym("Comparator:LM339", ref=ref, unit=unit, value="LM339", fp="Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
-                   at=(x0 + 81.28, y0 + 5.08), conns={o: None, m: "GND", pl: "VTH"})
-            fe.text("spare", (x0 + 71.12, y0 - 2.54))
+                   at=(xu, ys - 2.54), conns={o: None, m: "GND", pl: "VTH"})
+            fe.text("spare: + at VTH, - at GND,\nso its output stays off", (xu + 15.24, ys - 3.81))
+    fe.box(17.78, 337.82, 469.9, 386.08, "LM339 supplies and VTH decoupling: one group per chip, U40-U50")
     for chip in range(11):
-        x = 38.1 + 45.72 * chip
+        x = 33.02 + 40.64 * chip
         fe.sym("Comparator:LM339", ref="U%d" % (40 + chip), unit=5, value="LM339",
-               fp="Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", at=(x, 393.7), conns={3: "+3V3", 12: "GND"})
-        cap(fe, "100n", (x + 15.24, 393.7), "+3V3")
-        cap(fe, "100n", (x + 27.94, 393.7), "VTH")
-    fe.text("VTH is one line along all 11 LM339s, fed from the RP2040's PWM through 10k + 1u. The 100n beside each\n"
+               fp="Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", at=(x, 360.68), conns={3: "+3V3", 12: "GND"})
+        cap(fe, "100n", (x + 10.16, 360.68), "+3V3")
+        cap(fe, "100n", (x + 22.86, 360.68), "VTH")
+    fe.text("VTH is one line along all 11 LM339s, fed from the RP2040's PWM through 1k + 10u (sheet MCU). The 100n beside each\n"
             "LM339 holds it there, so one comparator switching can't kick the shared threshold for its neighbours.",
-            (25.4, 411.48))
+            (20.32, 377.19))
     # U40's four channels sit ~25 mm from the ESP32-C3's antenna. Pads for 10 pF on their comparator inputs,
     # left empty: fit them by hand only if those channels count more noise with Wi-Fi on (design doc 11).
+    fe.box(474.98, 337.82, 576.58, 373.38, "RF filter pads, not fitted")
     for i, ch in enumerate(("X00", "Y20", "X01", "Y19")):
-        fe.sym("Device:C", value="10p", at=(533.4 + 12.7 * i, 393.7), fp=C0603, dnp=True,
-               fields={"Note": "fit only if U40's channels pick up Wi-Fi"}, conns={1: "CIN_" + ch, 2: "GND"})
-    fe.text("10p, not fitted: RF filter pads on the four inputs\nnearest the ESP32's antenna (U40).", (528.32, 406.4))
+        fe.sym("Device:C", value="10p", at=(482.6 + 11.43 * i, 358.14), fp=C0603, dnp=True,
+               fields={"Note": "fit only if U40's channels pick up Wi-Fi"}, conns={1: "CIN_" + ch, 2: "GND"},
+               fields_at={"Reference": (3.3, -1.27), "Value": (3.3, 1.27)})
+    fe.text("10p on the four inputs\n"
+            "nearest the ESP32's\n"
+            "antenna (U40). Fit by\n"
+            "hand only if those\n"
+            "channels count more\n"
+            "noise with Wi-Fi on.", (533.4, 345.44))
 
     # ------------------------------------------------------------ shift registers and LED drivers
     sr = Sheet(p, "Shift registers", "shift.kicad_sch", paper="A2",
-               title="Readout: 74HC165 hit snapshot chain and 74HC595 LED line drivers")
-    sr.text("74HC165 x6: parallel-load all 43 comparator outputs, shift out to the RP2040 PIO every ~5 us.\n"
-            "Chain: U20 DS = GND ... U25 Q7 = SR_DATA. Spare inputs held high (idle level).\n"
-            "74HC595 x6: U30-U32 drive the 22 column (X, LED anode) lines, U33-U35 the 21 row (Y, cathode) lines.\n"
-            "Every line leaves through 1k with 1 uF to GND, so its edges take ~1 ms and the pads below feel <~3 mV.",
-            (25.4, 22.86))
+               title="Readout: 74HC165 hit chain, 74HC595 LED line drivers")
+    sr.text("The RP2040 reads the 43 comparator outputs through six 74HC165s and drives the 462-LED display (sheet LED grid) through six 74HC595s.\n"
+            "Both chains are clocked by PIO; the GPIO map is on sheet MCU.", (17.78, 15.24))
+    sr.box(15.24, 27.94, 576.58, 119.38, "Hit snapshot chain: 6 x 74HC165")
+    sr.text("SR_LOAD low loads all 43 HIT lines at once, then SR_CLK shifts them out to the RP2040's PIO (SR_DATA) every ~5 us.\n"
+            "Chain: U20 DS = GND ... U25 Q7 = SR_DATA. U25's five spare inputs are held high, the comparators' idle level.",
+            (17.78, 34.29))
     hits = ["HIT_" + c for c in chans] + ["+3V3"] * 5
+    srq = []
     for k in range(6):
-        x, y = 50.8 + 88.9 * k, 88.9
-        ds = "GND" if k == 0 else "SRQ%d" % (k - 1)
-        q7 = "SR_DATA" if k == 5 else "SRQ%d" % k
+        x, y = 50.8 + 88.9 * k, 83.82
+        ds = "GND" if k == 0 else "~"
+        q7 = "SR_DATA" if k == 5 else "~"
         c = {1: "SR_LOAD", 2: "SR_CLK", 15: "GND", 10: ds, 9: q7, 7: None, 8: "GND", 16: "+3V3"}
         for i, pin in enumerate((11, 12, 13, 14, 3, 4, 5, 6)):
             c[pin] = hits[8 * k + i]
-        sr.sym("74xx:74HC165", ref="U%d" % (20 + k), value="74HC165", fp="Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
-               at=(x, y), conns=c, stub=5.08)
-        cap(sr, "100n", (x + 25.4, y - 25.4), "+3V3")
+        if k == 5:                       # the five spare inputs share one +3V3
+            for pin in (3, 4, 5, 6):
+                c[pin] = "~"
+        u = sr.sym("74xx:74HC165", ref="U%d" % (20 + k), value="74HC165", fp="Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
+                   at=(x, y), conns=c, stub=5.08)
+        srq.append(u)
+        cap(sr, "100n", (x + 15.24, y - 33.02), "+3V3")
+        if k == 5:
+            xb_ = u.pin(14)[0] - 5.08
+            for pin in (3, 4, 5, 6):
+                sr.wire(u.pin(pin), (xb_, u.pin(pin)[1]))
+            sr.wire((xb_, u.pin(14)[1]), (xb_, u.pin(6)[1]))
+            for pin in (3, 4, 5):
+                sr.junction((xb_, u.pin(pin)[1]))
+    for k in range(5):                   # Q7 of each into DS of the next
+        q, d = srq[k].pin(9), srq[k + 1].pin(10)
+        mid = (round((q[0] + d[0]) / 2, 4), q[1])
+        sr.wire(q, mid)
+        sr.wire(mid, d)
+        sr.label("SRQ%d" % k, mid, 0)
+    sr.box(15.24, 124.46, 576.58, 205.74, "LED line drivers: 6 x 74HC595")
+    sr.text("U30-U32 drive the 22 column (X, LED anode) lines, U33-U35 the 21 row (Y, cathode) lines. LED_DATA shifts in on LED_CLK;\n"
+            "LED_LATCH updates all 43 lines at once. Outputs always enabled (OE low), never cleared (SRCLR high).",
+            (17.78, 130.81))
+    sr.box(15.24, 210.82, 576.58, 374.65, "LED line filters: 1k + 1u on every line")
+    sr.text("Every line leaves through 1k with 1 uF to GND, so its edges take ~1 ms and the pads below feel <~3 mV.\n"
+            "LED_X00..X21 and LED_Y00..Y20 run to the LED grid (sheet LED grid).", (17.78, 217.17))
     lines = ["LED_X%02d" % i for i in range(G.NX)] + [None, None] + ["LED_Y%02d" % m for m in range(G.NY)] + [None] * 3
+    led_sr = []
     for k in range(6):
-        x, y = 50.8 + 88.9 * k, 203.2
-        ser = "LED_DATA" if k == 0 else "LEDQ%d" % (k - 1)
+        x, y = 50.8 + 88.9 * k, 175.26
+        ser = "LED_DATA" if k == 0 else "~"
         c = {14: ser, 11: "LED_CLK", 12: "LED_LATCH", 13: "GND", 10: "+3V3", 8: "GND", 16: "+3V3",
-             9: None if k == 5 else "LEDQ%d" % k}
+             9: None if k == 5 else "~"}
         for i, pin in enumerate((15, 1, 2, 3, 4, 5, 6, 7)):
             line = lines[8 * k + i]
             c[pin] = ("LQ_" + line[4:]) if line else None
-        sr.sym("74xx:74HC595", ref="U%d" % (30 + k), value="74HC595", fp="Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
-               at=(x, y), conns=c, stub=5.08)
-        cap(sr, "100n", (x + 25.4, y - 25.4), "+3V3")
+        led_sr.append(sr.sym("74xx:74HC595", ref="U%d" % (30 + k), value="74HC595", fp="Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
+                             at=(x, y), conns=c, stub=5.08))
+        cap(sr, "100n", (x + 15.24, y - 27.94), "+3V3")
         for i in range(8):
             line = lines[8 * k + i]
             if not line:
                 continue
-            yy = 254.0 + 17.78 * i
-            res(sr, "1k", (x - 12.7, yy), "LQ_" + line[4:], line, rot=90)
-            cap(sr, "1u", (x + 12.7, yy + 3.81), line)
+            xr, yy = x - 7.62, 233.68 + 17.78 * i
+            r = res(sr, "1k", (xr, yy), "LQ_" + line[4:], "~", rot=90)
+            cc = cap(sr, "1u", (xr + 7.62, yy + 5.08), "~")
+            node = (xr + 7.62, yy)
+            sr.wire(r.pin(2), node, (xr + 15.24, yy))
+            sr.wire(node, cc.pin(1))
+            sr.junction(node)
+            sr.label(line, (xr + 15.24, yy), 0)
+    for k in range(5):                   # QH' of each into SER of the next
+        q, d = led_sr[k].pin(9), led_sr[k + 1].pin(14)
+        xm = round((q[0] + d[0]) / 2, 4)
+        sr.wire(q, (xm, q[1]), (xm, d[1]), d)
+        sr.label("LEDQ%d" % k, (xm, d[1]), 0)
 
     # ------------------------------------------------------------ LED grid
-    ld = Sheet(p, "LED grid", "leds.kicad_sch", paper="A2",
-               title="Readout: 462-LED hit display, 22 columns (X, anodes) x 21 rows (Y, cathodes)")
-    ld.text("One 0603 LED at the centre of each 2 x 2 cm cell. Columns (LED_Xnn) run up the board on the top layer;\n"
-            "rows (LED_Ynn) come in from the right-hand margin, so each row crosses columns 21..1 through a 0R\n"
-            "jumper (441 in all; column 0 is never crossed). Drawn as on the board: front (row 0) at the bottom.",
-            (25.4, 22.86))
-    dx, dy = 24.13, 17.78
-    x0, ybase = 38.1, 398.78
+    ld = Sheet(p, "LED grid", "leds.kicad_sch", paper="A1",
+               title="Readout: 462-LED hit display, 22 columns x 21 rows")
+    ld.text("One red 0603 LED (DL1-DL462) at the centre of each 2 x 2 cm cell, drawn as on the board: front (row 0) at the bottom, column 0 on the left.\n"
+            "Columns LED_X00..X21 (anodes, from U30-U32 on sheet Shift registers) run up the board on the top layer; rows LED_Y00..Y20 (cathodes, from\n"
+            "U33-U35) come in from the right-hand margin, so each row crosses columns 21..1 through a 0R jumper (JP1-JP441; column 0 is never crossed):\n"
+            "a row line passing a column line here is such a crossing, not a connection. LED_Ymm_Cnn names the piece of row mm between two jumpers.",
+            (38.1, 553.72))
+    dx, dy = 33.02, 24.13
+    x0, ybase = 40.64, 533.4
     for m in range(G.NY):
         yr = ybase - dy * m
         prev_end = None
         for i in range(G.NX):
             xc = x0 + dx * i
-            xl = xc + 7.62
+            xl = xc + 10.16
             led = ld.sym("Device:LED", ref="DL%d" % (m * G.NX + i + 1), value="RED", fp=LED0603,
                          at=(xl, yr - 3.81), rot=90, fields={"LCSC": "C2286"}, conns=None)
             k_at, a_at = led.pin(1), led.pin(2)
             ld.wire(a_at, (xc, a_at[1]))
-            if i >= 1:
-                jp = ld.sym("Device:R", ref="JP%d" % (m * (G.NX - 1) + i), value="0R", fp=R0603, at=(xc, yr),
+            if i >= 1:            # the jumper that carries the row over column i
+                jp = ld.sym("Device:R", ref="JP%d" % (m * (G.NX - 1) + i), value="0R", fp=R0603, at=(xc - 10.16, yr),
                             rot=90, fields={"LCSC": "C21189"}, conns=None)
                 ld.wire(prev_end, jp.pin(1))
                 ld.wire(jp.pin(2), k_at)
             if i < G.NX - 1:      # name each 0R-bounded row segment, so its net name is stable
-                ld.label("LED_Y%02d_C%02d" % (m, i), k_at, 0)
+                ld.wire(k_at, (k_at[0], k_at[1] + 2.54))
+                ld.label("LED_Y%02d_C%02d" % (m, i), (k_at[0], k_at[1] + 2.54), 270)
+                ld.junction(k_at)
             prev_end = k_at
-        end = (x0 + dx * (G.NX - 1) + 15.24, yr)
+        end = (x0 + dx * (G.NX - 1) + 22.86, yr)
         ld.wire(prev_end, end)
         ld.glabel("LED_Y%02d" % m, end, 0)
     for i in range(G.NX):
         xc = x0 + dx * i
         taps = [ybase - dy * m - 7.62 for m in range(G.NY)]
-        top = taps[-1] - 7.62
+        top = taps[-1] - 5.08
         pts = [(xc, t) for t in taps] + [(xc, top)]
         for a, b in zip(pts, pts[1:]):
             ld.wire(a, b)
@@ -426,62 +688,99 @@ def build():
 
     # ------------------------------------------------------------ mechanical
     me = Sheet(p, "Mechanical", "mechanical.kicad_sch", title="Readout: holes, gas ports, fiducials")
-    me.text("Holes for the four nylon M3 screws, one in each corner (keyed, the same on every\n"
-            "layer; the stacking posts use them too), the 0.3 mm flow-limiter via under the fill port (pad with solder\n"
-            "mask open both sides, no net), and the 3 mm plated vent hole.",
-            (25.4, 25.4))
+    me.text("Parts with no circuit: the four corner screw holes, the fiducials and the two gas ports. Positions are in design coordinates\n"
+            "(mm from the board's front-left corner seen from above; kicad/gen/geometry.py) and are placed by readout_pcb.py.", (15.24, 15.24))
+    me.box(15.24, 33.02, 116.84, 86.36, "Corner screw holes")
+    me.text("For the four nylon M3 screws; the same on every\n"
+            "layer, and the stacking posts use them too.\n"
+            "Keyed: no rotation or flip maps the set onto itself.", (17.78, 39.37))
     for i, (ref, x, y, d) in enumerate(G.HOLES):
         me.sym("Mechanical:MountingHole", ref=ref, value=G.hole_value(d),
-               fp=G.HOLE_FP[d], at=(38.1 + 17.78 * i, 63.5), conns={})
+               fp=G.HOLE_FP[d], at=(30.48 + 22.86 * i, 66.04), conns={})
+        me.text("(%g, %g)" % (x, y), (30.48 + 22.86 * i - 5.08, 71.12))
+    me.box(121.92, 33.02, 198.12, 86.36, "Fiducials")
+    me.text("Three, for the assembler's\n"
+            "pick-and-place vision.", (124.46, 39.37))
     for i in range(3):
         me.sym("Mechanical:Fiducial", ref="FID%d" % (i + 1), value="Fiducial",
-               fp="Fiducial:Fiducial_1mm_Mask2mm", at=(38.1 + 17.78 * i, 101.6), conns={})
-    me.sym("Mechanical:MountingHole_Pad", ref="H8", value="Flow limiter 0.3 mm", fp="muon:FlowLimiterVia_0.3mm",
-           at=(38.1, 139.7), conns={1: None})
+               fp="Fiducial:Fiducial_1mm_Mask2mm", at=(134.62 + 20.32 * i, 66.04), conns={})
+    me.box(15.24, 91.44, 198.12, 132.08, "Gas ports")
+    me.text("H8: the 0.4 mm flow-limiter via under the fill port, at (%g, %g): a pad with the solder mask\n"
+            "open on both sides, no net. H9: the 3 mm plated vent hole, at (%g, %g)." % (G.FILL + G.VENT),
+            (17.78, 97.79))
+    me.sym("Mechanical:MountingHole_Pad", ref="H8", value="Flow limiter 0.4 mm", fp="muon:FlowLimiterVia_0.4mm",
+           at=(38.1, 119.38), conns={1: None})
     me.sym("Mechanical:MountingHole_Pad", ref="H9", value="Vent hole 3 mm", fp="muon:VentHole_3mm",
-           at=(76.2, 139.7), conns={1: None})
-
+           at=(76.2, 119.38), conns={1: None})
 
     # ------------------------------------------------------------ chain (created last: its parts take new references)
-    ch = Sheet(p, "Chain", "chain.kicad_sch", title="Readout: USB-C out, 5.2 V and the RS-485 link to the next panel")
-    ch.text("Panels chain input to output with USB-C cables: J3's VBUS is the panel's +5V (U9's 5.2 V), so the next panel\n"
-            "runs off this one's charger and starts its hop at 5.2 V (four panels per 3 A charger, design doc 2.12). R200, R201, 56k from\n"
-            "each CC pin to +5V, say \"USB-C source, default power\": the next panel's 5.1k Rd draws its 5 V as from any\n"
-            "charger, and a charger plugged in here sees a source and never turns its VBUS on.\n"
-            "Data: each cable's D+/D- pair is one RS-485 link, point to point, one SP3485 at each end. U7 sits on J1's\n"
-            "D+/D- (USB_DP/USB_DM) beside the RP2040's USB, driver off (DE low) unless the panel upstream is another\n"
-            "panel: a computer there still gets USB, a charger's shorted D+/D- harm nothing. U8 drives J3's pair, biased\n"
-            "idle (A high, B low) so the next panel can tell a panel from a computer or charger. The RP2040 relays frames\n"
-            "up and down the chain and passes the sync edge on with a fixed delay. No termination: links are short and slow.",
-            (25.4, 25.4))
-    ch.sym("Connector:USB_C_Receptacle_USB2.0_16P", ref="J3", value="USB-C out",
-           fp="Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", at=(50.8, 127.0), fields={"LCSC": "C165948"},
-           conns={"A1": "GND", "A4": "+5V", "A5": "OUT_CC1", "B5": "OUT_CC2", "A6": "LINK_OUT_A", "B6": "LINK_OUT_A",
-                  "A7": "LINK_OUT_B", "B7": "LINK_OUT_B", "A8": None, "B8": None, "SH": "GND"})
-    res(ch, "56k", (88.9, 101.6), "+5V", "OUT_CC1", extra={"Note": "Rp: USB-C source, default power"})
-    res(ch, "56k", (101.6, 101.6), "+5V", "OUT_CC2", extra={"Note": "Rp: USB-C source, default power"})
+    ch = Sheet(p, "Chain", "chain.kicad_sch", title="Readout: USB-C out and the RS-485 links")
+    ch.text("Panels chain input to output with USB-C cables. J3's VBUS is this panel's +5V (U9's 5.2 V, sheet Power), so the next panel runs off\n"
+            "this one's charger and starts its hop at 5.2 V (four panels per 3 A charger, design doc 2.12). Data: each cable's D+/D- pair is one\n"
+            "RS-485 link, point to point, one SP3485 at each end. The RP2040 relays frames up and down the chain and passes the sync edge on\n"
+            "with a fixed delay. No termination: the links are short and slow.", (15.24, 15.24))
+    ch.box(15.24, 38.1, 121.92, 165.1, "USB-C out (J3)")
+    ch.text("R200, R201: 56k from each CC pin to +5V\n"
+            "say \"USB-C source, default power\": the next\n"
+            "panel's 5.1k Rd draws its 5 V as from any\n"
+            "charger, and a charger plugged in here sees\n"
+            "a source and never turns its VBUS on.", (17.78, 44.45))
+    j3 = ch.sym("Connector:USB_C_Receptacle_USB2.0_16P", ref="J3", value="USB-C out",
+                fp="Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", at=(38.1, 99.06), fields={"LCSC": "C165948"},
+                conns={"A1": "GND", "A4": "+5V", "A5": "OUT_CC1", "B5": "OUT_CC2", "A6": "LINK_OUT_A", "B6": "LINK_OUT_A",
+                       "A7": "LINK_OUT_B", "B7": "LINK_OUT_B", "A8": None, "B8": None, "SH": "GND"})
+    cc1, cc2 = j3.pin("A5"), j3.pin("B5")
+    r200 = res(ch, "56k", (88.9, cc1[1] - 3.81), "+5V", "~", extra={"Note": "Rp: USB-C source, default power"})
+    r201 = res(ch, "56k", (99.06, cc2[1] - 3.81), "+5V", "~", extra={"Note": "Rp: USB-C source, default power"})
+    ch.wire((cc1[0] + 2.54, cc1[1]), r200.pin(2))
+    ch.wire((cc2[0] + 2.54, cc2[1]), r201.pin(2))
+    ch.box(127.0, 38.1, 299.72, 109.22, "Link in: U7 on J1's D+/D-")
+    ch.text("U7 sits on J1's D+/D- (USB_DP/USB_DM, sheet Power) beside the\n"
+            "RP2040's USB, its driver off (DE low, R202) unless the panel\n"
+            "upstream is another panel: a computer there still gets USB, a\n"
+            "charger's shorted D+/D- harm nothing.", (129.54, 44.45))
+    ch.box(127.0, 114.3, 299.72, 190.5, "Link out: U8 on J3's D+/D-")
+    ch.text("U8 drives J3's pair to the next panel, biased idle (A high through\n"
+            "R204, B low through R205) so the next panel can tell a panel from\n"
+            "a computer or charger. R203 holds its driver off through reset.", (129.54, 120.65))
+    sp = {}
     for ref, at, a, b, tx, rx, de, note in (
-            ("U7", (177.8, 101.6), "USB_DP", "USB_DM", "LINK_IN_TX", "LINK_IN_RX", "LINK_IN_DE",
+            ("U7", (205.74, 86.36), "USB_DP", "USB_DM", "LINK_IN_TX", "LINK_IN_RX", "LINK_IN_DE",
              "link in: on J1's D+/D-, driver off unless a panel is upstream"),
-            ("U8", (177.8, 177.8), "LINK_OUT_A", "LINK_OUT_B", "LINK_OUT_TX", "LINK_OUT_RX", "LINK_OUT_DE",
+            ("U8", (205.74, 162.56), "~", "~", "LINK_OUT_TX", "LINK_OUT_RX", "LINK_OUT_DE",
              "link out: J3's D+/D- to the next panel")):
-        ch.sym("Interface_UART:SP3485EN", ref=ref, value="SP3485EN", fp="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", at=at,
-               fields={"Note": note}, conns={1: rx, 2: "GND", 3: de, 4: tx, 5: "GND", 6: a, 7: b, 8: "+3V3"})
+        sp[ref] = ch.sym("Interface_UART:SP3485EN", ref=ref, value="SP3485EN", fp="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+                         at=at, fields={"Note": note}, conns={1: rx, 2: "GND", 3: de, 4: tx, 5: "GND", 6: a, 7: b, 8: "+3V3"})
     for i, (ref, de) in enumerate((("U7", "LINK_IN_DE"), ("U8", "LINK_OUT_DE"))):
-        y = 127.0 + 76.2 * i
+        y = 93.98 + 76.2 * i
         res(ch, "100k", (152.4, y), de, "GND", extra={"Note": "%s's driver off through reset" % ref})
-        cap(ch, "100n", (215.9, y - 25.4), "+3V3")
-    res(ch, "4.7k", (241.3, 165.1), "+3V3", "LINK_OUT_A", extra={"Note": "idle bias: A high"})
-    res(ch, "4.7k", (241.3, 190.5), "LINK_OUT_B", "GND", extra={"Note": "idle bias: B low"})
+        cap(ch, "100n", (283.21, y - 7.62), "+3V3")
+    r204 = res(ch, "4.7k", (238.76, 151.13), "+3V3", "~", extra={"Note": "idle bias: A high"})
+    r205 = res(ch, "4.7k", (251.46, 163.83), "~", "GND", extra={"Note": "idle bias: B low"})
+    for net, pt, r, pin in (("LINK_OUT_A", sp["U8"].pin(6), r204, 2), ("LINK_OUT_B", sp["U8"].pin(7), r205, 1)):
+        lp = (pt[0] + 2.54, pt[1])       # the net's label, then on to its bias resistor
+        ch.wire(pt, lp)
+        ch.wire(lp, (r.pin(pin)[0], pt[1]), r.pin(pin))
+        ch.label(net, lp, 0)
 
     # root sheet symbols
+    about = {pw: "USB-C in, input monitor, 5.2 V boost,\n12 V boost for the HV board, 3.3 V buck.",
+             mc: "RP2040, flash, crystal, threshold and\nADC filters, rail monitors, BME280.",
+             wl: "ESP32-C3 module: Wi-Fi, ESP-NOW,\nthe sync pulse.",
+             hl: "The 2 x 5 header to the HV board.",
+             fe: "43 pad channels: bleed, clamp and\nan LM339 comparator each.",
+             sr: "74HC165 hit chain, 74HC595 LED\nline drivers and line filters.",
+             ld: "462 LEDs, 22 columns x 21 rows,\n441 0R row jumpers.",
+             me: "Screw holes, fiducials, the flow-\nlimiter via and the vent hole.",
+             ch: "USB-C out and the RS-485 links\nto the panels either side."}
     for i, sh in enumerate((pw, mc, wl, hl, fe, sr, ld, me, ch)):
-        root.add_child(sh, (38.1 + (i % 4) * 88.9, 76.2 + (i // 4) * 38.1), (63.5, 15.24))
+        x, y = 38.1 + (i % 4) * 88.9, 63.5 + (i // 4) * 40.64
+        root.add_child(sh, (x, y), (63.5, 15.24))
+        root.text(about[sh], (x, y + 19.05))
     root.text("Muon Panel readout board. Design document: muon-panel/muon-panel-design.md, section 4.3.\n"
-              "Sheets: power, MCU, wireless, HV link, front end, shift registers, LED grid, mechanical, chain.\n"
               "Board-level copper that is not a part (diamond pads, Y bridges, strip ties) is drawn by\n"
               "kicad/gen/readout_pcb.py on the nets PAD_X00..PAD_X21 and PAD_Y00..PAD_Y20.",
-              (38.1, 177.8), size=1.8)
+              (38.1, 27.94), size=1.8)
     return p, root
 
 

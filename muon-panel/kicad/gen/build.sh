@@ -3,7 +3,7 @@
 #
 #   gen/build.sh            schematics, ERC, boards, HV routing, DRC, fab files
 #   gen/build.sh --no-route the same without routing the HV board (fast)
-#   gen/build.sh --finish   after the readout is placed and routed: stitch its band's ground, DRC, fab files
+#   gen/build.sh --finish   after the readout is placed and routed: its labels, stitch its band's ground, DRC, fab files
 #   gen/fab.py [board ...]  fab files only, from the boards as they are (e.g. after hand-routing)
 #
 # The readout board comes out of readout_pcb.py with its band parts in a pile below the board, and its design
@@ -11,6 +11,17 @@
 #   /plan-pcb-placement full muon-panel/kicad/readout/readout.kicad_pcb
 # running "$KPY gen/net_ties.py" between placement and routing (it puts the Kelvin net ties NT1 and NT2
 # on the shunt R208's pads, which the placer can't know to do), and then run gen/build.sh --finish.
+#
+# Routing the readout: the committed board was routed by /plan-pcb-routing's chain (the In1/In2 planes
+# kept as drawn, the RP2040 fanned out, decaps off the fanout, the two USB pairs, then one route.py step
+# per route group of readout.kicad_dru), with ONE EXTRA route.py STEP BEFORE THE ROUTE GROUPS that lays the
+# wide power nets first, at these widths (mm):
+#   route.py <board> --nets +5V /Power/VBUS_IN /Power/IN_BOOST_VIN +3V3 +12V /MCU/DVDD \
+#     --power-nets +5V /Power/VBUS_IN /Power/IN_BOOST_VIN +3V3 +12V /MCU/DVDD \
+#     --power-nets-widths 1.0 1.0 1.0 0.5 0.5 0.3 --clearance 0.15 --escalation board --no-fix-drc-settings
+# KiCadRoutingTools no longer routes power first by itself (December 2026), so keep that step in any
+# re-route. Board edits that don't move copper (values, fields, pad nets) go through sync_board.py and
+# leave the routing alone.
 #
 # Needs KiCad 10 in /Applications and KiCadRoutingTools (github.com/drandyhaas/KiCadRoutingTools)
 # beside this repo, or at $KRT. Working files go to kicad/work/ (git-ignored).
@@ -38,6 +49,8 @@ if [ $FINISH = 1 ]; then
   # copper as it is now, so run it again after any hand routing.
   step "readout board: the Kelvin net ties still on R208's pads"
   "$KPY" net_ties.py --check 2>&1 | grep -v wxApp
+  step "readout board: silkscreen labels beside the buttons, status LED, test points and header"
+  "$KPY" labels.py 2>&1 | grep -v wxApp
   step "readout board: stitch the band's two ground pours"
   "$KPY" stitch.py 2>&1 | grep -v wxApp
 else

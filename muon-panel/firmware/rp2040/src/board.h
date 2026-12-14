@@ -28,7 +28,12 @@
 #define PIN_ESP_EN      14   // ESP32-C3 EN (10k pull-up, 1uF)
 #define PIN_ESP_BOOT    15   // ESP32-C3 IO9: low at reset = download mode
 
-#define PIN_STAT_R      16   // status LED cathodes through 330R: active low
+// Status RGB LED: anodes on +3V3, each cathode through its resistor to a GPIO, active low. Red through
+// 330R, green and blue through 100R (~3-7 mA each), so leds.c sets these pads to 12 mA drive.
+// Which colour each GPIO lights is not yet checked on a board: readout_sch.py wires the LED by the
+// vendor's pinout ("cathodes 1 B, 2 R, 3 G") and the KiCad symbol's pin names disagree with it. If the
+// first board shows the wrong colours, swap these three numbers: nothing else knows which is which.
+#define PIN_STAT_R      16
 #define PIN_STAT_G      17
 #define PIN_STAT_B      18
 #define PIN_SYNC        19   // <- ESP32-C3 IO4, once-a-second sync pulse
@@ -54,6 +59,12 @@
 #define DIV_TOP_OHM     (67.0f * 15e6f)
 #define DIV_BOT_OHM     220.1e3f
 #define HV_PER_VMON     ((DIV_TOP_OHM + DIV_BOT_OHM) / DIV_BOT_OHM)   // ~4567 V per volt
+// The ADC's reference is the bare +3V3 rail (+-2.5 % worst case), and V_MON is not ratiometric, so
+// the HV reads off by the rail's error. Each unit's reading is multiplied by its calibration factor
+// (command G, saved by the ESP32 and sent at every start; 1.0 until then): the rail's measured
+// voltage / 3.300, or, with an HV probe on the plane, the present factor x probe / reading.
+#define HV_CAL_MIN      0.9f
+#define HV_CAL_MAX      1.1f
 // I_MON: the ladder's DC current enters at its cold end (LADDER_RET), which is fed from +3V3
 // through 100k (hv_sch.py, Boost sheet). So I_MON = 3.3 V - I x 100k: 3.3 V at no current,
 // ~2.1 V at 12 uA, 0 V at 33 uA. The ADC's reference is the same 3.3 V, so the reading is
@@ -71,8 +82,10 @@
 #define SR_BITS         48             // six 74HC165s
 
 // --- HV limits (design doc 4.4, 4.7) ------------------------------------------
-#define HV_MAX_TARGET_V     12500.0f
-#define HV_OV_TRIP_V        12800.0f   // the HV board's comparator cuts the gate at ~13.2 kV (OV_TAP = 1.225 V)
+// The HV board's comparator cuts the gate at ~13.23 kV (OV_TAP = 1.225 V, from its own reference). The
+// firmware trip sits below it even if the reading is 2.5 % low (+3V3 high, uncalibrated): 12.92 kV.
+#define HV_MAX_TARGET_V     12300.0f
+#define HV_OV_TRIP_V        12600.0f
 #define HV_RAMP_V_PER_S     100.0f
 #define HV_PWM_HZ           100000u
 #define HV_DUTY_MAX         0.45f      // peak inductor current 12 V * 4.5 us / 470 uH = 0.11 A
@@ -82,6 +95,13 @@
 #define HV_SPARK_DROP       0.05f      // fractional drop within 10 ms
 #define HV_SPARK_MAX        5          // per 60 s
 #define V12_MIN_V           10.5f      // the HV board's 12 V rail; the boost makes 11.9 V from USB's 5 V
+// The monitor lines, checked before each start (fault MN). V_MON and I_MON reach the ADC through 1k to
+// 1 nF only, so an open header pin (or no HV board) leaves them floating. With the gate off, I_MON
+// sits at full scale (no ladder current through its 100k from the HV board's +3V3), and V_MON near 0
+// once the divider has bled the plane down (tau ~4 s: 12.3 kV to under 10 V in 30 s).
+#define IMON_IDLE_MIN       0.90f      // fraction of full scale (ratiometric)
+#define HV_IDLE_MAX_V       200.0f
+#define HV_BLEED_S          30.0f      // V_MON is judged only once the supply has been off this long
 #define V5_LOW_V            5.0f       // the 5.2 V rail: below this the boost is at its current limit
 
 #define VTH_DEFAULT_MV      100

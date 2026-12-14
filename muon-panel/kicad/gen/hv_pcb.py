@@ -16,20 +16,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pcbnew  # noqa: E402
 import geometry as G  # noqa: E402
-from pcb_common import Board, F_Cu, B_Cu, rect_pts, header_pin, set_3d_models  # noqa: E402
+from pcb_common import Board, F_Cu, B_Cu, rect_pts, circle_pts, header_pin, set_3d_models  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "hv")
 STAGES = 36
-P_STAGE = 7.2                       # ladder stage pitch
+P_STAGE = 7.2                       # ladder stage pitch (the diodes' courtyards touch at 7.16)
 XA0 = 136.4                         # x of node A0 (= SW)
-Y_A, Y_D, Y_B = 36.0, 28.0, 20.0    # push caps, diodes, smoothing caps
-Y_DIV = 11.5                        # divider row
+# Rows, back to front. The pocket runs from y = 7 (the board's front edge is 7 mm away, past the
+# unglued joint between this board and sheet B) to y = 41 (the HV plane's side). The divider, whose
+# top is the plane's full voltage, runs along the back wall; the smoothing caps, the front row, are
+# >= 15 mm from the front edge and the filter block >= 11.5 mm. Nothing at HV runs along the front wall.
+Y_DIV = 37.0                        # divider row
+Y_A, Y_D, Y_B = 31.5, 24.0, 16.5    # push caps, diodes, smoothing caps
 X_DIV = (138.6, 392.8)
-F_X0, F_DX, F_Y0, F_DY = 400.6, 2.6, 12.0, 5.2   # filter block: 5 columns x 6 rows
-X_BUS = 414.0                       # HV_PLANE bus up the right end of the pocket
-Y_BUS = 8.3
+F_X0, F_DX, F_Y0, F_DY = 400.6, 2.6, 13.5, 4.9   # filter block: 5 columns x 6 rows, out at the back
+X_BUS = 414.0                       # HV_PLANE bus from the filter's output to the plane
 HVW = 0.3                           # HV-class track width
-READOUT_HEADER = {1: "GND", 2: "+12V", 3: "GND", 4: "+3V3", 5: "HV_GATE", 6: "HV_EN", 7: "V_MON",
+SENSOR_KEEPOUT_R = 8.0              # no vias within this of the gap sensor: its epoxy ring is at r = 5
+READOUT_HEADER = {1: "GND", 2: "+12V", 3: "+3V3", 4: "GND", 5: "HV_GATE", 6: "HV_EN", 7: "V_MON",
                   8: "I_MON", 9: "SDA", 10: "SCL"}   # readout_sch.py, HV link sheet, J2
 
 
@@ -107,7 +111,7 @@ def build():
     b.place2(b.by_nets("LADDER_RET", "+3V3", value="100k"), 136.2, 22.0, "+3V3")
     b.place2(b.by_nets("LADDER_RET", "GND", value="100n"), 138.2, 22.0, "GND")
 
-    # ---------------------------------------------------------- 1 GOhm divider, a meander under the ladder
+    # ---------------------------------------------------------- 1 GOhm divider, a meander behind the ladder
     div = b.chain("V_MON", "HV_PLANE", "15M")
     assert len(div) == 67
     for i, (ref, nin, nout) in enumerate(div):
@@ -130,14 +134,13 @@ def build():
     for i in range(29):
         r0, _, nout = flt[i]
         b.track([b.at(r0, nout), b.at(flt[i + 1][0], nout)], HVW, net=nout)
-    # HV_RAW from the last smoothing cap down and right into the filter
+    # HV_RAW from the last smoothing cap right and down into the filter's first resistor
     raw, fin = b.at(st[-1][1], "HV_RAW"), b.at(flt[0][0], "HV_RAW")
-    b.track([raw, (398.6, Y_B - 2.0), (398.6, fin[1]), fin], HVW, net="HV_RAW")
-    # HV_PLANE: filter out -> bus -> plane, and bus -> divider top
+    b.track([raw, (398.7, raw[1]), (398.7, fin[1]), fin], HVW, net="HV_RAW")
+    # HV_PLANE: filter out (top right) -> bus -> plane; the divider's top goes straight back to the plane
     fout, dtop = b.at(flt[-1][0], "HV_PLANE"), b.at(div[-1][0], "HV_PLANE")
     b.track([fout, (fout[0], 40.3), (X_BUS, 40.3), (X_BUS, G.GY0 + 3.0)], 0.5, net="HV_PLANE")
-    b.track([(X_BUS, 40.3), (X_BUS, Y_BUS), (dtop[0] + 2.0, Y_BUS), (dtop[0] + 2.0, dtop[1]), dtop],
-            HVW, net="HV_PLANE")
+    b.track([dtop, (dtop[0], G.GY0 + 3.0)], HVW, net="HV_PLANE")
 
     # ---------------------------------------------------------- header pocket: link and monitors
     b.place("J1", G.HEADER[0], G.HEADER[1], 0)
@@ -174,6 +177,10 @@ def build():
     b.place("U4", sx, sy, 0)
     for ref, dx in zip(b.by_nets("+3V3", "GND", value="100n", fp="C_0402_1005Metric", n=2), (-1.9, 1.9)):
         b.place(ref, sx + dx, sy, 90)
+    # Inside the epoxy ring is the gas: a via there would be a leak to the outer face. Keep every via
+    # out of it and 3 mm beyond (the board is also ordered with its vias filled and capped).
+    b.keepout(circle_pts(sx, sy, SENSOR_KEEPOUT_R), (F_Cu, B_Cu), tracks=False, vias=True, pads=False,
+              pours=False, name="no vias in or near the sensor's epoxy ring")
 
     # ---------------------------------------------------------- planes
     for y in (28.0, 33.0):       # tie the outer ground to the circuit ground beside the header pocket

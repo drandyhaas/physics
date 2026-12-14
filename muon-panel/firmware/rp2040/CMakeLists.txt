@@ -15,6 +15,7 @@ add_executable(muon_rp2040
     src/sampler.c
     src/evbuild.c
     src/leds.c
+    src/ledpat.c
     src/sensors.c
     src/chanmap.c
     src/proto.c

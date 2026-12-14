@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "config.h"
+
 namespace mp {
 
 namespace {
@@ -360,8 +362,15 @@ bool LineAssembler::push(char c) {
 
 size_t cmdV(char* out, size_t cap, int volts) {
   if (volts < 0) volts = 0;
-  if (volts > 12500) volts = 12500;
+  if (volts > cfg::kHvMaxV) volts = cfg::kHvMaxV;
   int n = snprintf(out, cap, "V %d", volts);
+  return (n > 0 && (size_t)n < cap) ? (size_t)n : 0;
+}
+
+size_t cmdG(char* out, size_t cap, float cal) {
+  if (cal > cfg::kHvCalMax) cal = cfg::kHvCalMax;
+  if (!(cal >= cfg::kHvCalMin)) cal = cal < cfg::kHvCalMin ? cfg::kHvCalMin : 1.0f;  // below, or NaN
+  int n = snprintf(out, cap, "G %.4f", (double)cal);
   return (n > 0 && (size_t)n < cap) ? (size_t)n : 0;
 }
 

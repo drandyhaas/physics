@@ -31,9 +31,18 @@ void hvctl_init(hvctl_t *h) {
     h->kp = KP_DEFAULT;
     h->ki = KI_DEFAULT;
     h->state = HV_OFF;
+    h->t_off = HV_BLEED_S;            // V_MON is judged at the first start
 }
 
 static bool supply_ok(const hv_meas_t *m) { return m->v12 >= V12_MIN_V; }
+
+// With the gate off, I_MON reads near full scale and V_MON near 0 (board.h). An open V_MON or I_MON
+// floats instead, and a floating V_MON would blind both the loop and the NR trip. V_MON is let off
+// while the plane may still be charged from the last run (a start then ramps from what is on it).
+static bool monitors_ok(const hvctl_t *h, const hv_meas_t *m) {
+    if (m->i > (1.0f - IMON_IDLE_MIN) * ADC_VREF / I_MON_OHM) return false;
+    return h->t_off < HV_BLEED_S || m->v <= HV_IDLE_MAX_V;
+}
 
 const char *hvctl_set_target(hvctl_t *h, float target, const hv_meas_t *m) {
     if (target <= 0) {
@@ -51,6 +60,10 @@ const char *hvctl_set_target(hvctl_t *h, float target, const hv_meas_t *m) {
     if (!supply_ok(m)) return "PG";
     if (!m->gap_ok) return "SN";
     if (h->state == HV_OFF) {
+        if (!monitors_ok(h, m)) {
+            trip(h, "MN");
+            return h->fault;
+        }
         // start the ramp from whatever is still on the plane
         h->sp = m->v > 0 ? (m->v < target ? m->v : target) : 0;
         h->integ = 0;
@@ -82,11 +95,13 @@ void hvctl_step(hvctl_t *h, const hv_meas_t *m, float dt, float now) {
     }
 
     if (!hvctl_enabled(h)) {
+        if (h->t_off < HV_BLEED_S) h->t_off += dt;   // the divider bleeding the plane down
         h->duty = 0;
         return;
     }
+    h->t_off = 0;
 
-    // over-voltage: above 12.8 kV for 50 ms
+    // over-voltage: above HV_OV_TRIP_V for 50 ms
     h->t_ov = m->v > HV_OV_TRIP_V ? h->t_ov + dt : 0;
     if (h->t_ov >= 0.05f) { trip(h, "OV"); return; }
     // leakage: ladder current beyond what the divider draws, for 0.5 s

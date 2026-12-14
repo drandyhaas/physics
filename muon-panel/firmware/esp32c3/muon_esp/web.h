@@ -9,7 +9,7 @@
 //   GET  /api/map       the cumulative hit map: {"total","cells":[[row 0: 22 columns],...21 rows]}
 //   GET  /api/scan      the live scan, or the saved curve with its knee and working point
 //   GET  /api/history   7 days of 10-minute records, CSV
-//   POST /api/set       led=a|c|o, xy=0|1, vth=<mV>, ssid=..&pass=.. (saves and restarts)
+//   POST /api/set       led=a|c|o, xy=0|1, vth=<mV>, hvcal=<0.90-1.10>, ssid=..&pass=.. (saves and restarts)
 //   POST /api/do        what=rescan|fill|skipfill|clearfault|resetmap|reboot|forget
 #pragma once
 

@@ -266,7 +266,17 @@ TEST(proto_commands) {
   mp::cmdV(b, sizeof b, 10500);
   CHECK(!strcmp(b, "V 10500"));
   mp::cmdV(b, sizeof b, 20000);
-  CHECK(!strcmp(b, "V 12500"));
+  CHECK(!strcmp(b, "V 12300") && cfg::kHvMaxV == 12300);
+  mp::cmdG(b, sizeof b, 1.0f);
+  CHECK(!strcmp(b, "G 1.0000"));
+  mp::cmdG(b, sizeof b, 1.0237f);
+  CHECK(!strcmp(b, "G 1.0237"));
+  mp::cmdG(b, sizeof b, 1.5f);
+  CHECK(!strcmp(b, "G 1.1000"));
+  mp::cmdG(b, sizeof b, 0.5f);
+  CHECK(!strcmp(b, "G 0.9000"));
+  mp::cmdG(b, sizeof b, NAN);
+  CHECK(!strcmp(b, "G 1.0000"));
   mp::cmdV(b, sizeof b, -5);
   CHECK(!strcmp(b, "V 0"));
   mp::cmdD(b, sizeof b, 5);
@@ -311,10 +321,10 @@ TEST(gas_gauge) {
   mp::GaugeView g = mp::gaugeView(true, room + 200, true, room, p);
   CHECK(g.zone == mp::GaugeZone::Below && !g.flash && g.rows == 0 && g.nPatterns == 1);
   CHECK(g.pat[0].x == 0x200001 && g.pat[0].y == 0x3E00 && g.pat[0].blinkMs == 0);
-  // 50 mbar: 5 rows from the front in columns 1-20.
+  // 50 mbar: 5 rows from the front in every third column, 3-18; the markers as a second pattern.
   g = mp::gaugeView(true, room + 5000, true, room, p);
   CHECK(g.zone == mp::GaugeZone::Below && g.rows == 5 && g.nPatterns == 2);
-  CHECK(g.pat[0].x == 0x1FFFFE && g.pat[0].y == 0x1F);
+  CHECK(g.pat[0].x == 0x049248 && g.pat[0].y == 0x1F && g.pat[1].x == 0x200001 && g.pat[1].y == 0x3E00);
   // 1.5 psi target: green, 10 rows.
   g = mp::gaugeView(true, room + 10300, true, room, p);
   CHECK(g.zone == mp::GaugeZone::Band && g.rows == 10 && g.leadPa == 10300);
@@ -325,10 +335,14 @@ TEST(gas_gauge) {
   // 2.5 psi: above the band, not yet flashing; the bar can't exceed 21 rows.
   g = mp::gaugeView(true, room + 17200, true, room, p);
   CHECK(g.zone == mp::GaugeZone::Above && !g.flash && g.rows == 17);
-  // 3 psi and above: the whole grid flashes.
+  // 3 psi and above: the alarm flashes, 6 x 5 dots spread over the whole grid (corners included).
   g = mp::gaugeView(true, room + 20700, true, room, p);
   CHECK(g.zone == mp::GaugeZone::Over && g.flash && g.nPatterns == 1);
-  CHECK(g.pat[0].x == 0x3FFFFF && g.pat[0].y == 0x1FFFFF && g.pat[0].blinkMs == cfg::kGaugeBlinkMs);
+  CHECK(g.pat[0].x == 0x222111 && g.pat[0].y == 0x108421 && g.pat[0].blinkMs == cfg::kGaugeBlinkMs);
+  // Brightness: a c x r pattern gives each LED ~1.5 mA / (c + r) (config.h). The alarm's LEDs get over
+  // 3.5x what the whole grid gave (c + r = 43); the bar's at the target over 2.5x.
+  CHECK(__builtin_popcount(cfg::kAlarmColumns) + __builtin_popcount(cfg::kAlarmRows) <= 43 / 3.5);
+  CHECK(__builtin_popcount(cfg::kGaugeBarColumns) + 10 <= 43 / 2.5);
   // Off scale (sensor saturates near 1260 hPa), sensor missing, or no room reading: flash.
   CHECK(mp::gaugeView(true, 126000, true, 110000, p).flash);
   CHECK(mp::gaugeView(true, 20000, true, 20000, p).flash);
@@ -559,7 +573,7 @@ TEST(scan_no_plateau_and_unreachable) {
   ScanSim a(13500, 200, 40, 1, 12600, 77);
   uint64_t ms = a.run(8000);
   CHECK(a.sc.done() && !a.sc.result().ok);
-  CHECK(a.sc.points()[a.sc.count() - 1].v == 12500);
+  CHECK(a.sc.points()[a.sc.count() - 1].v == cfg::kScanMaxV);
   CHECK(ms < 4 * 3600 * 1000ull);
   // The supply tops out at 10.3 kV, mid-rise: the scan ends there, no plateau.
   ScanSim b(10000, 150, 40, 1, 10300, 78);
@@ -947,6 +961,7 @@ struct FakeRp : public mp::Controller::Out {
   std::string colour = "off";
   bool blink = false;
   int vth = 100;
+  double cal = 1.0;  // its V_MON calibration (command G)
   struct Pat {
     uint32_t x, y, hold, blink;
   };
@@ -1032,6 +1047,10 @@ struct FakeRp : public mp::Controller::Out {
       case 'D':
         vth = atoi(b.c_str() + 2);
         reply("A D ok");
+        break;
+      case 'G':
+        cal = atof(b.c_str() + 2);
+        reply("A G ok");
         break;
       case 'Q':
         reply(strf("I rp-0.1 por 0123456789ABCDEF"));
@@ -1233,17 +1252,17 @@ TEST(ctl_first_fill_scan_run) {
   // Vent on, a minute of trigger: the gap stays near the room.
   s.moveGap(s.rp.roomPa + 1200, 60000);
   CHECK(s.ctl.mode() == mp::Mode::Fill);
-  CHECK(s.rp.hasPat(0x1FFFFE, 0x1, 0));  // 12 mbar: one row
+  CHECK(s.rp.hasPat(cfg::kGaugeBarColumns, 0x1, 0));  // 12 mbar: one row
   // Vent off; taps: 50 mbar, then 103 mbar.
   s.moveGap(s.rp.roomPa + 5000, 500);
   s.run(2000);
-  CHECK(s.rp.hasPat(0x1FFFFE, 0x1F, 0));  // 5 rows
+  CHECK(s.rp.hasPat(cfg::kGaugeBarColumns, 0x1F, 0));  // 5 rows
   CHECK(s.ctl.gauge().zone == mp::GaugeZone::Below);
   s.moveGap(s.rp.roomPa + 10300, 500);
   s.run(2000);
   CHECK(s.ctl.gauge().zone == mp::GaugeZone::Band);
   CHECK(s.rp.colour == "green" && !s.rp.blink);
-  CHECK(s.rp.hasPat(0x1FFFFE, 0x3FF, 0));  // 10 rows
+  CHECK(s.rp.hasPat(cfg::kGaugeBarColumns, 0x3FF, 0));  // 10 rows
   // A further small tap inside the band restarts the minute (pressure not settled).
   s.run(40000);
   s.moveGap(s.rp.roomPa + 12000, 500);
@@ -1287,19 +1306,19 @@ TEST(ctl_fill_overpressure_and_bad_sensor) {
   s.moveGap(s.rp.roomPa + 22000, 2000);  // trigger held, vent closed (3.2 psi)
   s.run(1500);
   CHECK(s.ctl.gauge().zone == mp::GaugeZone::Over);
-  CHECK(s.rp.hasPat(0x3FFFFF, 0x1FFFFF, cfg::kGaugeBlinkMs));
+  CHECK(s.rp.hasPat(cfg::kAlarmColumns, cfg::kAlarmRows, cfg::kGaugeBlinkMs));
   CHECK(s.rp.pats.size() == 1);
   CHECK(s.rp.colour == "red" && s.rp.blink);
   s.moveGap(s.rp.roomPa + 26000, 1000);  // beyond the sensor's 1260 hPa: off scale, still flashing
   s.run(1500);
-  CHECK(s.ctl.gauge().zone == mp::GaugeZone::NoReading && s.rp.hasPat(0x3FFFFF, 0x1FFFFF, cfg::kGaugeBlinkMs));
+  CHECK(s.ctl.gauge().zone == mp::GaugeZone::NoReading && s.rp.hasPat(cfg::kAlarmColumns, cfg::kAlarmRows, cfg::kGaugeBlinkMs));
   s.moveGap(s.rp.roomPa + 15000, 2000);
   s.run(1500);
   CHECK(s.ctl.gauge().zone == mp::GaugeZone::Above && s.rp.colour == "amber" && s.rp.blink);
   // The gap sensor stops answering: flash (can't gauge).
   s.rp.gapOk = false;
   s.run(2000);
-  CHECK(s.rp.hasPat(0x3FFFFF, 0x1FFFFF, cfg::kGaugeBlinkMs) && s.rp.colour == "red");
+  CHECK(s.rp.hasPat(cfg::kAlarmColumns, cfg::kAlarmRows, cfg::kGaugeBlinkMs) && s.rp.colour == "red");
   // The room sensor goes away briefly: the last reading still serves.
   s.rp.gapOk = true;
   s.rp.roomOk = false;
@@ -1431,6 +1450,13 @@ TEST(ctl_faults_retry_and_latch) {
   CHECK(s.ctl.mode() == mp::Mode::Fault);
   s.run(31000);
   CHECK(s.ctl.mode() == mp::Mode::Run);
+  // The monitor lines implausible at a start (MN: the HV board or a header pin): red, retried every 30 s.
+  s.rp.trip("MN");
+  s.run(1000);
+  CHECK(s.ctl.mode() == mp::Mode::Fault && !strcmp(s.ctl.faultCode(), "MN") && s.rp.colour == "red");
+  CHECK(!strcmp(s.ctl.faultText(), "simulated") && !s.ctl.faultLatched());
+  s.run(31000);
+  CHECK(s.ctl.mode() == mp::Mode::Run && s.rp.set == target);
   // Stuck channel: logged, not a fault.
   s.rp.reply("F ST X7 stuck on");
   s.run(1000);
@@ -1517,6 +1543,49 @@ TEST(ctl_coincidence_mode_and_settings) {
   s.ctl.skipFill(s.now);
   s.run(100);
   CHECK(s.rp.mode == 'c' && s.ctl.mode() == mp::Mode::Scan);
+}
+
+TEST(ctl_hv_calibration) {
+  Sim s;
+  s.preparePersisted();
+  s.persist.hvCal = 1.025f;  // saved in NVS
+  s.begin();
+  s.run(3000);
+  // Sent before the first V, so the HV loop never runs on the uncalibrated reading.
+  int g = -1, v = -1;
+  for (int i = 0; i < (int)s.rp.sent.size(); ++i) {
+    if (g < 0 && s.rp.sent[i] == "G 1.0250") g = i;
+    if (v < 0 && s.rp.sent[i].compare(0, 2, "V ") == 0) v = i;
+  }
+  CHECK(g >= 0 && v > g && fabs(s.rp.cal - 1.025) < 1e-6);
+  // From the dashboard: saved at once and sent; out of range refused, nothing changed.
+  bool urgent;
+  s.ctl.takeDirty(&urgent);
+  CHECK(s.ctl.setHvCal(0.98f));
+  CHECK(s.ctl.takeDirty(&urgent) && urgent && s.persist.hvCal == 0.98f);
+  s.run(100);
+  CHECK(fabs(s.rp.cal - 0.98) < 1e-6 && s.noted("re-scan"));
+  CHECK(!s.ctl.setHvCal(1.2f) && !s.ctl.setHvCal(0.5f) && !s.ctl.setHvCal(NAN));
+  CHECK(s.persist.hvCal == 0.98f && !s.ctl.takeDirty(&urgent) && s.noted("refused"));
+  // Resent with the keep-alive, and after the RP2040 reboots (it starts at 1.0), before its V.
+  size_t mark = s.rp.sent.size();
+  s.run(11000);
+  bool resent = false;
+  for (size_t i = mark; i < s.rp.sent.size(); ++i) resent |= s.rp.sent[i] == "G 0.9800";
+  CHECK(resent);
+  s.rp.cal = 1.0;
+  s.rp.set = 0;
+  s.rp.ramp = 0;
+  s.rp.us = 100;
+  mark = s.rp.sent.size();
+  s.rp.reply("I rp-0.1 wdt 0123456789ABCDEF");
+  s.run(1000);
+  g = v = -1;
+  for (int i = (int)mark; i < (int)s.rp.sent.size(); ++i) {
+    if (g < 0 && s.rp.sent[i] == "G 0.9800") g = i;
+    if (v < 0 && s.rp.sent[i].compare(0, 2, "V ") == 0) v = i;
+  }
+  CHECK(g >= 0 && v > g && fabs(s.rp.cal - 0.98) < 1e-6);
 }
 
 TEST(ctl_skipfill_refused_before_the_first_fill) {
@@ -1657,6 +1726,7 @@ int main() {
   RUN(ctl_fault_during_scan);
   RUN(ctl_link_watchdog_and_reboot);
   RUN(ctl_coincidence_mode_and_settings);
+  RUN(ctl_hv_calibration);
   RUN(ctl_skipfill_refused_before_the_first_fill);
   RUN(ctl_weekly_rescan);
   RUN(ctl_health_amber);

@@ -307,7 +307,7 @@ that on to the next panel</td>
 </tr>
 <tr class="odd">
 <td>Operating voltage</td>
-<td>~10–12 kV inside <em>(est.)</em>; nothing touchable is above 12
+<td>~10–12 kV inside <em>(est.)</em>; no touchable conductor is above 12
 V</td>
 </tr>
 <tr class="even">
@@ -475,7 +475,7 @@ within the comparator's safe input range.</li>
 voltage with one shared threshold (an MCU PWM output smoothed by an RC
 filter). Its output pulls low while the pad is above threshold.</li>
 <li><strong>74HC165 shift registers</strong> (six, 48 inputs, 43 used)
-are parallel-loaded and shifted out every ~5 µs by the RP2040's PIO
+are parallel-loaded and shifted out every ~10 µs by the RP2040's PIO
 hardware. Any non-zero snapshot is an event.</li>
 <li><strong>The RP2040</strong> groups the channels that fired, turns X
 and Y channel numbers into a position and timestamps it. It shifts the
@@ -539,12 +539,12 @@ and a few taps on the trigger raise the gap to about 1.5 psi (100 mbar)
 <strong>above</strong> room pressure while the LED grid shows the
 pressure as a gauge. Small leaks then push gas <em>out</em> rather than
 letting air <em>in</em>.</p>
-<p>A flow limiter (a 0.3 mm via through the readout board, under the
-fill port) keeps the flow slow: a fill takes about a minute, and with
-the vent closed each second of trigger adds only about 0.1 bar, slow
-enough to stop on the gauge. There is no relief valve, so nothing caps
-the pressure if the trigger is held with the vent closed. The rule is:
-<strong>tap, don't hold</strong> (§7, §9).</p>
+<p>A flow limiter (a 0.4 mm hole through the readout board, under the
+fill port) keeps the flow slow: a fill takes about half a minute, and
+with the vent closed each second of trigger adds about 0.2 bar, so the
+pressure is set in quarter-second taps on the gauge. There is no relief
+valve, so nothing caps the pressure if the trigger is held with the vent
+closed. The rule is: <strong>tap, don't hold</strong> (§7, §9).</p>
 <p><img src="diagrams/05-gas-fill.png"
 alt="Filling a unit from an R134a can" /></p>
 <p class="caption"><em>Figure 5. Filling. The vent coupler holds the vent port open
@@ -589,7 +589,8 @@ the plateau, and sets the HV ~500 V (about 5 %) above it. The margin
 covers spots where the gap runs a little wide. As months pass and air
 slowly diffuses in, the knee drifts upward and each re-scan follows it.
 When it has drifted too far, the status light turns
-<strong>amber</strong>, meaning "spray for 5 seconds".</p>
+<strong>amber</strong>, meaning "top up": about 15 seconds of gas
+(§7).</p>
 <p><img src="diagrams/06-plateau-scan.png"
 alt="Plateau scan curves for fresh and diluted gas" /></p>
 <p class="caption"><em>Figure 6. The plateau scan a unit runs on itself. As air leaks
@@ -617,7 +618,7 @@ Wi-Fi connection. Even a busy unit sends under 2 kB/s.</li>
 <li><strong>Coincidences.</strong> A hit counts as coincident if another
 unit saw one within <strong>~100 µs</strong>: wide enough to cover the
 clock error and the 5 µs sampling. For two units stacked as a telescope,
-chance coincidences in that window are ~2 per second at worst, and ~0.05
+chance coincidences in that window are ~2 per second at worst, and ~0.04
 per second once the hits must also line up in X and Y, against ~30 real
 muons per second (<code>derived_numbers.py</code>).</li>
 <li><strong>Coincidence-only LEDs.</strong> In this mode a unit holds
@@ -725,10 +726,10 @@ alt="Exaggerated cross-section of the detector stack" /></p>
 region, with thicknesses exaggerated about 10×. The HV board is at the
 bottom, its grounded face on the table and its HV plane facing up into
 the stack. Its HV supply sits on that inner face in a pocket cut through
-both bakelite sheets and the spacer, filled with potting epoxy. A
-second, empty pocket holds the 2.54 mm header between the boards. The
-readout board is on top, pads down, with its parts and LEDs facing
-up.</em></p>
+both bakelite sheets and the spacer, filled with potting epoxy. A second
+pocket, left unpotted, holds the 2.54 mm header between the boards and
+the supply's low-voltage control parts. The readout board is on top,
+pads down, with its parts and LEDs facing up.</em></p>
 <p>Total thickness is about 9 mm, plus the screw heads underneath and
 the parts on top. A muon crosses all layers vertically. Only the 2 mm
 gas gap is "active".</p>
@@ -866,17 +867,31 @@ href="kicad/renders/bakelite_b_2d_top.png">sheet B</a></td>
 two buttons, its two USB-C sockets and its 5.2 V boost converter (U9),
 and the HV board's 2 × 5 socket. <code>kicad/gen/models3d.py</code>
 draws them from their footprints and datasheets.</p>
-<h3 id="38-animation-assembly-filling-and-a-detection">3.8 Animation:
-assembly, filling and a detection</h3>
+<h3
+id="38-films-assembly-filling-and-a-detection-placement-and-routing">3.8
+Films: assembly, filling and a detection; placement and routing</h3>
 <p><a href="diagrams/muon-panel-movie.mp4"><img
 src="diagrams/muon-panel-movie.jpg"
 alt="Still from the animation: a streamer in the gas gap" /></a></p>
-<p class="caption"><em>Click to play (81 s). The assembly of §6, the gas couplers and
-the fill of §7, then one muon: the electrons it frees, the avalanches,
-the streamer, the pulse on one X and one Y chain of pads, and the LED
-where they cross (§2.3–2.8, thicknesses exaggerated 5×). Last, a unit's
-~28 muons a second. Drawn by <code>diagrams/src/movie.py</code> from the
-boards' KiCad 3D models.</em></p>
+<p class="caption"><em>Click to play (2 min, narrated). The assembly of §6, the gas
+couplers and the fill of §7, then one muon: the electrons it frees, the
+avalanches, the streamer, the pulse on one X and one Y chain of pads,
+and the LED where they cross (§2.3–2.8, thicknesses exaggerated 5×).
+Last, a unit's ~28 muons a second. Drawn by
+<code>diagrams/src/movie.py</code> from the boards' KiCad 3D
+models.</em></p>
+<ul>
+<li><strong><a href="kicad/renders/hv_pnr.mp4">Placement and routing of
+the HV board</a></strong> and <strong><a
+href="kicad/renders/readout_pnr.mp4">of the readout board</a></strong>:
+the parts going to their places, then the copper as the router laid it,
+drawn by KiCadRoutingTools' own board renderer.</li>
+<li><strong><a href="diagrams/muon-panel-story.mp4">From schematic to
+muon</a></strong>: the schematics being drawn, both boards placed and
+routed, the order, then the film above.</li>
+</ul>
+<p>The films are narrated, with sound effects;
+<code>diagrams/src/README.md</code> says how they are made.</p>
 <hr />
 <h2 id="4-detailed-design">4. Detailed design</h2>
 <h3 id="41-bakelite-electrodes-2-per-unit">4.1 Bakelite electrodes (×2
@@ -921,8 +936,9 @@ coating, oil or coolant, because they are the walls of the gas gap.</li>
 Bakelite RPC builders have needed silicone treatment of the inner faces,
 but silicone would ruin the glue joints here. Test smooth, untreated
 sheet first (§11).</li>
-<li><strong>Mark the inner faces</strong> (the ones facing the gas) with
-a sticker on the border.</li>
+<li><strong>No marking needed.</strong> The two faces of a sheet are
+alike as supplied, and the keyed screw holes (§4.6) let each sheet go on
+only one way.</li>
 </ul>
 <h3 id="42-serpentine-spacer-board-1-per-unit">4.2 Serpentine spacer
 board (×1 per unit)</h3>
@@ -1103,9 +1119,10 @@ header</td>
 <td>room pressure, temperature, humidity</td>
 </tr>
 <tr class="odd">
-<td>Threshold RC (10 kΩ, 1 µF)</td>
+<td>Threshold RC (1 kΩ, 10 µF)</td>
 <td>1</td>
-<td>from RP2040 PWM</td>
+<td>from RP2040 PWM; 1 kΩ so the 44 comparator inputs' bias current
+moves VTH by ~11 mV at most</td>
 </tr>
 <tr class="even">
 <td>100 nF on VTH beside each LM339</td>
@@ -1150,9 +1167,10 @@ them</td>
 leaves it out of the assembly files</td>
 </tr>
 <tr class="odd">
-<td>Status LED (RGB)</td>
+<td>Status LED (RGB, common anode on 3.3 V)</td>
 <td>1</td>
-<td></td>
+<td>330 Ω for red, 100 Ω for green and blue, whose ~2.8 V drop leaves
+little of 3.3 V: ~3–7 mA each</td>
 </tr>
 </tbody>
 </table>
@@ -1192,9 +1210,9 @@ its <strong>inner</strong> (upper) face; the outer face carries only
 copper.</p>
 <ul>
 <li><strong>Outer face (on the table):</strong> ground plane, pulled
-back <strong>≥25 mm</strong> from every edge. That keeps ≥25 mm of
-surface path between the HV plane and anything grounded. It is the whole
-underside of the unit, flat and safe to touch.</li>
+back <strong>≥25 mm</strong> from every edge, so the HV plane's surface
+path round the board's edge to it is ≥40 mm. It is the whole underside
+of the unit, flat and safe to touch.</li>
 <li><strong>Inner face, gas region:</strong> solid copper HV plane,
 exposed, ~420 × 405 mm, pressed against bakelite sheet B. Pulled back
 <strong>≥15 mm</strong> from the outer edges, with its two back corners
@@ -1202,11 +1220,19 @@ rounded to 15 mm, clear of the screw holes (§4.6).</li>
 <li><strong>Inner face, service band:</strong>
 <ul>
 <li><strong>The HV supply</strong> fills the 34 × 300 mm HV pocket: 36
-stages at a 7.2 mm pitch, then the divider and the filter. The
-low-voltage end (gate driver, MOSFET, inductor, comparator) sits next to
-the header pocket; the ladder runs away from it, and its 10 MΩ end joins
-the HV plane by a trace that passes under the spacer frame. Keep ≥20 mm
+stages at a 7.2 mm pitch, with the 1 GΩ divider running along the
+pocket's back wall, then the 10 MΩ filter. The low-voltage end (gate
+driver, MOSFET, inductor) sits next to the header pocket; the ladder
+runs away from it. The filter's output and the divider's top join the HV
+plane by two traces that pass under the spacer frame. Keep ≥20 mm
 between the plane's edge and any low-voltage copper.</li>
+<li><strong>Away from the front edge.</strong> The pocket's front wall
+is only 7 mm from the board's front edge, so the 12 kV end keeps back:
+the divider (whose top is the plane's voltage) runs along the back wall,
+the ladder's front row is ≥15 mm from the front edge and the filter
+block ≥11.5 mm, and nothing at HV runs along the front wall. A bead of
+epoxy bonds sheet B to the board in front of and beside the pocket (§6,
+step 2), so no air layer leads from the pocket to the edge.</li>
 <li><strong>The pocket is filled with potting epoxy</strong> during
 assembly (§4.5). Through 6 mm of it the full 12 kV is only ~2 kV/mm,
 against the ~14 kV/mm it holds. Left as air, the same 6 mm would average
@@ -1214,7 +1240,8 @@ against the ~14 kV/mm it holds. Left as air, the same 6 mm would average
 part edges would glow (corona) long before that, making noise right
 under the readout.</li>
 <li><strong>The header pocket</strong>: a 2 × 5 female header, 2.54 mm,
-5 mm tall, left empty.</li>
+5 mm tall, and the supply's low-voltage control parts (the comparator,
+its reference and the enable switch), left unpotted.</li>
 <li><strong>The gap pressure sensor</strong>: an
 <strong>LPS22HH</strong> (ST, absolute, 260–1260 hPa, 2 × 2 mm; JLCPCB
 part <a
@@ -1223,8 +1250,10 @@ about $1.80) under sheet B's Ø6 mm hole, at the end of the fill-side
 channel. There it is ≥20 mm from the HV plane, like every other piece of
 low-voltage copper. It sits in the gas, downstream of the flow limiter,
 so it reads the gap itself: ~1,116 hPa at sea level, and never the can's
-5–9 bar. A ring of epoxy around the hole seals sheet B to the
-board.</li>
+5–9 bar. A ring of epoxy around the hole seals sheet B to the board.
+Inside the ring is the gas, so no via lies within 8 mm of the sensor,
+and the board's vias are filled and capped besides: nothing leads from
+the gas to the outer face.</li>
 </ul></li>
 <li><strong>HV supply parts:</strong></li>
 </ul>
@@ -1342,9 +1371,10 @@ not a drawing: measure the parts that arrive.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td>1, 3</td>
+<td>1, 4</td>
 <td>GND</td>
-<td></td>
+<td>+12 V's two neighbours, so a solder bridge on the hand-soldered
+header can't reach the 3.3 V rail</td>
 </tr>
 <tr class="even">
 <td>2</td>
@@ -1352,7 +1382,7 @@ not a drawing: measure the parts that arrive.</p>
 <td>readout → HV board</td>
 </tr>
 <tr class="odd">
-<td>4</td>
+<td>3</td>
 <td>+3.3 V (sensor, comparator, driver logic)</td>
 <td>readout → HV board</td>
 </tr>
@@ -1406,7 +1436,7 @@ low-side coupler) only fits the fill port, and the vent coupler
 <ul>
 <li><strong>Fill port (IN):</strong> low side, 13 mm, blue cap, over the
 flow-limiter via. Buy: <a
-href="https://www.summitracing.com/search?keyword=vintage%20air%20service%20port%20high%20side%20r134a">Vintage
+href="https://www.summitracing.com/search?keyword=vintage%20air%2034902-VUG">Vintage
 Air 34902-VUG</a>, aluminium braze-on, cap and core included, $7.99 from
 Summit Racing. Or <a
 href="https://coldhose.com/products/low-side-r-134a-13mm-charge-port-aluminum-weld-on-uses-v101-valve-core">Cold
@@ -1425,35 +1455,40 @@ assembly (the aluminium is soft; about a minute a port), so the port
 stands flat and is glued by its rim. On the fill port this matters: a
 stub through the readout board would bypass the flow limiter. Check the
 fit before assembly (§11).</li>
-<li>The readout board keeps its parts and copper clear of each port: 9.5
-mm round the fill port's centre, 11 mm round the vent's, inside
-silkscreen circles of Ø16 and Ø19 mm that mark where the bases go.
-Measure the ports you get and adjust the board (<code>PORT_R</code> in
-<code>kicad/gen/readout_pcb.py</code>) if their bases are bigger.</li>
+<li>The readout board keeps its parts clear of each port: 9.5 mm round
+the fill port's centre, 11 mm round the vent's, inside silkscreen
+circles of Ø16 and Ø19 mm that mark where the bases go. Tracks pass
+under the bases, under solder mask, and their vias are filled and
+capped, so none leaks. Measure the ports you get and adjust the board
+(<code>PORT_R</code> in <code>kicad/gen/readout_pcb.py</code>) if their
+bases are bigger.</li>
 <li>Both holes line up with sheet A's by themselves, because every layer
 drops over the same four screws. The readout board otherwise just lies
 on sheet A, so gas could leak sideways between the two: a <strong>ring
 of epoxy</strong> around each of sheet A's two holes, put down before
 the readout board, seals that joint.</li>
 </ul></li>
-<li><strong>Flow limiter.</strong> A single hole of about <strong>0.3
-mm</strong> between the fill port and the gap: a plated via in the
+<li><strong>Flow limiter.</strong> A single hole of about <strong>0.4
+mm</strong> between the fill port and the gap: a plated hole in the
 readout board, under the port. It costs nothing.
 <ul>
 <li>JLCPCB's plated-hole tolerance is <a
 href="https://jlcpcb.com/capabilities/pcb-capabilities">+0.13 / −0.08
-mm</a>, so the via finishes between 0.22 and 0.43 mm.</li>
+mm</a>, so the hole finishes between 0.32 and 0.53 mm.</li>
+<li>0.4 mm sets it apart from the board's 0.2 and 0.3 mm vias, which the
+order has filled and capped (§5); the order's remark names this hole and
+asks for it to be left open.</li>
 <li>JLCPCB drills holes down to 0.15 mm, but recommends plated holes of
 at least 0.5 mm so that solder mask and tin don't stick in them. So draw
 it as a pad with the <strong>solder mask opened on both sides</strong>;
-the ENIG finish has no tin. Blow through each board's via before
+the ENIG finish has no tin. Blow through each board's hole before
 assembly to check it is open.</li>
 <li>It can't be built into the spacer instead: the spacer only makes
 channels the full 2 mm height of the gap, and to throttle as much as a
-0.3 mm hole a routable 1 mm slot would have to be metres long, with glue
+0.4 mm hole a routable 1 mm slot would have to be metres long, with glue
 squeezing into it.</li>
-<li>Fallback, if the via comes out blocked or far off size: a 0.012"
-(0.30 mm) precision orifice from <a
+<li>Fallback, if the hole comes out blocked or far off size: a 0.016"
+(0.41 mm) precision orifice from <a
 href="https://datasheets.globalspec.com/ds/1969/OKeefeControls/pg12">O'Keefe
 Controls</a> (sizes from 0.004" to 0.125"), glued under the port.</li>
 </ul></li>
@@ -1564,11 +1599,11 @@ goes in. A unit's gap holds ~0.31 L, so flushing it with three gap
 volumes takes ~0.9 L, or ~3.9 g. The vent coupler holds a Schrader core
 open, which passes gas easily at the flow an upright can pushes through
 a small hole. <code>derived_numbers.py</code> works it through, for the
-smallest, nominal and largest via JLCPCB may deliver:</p>
+smallest, nominal and largest hole JLCPCB may deliver:</p>
 <table>
 <thead>
 <tr class="header">
-<th>Via</th>
+<th>Hole</th>
 <th>Three gap volumes, can upright, 20 °C</th>
 <th>Gap while venting, can upright, 35 °C <em>(est.)</em></th>
 <th>Rise with the vent closed</th>
@@ -1577,35 +1612,35 @@ smallest, nominal and largest via JLCPCB may deliver:</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td>0.22 mm</td>
-<td>~55 s</td>
-<td>~4 mbar above the room</td>
-<td>~55 mbar/s</td>
-<td>~25 s</td>
+<td>0.32 mm</td>
+<td>~26 s</td>
+<td>~16 mbar above the room</td>
+<td>~120 mbar/s</td>
+<td>~12 s</td>
 </tr>
 <tr class="even">
-<td><strong>0.30 mm (nominal)</strong></td>
-<td><strong>~30 s</strong></td>
-<td><strong>~12 mbar</strong></td>
-<td><strong>~100 mbar/s</strong></td>
-<td><strong>~14 s</strong></td>
+<td><strong>0.40 mm (nominal)</strong></td>
+<td><strong>~17 s</strong></td>
+<td><strong>~39 mbar</strong></td>
+<td><strong>~180 mbar/s</strong></td>
+<td><strong>~8 s</strong></td>
 </tr>
 <tr class="odd">
-<td>0.43 mm</td>
-<td>~15 s</td>
-<td>~50 mbar</td>
-<td>~210 mbar/s</td>
-<td>~7 s</td>
+<td>0.53 mm</td>
+<td>~10 s</td>
+<td>~120 mbar</td>
+<td>~320 mbar/s</td>
+<td>~4 s</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>A minute of trigger</strong> fills even the smallest via
-three times over. It uses ~4–16 g, ~8 g at the nominal size, so a 340 g
-can covers about 40 fills.</li>
+<li><strong>Half a minute of trigger</strong> fills even the smallest
+hole three times over. It uses ~4.5–12 g, ~7 g at the nominal size, so a
+340 g can covers about 50 fills.</li>
 <li><strong>Setting the pressure</strong> with the vent closed takes
-0.5–2 s of trigger for the 1.5 psi (103 mbar) target, so it is done in
-half-second taps.</li>
+0.3–0.9 s of trigger for the 1.5 psi (103 mbar) target, so it is done in
+quarter-second taps.</li>
 <li><strong>Holding the trigger with the vent closed</strong> is the one
 way to hurt a unit. At 10 psi the sheets bow by ~8 % of the gap; at 20
 psi, ~17 %, the bare sheets see ~43 MPa of bending stress (paper
@@ -1613,9 +1648,9 @@ phenolic breaks near 100 MPa) and the glue ~0.6 MPa. The gauge flashes
 red long before that, but it can't stop the gas: the adult holding the
 can must let go.</li>
 <li><strong>The can stays upright.</strong> Upside down, liquid comes
-through the via and boils into 14–53 L/min of gas, more than an open
-Schrader core passes: even with the vent open, the gap could reach
-~0.3–4 bar <em>(est.)</em>.</li>
+through the hole and boils into 29–80 L/min of gas, more than an open
+Schrader core passes: even with the vent open, the gap could reach ~1–10
+bar <em>(est.)</em>, enough to crack a sheet.</li>
 <li><strong>Why 1.5 psi.</strong> A higher pressure keeps air out
 longer. The gap is sealed and rigid, so its pressure falls ~3.9 mbar for
 every °C the room cools, and its lead over the room also shrinks by
@@ -1658,9 +1693,11 @@ is wet.</li>
 <li>The heads are underneath, and the unit stands on them, 2.4 mm off
 the table. The nuts sit on the readout board; the nearest part, a
 capacitor 5.1 mm from the front-left hole's centre, clears them. The
-screw ends stand ~6.5 mm above the readout board, clear of its tallest
-part (the header's pins, ~5.5 mm), so a flat board laid on them presses
-the nuts down while the glue cures.</li>
+screw ends stand ~6.8 mm above the readout board, clear of its tallest
+part apart from the ports (the header's pins, ~5.5 mm). While the glue
+cures, the weight goes on a flat board laid on the LED area, between the
+screws and behind the ports (§6), where it presses every rib's glue
+line.</li>
 <li><strong>Nylon through the holes; metal is fine outside
 them.</strong> A screw or stud fills its hole through the whole stack,
 16 mm along the glue line from the HV plane. Nylon keeps metal out of
@@ -1673,10 +1710,10 @@ length.
 <li>The <strong>bottom unit keeps its screws</strong>: its nuts come
 off, and the posts screw onto the screw ends instead.</li>
 <li>Each <strong>unit above</strong> has its screws swapped for
-<strong>nylon studs</strong>, M3 × 20 mm, cut from nylon threaded rod. A
-stud screws into the post below, passes through the unit, and takes the
-post above, or a nylon nut on the top unit. The screws are waxed at
-assembly (§6) so that they come out again.</li>
+<strong>nylon studs</strong>, M3 × 25 mm, cut from nylon threaded rod. A
+stud screws ~6 mm into the post below, passes through the unit, and
+takes the post above, or a nylon nut on the top unit. The screws are
+waxed at assembly (§6) so that they come out again.</li>
 <li><strong>Any aluminium, brass or steel M3 standoffs</strong> will do
 as posts, female-female. At the front-left hole a capacitor sits 5.1 mm
 from the centre, so the posts must be no more than 7 mm across the
@@ -1709,8 +1746,9 @@ checksum, so the link can be watched and typed into by hand.</p>
 <code>firmware/rp2040/</code>):</strong></p>
 <ul>
 <li><p>A PIO state machine clocks the 74HC165 chain continuously: load,
-then 48 shifts, every ~5.9 µs. The second core does nothing but read
-those snapshots.</p></li>
+then 48 shifts, every ~9.8 µs, each bit read ≥50 ns after the 74HC165's
+slowest clock-to-output delay at 3.3 V. The second core does nothing but
+read those snapshots.</p></li>
 <li><p>A snapshot with any channel on opens an event; the first quiet
 snapshot (or the eighth) closes it. The event, its time in µs and the
 channels that fired, goes to the ESP32-C3. A channel that stays on for
@@ -1729,9 +1767,9 @@ comparators: each line's RC makes its edges too slow to trigger them
 asks for.</p></li>
 <li><p><strong>HV:</strong> a 1 kHz loop drives the gate at 100 kHz,
 regulates V_MON with a PI loop, ramps at ≤100 V/s and accepts targets up
-to 12.5 kV. It switches the supply off, and reports why, on:</p>
+to 12.3 kV. It switches the supply off, and reports why, on:</p>
 <ul>
-<li><strong>OV:</strong> above 12.8 kV for 50 ms (the HV board's
+<li><strong>OV:</strong> above 12.6 kV for 50 ms (the HV board's
 comparator cuts the gate at ~13.2 kV whatever the firmware does);</li>
 <li><strong>OC:</strong> the ladder drawing more than 8 µA beyond what
 the divider takes, for half a second;</li>
@@ -1741,8 +1779,19 @@ for more than 600 V (the header or the ladder);</li>
 being a ≥5 % drop within 10 ms;</li>
 <li><strong>PG:</strong> the 12 V rail below 10.5 V for 100 ms (the
 boost, or the USB supply, failing);</li>
-<li><strong>SN:</strong> the gap pressure sensor silent for 10 s.</li>
+<li><strong>SN:</strong> the gap pressure sensor silent for 10 s;</li>
+<li><strong>MN:</strong> the monitor lines implausible when the HV is
+asked to start: with the gate off, I_MON below 90 % of full scale, or
+V_MON above 200 V once the supply has been off 30 s. A V_MON or I_MON
+header pin is not making contact: those lines would float, and NR could
+no longer see a missing HV. The start is refused and retried every 30
+s.</li>
 </ul>
+<p>V_MON is read against the 3.3 V rail, which may be off by ~2.5 %. A
+per-unit factor (<code>G</code>, 0.9–1.1, kept by the ESP32-C3 and set
+from the dashboard: the measured 3.3 V ÷ 3.300) corrects it;
+uncalibrated, a 2.5 % high rail still trips OV below the hardware
+cap.</p>
 <p>A fault holds until the ESP32-C3 clears it. If the ESP32-C3 says
 nothing for 30 s, the HV goes off. The hardware watchdog restarts the
 RP2040, with the HV off, if the loop ever stops.</p></li>
@@ -1768,9 +1817,12 @@ the cable is then using.</p></li>
 instead, with the HV off, if the gap has never been filled or its
 pressure jumps (a vent coupler going on): the LED grid becomes a gauge
 of the gap's lead over room pressure, rows lighting from the front,
-green at the ~1.5 psi target and the whole grid flashing red above ~3
-psi or when the sensor reads off its scale. Fill mode ends once the
-pressure has sat in the green for a minute; a re-scan follows.</li>
+green at the ~1.5 psi target and a flashing lattice of dots across the
+whole grid above ~3 psi or when the sensor reads off its scale (few LEDs
+at a time: the lines' shared 1 kΩ resistors make a full grid ~20× dimmer
+than one hit). The bar and the band marks take turns on the grid, a few
+ms each, so each shows as drawn. Fill mode ends once the pressure has
+sat in the green for a minute; a re-scan follows.</li>
 <li><strong>First fill: plateau scan.</strong> Step the HV in 100 V
 increments and measure the hit rate. Find the knee (95 % of the plateau
 rate) and set the HV ~500 V above it.</li>
@@ -1839,15 +1891,18 @@ computer.</li>
 <td>JLCPCB PCB + Standard PCBA</td>
 <td>450×480, 4L (JLC041611-7628, 1 oz inner copper), 1.6 mm, ENIG, no
 copper thieving, no bottom mask over pads, top-side assembly, edge rails
-added by JLCPCB (460×480 with them); 0.3 mm via under the fill port (a
-pad, mask opened both sides); Ø3 mm plated vent hole. Solder the 2 × 5
-header by hand</td>
+added by JLCPCB (460×480 with them); via covering <strong>Epoxy Filled
+&amp; Capped</strong>; 0.4 mm hole under the fill port (a pad, mask
+opened both sides), which the order's remark asks to leave open; Ø3 mm
+plated vent hole. Solder the 2 × 5 header by hand</td>
 </tr>
 <tr class="even">
 <td>HV board</td>
 <td>JLCPCB PCB + Standard PCBA</td>
-<td>450×480, 2L, 1.6 mm, ENIG; parts on the inner face only; edge rails
-added by JLCPCB (460×480 with them)</td>
+<td>450×480, 2L, 1.6 mm, ENIG; via covering <strong>Epoxy Filled &amp;
+Capped</strong> (no via is left open near the sensor's gas seal); parts
+on the inner face only; edge rails added by JLCPCB (460×480 with
+them)</td>
 </tr>
 <tr class="odd">
 <td>Serpentine spacer</td>
@@ -1913,7 +1968,7 @@ or posts made to length</td>
 the flats (§4.6)</td>
 </tr>
 <tr class="even">
-<td><em>Only to stack units:</em> nylon M3 threaded rod, cut into 20 mm
+<td><em>Only to stack units:</em> nylon M3 threaded rod, cut into 25 mm
 studs, four for every unit above the bottom one</td>
 <td>Hardware store or McMaster-Carr</td>
 <td>§4.6; the top unit's studs take its own nuts</td>
@@ -1950,8 +2005,9 @@ mm boards 460 × 480 mm, which the quote page accepts for Standard PCBA
 <li>Economic PCBA would take boards up to 470 × 500 mm with no rails,
 but only parts marked for it, which leaves out both pressure
 sensors.</li>
-<li>Order <strong>one extra spacer board</strong> to use as the
-glue-rolling scrap sheet.</li>
+<li><strong>Roll the spacer's glue on any flat sheet</strong> at least
+450 × 480 mm (a side of the shipping box, opened flat). JLCPCB sells
+only its listed quantities, so a spare spacer would come in fives.</li>
 <li><strong>R134a cans are restricted in some states.</strong>
 Washington bans high-GWP small cans and California charges a deposit.
 Check yours.</li>
@@ -1960,11 +2016,21 @@ Check yours.</li>
 <h2 id="6-assembly-instructions">6. Assembly instructions</h2>
 <p><strong>You need:</strong> a clear table, gloves, the foam roller,
 mixed slow epoxy in a tray, the potting epoxy in its gun, a toothpick, a
-candle, a flat board and a few heavy books, and an adult nearby.
-<strong>Times are hands-on only.</strong></p>
-<p><strong>The day before:</strong> an adult scrubs the flux off the HV
-board's pocket area with isopropanol (§4.5), and solders the 2 × 5
-header into the readout board if JLCPCB didn't.</p>
+candle, a flat sheet at least 450 × 480 mm to roll glue on (a side of
+the shipping box), a towel, a flat board about 40 × 40 cm and a few
+heavy books, and an adult nearby. <strong>Times are hands-on
+only.</strong></p>
+<p><strong>The day before:</strong> an adult</p>
+<ul>
+<li>scrubs the flux off the HV board's pocket area with isopropanol
+(§4.5);</li>
+<li>solders the 2 × 5 header into the readout board (JLCPCB doesn't fit
+it): its plastic body on top, its long pins pushed down through the
+board and soldered underneath, as the silkscreen beside it says;</li>
+<li>runs a fingertip over the readout board's underside: if a USB-C
+connector's legs or their solder stand proud of it, files them flush, so
+the board lies flat on sheet A.</li>
+</ul>
 <p><img src="diagrams/13-assembly-exploded.png"
 alt="Exploded view of the assembly order" /></p>
 <p class="caption"><em>Figure 13. Assembly order, bottom to top. Every layer drops over
@@ -1981,39 +2047,41 @@ or shifted.</em></p>
 <tbody>
 <tr class="odd">
 <td>1</td>
-<td><strong>Make the base.</strong> Lay a sheet of corrugated cardboard
-on the table (a side of the boards' shipping box). Rub a little candle
-wax on the four screws' threads, so the epoxy can't grip them and they
-come out again for stacking (§4.6). Push them up through the HV board's
-corner holes from its grounded face, and lay the board on the cardboard,
-<em>parts up</em>: the heads press into the cardboard so the board lies
-flat.</td>
+<td><strong>Make the base.</strong> Rub a little candle wax on the four
+screws' threads, so the epoxy can't grip them and they come out again
+for stacking (§4.6). Push them up through the HV board's corner holes
+from its grounded face, and lay the board on the table, <em>parts
+up</em>: it stands on the four screw heads, as the finished unit
+does.</td>
 <td>1 min</td>
 </tr>
 <tr class="even">
 <td>2</td>
-<td><strong>Sensor seal.</strong> Squeeze a small ring of epoxy around
-the pressure sensor, on the silkscreen circle.</td>
-<td>10 s</td>
+<td><strong>Sensor and HV seals.</strong> Squeeze a small ring of epoxy
+around the pressure sensor, on the silkscreen circle. Then run a thin
+bead along the HV pocket outline's front edge and both its ends, 2 mm
+outside the line: sheet B presses it into a strip of glue, so no air
+layer leads from the 12 kV pocket to the board's edge.</td>
+<td>20 s</td>
 </tr>
 <tr class="odd">
 <td>3</td>
 <td><strong>Sheet B.</strong> Wipe it clean with a dry cloth. Lower it
-over the screws, <em>inner-face sticker up</em>.</td>
+over the screws; the keyed holes let it go on only one way.</td>
 <td>10 s</td>
 </tr>
 <tr class="even">
 <td>4</td>
-<td><strong>Spacer.</strong> Lay it on the scrap board. Roll a thin coat
-of epoxy across it, so only the frame and ribs pick up glue. Lift it by
-the frame, flip it, and lower it onto sheet B over the screws. Roll a
-coat on its new top face.</td>
+<td><strong>Spacer.</strong> Lay it on the flat sheet, <em>printed side
+down</em>. Roll a thin coat of epoxy across it, so only the frame and
+ribs pick up glue. Lift it by the frame, flip it (printed side up), and
+lower it onto sheet B over the screws. Roll a coat on its new top
+face.</td>
 <td>1 min</td>
 </tr>
 <tr class="odd">
 <td>5</td>
-<td><strong>Sheet A.</strong> Lower it over the screws, <em>inner-face
-sticker down</em>.</td>
+<td><strong>Sheet A.</strong> Lower it over the screws.</td>
 <td>10 s</td>
 </tr>
 <tr class="even">
@@ -2048,7 +2116,9 @@ over the vent hole.</td>
 <tr class="even">
 <td>10</td>
 <td><strong>Close it.</strong> Turn a nut onto each screw, finger-tight.
-Lay the flat board on the screw ends and put books on it.</td>
+Lay the towel on the LED area and the flat board on it, between the
+screws and behind the ports, and stack the books on it: their weight
+presses the ribs' glue lines.</td>
 <td>1 min</td>
 </tr>
 <tr class="odd">
@@ -2059,13 +2129,15 @@ counted). The potting needs 48 hours before the HV comes on.</em></td>
 </tr>
 <tr class="even">
 <td>11</td>
-<td><strong>Fill</strong> (see §7).</td>
-<td>1.5 min</td>
+<td><strong>Power.</strong> Plug in USB-C: a new unit wakes in fill
+mode, with the HV off, and the LED grid shows the gap's pressure
+(§7).</td>
+<td>30 s</td>
 </tr>
 <tr class="odd">
 <td>12</td>
-<td><strong>Power.</strong> Plug in USB-C and wait for green.</td>
-<td>30 s</td>
+<td><strong>Fill</strong> (see §7), then wait for green.</td>
+<td>1.5 min</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -2079,8 +2151,8 @@ counted). The potting needs 48 hours before the HV comes on.</em></td>
 <li><strong>Glue on the electrode surfaces:</strong> a few smears are
 harmless, but big blobs make dead spots. Roll thin layers.</li>
 <li><strong>A layer upside down:</strong> the keyed screw holes prevent
-this. If something won't sit flat, don't force it; check the
-stickers.</li>
+this. If something won't sit flat, don't force it: check that it went on
+the right way up (the spacer's print faces up).</li>
 <li><strong>Potting in the header pocket:</strong> the header won't make
 contact, and cured potting can't be cleaned out. Wipe the pocket out
 before the readout board goes on.</li>
@@ -2099,16 +2171,17 @@ the HV off: the LED grid shows the gap's pressure as a gauge.</li>
 onto the vent port and screw its knob down. Leave its outlet open.</li>
 <li><strong>Click</strong> the hose coupler onto the fill port (only it
 fits).</li>
-<li><strong>Hold the trigger for about a minute.</strong> You'll hear
-the vent coupler hiss: first air, then gas. The gap holds about 0.31 L;
-a minute pushes through three to twelve gap volumes, depending on how
-the via came out, so one 12 oz can covers about 40 fills.</li>
+<li><strong>Hold the trigger for about half a minute.</strong> You'll
+hear the vent coupler hiss: first air, then gas. The gap holds about
+0.31 L; half a minute pushes through three to nine gap volumes,
+depending on how the hole came out, so one 12 oz can covers about 50
+fills.</li>
 <li><strong>Let go. Vent off:</strong> unscrew the knob and unclick the
 vent coupler.</li>
-<li><strong>Tap the trigger</strong>, half a second at a time, watching
-the gauge, until it turns green (~1.5 psi). <strong>Never hold it
-now</strong>: with the vent off, each second adds ~0.1 bar, and nothing
-else stops it.</li>
+<li><strong>Tap the trigger</strong>, a quarter of a second at a time,
+watching the gauge, until it turns green (~1.5 psi). <strong>Never hold
+it now</strong>: with the vent off, each second adds ~0.2 bar, and
+nothing else stops it.</li>
 <li><strong>Unclick the hose.</strong> The gauge holds green for a
 minute, then:
 <ul>
@@ -2121,8 +2194,8 @@ map.</li>
 </ol>
 <p>The first fill flushes out the air. If the first scan can't find a
 plateau, the light goes amber: top up.</p>
-<p><strong>Top-up:</strong> steps 3–8, with about 30 seconds of trigger
-in step 5.</p>
+<p><strong>Top-up:</strong> steps 1 and 3–8 (an adult holds the can
+upright, as in step 1), with about 15 seconds of trigger in step 5.</p>
 <hr />
 <h2 id="8-everyday-use-and-top-ups">8. Everyday use and top-ups</h2>
 <table>
@@ -2189,7 +2262,7 @@ above. All are M3. The inset is one back corner, to scale.</em></p>
 <li><strong>The bottom unit:</strong> take its four nuts off and screw a
 post of the chosen length onto each screw end, finger-tight.</li>
 <li><strong>Each unit above:</strong> take its four screws and nuts out.
-Screw a stud halfway into the top of each post, and lower the unit onto
+Screw a stud ~6 mm into the top of each post, and lower the unit onto
 the studs, parts up.</li>
 <li>Screw the next posts onto the studs' tops, or, on the top unit, its
 nuts.</li>
@@ -2209,10 +2282,11 @@ the front <em>(est.)</em>.</p>
 low-voltage readout board, and the bottom is a grounded copper
 plane.</li>
 <li>Every HV part is on the HV board's inner face, buried in potting
-epoxy in a pocket inside the stack, and the HV plane is ≥15 mm in from
-every edge, under bakelite sheet B and the glued spacer. To reach either
-you would have to pry the readout board off the cured potting, which
-wrecks the unit. Nothing comes off a finished unit, so there is no
+epoxy in a pocket inside the stack, ≥11.5 mm from the board's edge with
+sheet B glued to the board in between, and the HV plane is ≥15 mm in
+from every edge, under bakelite sheet B and the glued spacer. To reach
+either you would have to pry the readout board off the cured potting,
+which wrecks the unit. Nothing comes off a finished unit, so there is no
 interlock.</li>
 <li>The firmware keeps the HV off until the gap has been filled, which
 comes after the two-day cure (§4.7, §6). The HV board holds its gate
@@ -2230,7 +2304,7 @@ first.</li>
 <li>An adult handles the can and hose: liquid sprayed on skin causes
 frostbite. Never heat or puncture the can.</li>
 <li><strong>Never hold the trigger with the vent coupler off.</strong>
-Nothing else limits the gap's pressure: held for 7–30 s it reaches ~20
+Nothing else limits the gap's pressure: held for 4–12 s it reaches ~20
 psi, enough to crack a sheet or a glue joint. Tap, and watch the gauge.
 Keep the can upright.</li>
 <li>Fill near an open window. The gas is heavier than air and displaces
@@ -2341,7 +2415,7 @@ m²), plus a two-day cure.</p>
 <li><strong>Order several units at once.</strong> JLCPCB's setup and
 part-loading fees are per order, and its large-size fee only doubles
 from 5 boards to 20. For 5 units the quoted items (boards, their
-shipping and the bakelite) come to ~$430 a unit, against ~$300 for
+shipping and the bakelite) come to ~$460 a unit, against ~$300 for
 20.</li>
 <li><strong>Try kitchen countertop laminate (HPL) instead of phenolic
 sheet.</strong> Its melamine surface may have the wrong resistivity, so
@@ -2358,34 +2432,42 @@ more.</p>
 presses two foil electrodes on a sample and uses a 1 kV insulation
 tester. Accept 10¹⁰–10¹² Ω·cm; reject anything above ~10¹³.</li>
 <li><strong>Bench-test the HV board before it is potted</strong>, with
-the readout board plugged into it outside the stack. An adult runs the
-supply from the RP2040's console (<code>V</code>, firmware/README.md) to
-no more than 2 kV, with nothing touching the HV plane: check the ramp,
-V_MON and I_MON against the numbers in §4.4 and §13. Then test the
-hardware cap: with the supply holding a few hundred volts, drive the
-comparator's OV_TAP input to ~1.5 V from a bench supply through 1 kΩ.
-The MOSFET's gate must stop switching and the HV fall.</li>
+the readout board plugged into it outside the stack. (The board's "never
+power outside a closed unit" is for everyone else; this test, at no more
+than 2 kV, is the one exception, and an adult runs it.) An adult runs
+the supply from the RP2040's console (<code>V</code>,
+firmware/README.md) to no more than 2 kV, with nothing touching the HV
+plane: check the ramp, V_MON and I_MON against the numbers in §4.4 and
+§13. Then test the hardware cap: with the supply holding a few hundred
+volts, drive the comparator's OV_TAP input to ~1.5 V from a bench supply
+through 1 kΩ. The MOSFET's gate must stop switching and the HV
+fall.</li>
 <li><strong>Dry-fit the gas parts.</strong> Cut the ports' stubs and
-check they sit flat on their silkscreen circles; blow through the 0.3 mm
-via to check it is open.</li>
+check they sit flat on their silkscreen circles; blow through the 0.4 mm
+hole to check it is open.</li>
 </ol>
-<p><strong>The first unit</strong> 4. <strong>Fill it</strong> (§7) and
-time the fill against the table in §4.5. Check that the vent coupler
-brings the gap to room pressure on the gauge, and measure how fast taps
-raise it with the vent closed. 5. <strong>Watch the potted
+<p><strong>The first unit</strong> 4. <strong>Calibrate the HV
+reading.</strong> Measure the 3.3 V rail at the readout's 3V3 test point
+and enter it on the dashboard (the HV factor <code>G</code>, §4.7).
+Check the status light's colours: if red, green and blue come out
+swapped, swap their GPIO numbers in
+<code>firmware/rp2040/src/board.h</code>. 5. <strong>Fill it</strong>
+(§7) and time the fill against the table in §4.5. Check that the vent
+coupler brings the gap to room pressure on the gauge, and measure how
+fast taps raise it with the vent closed. 6. <strong>Watch the potted
 supply.</strong> For the first week, the ladder current (I_MON) should
 stay at the divider's ~12 µA. A slow rise means leakage or corona in the
-potting. 6. <strong>Find the plateau.</strong> Record the knee voltage
+potting. 7. <strong>Find the plateau.</strong> Record the knee voltage
 in pure R134a, the plateau width, the noise rate and the cluster size.
-7. <strong>Check pulse polarity and amplitude on a scope</strong>, and
-pick the threshold. 8. <strong>Check X and Y:</strong> a hit should give
+8. <strong>Check pulse polarity and amplitude on a scope</strong>, and
+pick the threshold. 9. <strong>Check X and Y:</strong> a hit should give
 both, and flashing the whole LED grid with the HV off should give no
 hits. With the HV still off, count each channel's noise with the Wi-Fi
 transmitting and with it off. If U40's four channels (X00, Y20, X01,
 Y19, the nearest the ESP32's antenna) count more with it on, fit the 10
-pF on their pads. 9. <strong>If pure R134a fails</strong> on noise or
+pF on their pads. 10. <strong>If pure R134a fails</strong> on noise or
 plateau, refill with R134a + ~5 % isobutane, mixed beforehand (§2.5),
-and repeat steps 6–7. 10. <strong>Run it for a month:</strong> track the
+and repeat steps 6–7. 11. <strong>Run it for a month:</strong> track the
 knee drift, the noise rate, and the leak rate straight from the gap
 pressure sensor.</p>
 <p><strong>Second and further units</strong></p>
@@ -2520,17 +2602,19 @@ at 1.5 psi, <code>derived_numbers.py</code>)</td>
 </tr>
 <tr class="odd">
 <td>Trigger held with the vent coupler off</td>
-<td>Gap overpressure: ~20 psi after 7–30 s can crack a sheet or a glue
+<td>Gap overpressure: ~20 psi after 4–12 s can crack a sheet or a glue
 joint</td>
 <td>The LED gauge flashes red</td>
 <td>Tap, don't hold; the vent coupler tied to the hose; an adult holds
 the can</td>
 </tr>
 <tr class="even">
-<td>The 0.3 mm via comes out blocked (mask, epoxy) or far off size</td>
+<td>The 0.4 mm hole comes out blocked (mask, epoxy, via fill) or far off
+size</td>
 <td>No fill, or a slow or fast one</td>
 <td>Blowing through it; the gauge during the first fill</td>
-<td>Mask-free pad, ENIG, keep epoxy off it; fallback orifice (§4.5)</td>
+<td>Mask-free pad, ENIG, the order's remark to leave it unfilled, keep
+epoxy off it; fallback orifice (§4.5)</td>
 </tr>
 <tr class="odd">
 <td>Sourcing (bakelite sheet, gas fittings, potting)</td>
@@ -2578,13 +2662,13 @@ the can</td>
 </tr>
 <tr class="even">
 <td>One fill</td>
-<td>about a minute of trigger: ~8 g (4–16 g) ≈ 3–12 gap volumes; a 340 g
-can ≈ 40 fills</td>
+<td>about half a minute of trigger: ~7 g (4.5–12 g) ≈ 3–9 gap volumes; a
+340 g can ≈ 50 fills</td>
 </tr>
 <tr class="odd">
 <td>Flow limiter</td>
-<td>0.3 mm via (0.22–0.43 mm as made); vent closed, the gap rises
-~55–210 mbar per second of trigger</td>
+<td>0.4 mm plated hole (0.32–0.53 mm as made); vent closed, the gap
+rises ~120–320 mbar per second of trigger</td>
 </tr>
 <tr class="even">
 <td>Fill target</td>
@@ -2615,7 +2699,7 @@ the LED gauge, no relief valve</td>
 <td>HV working point</td>
 <td>~10–12 kV <em>(est.)</em>, ~500 V above the knee; supply max ~12.2
 kV loaded (36 stages, 100 kHz, 2 kV X7R capacitors; ~12.6 kV with C0G);
-firmware limit 12.5 kV; hardware cap ~13.2 kV</td>
+firmware limit 12.3 kV (OV trip 12.6 kV); hardware cap ~13.2 kV</td>
 </tr>
 <tr class="odd">
 <td>HV stored charge</td>
@@ -2800,7 +2884,7 @@ Hz/cm²</td>
 <tbody>
 <tr class="odd">
 <td><strong>Muon Panel</strong></td>
-<td>A child at home; no soldering</td>
+<td>A child at home; one header soldered by an adult</td>
 <td><strong>~7 min per unit, ~40 min per m²</strong> hands-on
 <em>(est.)</em></td>
 </tr>

@@ -383,6 +383,7 @@ void statusJson(Json& j, uint64_t now) {
   j.str("led", led);
   j.flag("xy", p.xyMatch);
   j.num("vth", p.thresholdMv);
+  j.real("hvcal", p.hvCal, 4);
   j.str("ssid", p.ssid);
   j.close();
 
@@ -600,7 +601,7 @@ void reply(bool ok, const char* text) {
 }
 
 void handleSet() {
-  bool restart = false;
+  bool restart = false, bad = false;
   {
     app::Guard g;
     mp::Persist& p = app::persist;
@@ -613,6 +614,7 @@ void handleSet() {
       app::settingsChanged();
     }
     if (server.hasArg("vth")) app::ctl.setThreshold((int)server.arg("vth").toInt());
+    if (server.hasArg("hvcal")) bad = !app::ctl.setHvCal(server.arg("hvcal").toFloat());
     if (server.hasArg("ssid")) {
       String ssid = server.arg("ssid");
       String pass = server.arg("pass");
@@ -633,7 +635,8 @@ void handleSet() {
       restart = true;
     }
   }
-  reply(true, restart ? "saved; restarting" : "ok");
+  if (bad) reply(false, "hvcal must be 0.90-1.10");
+  else reply(true, restart ? "saved; restarting" : "ok");
 }
 
 void handleDo() {

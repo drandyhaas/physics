@@ -69,7 +69,7 @@ print(f"\nSECTION 10: PARTS TOTAL  USD {lo_u:.0f}-{hi_u:.0f} per unit;"
 gf = COST_ROWS["gas fittings (fill port + vent port)"]
 print(f"  gas fittings alone: USD {gf[0] / sens_m2:.0f}-{gf[1] / sens_m2:.0f} per m^2 of sensitive area")
 # Hands-on assembly per unit (section 6), seconds.
-STEPS = [60, 10, 10, 60, 10, 30, 15, 20, 20, 60, 90, 30]
+STEPS = [60, 20, 10, 60, 10, 30, 15, 20, 20, 60, 30, 90]   # step 2 seals the sensor and the HV pocket's front
 t_unit = sum(STEPS) / 60
 print(f"  assembly ~{t_unit:.1f} min per unit -> ~{t_unit / sens_m2:.0f} min per m^2 of sensitive area")
 
@@ -276,6 +276,9 @@ FILL_G = 3 * GAP_L * 4.24                        # three gap volumes of R134a, g
 P_OUT = 1.013e5 + 0.103e5     # gap at its ~1.5 psi target, Pa
 
 
+HOLES_MM = (0.32, 0.40, 0.53)   # the 0.40 mm drill's finished range at JLCPCB (+0.13 / -0.08 mm)
+
+
 def vapour_flow(d_mm, p_abs, T=293.0, cd=0.8):
     """Choked vapour mass flow through the hole, g/s."""
     A = math.pi * (d_mm * 1e-3) ** 2 / 4
@@ -290,13 +293,13 @@ def liquid_flow(d_mm, p_abs, rho, cd=0.6):
 
 
 print(f"  one fill = 3 gap volumes = {3 * GAP_L:.2f} L = {FILL_G:.1f} g; a 340 g can holds ~{340 / FILL_G:.0f} fills")
-print("  d (mm)   upright can, 20 C: fill time   upside down, 35 C: gas the relief valves must pass")
-for d in (0.22, 0.30, 0.43):
+print("  d (mm)   upright can, 20 C: fill time   upside down, 35 C: gas the open vent must pass")
+for d in HOLES_MM:
     mv = vapour_flow(d, 5.7e5)
     ml = liquid_flow(d, 8.9e5, 1168)
     print(f"  {d:5.2f}    {mv:4.2f} g/s -> {FILL_G / mv:4.0f} s for {FILL_G:.1f} g"
           f"        {ml:4.1f} g/s -> {ml / 4.24 * 60:5.0f} L/min")
-print("  (a 0.30 mm plated hole from JLCPCB finishes at 0.22-0.43 mm: +0.13/-0.08 mm)")
+print("  (a 0.40 mm plated hole from JLCPCB finishes at 0.32-0.53 mm: +0.13/-0.08 mm)")
 
 # There is no relief valve. While filling, the vent port is held open by a
 # high-side coupler, so the gas leaves through a depressed Schrader core.
@@ -312,7 +315,7 @@ def vent_rise(lpm):
     return 0.5 * RHO_GAS * v ** 2 / 100
 
 
-for d in (0.22, 0.30, 0.43):
+for d in HOLES_MM:
     up = vapour_flow(d, 8.9e5, T=308.0) / 4.24 * 60
     down = liquid_flow(d, 8.9e5, 1168) / 4.24 * 60
     print(f"  hole {d:.2f} mm, vent open: can upright at 35 C, {up:3.1f} L/min, gap ~{vent_rise(up):3.0f} mbar"
@@ -321,15 +324,15 @@ for d in (0.22, 0.30, 0.43):
 # Once the vent coupler is off, every second of trigger adds gas to a sealed,
 # rigid gap: its pressure climbs by (mass flow / gas mass in the gap) x P.
 M_GAP = GAP_L * 4.24          # g of R134a in the gap at room pressure
-for d in (0.22, 0.30, 0.43):
+for d in HOLES_MM:
     rate = vapour_flow(d, 5.7e5) / M_GAP * 1013          # mbar per second, can upright, 20 C
     print(f"  hole {d:.2f} mm, vent closed: gap rises ~{rate:3.0f} mbar/s; the 103 mbar target in"
           f" ~{103 / rate:.1f} s; 20 psi (1,380 mbar) after ~{1380 / rate:2.0f} s of held trigger")
-# The fill is timed: a minute fills even the smallest hole three times over.
-for d in (0.22, 0.30, 0.43):
-    g_min = vapour_flow(d, 5.7e5) * 60
-    print(f"  hole {d:.2f} mm: one minute of trigger is {g_min:4.1f} g ({g_min / M_GAP:4.1f} gap volumes),"
-          f" so a 340 g can holds ~{340 / g_min:.0f} fills")
+# The fill is timed: half a minute fills even the smallest hole three times over.
+for d in HOLES_MM:
+    g_fill = vapour_flow(d, 5.7e5) * 30
+    print(f"  hole {d:.2f} mm: half a minute of trigger is {g_fill:4.1f} g ({g_fill / M_GAP:4.1f} gap volumes),"
+          f" so a 340 g can holds ~{340 / g_fill:.0f} fills")
 
 # The gap is rigid and sealed, so the gas density inside stays fixed unless
 # a fill or top-up adds gas. The overpressure falls ~3.9 mbar per C of cooling

@@ -49,6 +49,7 @@ struct Persist {
   char ledMode = 'a';            // 'a' all hits, 'c' coincidences, 'o' off
   bool xyMatch = false;
   int32_t thresholdMv = cfg::kThresholdMvDefault;
+  float hvCal = 1.0f;            // this unit's V_MON calibration, sent to the RP2040 with G (config.h)
   char ssid[33] = "";
   char pass[65] = "";
   // the ESP32's own starts after a brownout or a crash (panic, watchdog), since the last "forget"
@@ -87,6 +88,7 @@ class Controller {
   // Dashboard actions.
   void setLedMode(char m);
   void setThreshold(int mv);
+  bool setHvCal(float cal);  // false (and unchanged) outside kHvCalMin-kHvCalMax
   void requestRescan(uint64_t nowMs);
   void requestFill(uint64_t nowMs);
   void skipFill(uint64_t nowMs);
@@ -153,6 +155,7 @@ class Controller {
   void applyOutputs(uint64_t nowMs);
 
   void sendV(int v, uint64_t nowMs);
+  void sendG();
   void sendM(char m);
   void sendC();
   void sendD(uint64_t nowMs);
@@ -214,6 +217,7 @@ class Controller {
   uint64_t lightSentMs_ = 0;
   uint64_t lastKeepaliveMs_ = 0;
   bool keepaliveSent_ = false;
+  bool calSent_ = false;
 
   // fill
   GaugeView gauge_;

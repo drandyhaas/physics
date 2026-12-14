@@ -105,6 +105,46 @@ def pins(lib_id):
     return out
 
 
+def body_bbox(lib_id, unit=1):
+    """(xmin, ymin, xmax, ymax) of a unit's graphics (not its pins), library coordinates (y up)."""
+    lib, name = lib_id.split(":")
+    xs, ys = [], []
+    for sub in findall(flat(lib, name), "symbol"):
+        m = re.match(r".*_(\d+)_(\d+)$", sub[1])
+        u, style = int(m.group(1)), int(m.group(2))
+        if style == 2 or u not in (0, unit):
+            continue
+        for g in sub:
+            if not isinstance(g, list) or not g:
+                continue
+            if g[0] == "rectangle":
+                for k in ("start", "end"):
+                    p = find(g, k)
+                    xs.append(float(p[1]))
+                    ys.append(float(p[2]))
+            elif g[0] in ("polyline", "bezier"):
+                for p in findall(find(g, "pts"), "xy"):
+                    xs.append(float(p[1]))
+                    ys.append(float(p[2]))
+            elif g[0] == "circle":
+                c, r = find(g, "center"), float(find(g, "radius")[1])
+                xs += [float(c[1]) - r, float(c[1]) + r]
+                ys += [float(c[2]) - r, float(c[2]) + r]
+            elif g[0] == "arc":
+                for k in ("start", "mid", "end"):
+                    p = find(g, k)
+                    xs.append(float(p[1]))
+                    ys.append(float(p[2]))
+    if not xs:
+        return (0.0, 0.0, 0.0, 0.0)
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def is_power(lib_id):
+    lib, name = lib_id.split(":")
+    return find(flat(lib, name), "power") is not None
+
+
 def units(lib_id):
     return sorted({p.unit for p in pins(lib_id)} - {0}) or [1]
 

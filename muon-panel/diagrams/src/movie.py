@@ -37,7 +37,7 @@ FONT = os.path.expanduser("~/tools/inter-4.1/ttf/Inter-SemiBold.ttf")
 FONT_B = os.path.expanduser("~/tools/inter-4.1/ttf/Inter-Bold.ttf")
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 
-# the stack, bottom up (design mm, z up from the table's cardboard)
+# the stack, bottom up (design mm, z up from the HV board's underside; it stands on the screw heads)
 Z_HV, Z_B, Z_SP, Z_A, Z_RO = 0.0, 1.6, 3.6, 5.6, 7.6
 Z_TOP = 9.2
 DROP = 220.0                      # layers fall from this far above their place
@@ -48,25 +48,25 @@ LED_Z = Z_TOP + 0.75
 # ---------------------------------------------------------------------------------------- timeline
 T_TITLE = (0.0, 3.5)
 STEPS = [  # (start, end, caption): assembly, section 6
-    (3.5, 7.0, "1   HV board on a sheet of cardboard, parts up, with four waxed nylon screws through its corners"),
-    (7.0, 9.0, "2   A ring of epoxy round the pressure sensor"),
+    (3.5, 7.0, "1   HV board on the table, parts up, standing on four waxed nylon screws through its corners"),
+    (7.0, 9.0, "2   A ring of epoxy round the pressure sensor, and a bead along the HV pocket's front"),
     (9.0, 11.5, "3   Bakelite sheet B over the screws"),
-    (11.5, 15.0, "4   The spacer, rolled with a thin coat of epoxy on both faces"),
+    (11.5, 15.0, "4   The spacer, printed side up, rolled with a thin coat of epoxy on both faces"),
     (15.0, 17.5, "5   Bakelite sheet A"),
     (17.5, 21.5, "6   Fill the HV pocket with potting epoxy"),
     (21.5, 23.5, "7   Epoxy rings round sheet A's fill and vent holes"),
     (23.5, 26.5, "8   The readout board, parts up: the 2 x 5 header plugs itself in"),
     (26.5, 29.5, "9   Glue on the fill port (blue cap) and the vent port (red cap)"),
-    (29.5, 33.0, "10   Nuts on, finger-tight. The glue and the potting cure for two days"),
+    (29.5, 33.0, "10   Nuts on, finger-tight; a board and books on the LED area while the glue and potting cure for two days"),
 ]
 FILL = [  # section 7
-    (33.0, 37.0, "Filling: the can's hose clicks onto the fill port, the vent coupler onto the vent port"),
-    (37.0, 46.0, "Hold the trigger about a minute: R134a snakes through the spacer's channels and pushes the air out of the vent"),
-    (46.0, 50.0, "Vent off, then short taps until the gauge on the LEDs reaches ~1.5 psi and the status light turns green"),
+    (33.0, 37.0, "USB-C in: the unit wakes in fill mode. The can's hose clicks onto the fill port, the vent coupler onto the vent port"),
+    (37.0, 46.0, "Hold the trigger about half a minute: R134a snakes through the spacer's channels and pushes the air out of the vent"),
+    (46.0, 50.0, "Vent off, then quarter-second taps until the gauge on the LEDs reaches ~1.5 psi and the status light turns green"),
     (50.0, 52.0, "Hose off: the gap is sealed"),
 ]
 DETECT = [
-    (52.0, 56.0, "On USB power the HV ramps to ~11 kV and the plateau scan finds the working point (blue), then green: counting"),
+    (52.0, 56.0, "The HV ramps to ~11 kV and the plateau scan finds the working point (blue), then green: counting"),
     (56.0, 58.0, "A cosmic muon arrives"),
     (59.0, 60.6, "It crosses the whole stack in under a nanosecond"),
     (60.6, 62.2, "In the 2 mm gas gap it frees a few electrons"),
@@ -79,6 +79,99 @@ DETECT = [
 T_CLOSE = (58.0, 70.0)            # the close-up, with crossfades at each end
 T_END = (78.0, 81.5)
 DURATION = 81.5
+
+
+# ------------------------------------------------------------------------------------------------ sound
+# The narration (each caption's line, spoken by KiCadRoutingTools' narrator: Kokoro-82M's am_puck, offline) and
+# the effects (its synthesized pings, ticks and thumps), on the timeline above. Where a line needs more time
+# than its stretch of film, KiCadRoutingTools' fit() slows that stretch, and the frames follow it.
+KRT = os.environ.get("KRT") or os.path.normpath(os.path.join(PANEL, "..", "..", "KiCadRoutingTools"))
+VOICE = "kokoro:am_puck"
+SPOKEN = {
+    0.0: "Muon Panel: how a unit goes together, how it is filled, and how it sees a muon.",
+    3.5: "The H V board goes on the table, parts up, standing on four waxed nylon screws.",
+    7.0: "A ring of epoxy round the pressure sensor, and a bead along the front of the H V pocket.",
+    9.0: "Bakelite sheet B drops over the screws.",
+    11.5: "The serpentine spacer, printed side up, with a thin coat of epoxy on both faces.",
+    15.0: "Then bakelite sheet A.",
+    17.5: "The H V pocket fills with potting epoxy, so twelve kilovolts never meets air.",
+    21.5: "Epoxy rings seal the fill hole and the vent hole.",
+    23.5: "The readout board goes on, and its header plugs itself into the H V board.",
+    26.5: "The fill port and the vent port are glued over their holes.",
+    29.5: "Nuts on, finger tight, and a board and some books on top while it cures for two days.",
+    33.0: "Plug in U S B, and the unit wakes up in fill mode. The hose clicks onto the fill port, the vent coupler onto the vent.",
+    37.0: "Hold the trigger for about half a minute. The gas snakes through the channels and pushes the air out of the vent.",
+    46.0: "Vent off. Then quarter second taps, until the gauge reaches one and a half P S I, and the light turns green.",
+    50.0: "Hose off. The gap is sealed.",
+    52.0: "The high voltage ramps to about eleven kilovolts, and a scan finds the working point.",
+    56.0: "A cosmic muon arrives.",
+    59.0: "It crosses the whole stack in under a nanosecond.",
+    60.6: "In the two millimetre gas gap, it frees a few electrons.",
+    62.2: "In the strong field, each one multiplies into an avalanche.",
+    63.8: "The avalanches grow into a streamer, a tiny spark, and the bakelite stops it spreading.",
+    65.6: "Its moving charge induces a pulse on the copper diamonds above: one X chain, one Y chain.",
+    67.4: "Two comparators fire, and the LED where X and Y cross lights up.",
+    70.0: "About twenty eight muons a second cross each panel. Every one lights the LED over its path, and goes to a live map over Wi-Fi.",
+    78.0: "Muon Panel.",
+}
+
+
+def cues():
+    """(time, effect[, x[, t_end]]) on the movie's own timeline"""
+    out = []
+    for i, (t0, t1, _) in enumerate(STEPS):           # each layer lands with a thump, glue with a swell
+        if i + 1 in (1, 3, 5, 8, 9):
+            out.append((t1 - 0.45, "thump", 0.3 + 0.07 * i))
+        if i + 1 == 4:
+            out += [(t0 + 2.0, "thump", 0.5), (t0 + 2.2, "swell", 0.4)]
+        if i + 1 in (2, 7):
+            out.append((t0 + 0.4, "swell", 0.3))
+        if i + 1 == 6:
+            out.append((t0 + 0.3, "glide", 0.2, t1 - 0.3))
+        if i + 1 == 10:
+            out += [(t0 + 0.25 * k + 1.4, "tick", 0.6 + 0.1 * k) for k in range(4)] + [(t0 + 2.9, "thump", 0.2)]
+    f0, f1, f2, f3 = (a for a, _, _ in FILL)
+    out += [(f0 + 1.4, "snap", 0.5), (f0 + 2.9, "snap", 0.6), (f1 + 0.8, "glide", 0.4, f2 - 1.0),
+            (f1 + 1.5, "shimmer", 0.5), (f1 + 4.5, "shimmer", 0.6)]
+    out += [(f2 + 1.0 + 0.45 * k, "tick", 0.5 + 0.06 * k) for k in range(6)] + [(f2 + 3.8, "chord", 1.0), (f3 + 0.2, "snap", 0.4)]
+    d = [a for a, _, _ in DETECT]
+    out += [(d[0] + 0.3, "sweep", 0.3, d[0] + 2.6), (d[0] + 2.8, "ping", 0.9), (d[1] + 0.2, "zip", 0.5),
+            (d[2] + 0.1, "zip", 0.7), (d[3] + 0.2, "shimmer", 0.8), (d[4] + 0.2, "swell", 0.6),
+            (d[5] + 0.3, "thump", 0.8), (d[6] + 0.5, "pluck", 0.4), (d[6] + 0.8, "pluck", 0.7),
+            (d[7] + 0.4, "ping", 1.0), (T_END[0] + 0.2, "chord", 1.0)]
+    out += [(ts, "tick", 0.3 + 0.6 * ((x - G.PX0) / (G.PX1 - G.PX0))) for ts, x, _, _, _ in Movie.shower_times()]
+    return out
+
+
+class Scene:
+    """A stretch of the movie with its narration and its cues, in the shape KiCadRoutingTools' sound wants."""
+
+    def __init__(self, key, stage, a, b, says, cues_):
+        self.key, self.stage, self.a, self.b, self.secs = key, stage, a, b, b - a
+        self.says, self.cues, self.knots, self.captions = says, cues_, None, []
+
+    @property
+    def span(self):
+        return self.knots[-1][0] if self.knots else self.secs
+
+    def at(self, s):
+        if not self.knots:
+            return min(1.0, s / self.secs)
+        return float(np.interp(s, [k[0] for k in self.knots], [k[1] for k in self.knots]))
+
+
+def scenes():
+    marks = sorted({0.0, T_TITLE[1], T_END[0], DURATION} | {x for seg in STEPS + FILL + DETECT for x in seg[:2]})
+    cs = cues()
+    out = []
+    for a, b in zip(marks, marks[1:]):
+        stage = ("title" if b <= T_TITLE[1] else "assembly" if b <= STEPS[-1][1] else "filling" if b <= FILL[-1][1]
+                 else "detection" if b <= T_END[0] else "end")
+        says = [(0.0, SPOKEN[a])] if a in SPOKEN else []
+        mine = [((c[0] - a) / (b - a),) + tuple(c[1:3]) + (((c[3] - a) / (b - a),) if len(c) > 3 else ())
+                for c in cs if a <= c[0] < b]
+        out.append(Scene("%.1f" % a, stage, a, b, says, mine))
+    return out
 
 
 def ease(u):
@@ -178,7 +271,7 @@ class Thing:
 
     def set(self, visible=True, offset=(0, 0, 0), opacity=1.0, rot=0.0, about=(0, 0), scale=None):
         for a, op, _ in self.actors:
-            a.SetVisibility(bool(visible) and opacity > 0.01)
+            a.SetVisibility(bool(visible) and bool(opacity > 0.01))
             a.GetProperty().SetOpacity(op * opacity)
             x, y, z = self.base + np.array(offset, float)
             a.SetOrigin(about[0], about[1], 0)
@@ -238,6 +331,33 @@ def tube(points, r, sides=24):
     return poly(t)
 
 
+def polytube(points, r, sides=16):
+    """A tube along straight segments (no spline), for a glue bead."""
+    pts = vtk.vtkPoints(); line = vtk.vtkPolyLine(); line.GetPointIds().SetNumberOfIds(len(points))
+    for i, p in enumerate(points):
+        pts.InsertNextPoint(*p); line.GetPointIds().SetId(i, i)
+    cells = vtk.vtkCellArray(); cells.InsertNextCell(line)
+    pd = vtk.vtkPolyData(); pd.SetPoints(pts); pd.SetLines(cells)
+    tf = vtk.vtkTubeFilter(); tf.SetInputData(pd); tf.SetRadius(r); tf.SetNumberOfSides(sides); tf.CappingOn()
+    return poly(tf)
+
+
+def text3d(s, cx, cy, r, z, height, facing_deg):
+    """Flat text standing on a can's surface: centred at height z, facing the direction facing_deg (0 = +x)."""
+    vt = vtk.vtkVectorText(); vt.SetText(s); vt.Update()
+    b = vt.GetOutput().GetBounds()
+    k = height / max(1e-6, b[3] - b[2])
+    a = math.radians(facing_deg)
+    tf = vtk.vtkTransform()
+    tf.Translate(cx + r * math.cos(a), cy + r * math.sin(a), z)
+    tf.RotateZ(facing_deg - 90 + 180)          # the text's +x along the can's surface, read from outside
+    tf.RotateX(90)                             # stand it up
+    tf.Scale(k, k, k)
+    tf.Translate(-(b[0] + b[1]) / 2, -(b[2] + b[3]) / 2, 0)
+    f = vtk.vtkTransformPolyDataFilter(); f.SetInputConnection(vt.GetOutputPort()); f.SetTransform(tf)
+    return poly(f)
+
+
 def append(*pds):
     a = vtk.vtkAppendPolyData()
     for p in pds:
@@ -281,6 +401,14 @@ RED_LED = np.array([1.0, 0.12, 0.08])
 
 
 class Movie:
+    @staticmethod
+    def shower_times():
+        """the closing shower: ~28 muons/s, uniformly over the pad area, slightly slanted"""
+        rng = np.random.default_rng(7)
+        n = int(28 * 8.5)
+        return sorted(zip(rng.uniform(69.5, 78.0, n), rng.uniform(G.PX0, G.PX1, n),
+                          rng.uniform(G.PY0, G.PY1, n), rng.normal(0, 0.25, n), rng.normal(0, 0.25, n)))
+
     def __init__(self):
         self.ren = vtk.vtkRenderer()
         self.win = vtk.vtkRenderWindow(); self.win.SetOffScreenRendering(1); self.win.AddRenderer(self.ren)
@@ -293,11 +421,7 @@ class Movie:
         self.build_gas_hardware()
         self.build_close_up()
         self.build_text()
-        rng = np.random.default_rng(7)
-        # the closing shower: ~28 muons/s, uniformly over the pad area, slightly slanted
-        n = int(28 * 8.5)
-        self.shower = sorted(zip(rng.uniform(69.5, 78.0, n), rng.uniform(G.PX0, G.PX1, n),
-                                 rng.uniform(G.PY0, G.PY1, n), rng.normal(0, 0.25, n), rng.normal(0, 0.25, n)))
+        self.shower = Movie.shower_times()
         self.hit = (G.x_strip_center(13), G.y_strip_center(12))   # the muon followed into the close-up
 
     # -- the unit
@@ -317,16 +441,25 @@ class Movie:
                                                                           f[:-10], []))], (0, 0, z))
         self.sheet_b = bak("sheet_b.kicad_pcb", Z_B)
         self.sheet_a = bak("sheet_a.kicad_pcb", Z_A)
-        # cardboard and table
-        self.card = Thing(r, [(box(-25, -25, -4, G.W + 25, G.L + 25, -0.02), (0.70, 0.56, 0.38), {"spec": 0.05})])
-        self.table = Thing(r, [(box(-9000, -9000, -40, 9000, 9000, -4.02), (0.80, 0.78, 0.74), {"spec": 0.1})])
-        # screws: heads pressed into the cardboard, nylon
-        heads = append(*[cyl(x, y, -3.0, 0, 2.75) for x, y in G.SCREWS])
+        # the table; the unit stands on its four screw heads, 2.4 mm up
+        self.table = Thing(r, [(box(-9000, -9000, -40, 9000, 9000, -2.42), (0.80, 0.78, 0.74), {"spec": 0.1})])
+        # screws: nylon, their heads under the HV board
+        heads = append(*[cyl(x, y, -2.4, 0, 2.75) for x, y in G.SCREWS])
         shafts = append(*[cyl(x, y, 0, 16.0, 1.5, 24) for x, y in G.SCREWS])
         self.screws = Thing(r, [(append(heads, shafts), NYLON, {"spec": 0.4})])
         self.nuts = [Thing(r, [(cyl(x, y, 0, 2.4, 3.2, 6), NYLON, {"spec": 0.4})]) for x, y in G.SCREWS]
         # glue: the sensor ring, the spacer's coat, the port rings, the potting
-        self.sensor_ring = Thing(r, [(torus(*G.SENSOR, Z_B + 0.35, 4.5, 0.6), EPOXY, {"spec": 0.8, "power": 60})])
+        x0, y0, x1, y1 = G.HV_POCKET          # the bead that bonds sheet B in front of the pocket (step 2)
+        bead = polytube([(x0 - 2, y1, Z_B + 0.3), (x0 - 2, y0 - 2, Z_B + 0.3), (x1 + 2, y0 - 2, Z_B + 0.3),
+                         (x1 + 2, y1, Z_B + 0.3)], 0.6)
+        self.sensor_ring = Thing(r, [(append(torus(*G.SENSOR, Z_B + 0.35, 4.5, 0.6), bead), EPOXY,
+                                      {"spec": 0.8, "power": 60})])
+        # step 10's weight: a towel, a flat board and books on the LED area, between the screws, behind the ports
+        self.press = Thing(r, [(box(20, 75, Z_TOP + 1.0, 430, 455, Z_TOP + 3.0), (0.82, 0.80, 0.74), {"spec": 0.0}),
+                               (box(30, 85, Z_TOP + 3.0, 420, 445, Z_TOP + 15.0), (0.78, 0.62, 0.40), {"spec": 0.15}),
+                               (append(box(150, 190, Z_TOP + 15, 300, 340, Z_TOP + 45),
+                                       box(160, 200, Z_TOP + 45, 290, 330, Z_TOP + 70)), (0.25, 0.32, 0.55), {"spec": 0.2}),
+                               (box(155, 195, Z_TOP + 70, 295, 335, Z_TOP + 92), (0.55, 0.18, 0.15), {"spec": 0.2})])
         self.port_rings = Thing(r, [(append(torus(*G.FILL, Z_RO + 0.35, 5.0, 0.6), torus(*G.VENT, Z_RO + 0.35, 5.0, 0.6)),
                                      EPOXY, {"spec": 0.8, "power": 60})])
         x0, y0, x1, y1 = G.HV_POCKET
@@ -363,7 +496,10 @@ class Movie:
         # the can of R134a on the table, its hose to the fill coupler
         cx, cy = -120.0, -20.0
         can = append(cyl(cx, cy, -4, 116, 33, 64), sphere(cx, cy, 116, 33))
+        label = append(text3d("R134a", cx, cy, 33.6, 62.0, 13.0, -68.0),
+                       text3d("(sold online for car AC)", cx, cy, 33.6, 46.0, 4.6, -68.0))
         self.can = Thing(r, [(can, (0.92, 0.93, 0.95), {"spec": 0.6}),
+                             (label, (1.0, 1.0, 1.0), {"ambient": 0.9, "diffuse": 0.2, "spec": 0.0}),
                              (cyl(cx, cy, 30, 80, 33.4, 64), (0.08, 0.35, 0.75), {}),
                              (append(cyl(cx, cy, 140, 152, 9), cyl(cx, cy, 152, 160, 13, 32), cyl(cx + 15, cy, 150, 156, 3)),
                               (0.10, 0.10, 0.11), {})])
@@ -525,7 +661,7 @@ class Movie:
             self.panel_state(self._t)
 
     def _panel_actors(self):
-        things = [self.hv, self.ro, self.sp, self.sheet_a, self.sheet_b, self.card, self.table, self.screws,
+        things = [self.hv, self.ro, self.sp, self.sheet_a, self.sheet_b, self.table, self.screws, self.press,
                   self.sensor_ring, self.port_rings, self.potting, self.coupler_fill, self.coupler_vent, self.can,
                   self.hose] + self.nuts + self.gas + self.puffs + [x for p in self.ports for x in p]
         acts = [a for th in things for a, _, _ in th.actors]
@@ -543,7 +679,7 @@ class Movie:
         self._t = t
         drop = lambda th, t0, t1, z=0.0: th.set(visible=t >= t0, offset=(0, 0, DROP * (1 - ramp(t, t0, t1 - 0.4)) + z),
                                                 opacity=ramp(t, t0, t0 + 0.6))
-        self.table.set(True); self.card.set(True)
+        self.table.set(True)
         s = {i + 1: (a, b) for i, (a, b, _) in enumerate(STEPS)}
         drop(self.hv, *s[1]); drop(self.screws, *s[1])
         ring = ramp(t, s[2][0] + 0.2, s[2][0] + 1.2)
@@ -563,6 +699,9 @@ class Movie:
         drop(self.ro, *s[8])
         for body, cap in self.ports:
             drop(body, *s[9]); drop(cap, *s[9])
+        p0 = s[10][0] + 1.6
+        self.press.set(p0 <= t < FILL[0][0] + 0.6, offset=(0, 0, 120 * (1 - ramp(t, p0, p0 + 1.2))),
+                       opacity=ramp(t, p0, p0 + 0.4) * (1 - ramp(t, FILL[0][0], FILL[0][0] + 0.6)))
         for k, nut in enumerate(self.nuts):
             t0 = s[10][0] + 0.25 * k
             u = ramp(t, t0, t0 + 1.6)
@@ -601,7 +740,7 @@ class Movie:
                    scale=(1 + 2 * ph,) * 3)
             pf.color((0.85, 0.87, 0.9) if t < f1 + 4.5 else tuple(0.55 * np.array(GAS) + 0.45))
         if f1 <= t < f2:
-            self.clock.SetInput("%d s" % int(60 * ramp(t, f1 + 0.6, f2 - 1.2)))
+            self.clock.SetInput("%d s" % int(30 * ramp(t, f1 + 0.6, f2 - 1.2)))
         self.leds_state(t)
 
     def leds_state(self, t):
@@ -765,22 +904,42 @@ def main():
             Image.fromarray(m.frame(f / FPS)).save(os.path.join(tempfile.gettempdir(), "movie-%05d.png" % f))
             print("wrote", os.path.join(tempfile.gettempdir(), "movie-%05d.png" % f))
         return
-    n = int(DURATION * FPS)
+    sys.path.insert(0, os.path.join(KRT, "awx"))
+    sound = "--silent" not in sys.argv
+    scs = scenes()
+    work = tempfile.mkdtemp(prefix="movie-sound-")
+    if sound:
+        import whole_movie_sound as S
+        S.narrate(scs, work, voice=VOICE)
+        S.fit(scs)
+    total = sum(sc.span for sc in scs)
+    n = int(total * FPS)
+    silent = os.path.join(work, "video.mp4")
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                            "-s", "%dx%d" % (WIDTH, HEIGHT), "-r", str(FPS), "-i", "-", "-c:v", "libx264",
-                           "-preset", "slow", "-crf", "28", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT],
+                           "-preset", "slow", "-crf", "28", "-pix_fmt", "yuv420p", silent if sound else OUT],
                           stdin=subprocess.PIPE)
-    poster = int(64.5 * FPS)
+    starts = np.cumsum([0.0] + [sc.span for sc in scs])
+    poster_done = False
     for i in range(n):
-        img = m.frame(i / FPS)
+        tau = i / FPS
+        k = min(len(scs) - 1, int(np.searchsorted(starts, tau, side="right")) - 1)
+        sc = scs[k]
+        orig = float(sc.a + sc.at(float(tau - starts[k])) * sc.secs)   # the movie's own time at this frame
+        img = m.frame(orig)
         ff.stdin.write(img.tobytes())
-        if i == poster:
+        if not poster_done and orig >= 64.5:
             from PIL import Image
             Image.fromarray(img).save(POSTER, quality=88, optimize=True)
-        if i % 150 == 0:
+            poster_done = True
+        if i % 300 == 0:
             print("frame %d / %d" % (i, n), flush=True)
     ff.stdin.close(); ff.wait()
-    print("wrote", OUT, "%.1f MB" % (os.path.getsize(OUT) / 1e6))
+    if sound:
+        S.report(scs)
+        stems = S.score(scs, work)
+        S.mux("ffmpeg", silent, stems, OUT, lufs=-16)
+    print("wrote", OUT, "%.0f s, %.1f MB" % (total, os.path.getsize(OUT) / 1e6))
 
 
 if __name__ == "__main__":

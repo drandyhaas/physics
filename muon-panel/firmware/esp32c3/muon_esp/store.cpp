@@ -36,6 +36,8 @@ void load(mp::Persist& p) {
   if (led.length() == 1 && (led[0] == 'a' || led[0] == 'c' || led[0] == 'o')) p.ledMode = led[0];
   p.xyMatch = pr.getBool("xy", p.xyMatch);
   p.thresholdMv = pr.getInt("vth", p.thresholdMv);
+  float cal = pr.getFloat("hvCal", p.hvCal);
+  if (cal >= cfg::kHvCalMin && cal <= cfg::kHvCalMax) p.hvCal = cal;
   p.brownouts = pr.getUInt("brownouts", p.brownouts);
   p.crashes = pr.getUInt("crashes", p.crashes);
   String ssid = pr.getString("ssid", "");
@@ -70,6 +72,7 @@ void save(const mp::Persist& p) {
   pr.putString("led", led);
   pr.putBool("xy", p.xyMatch);
   pr.putInt("vth", p.thresholdMv);
+  pr.putFloat("hvCal", p.hvCal);
   pr.putUInt("brownouts", p.brownouts);
   pr.putUInt("crashes", p.crashes);
   pr.putString("ssid", p.ssid);

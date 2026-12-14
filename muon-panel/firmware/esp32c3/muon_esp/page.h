@@ -37,7 +37,7 @@ button,input,select{font:inherit;color:inherit;background:var(--s2);border:1px s
 <div id="light"></div><div id="mode" class="mut"></div><div id="hvs" class="mut"></div><div id="links" class="mut"></div></header>
 <main>
 <section class="card wide" id="fillc" hidden><h2>Fill mode: the LED grid is the gauge</h2><div id="fill"></div>
-<p class="mut">Tap, don't hold. Green from 1.3 to 2.0 psi above the room; a minute in the green ends fill mode and starts a scan. The whole grid flashes above 3 psi: let go of the trigger.</p>
+<p class="mut">Tap, don't hold. Green from 1.3 to 2.0 psi above the room; a minute in the green ends fill mode and starts a scan. Dots all over the grid flash above 3 psi: let go of the trigger.</p>
 <button data-do="skipfill" data-ask="Leave fill mode without the gauge? The unit will scan with whatever gas is in it. (A unit that has never been filled stays in fill mode.)">Leave fill mode</button></section>
 <section class="card"><h2>Hit map</h2><div class="tabs row"><button data-m="live" aria-pressed="true">live</button><button data-m="all">since reset</button><button data-m="coinc">coincident</button></div>
 <div class="mh"><canvas id="map" class="hm"></canvas><canvas id="mapy"></canvas><canvas id="mapx" class="sx"></canvas><div></div></div>
@@ -59,6 +59,7 @@ button,input,select{font:inherit;color:inherit;background:var(--s2);border:1px s
 <div class="row" style="align-items:center">LED grid:<label><input type="radio" name="led" value="a"> all hits</label><label><input type="radio" name="led" value="c"> coincidences only</label><label><input type="radio" name="led" value="o"> off</label></div>
 <div class="row" style="align-items:center;margin-top:6px"><label><input type="checkbox" id="xy"> coincidences must match X-Y cells (+-1 channel; stacked units)</label></div>
 <div class="row" style="align-items:center;margin-top:6px">Threshold <input id="vth" type="number" min="10" max="1000" style="width:80px"> mV <button id="apply">Apply</button></div>
+<div class="row" style="align-items:center;margin-top:6px">HV calibration <input id="hvcal" type="number" min="0.9" max="1.1" step="0.0001" style="width:80px"> <button id="applycal">Apply</button><span class="mut">the 3.3 V rail's measured volts / 3.300 (or this x an HV probe's reading / the measured HV above); re-scan after</span></div>
 <h2 style="margin-top:14px">Wi-Fi</h2><div class="row"><input id="ssid" placeholder="network (empty: MuonPanel)"><input id="pass" type="password" placeholder="password"><button id="wifi">Save and restart</button></div>
 <h2 style="margin-top:14px">Actions</h2><div class="row"><button data-do="rescan">Re-scan now</button><button data-do="fill">Fill mode</button><button data-do="clearfault">Clear fault</button>
 <button data-do="resetmap">Reset hit map</button><button data-do="reboot">Restart</button><button data-do="forget" data-ask="Forget the fill, the scan and all settings?">Forget everything</button></div>
@@ -166,7 +167,7 @@ $('#utab').innerHTML='<tr><th>unit</th><th>state</th><th>HV</th><th>rate</th><th
 `<tr><td>${s.unit} (this)</td><td>${s.mode}</td><td>${s.hv.hv} V</td><td>${f1(s.rates.r10)} Hz</td><td>${f1(s.rates.c10)}</td><td>${s.dt.matched}</td><td>${s.chain.on?'chain':s.sync.source}</td><td>${input(s.hv.vin,s.hv.iin)}</td><td>-</td><td>-</td></tr>`+
 s.units.map(u=>`<tr><td><a href="http://${u.ip}/">${u.id}</a></td><td>${u.mode}</td><td>${u.hv} V</td><td>${f1(u.rate)} Hz</td><td>${f1(u.crate)}</td><td>${u.coinc}</td><td>${u.chain?'chain':u.synced?'wifi':'not synced'}</td><td>${input(u.vin,u.iin)}</td><td>${f1(u.age)} s ago</td><td>${u.lost}</td></tr>`).join('');
 bars($('#dt'),s.dt.bins,s.dt.binUs,s.dt.winUs);
-if(document.activeElement.tagName!='INPUT'){for(const r of document.querySelectorAll('[name=led]'))r.checked=r.value==s.settings.led;$('#xy').checked=s.settings.xy;$('#vth').value=s.settings.vth;$('#ssid').value=s.settings.ssid}
+if(document.activeElement.tagName!='INPUT'){for(const r of document.querySelectorAll('[name=led]'))r.checked=r.value==s.settings.led;$('#xy').checked=s.settings.xy;$('#vth').value=s.settings.vth;$('#hvcal').value=s.settings.hvcal;$('#ssid').value=s.settings.ssid}
 $('#nc').textContent=`nc ${s.host}.local 2323   (or nc ${s.net.ip} 2323)`;
 $('#log').innerHTML=s.log.slice().reverse().map(l=>`<div><span class="mut">${fmtUp(l[1])}</span> ${esc(l[2])}</div>`).join('');
 $('#diag').textContent=`lines ok ${s.lines.ok}, bad ${s.lines.bad}, sent ${s.lines.sent} · RP2040 ${s.rp.ver||'?'} (${s.rp.reset||'?'}) · ESP-NOW tx ${s.net.tx} rx ${s.net.rx} drop ${s.net.rxDrop} · fit ${s.sync.pairs} pairs, ${f1(s.sync.ppm)} ppm, ${f1(s.sync.rmsUs)} us rms · chain tx ${s.chain.tx} rx ${s.chain.rx} bad ${s.chain.bad} dup ${s.chain.dup} · up ${fmtUp(s.uptime)}`}
@@ -189,6 +190,7 @@ for(const b of document.querySelectorAll('[data-do]'))b.onclick=async()=>{if(b.d
 for(const r of document.querySelectorAll('[name=led]'))r.onchange=()=>post('/api/set',{led:r.value});
 $('#xy').onchange=()=>post('/api/set',{xy:$('#xy').checked?1:0});
 $('#apply').onclick=()=>post('/api/set',{vth:$('#vth').value});
+$('#applycal').onclick=async()=>{if(!await post('/api/set',{hvcal:$('#hvcal').value}))alert('HV calibration must be 0.90-1.10')};
 $('#wifi').onclick=async()=>{if(confirm('Save the network and restart?'))await post('/api/set',{ssid:$('#ssid').value,pass:$('#pass').value})};
 setInterval(()=>{decay();drawMap();tiles()},250);addEventListener('resize',()=>{drawScan();drawHist()});pollLive();pollStatus();
 </script></body></html>

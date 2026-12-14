@@ -9,6 +9,7 @@
 #include "../src/evbuild.h"
 #include "../src/hvctl.h"
 #include "../src/ina226.h"
+#include "../src/ledpat.h"
 #include "../src/link.h"
 #include "../src/proto.h"
 
@@ -96,6 +97,13 @@ static hv_meas_t meas(float v) {
     return m;
 }
 
+// The supply off, its plane at v (bleeding down through the divider, not through the ladder: I_MON idle).
+static hv_meas_t meas_off(float v) {
+    hv_meas_t m = meas(0);
+    m.v = v;
+    return m;
+}
+
 // A crude plant: output relaxes towards 39 kV x duty with a 0.7 s time constant.
 static void test_hvctl(void) {
     hvctl_t h;
@@ -139,22 +147,23 @@ static void test_hvctl(void) {
     CHECK(hvctl_set_target(&h, 0, &m) == 0 && h.state == HV_OFF);
     // over-voltage
     hvctl_init(&h);
-    m = meas(5000);
-    hvctl_set_target(&h, 12000, &m);
+    m = meas(0);
+    CHECK(hvctl_set_target(&h, 12000, &m) == 0);
     m = meas(12900);
     for (t = 0; t < 0.2f && h.state != HV_FAULT; t += dt) hvctl_step(&h, &m, dt, t);
     CHECK(h.state == HV_FAULT && strcmp(h.fault, "OV") == 0 && t < 0.06f);
     // leakage
     hvctl_init(&h);
+    m = meas(0);
+    CHECK(hvctl_set_target(&h, 10000, &m) == 0);
     m = meas(10000);
-    hvctl_set_target(&h, 10000, &m);
     m.i += 10e-6f;
     for (t = 0; t < 2 && h.state != HV_FAULT; t += dt) hvctl_step(&h, &m, dt, t);
     CHECK(h.state == HV_FAULT && strcmp(h.fault, "OC") == 0);
     // sparks: six 10 % drops within a minute
     hvctl_init(&h);
-    m = meas(10000);
-    hvctl_set_target(&h, 10000, &m);
+    m = meas(0);
+    CHECK(hvctl_set_target(&h, 10000, &m) == 0);
     t = 0;
     for (int s = 0; s < 6 && h.state != HV_FAULT; s++) {
         for (int k = 0; k < 2000; k++, t += dt) { m = meas(10000); hvctl_step(&h, &m, dt, t); }
@@ -164,11 +173,107 @@ static void test_hvctl(void) {
     CHECK(h.state == HV_FAULT && strcmp(h.fault, "SP") == 0);
     // the 12 V rail sags while on
     hvctl_init(&h);
+    m = meas(0);
+    CHECK(hvctl_set_target(&h, 10000, &m) == 0);
     m = meas(10000);
-    hvctl_set_target(&h, 10000, &m);
     m.v12 = 9.0f;
     for (t = 0; t < 1 && h.state != HV_FAULT; t += dt) hvctl_step(&h, &m, dt, t);
     CHECK(h.state == HV_FAULT && strcmp(h.fault, "PG") == 0);
+    // the limits: targets clamp to HV_MAX_TARGET_V, which leaves the OV trip 300 V above it
+    hvctl_init(&h);
+    m = meas(0);
+    CHECK(hvctl_set_target(&h, 20000, &m) == 0 && h.target == HV_MAX_TARGET_V);
+    CHECK(HV_OV_TRIP_V - HV_MAX_TARGET_V >= 300 && HV_OV_TRIP_V * 1.025f < 13230);
+}
+
+// A refusal with this code (NULL = accepted).
+static int refused(const char *r, const char *code) { return r && strcmp(r, code) == 0; }
+
+// The monitor lines before a start (fault MN).
+static void test_hvctl_monitors(void) {
+    hvctl_t h;
+    hvctl_init(&h);
+    float t = 0, dt = 1e-3f;
+    // I_MON under 90 % of full scale with the gate off (its pin open, or no +3V3 on the HV board)
+    hv_meas_t m = meas(0);
+    m.i = 5e-6f;                            // I_MON at 85 %
+    CHECK(refused(hvctl_set_target(&h, 10000, &m), "MN"));
+    CHECK(h.state == HV_FAULT && strcmp(h.fault, "MN") == 0 && h.fault_new && h.duty == 0 && !hvctl_enabled(&h));
+    m = meas(0);
+    CHECK(refused(hvctl_set_target(&h, 10000, &m), "MN"));   // refused until V 0
+    CHECK(hvctl_set_target(&h, 0, &m) == 0 && h.state == HV_OFF);
+    CHECK(hvctl_set_target(&h, 10000, &m) == 0 && h.state == HV_RAMP);
+    // V_MON floating high since the start-up: refused
+    hvctl_init(&h);
+    m = meas_off(900);
+    CHECK(refused(hvctl_set_target(&h, 10000, &m), "MN") && h.state == HV_FAULT);
+    m = meas_off(150);                      // under 200 V: fine
+    hvctl_set_target(&h, 0, &m);
+    CHECK(hvctl_set_target(&h, 10000, &m) == 0);
+    // Off for a few seconds after running, the plane may still be charged: the ramp starts from it.
+    for (int k = 0; k < 100; k++, t += dt) { m = meas(1000); hvctl_step(&h, &m, dt, t); }
+    m = meas_off(3000);
+    hvctl_set_target(&h, 0, &m);
+    for (int k = 0; k < 5000; k++, t += dt) hvctl_step(&h, &m, dt, t);
+    CHECK(hvctl_set_target(&h, 10000, &m) == 0 && h.state == HV_RAMP && h.sp == 3000);
+    // Once it has had HV_BLEED_S to bleed down, V_MON must read near 0 again.
+    hvctl_set_target(&h, 0, &m);
+    for (int k = 0; k < 31000; k++, t += dt) hvctl_step(&h, &m, dt, t);
+    CHECK(refused(hvctl_set_target(&h, 10000, &m), "MN"));
+}
+
+// The LED grid's patterns: OR-ed for hits, one at a time for the fill gauge.
+static void test_ledpat(void) {
+    ledpat_t t;
+    uint32_t x, y;
+    ledpat_clear(&t);
+    // the gauge: a bar (inner columns, rows 0-9) and the band markers (edge columns, rows 9-13)
+    const uint32_t bx = 0x049248, by = 0x3FF, ex = 0x200001, ey = 0x3E00;
+    ledpat_add(&t, bx, by, 2500, 0, 1000);
+    ledpat_add(&t, ex, ey, 2500, 0, 1000);
+    int nb = 0, ne = 0, other = 0, switches = 0;
+    uint32_t last = 0;
+    for (uint32_t now = 1000; now < 1400; now++) {
+        ledpat_lines(&t, true, now, &x, &y);
+        if (x == bx && y == by) nb++;
+        else if (x == ex && y == ey) ne++;
+        else other++;
+        if (now > 1000 && x != last) switches++;
+        last = x;
+    }
+    CHECK(other == 0);                      // every moment shows exactly one of them
+    CHECK(nb == 200 && ne == 200);          // in equal turns
+    CHECK(switches == 99);                  // of LEDPAT_SLOT_MS each
+    // OR-ed (modes a and c): both at once
+    ledpat_lines(&t, false, 1400, &x, &y);
+    CHECK(x == (bx | ex) && y == (by | ey));
+    // a flashing pattern gives up its turns while it is dark; the other then has the grid to itself
+    ledpat_clear(&t);
+    ledpat_add(&t, bx, by, 0, 0, 0);
+    ledpat_add(&t, ex, ey, 0, 250, 0);
+    nb = ne = 0;
+    for (uint32_t now = 250; now < 500; now++) {   // the flashing one's dark half
+        ledpat_lines(&t, true, now, &x, &y);
+        nb += x == bx && y == by;
+    }
+    CHECK(nb == 250);
+    for (uint32_t now = 500; now < 750; now++) {   // its lit half: turns again
+        ledpat_lines(&t, true, now, &x, &y);
+        ne += x == ex && y == ey;
+    }
+    CHECK(ne >= 120 && ne <= 130);
+    // expiry, and nothing left
+    ledpat_clear(&t);
+    ledpat_add(&t, bx, by, 50, 0, 0);
+    ledpat_lines(&t, true, 49, &x, &y);
+    CHECK(x == bx && y == by);
+    ledpat_lines(&t, true, 50, &x, &y);
+    CHECK(x == 0 && y == 0 && !t.p[0].used);
+    // a 17th pattern replaces the oldest
+    ledpat_clear(&t);
+    for (uint32_t k = 0; k < LEDPAT_N + 1; k++) ledpat_add(&t, 1u << k, 1, 0, 0, k);
+    ledpat_lines(&t, false, 100, &x, &y);
+    CHECK(x == (((1u << (LEDPAT_N + 1)) - 1) & ~1u));
 }
 
 // Band index of X strip k and of Y strip m (band order: X00, Y20, X01, Y19, ...).
@@ -408,6 +513,8 @@ int main(void) {
     test_proto();
     test_bme280();
     test_hvctl();
+    test_hvctl_monitors();
+    test_ledpat();
     test_ina226();
     test_link_clock();
     test_link_chain();

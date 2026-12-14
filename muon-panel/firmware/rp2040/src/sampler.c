@@ -9,11 +9,12 @@
 #include "pico/util/queue.h"
 #include "sr165.pio.h"
 
-// A hit lasts 1-4 snapshots (the pad pulse is 5-20 us). evbuild.c turns snapshots into events:
-// one closes on the first idle snapshot, or after EV_MAX_SNAPS so that a noisy channel can't hold
-// one open, and leaves out the channels only the pad array's crosstalk fired.
+// A hit lasts 1-3 snapshots (the pad pulse is 5-20 us; a snapshot takes 9.8 us, sr165.pio).
+// evbuild.c turns snapshots into events: one closes on the first idle snapshot, or after
+// EV_MAX_SNAPS so that a noisy channel can't hold one open, and leaves out the channels only the
+// pad array's crosstalk fired.
 // A channel low in every snapshot for ~10 ms is stuck: mask it for 1 s and report it.
-#define STUCK_SNAPS       1700
+#define STUCK_SNAPS       1020
 #define STUCK_MASK_US     1000000
 
 static queue_t evq, stuckq;

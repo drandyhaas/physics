@@ -8,14 +8,18 @@ described in [../PROTOCOL.md](../PROTOCOL.md). This side:
 - **Link:** checks every line from the RP2040 (checksum, letter, fields)
   and drops bad ones. It frames each command with its checksum. If nothing
   valid arrives for 3 s it calls the link down and sends `Q` every 2 s.
-  Every 10 s it resends `D` as a keep-alive, so the RP2040's 30 s watchdog
-  never fires.
+  Every 10 s it resends `D` (and `G`, the HV calibration) as a keep-alive,
+  so the RP2040's 30 s watchdog never fires.
 - **Fill mode:** HV is off and the LED grid is a pressure gauge (mode
   `p`).
-  - Rows light from the service edge, 10 mbar per row, in columns 1–20.
-  - Columns 0 and 21 mark the 90–138 mbar band.
-  - The whole grid flashes above 207 mbar (3 psi), or if the gap sensor is
-    off scale or missing.
+  - Rows light from the service edge, 10 mbar per row, in every third
+    column (3–18).
+  - Columns 0 and 21 mark the 90–138 mbar band. The RP2040 shows the bar
+    and the markers in turn, so each shows as itself.
+  - A lattice of 6 × 5 dots over the whole grid flashes above 207 mbar
+    (3 psi), or if the gap sensor is off scale or missing. Each line has
+    its own 1 kΩ, so few lines at a time keep the LEDs bright: ~140 µA each,
+    against ~35 µA with the whole grid lit.
   - The status light is green in the band, amber outside it, and flashes
     red when too high.
   - Fill mode ends after the lead has sat in the band for a minute without
@@ -42,12 +46,12 @@ described in [../PROTOCOL.md](../PROTOCOL.md). This side:
   - Red on faults:
     - `OV`, `OC` and `SP` retry after 5 min, at most 3 times an hour, then
       stay red until cleared.
-    - `NR` and `PG` retry after 30 s.
+    - `NR`, `PG` and `MN` retry after 30 s.
     - `SN` waits for the sensor.
     - `ST` is only logged.
 - **Saved in NVS** (Preferences namespace `muon`): the fill and scan state,
-  the curve, the settings, the Wi-Fi credentials, and how many times the
-  ESP32 has restarted after a brownout or a crash.
+  the curve, the settings (the HV calibration too), the Wi-Fi credentials,
+  and how many times the ESP32 has restarted after a brownout or a crash.
 - **Reboot handling:** if the RP2040 reboots (an `I` line it wasn't asked
   for, or `T`'s clock going backwards), the ESP32 re-sends everything. A
   scan in progress starts again. The dashboard keeps the cause (`I`'s
@@ -138,8 +142,8 @@ kept thin.
 ## Build
 
 Arduino ESP32 core **3.x** (ESP-IDF 5.x) or **4.0**. Both build with no
-warnings under arduino-cli's `--warnings all`: 3.3.13 at 1.14 MB (87 % of
-the default app partition), 4.0.0 at 1.19 MB (91 %).
+warnings under arduino-cli's `--warnings all`: 3.3.13 at 1.16 MB (88 % of
+the default app partition), 4.0.0 at 1.21 MB (92 %).
 
 ### Arduino IDE
 
@@ -257,6 +261,12 @@ console.
   - LED grid: all hits, coincidences only, or off.
   - X-Y matching on or off.
   - Threshold.
+  - HV calibration, 0.90–1.10 (default 1): the RP2040 multiplies its HV
+    reading by it, since its ADC's reference is the bare +3V3 rail
+    (±2.5 %). Set it to the rail's measured voltage / 3.300, or, with an HV
+    probe on the plane, to the present value × the probe's reading / the
+    dashboard's. Re-scan afterwards: the same target is now a different
+    real voltage.
   - Wi-Fi network: saved, then the unit restarts. An empty name means use
     the MuonPanel networks.
 - **Actions:**
@@ -328,8 +338,9 @@ builder is most likely to touch:
 | Constant | Default | What |
 |---|---|---|
 | `kFillTargetPa`, `kFillBandLowPa`, `kFillBandHighPa` | 10300, 9000, 13800 Pa | fill target and the green band (lead over the room) |
-| `kOverPressurePa` | 20700 Pa | whole grid flashes (3 psi) |
+| `kOverPressurePa` | 20700 Pa | the alarm flashes (3 psi) |
 | `kGaugePaPerRow` | 1000 Pa | gauge scale: 10 mbar per LED row |
+| `kGaugeBarColumns`, `kGaugeBandColumns`, `kAlarmColumns`, `kAlarmRows` | columns 3, 6 … 18; 0 and 21; 0, 4, 8, 13, 17, 21 × rows 0, 5, 10, 15, 20 | the gauge's bar and band markers, and the alarm's dots |
 | `kFillHoldMs`, `kFillStablePa` | 60 s, 1000 Pa | time in the band (and allowed drift) that ends fill mode |
 | `kJumpPa`, `kJumpWindowMs` | 1500 Pa in 10 s | a pressure jump while running = someone is filling: fill mode |
 | `kBootDensityChange` | 5 % | gap density changed this much while off: fill mode at boot |
@@ -337,8 +348,9 @@ builder is most likely to touch:
 | `kScanSettleMs`, `kScanDwellMs` | 3 s, 20 s | per point (a full scan is ~10–15 min) |
 | `kKneeFraction`, `kWorkAboveKneeV` | 0.95, 500 V | knee definition and working point |
 | `kPlateauPoints`, `kPlateauFlatTol`, `kPlateauMinHz` | 6, 8 %, 5 Hz | what counts as a plateau |
-| `kScanConfirmAboveKneeV`, `kScanMaxV`, `kScanMaxHz` | 800 V, 12500 V, 1000 Hz | when the up-sweep stops |
-| `kHvDeadbandV`, `kWorkMinV`, `kWorkMaxV` | 20 V, 3000 V, 12300 V | density correction deadband and clamp |
+| `kScanConfirmAboveKneeV`, `kScanMaxV`, `kScanMaxHz` | 800 V, 12300 V, 1000 Hz | when the up-sweep stops |
+| `kHvDeadbandV`, `kWorkMinV`, `kWorkMaxV` | 20 V, 3000 V, 12100 V | density correction deadband and clamp |
+| `kHvMaxV`, `kHvCalMin`, `kHvCalMax` | 12300 V, 0.90, 1.10 | the RP2040's top target; the HV calibration's range |
 | `kDefaultWorkV` | 11000 V | used only if the very first scan finds no plateau |
 | `kRescanIntervalS` | 7 days | weekly re-scan (powered time) |
 | `kKneeDriftAmberV`, `kRateDropAmber`, `kRateWindowMin` | 300 V, 10 %, 6 h | amber thresholds |
@@ -395,6 +407,8 @@ The tests cover:
   - a fault during a scan;
   - the link watchdog and an RP2040 reboot;
   - the coincidence LED mode and the settings;
+  - the HV calibration (sent before any `V`, again after an RP2040
+    reboot, saved; out of range refused);
   - the weekly re-scan;
   - amber health, and a failed scan;
   - error acks;
@@ -411,6 +425,8 @@ on hardware.
 - `V` is sent when the wanted voltage changes. It is re-sent if two `T`
   lines in a row report a different `set`, at most every 5 s. After a fault
   the ESP32 sends `V 0` and later the new target, as PROTOCOL.md requires.
+- `G` (the HV calibration) is sent before any `V` once the link is up or
+  the RP2040 has restarted, and with every keep-alive.
 - `M` is sent when the mode changes. In fill mode the gauge's `L` patterns
   are refreshed on every `P` line with a 2.5 s hold, after an `L 0 0 0`,
   so they expire on their own if the ESP32 stops.

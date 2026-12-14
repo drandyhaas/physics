@@ -68,6 +68,7 @@ ignores.
 | `gen/hv_pcb.py` | the HV board: HV plane, outer ground, and the HV supply **placed and routed** (ladder, divider meander, filter block, plane feed), low-voltage parts placed; every part and all of that copper **locked** |
 | `gen/readout_pcb.py` | the readout board: pad array, strip ties and descents, LED grid, margin buses, the 43 comparator cells and LM339s, and the parts whose place is mechanical, all **locked**; the other band parts left in a pile |
 | `readout/readout.design-brief.json` | the readout's design brief, written by `readout_pcb.py` for `/plan-pcb-placement`: the band's keep-outs (the pad array, the ports' rims, the comparator row, 8 mm in from the side edges, the silkscreen labels, room round the RP2040) and the crystal's nets kept 3 mm off the three switch nodes (graded on the placement, priced by the router) |
+| `gen/labels.py` | the readout's silkscreen labels beside its buttons, status LED, test points and header, wherever the placer put them (a legend where a label has no room); run after placement (`build.sh --finish` does) |
 | `gen/stitch.py` | GND vias on a 6 mm grid across the readout's band, wherever one fits, tying its two ground pours and its In1 ground plane together; run after routing (`build.sh --finish` does) |
 | `gen/parts.py` | (shared) the LCSC number for every assembled part, filled into the schematics' `LCSC` field |
 | `gen/sync_board.py` | updates a placed board from its schematic: links, values, fields, footprints, pad nets |
@@ -160,7 +161,7 @@ raytracing the readout; `renders.py hv` redoes one board.
 ## Still to do
 
 - **The readout is routed** (December 2026): 0 unconnected, 0 schematic
-  parity issues, and the four known DRC errors below. Its placement is the
+  parity issues, and the three known DRC errors below. Its placement is the
   committed one (an earlier `/plan-pcb-placement` result; refitting the
   three converters' datasheet layouts gives their parts the same poses).
   The band was routed by the skill's routing chain (`/plan-pcb-routing`:
@@ -193,7 +194,7 @@ raytracing the readout; `renders.py hv` redoes one board.
     1 mm, between copper that leaves no room to widen them, and carry
     up to ~2.6 A on the first panel of a chain (design doc §2.12): order
     the readout with **1 oz inner copper** (below).
-- **Four known DRC errors**, all left as they are:
+- **Three known DRC errors**, all left as they are:
   - `footprint_type_mismatch` on U9: KiCad's footprint for the TPS61089
     (`Texas_VQFN-RNR0011A-11`, TI's land pattern) has a 0.2 mm via in its
     SW pad, so KiCad expects a through-hole part. U9 is SMD, and `fab.py`'s
@@ -205,9 +206,6 @@ raytracing the readout; `renders.py hv` redoes one board.
     the 6 mm rule, but the rule counts track lying on pads: 5.2 mm of it
     runs along L3's 3.7 mm pad and the others, and 2.2 mm is off the pads.
     The parts sit as TI's layout (SLVSD38C, Figure 11-1) shows.
-  - `starved_thermal` on J2 pad 4 (+3V3): two of its In2 thermal spokes
-    reach an island of the 3.3 V plane that tracks on In2 cut off. The pad
-    is joined to +3V3 by its tracks.
 - **27 dangling-copper warnings**, stubs on nets that are connected
   elsewhere: 15 ends of the right-margin LED row bus (LED_Y), 11 LED
   column vias at y = 43.5 (LED_X) and one via on RUN. Delete them in
@@ -222,12 +220,10 @@ raytracing the readout; `renders.py hv` redoes one board.
   ESP32's antenna outline (U6) reaches it on purpose, so a rule in
   `readout.kicad_dru` (written by `readout_sch.py`) lets their silkscreen
   touch the edge.
-- The HV board and the spacer are complete: 0 DRC violations, 0
-  unconnected, 0 parity issues. So are the bakelite sheets (0 DRC violations).
-  The committed HV board was routed by an earlier `route.py` step of
-  `build.sh`. The `autoroute.py` step that replaced it (0 open nets, 0 DRC
-  errors on the 470 × 500 mm layout) leaves two DRC warnings for dangling
-  vias: the GND
+- The HV board and the spacer are complete: 0 unconnected, 0 parity
+  issues, and 0 DRC violations on the spacer (and the bakelite sheets). The
+  HV board is routed by `build.sh`'s `autoroute.py` step (0 open nets, 0 DRC
+  errors) and keeps two DRC warnings for dangling vias: the GND
   ties `hv_pcb.py` places at x = 162.5 mm beside the header pocket.
   `autoroute.py` joins each GND pad to the B.Cu pour by a via of its own,
   so these two touch only the pour. They stay, as extra stitching.
@@ -244,8 +240,8 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
 
 | Board | Upload | Settings |
 |---|---|---|
-| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, **Inner Copper Weight 1 oz**, Specify Stackup: **JLC041611-7628**, ENIG; via covering **Epoxy Filled & Capped**: the board has 358 vias in pads, each declared filled and capped (IPC-4761 Type VII); it adds \$123.73 to an order of 20, about \$6 a board (instant quote, December 2026), and Plugged, which is free, would leave those vias open to wick solder off the pads. The fill port's 0.3 mm hole is a pad, not a via, so it stays open; remark: *no copper thieving or balancing on any layer: the inner layers are empty over the pads on purpose*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them); **Confirm Parts Placement: Yes**, ticking "Do not confirm automatically", so the order waits for the rotation check below. Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
-| hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG (JLC adds an ENIG area charge for the bare HV plane); **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB**; **Confirm Parts Placement: Yes**, not automatically |
+| readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, **Inner Copper Weight 1 oz**, Specify Stackup: **JLC041611-7628**, ENIG; via covering **Epoxy Filled & Capped**: the board has 359 vias in pads, each declared filled and capped (IPC-4761 Type VII); it adds \$123.73 to an order of 20, about \$6 a board (instant quote, December 2026), and Plugged, which is free, would leave those vias open to wick solder off the pads. The fill port's hole is a 0.4 mm pad, apart from the board's 0.2 and 0.3 mm vias, and must stay open; remark: *no copper thieving or balancing on any layer: the inner layers are empty over the pads on purpose. Do not fill, plug or cap the 0.40 mm plated hole at X 90.0, Y -502.0 mm (under the fill port, a pad with no mask): it is a gas inlet and must stay open*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them); **Confirm Parts Placement: Yes**, ticking "Do not confirm automatically", so the order waits for the rotation check below. Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
+| hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG (JLC adds an ENIG area charge for the bare HV plane); via covering **Epoxy Filled & Capped** (about \$6 a board): the gas reaches the sensor through sheet B's hole, and an open via near it would leak to the outer face (`hv_pcb.py` also keeps every via 8 mm clear of it); **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB**; **Confirm Parts Placement: Yes**, not automatically |
 | spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper, surface finish OSP (there is no copper to finish); no assembly. JLC takes only its listed quantities (5, 10, …), so lay the spacer on any flat sheet at least 450 × 480 mm when rolling glue on it, not on a spare spacer |
 | bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$71 for the pair plus shipping (quote for 460 × 480 mm sheets, December 2026; the 450 mm ones a little less). The DXFs are for cutting them yourself or at a local router shop |
 
@@ -294,6 +290,41 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
 
 These came out of the layout and the datasheet checks, and are now in
 `muon-panel-design.md`:
+
+- **Review before the first order** (December 2026):
+  - **Header pins 3 and 4 swapped** (+3V3 on 3, GND on 4) on both boards,
+    so +12V on pin 2 has GND on both sides and a solder bridge on the
+    hand-soldered header can't reach the 3.3 V rail. The readout kept its
+    routing: J2's GND trace moved from pad 3 to pad 4 and pad 3 joins the
+    In2 3.3 V plane by a short track; the HV board was regenerated and
+    routed again.
+  - **HV pocket rearranged** (`hv_pcb.py`): the 1 GΩ divider moved to the
+    back wall, the ladder's rows forward of it, the filter block's output
+    to the back, and the plane feed no longer runs along the front wall.
+    The nearest 12 kV copper is 11.5 mm from the front edge, not 8.3 mm.
+    Assembly step 2 adds an epoxy bead that bonds sheet B to the board
+    between the pocket and the edge.
+  - **No vias in or near the sensor's epoxy ring**: a rule area keeps vias
+    8 mm from the LPS22HH, and the HV board is ordered with its vias
+    filled and capped too.
+  - **Flow limiter 0.4 mm** (was 0.3), apart from the readout's 0.2 and
+    0.3 mm vias, and named in the order's remark so the via filling leaves
+    it open. It fills about twice as fast: the fill is half a minute and the
+    pressure is set in quarter-second taps (design doc §4.5, §7).
+  - **Status LED green and blue at 100 Ω** (were 330 Ω, ~1 mA at their
+    ~2.8 V drop from 3.3 V). **Threshold feed 1 kΩ + 10 µF** (was 10 kΩ +
+    1 µF), so the 44 comparator inputs' bias current moves VTH by ≤11 mV.
+  - **Silkscreen labels** for the buttons (BOOT, RESET), the status LED, the
+    test points and the header's orientation, placed beside each part by
+    `gen/labels.py` (`build.sh --finish` runs it).
+  - **Spacer fillets**: `spacer.py` discarded `Fillet()`'s result, so the
+    gas path's and pockets' inside corners were square; now they are 1 mm.
+  - **Schematics redrawn for reading** (no netlist change: every reference,
+    value, field and net is the same, and the boards' parity check is clean):
+    functional blocks boxed and titled, circuits wired rather than joined by
+    labels, notes on what sets each value, reference and value fields placed
+    as KiCad places them (`schematic.py`), the LED grid on A1, the HV ladder
+    in two rows of 18 stages.
 
 - **Readout board: 4 layers** (December 2026), for a GND plane under the
   comparators and two more routing layers in the band, so the inner face

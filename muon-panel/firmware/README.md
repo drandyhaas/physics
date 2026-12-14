@@ -91,14 +91,19 @@ Each side's pure logic builds and runs on a Mac or Linux with the system
 compiler, no SDK needed:
 
 ```sh
-make -C firmware/rp2040/test           # channel map, protocol, BME280 and INA226 maths, HV loop and trips, the chain link
+make -C firmware/rp2040/test           # channel map, protocol, BME280 and INA226 maths, HV loop and trips, LED patterns, the chain link
 sh firmware/esp32c3/test/run_tests.sh  # protocol, gas, scan, clock fit, coincidences, the state machine
 ```
 
 ## Before trusting it on a real unit
 
 - Bring the HV up the first time on the bench, before potting, at no more
-  than 2 kV (design document §11), and check each trip.
+  than 2 kV (design document §11), and check each trip. With V_MON or
+  I_MON lifted from the header, `V` must be refused with fault `MN`.
+- Calibrate the HV reading: measure the +3V3 rail and set the dashboard's HV
+  calibration to its voltage / 3.300 (the ADC's reference is that rail).
+- Check the status light's colours (blue blinking at start-up). If they are
+  wrong, swap `PIN_STAT_R`/`G`/`B` in `rp2040/src/board.h`.
 - Check the channel map: touching one strip's pads (HV off, before
   assembly) should fire that channel and light its column or row.
 - After the first scan, let it run a few minutes: the dashboard's X and Y
@@ -111,4 +116,4 @@ sh firmware/esp32c3/test/run_tests.sh  # protocol, gas, scan, clock fit, coincid
   panel's input reading with a meter on J1 and an ammeter in its cable, and
   check the 5.2 V rail holds with four chained and the HV on at all of them. Stack the
   two and check the dashboard's time-difference histogram: muons through
-  both should sit within one snapshot (~6 µs) of zero.
+  both should sit within one snapshot (~10 µs) of zero.

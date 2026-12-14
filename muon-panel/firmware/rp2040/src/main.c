@@ -38,6 +38,7 @@ static volatile hv_meas_t hv_meas;     // last measurement (for telemetry)
 static volatile float v5_avg;          // the 5.2 V rail averaged over ~4 ms (V)
 static volatile float v5_low = 1e9f;   // and the lowest that average reached since the last T line
 static volatile bool gap_ok;           // from the 1 Hz sensor read
+static volatile float hv_cal = 1.0f;   // this unit's V_MON calibration (command G, board.h)
 static volatile uint32_t hv_ticks;
 static volatile bool sync_flag;
 static volatile uint64_t sync_t;
@@ -155,7 +156,7 @@ static bool hv_tick(repeating_timer_t *rt) {
     v5_avg = v5_avg > 0 ? v5_avg + (v5 - v5_avg) * 0.25f : v5;
     if (v5_avg < v5_low) v5_low = v5_avg;
     hv_meas_t m;
-    m.v = (sv / 4.0f) * (ADC_VREF / ADC_COUNTS) * HV_PER_VMON;
+    m.v = (sv / 4.0f) * (ADC_VREF / ADC_COUNTS) * HV_PER_VMON * hv_cal;
     m.i = (ADC_COUNTS - si / 4.0f) / ADC_COUNTS * ADC_VREF / I_MON_OHM;
     m.v12 = sb * (ADC_VREF / ADC_COUNTS) * V12_PER_V;
     m.gap_ok = gap_ok;
@@ -307,9 +308,10 @@ static void send_p(bool to_link) {
 static void print_stat(void) {
     sampler_stats_t s;
     sampler_stats(&s);
-    printf("snapshots %lu  events %lu  dropped %lu  crosstalk cut %lu  stuck mask %012llx  LED mode %c  kp %g ki %g\n",
+    printf("snapshots %lu  events %lu  dropped %lu  crosstalk cut %lu  stuck mask %012llx  LED mode %c  kp %g ki %g  "
+           "HV cal %.4f\n",
            (unsigned long)s.snapshots, (unsigned long)s.events, (unsigned long)s.dropped, (unsigned long)s.xtalk,
-           (unsigned long long)s.stuck, leds_mode(), hv.kp, hv.ki);
+           (unsigned long long)s.stuck, leds_mode(), hv.kp, hv.ki, (double)hv_cal);
 }
 
 // ----------------------------------------------------------------------------- the chain link
@@ -399,6 +401,13 @@ static void handle(const char *line, bool console) {
         else reply("A V ok");
         break;
     }
+    case 'G': {                                // this unit's V_MON calibration factor
+        float g;
+        if (!proto_f(&m, 0, &g) || !(g >= HV_CAL_MIN && g <= HV_CAL_MAX)) { reply("A G err bad"); break; }
+        hv_cal = g;
+        reply("A G ok");
+        break;
+    }
     case 'D': {
         uint64_t mv;
         if (!proto_u64(&m, 0, &mv) || mv < 10 || mv > 1000) { reply("A D err bad"); break; }
@@ -458,7 +467,7 @@ static void handle(const char *line, bool console) {
         else if (!strcmp(m.field[0], "chain")) print_chain();
         else if (!strcmp(m.field[0], "mon")) { monitor = !monitor; printf("monitor %s\n", monitor ? "on" : "off"); }
         else if (!strcmp(m.field[0], "help"))
-            printf("commands: V <volts>  D <mV>  M a|c|p|o  L <x> <y> <ms> [blink]  C <colour> [1]  Q\n"
+            printf("commands: V <volts>  D <mV>  M a|c|p|o  L <x> <y> <ms> [blink]  C <colour> [1]  G <cal>  Q\n"
                    "          K <kp> <ki>  stat  chain  mon  espreset  espflash   (see firmware/PROTOCOL.md)\n");
         else printf("? unknown\n");
         break;
@@ -572,8 +581,12 @@ int main(void) {
         }
         bool faulted = hv.state == HV_FAULT;
         bool on = hv.target > 0;
+        hv_meas_t fm = hv_meas;
         restore_interrupts(irq);
-        if (code[0]) send("F %s HV off", code);
+        if (!strcmp(code, "MN"))
+            send("F MN V_MON %.0f V, I_MON %.0f %% of full scale with the HV off: HV refused", fm.v,
+                 100.0f * (1.0f - fm.i * I_MON_OHM / ADC_VREF));
+        else if (code[0]) send("F %s HV off", code);
         if (on && link_last_ms && now - link_last_ms > LINK_TIMEOUT_S * 1000u) {
             irq = save_and_disable_interrupts();
             hvctl_set_target(&hv, 0, (const hv_meas_t *)&hv_meas);

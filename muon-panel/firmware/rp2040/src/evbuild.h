@@ -2,9 +2,9 @@
 // Pure C (no SDK), so the host tests can check it.
 //
 // A big hit on one strip kicks every channel through the pad array's X-Y capacitance: a step of
-// ~20 % of the hit's own height that dies away in ~4 us, under one ~5.9 us snapshot. A big enough
+// ~20 % of the hit's own height that dies away in ~4 us, under one ~9.8 us snapshot. A big enough
 // hit fires a whole axis for that one snapshot, at the hit's start; a real hit (5-20 us) stays on
-// for 1-4 snapshots. So a channel is reported only if it was on in two snapshots running, or in a
+// for 1-3 snapshots. So a channel is reported only if it was on in two snapshots running, or in a
 // snapshot where few channels of its axis were on (EV_FLOOD or fewer). An axis left with nothing
 // that way reports every channel it had, as before: the event still says the axis fired.
 #pragma once

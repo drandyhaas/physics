@@ -212,6 +212,22 @@ void Controller::setThreshold(int mv) {
   keepaliveSent_ = false;  // D goes out with the next tick
 }
 
+bool Controller::setHvCal(float cal) {
+  if (!(cal >= cfg::kHvCalMin && cal <= cfg::kHvCalMax)) {
+    notef("HV calibration %.4f refused: it must be %.2f-%.2f", (double)cal, (double)cfg::kHvCalMin,
+          (double)cfg::kHvCalMax);
+    return false;
+  }
+  if (p_.hvCal != cal) {
+    notef("HV calibration %.4f -> %.4f: the same target is now a different real voltage, so re-scan",
+          (double)p_.hvCal, (double)cal);
+    p_.hvCal = cal;
+    markDirty(true);
+  }
+  calSent_ = false;  // G goes out with the next tick
+  return true;
+}
+
 void Controller::requestRescan(uint64_t nowMs) {
   if (mode_ == Mode::Run || mode_ == Mode::Scan) startScan("requested from the dashboard", nowMs);
   else notef("re-scan not possible in %s mode", modeName(mode_));
@@ -486,6 +502,7 @@ void Controller::reassert(uint64_t nowMs) {
   sentV_ = -1;
   lightSent_ = false;
   keepaliveSent_ = false;
+  calSent_ = false;
   vMismatch_ = 0;
 }
 
@@ -654,6 +671,8 @@ void Controller::applyOutputs(uint64_t nowMs) {
   if (!linkUp_) return;
   char wantM = mode_ == Mode::Fill ? 'p' : p_.ledMode;
   if (wantM != sentMode_) sendM(wantM);
+  // G before any V (the RP2040 starts at 1.0 after each reboot), and again with each keep-alive.
+  if (!calSent_ || nowMs - lastKeepaliveMs_ >= cfg::kKeepaliveMs) sendG();
   if (mode_ != Mode::Fault && wantV_ >= 0 && wantV_ != sentV_) sendV(wantV_, nowMs);
   if (!lightSent_ || light_ != sentLight_ || blink_ != sentBlink_ || nowMs - lightSentMs_ >= cfg::kLightRefreshMs) {
     sendC();
@@ -670,6 +689,12 @@ void Controller::sendV(int v, uint64_t nowMs) {
   sentV_ = v;
   lastVSendMs_ = nowMs;
   vMismatch_ = 0;
+}
+
+void Controller::sendG() {
+  char b[24];
+  if (cmdG(b, sizeof b, p_.hvCal)) out_.send(b);
+  calSent_ = true;
 }
 
 void Controller::sendM(char m) {
