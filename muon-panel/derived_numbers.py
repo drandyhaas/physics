@@ -53,9 +53,9 @@ COST_ROWS = {  # USD per unit for an order of 20 units, (low, high)
     # The HV board was quoted (1723.13 for 20) with an earlier supply. Its present parts list
     # prices 12.69 - 11.20 a board more at JLCPCB's prices for 20 (their parts API, December
     # 2026), with 5 more extended part types at USD 3 an order; and the transformer (Coilcraft
-    # FL2810-1LD, USD 4.33-5.80), which JLCPCB doesn't stock, is fitted by hand.
+    # FL2810-1LD, USD 4.33-5.86), which JLCPCB doesn't stock, is fitted by hand.
     "HV board, assembled, and its transformer": (1723.13 / 20 + (12.69 - 11.20) + 5 * 3 / 20 + 4.33,
-                                                 1723.13 / 20 + (12.69 - 11.20) + 5 * 3 / 20 + 5.80),
+                                                 1723.13 / 20 + (12.69 - 11.20) + 5 * 3 / 20 + 5.86),
     "spacer board, bare 2.0 mm": (883.65 / 20,) * 2,
     "shipping the boards (~70 kg by UPS at ~USD 8.60/kg)": (30, 30),
     # JLCCNC, 20 of each sheet at USD 20.86, plus USD 300.06 UPS for all 40.
