@@ -128,6 +128,17 @@ Both programs' host tests run for both grids.
 
 *Figure M3. The Mini beside a full unit, to scale. The HV supply's pocket (dashed red) holds the same circuit in both.*
 
+### 4.1 Pictures and 3D files of the boards
+
+Pictures of every board and schematic sheet, and a 3D file of each board, made as the full unit's are (`kicad/gen/mini/mini_renders.py`):
+
+| Board | 3D renders | 2D copper layers | 3D file | Schematic sheets |
+|---|---|---|---|---|
+| Readout | [top](kicad/mini/renders/readout_3d_top.png), [bottom](kicad/mini/renders/readout_3d_bottom.png), [angled](kicad/mini/renders/readout_3d_iso.png) | [top](kicad/mini/renders/readout_2d_top.png), [inner 1](kicad/mini/renders/readout_2d_in1.png), [inner 2](kicad/mini/renders/readout_2d_in2.png), [bottom](kicad/mini/renders/readout_2d_bottom.png) | [view](kicad/mini/renders/view.html?m=readout), [GLB](kicad/mini/renders/readout.glb) | [overview](kicad/mini/renders/readout_sch_1_overview.png), [front end](kicad/mini/renders/readout_sch_6_front_end.png), [shift registers](kicad/mini/renders/readout_sch_7_shift_registers.png), [LED grid](kicad/mini/renders/readout_sch_8_led_grid.png); the other sheets are the full board's |
+| HV | [top](kicad/mini/renders/hv_3d_top.png), [bottom](kicad/mini/renders/hv_3d_bottom.png), [angled](kicad/mini/renders/hv_3d_iso.png) | [top](kicad/mini/renders/hv_2d_top.png), [bottom](kicad/mini/renders/hv_2d_bottom.png) | [view](kicad/mini/renders/view.html?m=hv), [GLB](kicad/mini/renders/hv.glb) | the full board's ([§3.7](muon-panel-design.md#37-pictures-and-3d-files-of-the-boards)) |
+| Spacer | [top](kicad/mini/renders/spacer_3d_top.png), [bottom](kicad/mini/renders/spacer_3d_bottom.png), [angled](kicad/mini/renders/spacer_3d_iso.png) | [outline](kicad/mini/renders/spacer_2d_top.png) | [view](kicad/mini/renders/view.html?m=spacer), [GLB](kicad/mini/renders/spacer.glb) | [holes](kicad/mini/renders/spacer_sch_1_overview.png) |
+| Bakelite sheets | — | [sheet A](kicad/mini/renders/bakelite_a_2d_top.png), [sheet B](kicad/mini/renders/bakelite_b_2d_top.png) | — | — |
+
 ## 5. Boards and files
 
 | What | Where | Made by |
@@ -140,7 +151,7 @@ Both programs' host tests run for both grids.
 | Fab and assembly files, all named `mini_*` | `kicad/mini/fab/` (made, not kept in git) | `mini_fab.py` |
 | The whole build | | `kicad/gen/mini/build.sh` (and `--finish` after the readout is routed) |
 
-`kicad/mini/README.md` lists each board's state and its order settings.
+All three boards are routed. DRC (KiCad, zones refilled, schematic parity) finds no shorts, no unconnected items and no parity issues. The HV board shows the full board's two warnings; the readout shows the full board's three known items, one thin thermal spoke on the hand-soldered header and three short dead stubs. `kicad/mini/README.md` lists each board's state and its order settings.
 
 ## 6. Ordering
 
@@ -148,7 +159,7 @@ The full unit's [§5](muon-panel-design.md#5-ordering-the-parts) applies, with t
 
 | Item | Where | Settings |
 |---|---|---|
-| Readout board | JLCPCB PCB + Standard PCBA | 229 × 257 mm, 4 layers, JLC041611-7628 stack (1 oz inner copper), 1.6 mm, ENIG, top-side assembly, edge rails added by JLCPCB (239 × 257 with them); «RVIA»; the 0.4 mm fill-port hole left open (remark); solder the 2 × 5 header by hand |
+| Readout board | JLCPCB PCB + Standard PCBA | 229 × 257 mm, 4 layers, JLC041611-7628 stack (1 oz inner copper), 1.6 mm, ENIG, top-side assembly, edge rails added by JLCPCB (239 × 257 with them); 0.3 mm vias (no 0.2 mm option), via covering Plugged (the default); the 0.4 mm fill-port hole left open (remark); solder the 2 × 5 header by hand |
 | HV board | JLCPCB PCB + Standard PCBA | 229 × 257 mm, 2 layers, 1.6 mm, ENIG, vias tented (§8), top-side assembly, edge rails added by JLCPCB; solder the transformer by hand |
 | Spacer | JLCPCB PCB | 2.0 mm FR4, 2 layers with empty copper, routed outline |
 | Bakelite sheets A and B | JLCCNC | 229 × 257 × 2 mm, Bakelite (Orange or Black: the same price); STEP and PDF from `kicad/mini/fab/bakelite/` |
@@ -184,7 +195,7 @@ What each choice saves on five units, from the quotes in §7. The Mini already u
 | | Choice | Saves | Trade-off |
 |---|---|---|---|
 | ✓ | **Tented vias on the HV board**, not epoxy-filled and capped | $68.27 (+$24 duty) | None found: no via lies under the gas or within 8.5 mm of the sensor's seal; the full board's filled vias are a second barrier |
-| ✓ | **Route the readout without 0.2 mm vias or vias in pads** | up to $128 on the full board's options (0.2 mm vias $83.87, filled vias $43.93) | «RVIAS» |
+| ✓ | **Route the readout without 0.2 mm vias or vias in pads** | the full board needed both: $83.87 and $43.93 for five | The Mini's readout routed with 0.6/0.3 mm vias only, and only two vias touch pads (the RP2040's ground pad and one of its supply pins); the default Plugged covering is quoted. Epoxy Filled & Capped is the cautious choice for those two, at extra cost |
 | | **JLCCNC's 10-day build** instead of 5 days | $24.90 | Five days longer |
 | | **Coupons**: JLCPCB's quote pages offer $16–20 off, JLCCNC's $40–50 off, applied at checkout | up to ~$70 | Read each coupon's minimum order |
 | | **Order the PCBs and the bakelite in one shipment** where the site allows, and compare the slower shipping lines at checkout | some of the ~$90 shipping | Slower |

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muon Panel: boards in 3D</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#191919;background:#f4f4f2}
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 18px;border-bottom:1px solid #e3e3e3;background:#fff}
+h1{font-size:18px;margin:0 12px 0 0}
+nav a{margin-right:12px;color:#1f63b5;text-decoration:none}
+nav a.on{font-weight:600;color:#191919}
+#note{font-size:13px;color:#555}
+model-viewer{width:100%;height:calc(100% - 58px);background:linear-gradient(#e9ebef,#c9ccd3)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Muon Panel in 3D</h1>
+  <nav id="nav"></nav>
+  <span id="note">Drag to turn, scroll or pinch to zoom. <a id="dl" href="#">Download the GLB</a> (opens in Blender, Windows 3D Viewer and most 3D tools).</span>
+</header>
+<model-viewer id="mv" camera-controls touch-action="pan-y" shadow-intensity="0.6" exposure="1.1"
+  camera-orbit="15deg 50deg 70%" field-of-view="28deg" interaction-prompt="none"></model-viewer>
+<script>
+const boards = {readout: "Readout board", hv: "HV board", spacer: "Spacer"};
+const pick = new URLSearchParams(location.search).get("m");
+const name = pick in boards ? pick : "readout";
+document.getElementById("mv").src = name + ".glb";
+document.getElementById("dl").href = name + ".glb";
+document.title = "Muon Panel: " + boards[name] + " in 3D";
+document.getElementById("nav").innerHTML = Object.entries(boards).map(([k, v]) =>
+  `<a href="?m=${k}"${k === name ? ' class="on"' : ""}>${v}</a>`).join("");
+</script>
+</body>
+</html>

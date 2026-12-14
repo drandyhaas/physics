@@ -271,14 +271,15 @@ def build():
             pts += [(X_TIE - BUS_P * (s - m), yb + JOG), (X_TIE - BUS_P * (s - m + 1), yb - JOG)]
         pts.append((X_TIE - BUS_P * (s + 1), 58.0 - BUS_P * s))
         b.track(pts, BUS_W, F_Cu, net)
-        # right: LED row s from its row line down the margin, then a comb ending above the row drivers
+        # right: LED row s from its row line down the margin, ending at the band. (The full board then combs the
+        # rows inward to end above their drivers; here, with as many Y channels as X, the comb would cross the
+        # last channel's pad bus, Y00's, so each row ends at the margin and the router takes it from there.)
         net = "LED_Y%02d" % s
         pts = [(X_RBUS, cy[s] - 1.4)]
         for m in range(s, -1, -1):
             yb = G.PY0 + G.PITCH * m
             pts += [(X_RBUS + BUS_P * (s - m), yb + JOG), (X_RBUS + BUS_P * (s - m + 1), yb - JOG)]
-        xt = X_RBUS - 9.1 + BUS_P * s
-        pts += [(X_RBUS + BUS_P * (s + 1), 58.0 - BUS_P * s), (xt, 58.0 - BUS_P * s), (xt, 44.4)]
+        pts += [(X_RBUS + BUS_P * (s + 1), 58.0 - BUS_P * s)]
         b.track(pts, BUS_W, F_Cu, net)
 
     # ---------------------------------------------------------- parts whose place is mechanical
@@ -309,11 +310,10 @@ def build():
     pad_area = rect_pts(G.PX0, G.PY0, G.PX1, G.PY1)
     b.zone(rect_pts(0.5, 0.5, G.W - 0.5, G.L - 0.5), B_Cu, net="GND", holes=[pad_area], clearance=0.3,
            name="band ground (inner face)", solid=False)
-    b.zone(rect_pts(0.5, 0.5, G.W - 0.5, 60.0), F_Cu, net="GND", clearance=0.3, name="band ground (outer face)",
-           solid=True)
-    # over the HV pocket's second leg and the back frame: ground on the outer face too, like the band's
-    b.zone([(X_SIDE, 0.5), (G.W - 0.5, 0.5), (G.W - 0.5, G.L - 0.5), (0.5, G.L - 0.5), (0.5, G.PY1 + 3.0),
-            (X_SIDE, G.PY1 + 3.0)], F_Cu, net="GND", clearance=0.3, name="side and back ground (outer face)", solid=True)
+    # the band's ground on the outer face, and over the HV pocket's second leg and the back frame too: one zone
+    b.zone([(0.5, 0.5), (G.W - 0.5, 0.5), (G.W - 0.5, G.L - 0.5), (0.5, G.L - 0.5), (0.5, G.PY1 + 3.0),
+            (X_SIDE, G.PY1 + 3.0), (X_SIDE, 60.0), (0.5, 60.0)], F_Cu, net="GND", clearance=0.3,
+           name="band, side and back ground (outer face)", solid=True)
     b.rect(G.PX0, G.PY0, G.PX1, G.PY1, pcbnew.B_Mask, width=0, filled=True)     # pads bare
     # The inner face under the band is the shield: its ground pour lies between every part and track and
     # the HV supply 6 mm below, so no track runs there (vias and through-hole pins pass). readout.kicad_dru

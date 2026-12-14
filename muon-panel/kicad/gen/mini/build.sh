@@ -34,7 +34,7 @@ if [ $FINISH = 1 ]; then
   step "readout board: the Kelvin net ties still on R208's pads"
   "$KPY" ../net_ties.py --check "$K/readout/readout.kicad_pcb" 2>&1 | grep -v wxApp
   step "readout board: silkscreen labels"
-  "$KPY" ../labels.py "$K/readout/readout.kicad_pcb" 2>&1 | grep -v wxApp
+  "$KPY" mini_labels.py 2>&1 | grep -v wxApp
   step "readout board: stitch the ground pours (band, side and back strips)"
   "$KPY" mini_stitch.py 2>&1 | grep -v wxApp
 else

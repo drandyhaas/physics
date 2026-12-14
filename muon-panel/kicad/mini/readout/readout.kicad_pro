@@ -509,6 +509,81 @@
       "wire_dangling": "error"
     }
   },
+  "kicad_routing_tools": {
+    "power_widths": {
+      "+12V": 0.5,
+      "+3V3": 0.5,
+      "+5V": 1.0,
+      "/MCU/DVDD": 0.3,
+      "/Power/IN_BOOST_SW": 1.0,
+      "/Power/IN_BOOST_VIN": 1.0,
+      "/Power/VBUS_IN": 1.0,
+      "GND": 0.5
+    },
+    "protected_nets": {
+      "/Wireless/ESP_USB_DM": "diff-pair",
+      "/Wireless/ESP_USB_DP": "diff-pair",
+      "USB_DM": "diff-pair",
+      "USB_DP": "diff-pair"
+    },
+    "qfn_lattice_parts": {
+      "U3": {
+        "lanes": 42,
+        "open": [],
+        "out": 42,
+        "sizes": {
+          "clearance": 0.15,
+          "track_width": 0.2,
+          "via_diameter": 0.6,
+          "via_drill": 0.3
+        },
+        "stubbed": []
+      }
+    },
+    "records_rev": 21,
+    "route_laps": [
+      {
+        "attackers": {},
+        "gained": [
+          "SR_LOAD"
+        ],
+        "lost": [],
+        "verdict": "accept"
+      },
+      {
+        "attackers": {},
+        "gained": [
+          "LED_X02"
+        ],
+        "lost": [],
+        "verdict": "accept"
+      },
+      {
+        "attackers": {},
+        "gained": [
+          "GND"
+        ],
+        "lost": [],
+        "verdict": "accept"
+      },
+      {
+        "attackers": {},
+        "gained": [
+          "LED_Y00",
+          "LED_Y01",
+          "LED_Y02",
+          "LED_Y03",
+          "LED_Y04",
+          "LED_Y05",
+          "LED_Y06",
+          "LED_Y07"
+        ],
+        "lost": [],
+        "verdict": "accept"
+      }
+    ],
+    "same_net_pad_clearance": 0.1
+  },
   "libraries": {
     "pinned_footprint_libs": [],
     "pinned_symbol_libs": []
