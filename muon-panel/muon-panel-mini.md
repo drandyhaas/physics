@@ -36,7 +36,7 @@ The boards are KiCad projects in `kicad/mini/`, made by the scripts in `kicad/ge
 | HV supply | buck, ZVS oscillator, Coilcraft FL2810 (1:100), 14-stage ladder, up to ~14 kV | the same circuit and parts; its pocket turns a corner |
 | Electronics | RP2040, ESP32-C3 (Wi-Fi, ESP-NOW), USB-C in and out with the RS-485 chain, input monitor, 5.2 V and 12 V boosts, room and gap pressure sensors | the same |
 | Firmware | `firmware/` | the same programs, built with `MUON_MINI` |
-| Five units from JLCPCB and JLCCNC, with shipping and duties | $3,270.81 (December 2026 cart) | ~$1,180–1,200 (§7) |
+| Five units from JLCPCB and JLCCNC, with shipping and duties | $3,270.81 (December 2026 cart) | ~$1,170–1,190 (§7) |
 
 ## 2. What stays the same
 
@@ -168,23 +168,23 @@ The full unit's [§5](muon-panel-design.md#5-ordering-the-parts) applies, with t
 
 ## 7. Cost for five units
 
-JLCPCB and JLCCNC instant quotes for five units, 14 December 2026, before coupons:
+Five units as they stand in the JLCPCB cart (items Y188–Y190), and JLCCNC's instant quote for the bakelite, 14 December 2026, before coupons:
 
 | Item, five units | Quote |
 |---|---|
-| Readout boards, assembled: boards $107.24 (4 layers, JLC041611-7628 with 1 oz inner copper, ENIG), assembly $220.65 (setup $25.75, stencil $8.27, parts $105.27, loading fees for 23 extended part types $71.30, placement $9.47) | $327.89 |
-| HV boards, assembled: boards $64.74 (ENIG, tented vias), assembly $161.81 (setup $25.75, stencil $8.27, parts $72.56, loading fees for 16 extended part types $49.60, placement $5.04) | $226.55 |
-| Spacers, 2.0 mm FR4 | $75.14 |
-| **JLCPCB merchandise** | **$629.58** |
+| Readout boards, assembled: boards $107.50 (4 layers, JLC041611-7628 with 1 oz inner copper, ENIG), assembly $221.10 (setup $25.75, stencil $8.27, parts $105.27, loading fees for 23 extended part types $71.30, placement $9.47, placement check $0.45) | $328.60 |
+| HV boards, assembled: boards $60.67 (ENIG, tented vias), assembly $162.26 (setup $25.75, stencil $8.27, parts $72.56, loading fees for 16 extended part types $49.60, placement $5.04, placement check $0.45) | $222.93 |
+| Spacers, 2.0 mm FR4 | $71.10 |
+| **JLCPCB merchandise** | **$622.63** |
 | Bakelite sheets, 5 of A and 5 of B, JLCCNC (Bakelite Orange or Black, $19.67 a sheet; 10-day build; $196.70 at 5 days) | $171.80 |
-| **Merchandise, JLCPCB and JLCCNC** | **$801.38** |
+| **Merchandise, JLCPCB and JLCCNC** | **$794.43** |
 | Shipping, UPS (DDP): JLCPCB ~$55–70 for ~6 kg *(est.)*, JLCCNC $37.11 (its quote page) | ~$90–110 |
-| Customs duties and taxes, at the full order's rate (35.6 %: $777.02 on $2,180.85) *(est.)* | ~$285 |
-| **Total, delivered** | **~$1,180–1,200** |
+| Customs duties and taxes, at the full order's rate (35.6 %: $777.02 on $2,180.85) *(est.)* | ~$283 |
+| **Total, delivered** | **~$1,170–1,190** |
 
-The full unit's cart for five, by comparison: $2,180.85 of merchandise, $293.51 shipping, $777.02 duties, $3,270.81 in all. So five Minis cost about 36 % of five full units, for 14 % of their sensitive area: ~$240 a unit delivered, ~$10,000 per m² of pads, against ~$2,240–2,360 per m² for full units in twenties. The Mini is for learning the design and testing it, not for covering area cheaply.
+The full unit's cart for five, by comparison: $2,180.85 of merchandise, $293.51 shipping, $777.02 duties, $3,270.81 in all. So five Minis cost about 36 % of five full units, for 14 % of their sensitive area: ~$235 a unit delivered, ~$10,000 per m² of pads, against ~$2,240–2,360 per m² for full units in twenties. The Mini is for learning the design and testing it, not for covering area cheaply.
 
-**Against $1,000.** The JLCPCB order alone (readout, HV and spacer boards) comes to ~$915 delivered *(est.)*. The bakelite sheets add ~$270 with their shipping and duty, and take the total to ~$1,180–1,200. Coupons (§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000 for five; §8 lists what else would save money and what each choice costs.
+**Against $1,000.** The JLCPCB order alone (readout, HV and spacer boards) comes to ~$900–915 delivered *(est.)*. The bakelite sheets add ~$270 with their shipping and duty, and take the total to ~$1,170–1,190. Coupons (§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000 for five; §8 lists what else would save money and what each choice costs.
 
 **Bought separately, per unit, as for the full unit** ([§10](muon-panel-design.md#10-cost-and-time-summary)): the FL2810 transformer (~$4.30–5.90), two gas ports ($16–20), four nylon screws and nuts (one pack of each does 25 units), slow epoxy, ~65 mL of potting epoxy and gloves ($20–35), and ~$0.50 of R134a. One-time: the R134a can, charging hose, vent coupler and potting gun (~$70).
 
@@ -199,7 +199,7 @@ What each choice saves on five units, from the quotes in §7. The Mini already u
 | | **JLCCNC's 10-day build** instead of 5 days | $24.90 | Five days longer |
 | | **Coupons**: JLCPCB's quote pages offer $16–20 off, JLCCNC's $40–50 off, applied at checkout | up to ~$70 | Read each coupon's minimum order |
 | | **Order the PCBs and the bakelite in one shipment** where the site allows, and compare the slower shipping lines at checkout | some of the ~$90 shipping | Slower |
-| | **Check Via Plating Method** on the HV board and the spacer | up to ~$8 | The HV board's and the spacer's quotes above each carry a ~$4 "Via Plating Method" line; it appeared when filled vias were tried and stayed after they were unchosen. Neither board needs a special plating: set it to Not Specified |
+| ✓ | **Via Plating Method: Not Specified** on the HV board and the spacer | ~$8 | The quote page adds a ~$4 "Via Plating Method" line per board once filled vias have been tried, and keeps it after they are unchosen; neither board needs it |
 | | **Bakelite Black instead of Orange** | nothing: the same price | |
 | | **HASL instead of ENIG on the HV board** | ~$27 | Not recommended: the plane presses on sheet B, and ENIG is flat |
 | | **Order 10 instead of 5** | per unit, the setup, stencil and loading fees (~$83 a board design) are shared by twice as many | More units to pay for at once |

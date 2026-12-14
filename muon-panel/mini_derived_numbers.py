@@ -82,12 +82,12 @@ print(f"  a pattern of c columns x r rows: ~1.5 mA / (c + r) each LED; the whole
       f"~{1.5 / (NX + NY) * 1e3:.0f} uA, the alarm's 2 x 2 corners ~{1.5 / 4 * 1e3:.0f} uA")
 
 # --------------------------------------------------------------------------
-# Cost of five units (JLCPCB and JLCCNC instant quotes, 14 December 2026, before coupons)
+# Cost of five units (the JLCPCB cart and a JLCCNC instant quote, 14 December 2026, before coupons)
 # --------------------------------------------------------------------------
 QUOTES = {                                   # five units each
-    "readout boards": 107.24, "readout assembly": 220.65,
-    "HV boards": 64.74, "HV assembly": 161.81,
-    "spacers (2.0 mm)": 75.14,
+    "readout boards": 107.50, "readout assembly": 221.10,
+    "HV boards": 60.67, "HV assembly": 162.26,
+    "spacers (2.0 mm)": 71.10,
 }
 BAKELITE = 171.80                             # 5 of sheet A + 5 of sheet B, JLCCNC, 10-day build ($196.70 at 5 days)
 DUTY = 777.02 / 2180.85                       # the full unit's cart: duties over merchandise

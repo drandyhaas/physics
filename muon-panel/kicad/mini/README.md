@@ -62,8 +62,8 @@ As for the full unit (`../README.md`, "Ordering"), with the files from `mini/fab
 | spacer | `mini_spacer_gerbers.zip` | 2 layers (empty copper), **2.0 mm**, HASL (there is no copper to finish), routed outline |
 | bakelite A, B | at **JLCCNC**: `mini_bakelite_sheet_A.step` + `.pdf`, the same for B, uploaded together | Plastic, Bakelite(Orange) or Bakelite(Black) (the same price), Surface finish No, ISO 2768 medium, one of each per unit; Product Desc: Board & Block > Plastic Rectangular Plate (HS 392690); the remark in `mini/fab/bakelite/ORDER.txt` |
 
-Quotes for 5 units, 14 December 2026: readout boards $107.24 + assembly $220.65 = $327.89; HV boards $64.74 + assembly $161.81 = $226.55;
-spacers $75.14; bakelite $98.35 for 5 of each sheet ($19.67 a sheet: $10.85 material, $4.50 engineering,
+In the JLCPCB cart for 5 units, 14 December 2026 (Y188-Y190): readout boards $107.50 + assembly $221.10 = $328.60; HV boards $60.67 + assembly $162.26 = $222.93;
+spacers $71.10; bakelite $98.35 for 5 of each sheet ($19.67 a sheet: $10.85 material, $4.50 engineering,
 $83.00 machining for the five), $171.80 for both at the 10-day build, $196.70 at 5 days. Totals and the
 ways to spend less: `../../muon-panel-mini.md` §7–8.
 

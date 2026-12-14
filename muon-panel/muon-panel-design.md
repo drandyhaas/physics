@@ -1427,7 +1427,7 @@ two-day cure.
    For 5 units the quoted items (boards, their shipping and the bakelite)
    come to ~\$460 a unit, against ~\$300 for 20.
 2. **Build a Muon Panel Mini first** ([muon-panel-mini.md](muon-panel-mini.md)):
-   the same design on 229 × 257 mm boards, ~\$1,180 for five delivered
+   the same design on 229 × 257 mm boards, ~\$1,170–1,190 for five delivered
    (December 2026 quotes), against ~\$3,270 for five full units.
 
 ---
