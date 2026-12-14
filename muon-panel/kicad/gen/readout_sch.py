@@ -280,7 +280,7 @@ def build():
         mc.wire((x_, y_), (x_, y_ - 5.08))
         if n not in (44, 23):
             mc.junction((x_, y_ - 5.08))
-    mc.text("GPIO map: GP0/1 UART to the ESP32-C3; GP2-4 74HC165 chain\n"
+    mc.text("GPIO map: GP0/1 UART to the ESP32-C3; GP2-4 74LV165A chain\n"
             "(PIO); GP5-7 74HC595 chain; GP8 HV gate PWM (slice 4A);\n"
             "GP9 HV enable (100k pull-down, sheet HV link); GP10 threshold\n"
             "PWM (5A); GP11 spare; GP12/13 I2C0 (BME280 + gap sensor);\n"
@@ -501,7 +501,7 @@ def build():
                title="Readout: 43 pad channels and their comparators")
     fe.text("Each pad channel: PAD -> 100k to GND (holds the pad at 0 V, stretches the pulse to ~5-20 us); 1k into the LM339's - input (CIN), with the\n"
             "BAV99 clamping CIN between GND and +3V3; VTH (the threshold, sheet MCU) on the + input. The open-collector output pulls HIT low while\n"
-            "the pad is above VTH; 10k pulls it up to +3V3. HIT_* go to the 74HC165 chain (sheet Shift registers).\n"
+            "the pad is above VTH; 10k pulls it up to +3V3. HIT_* go to the 74LV165A chain (sheet Shift registers).\n"
             "PAD_Xnn nets are the bottom-layer diamond chains of X strip nn (vertical, 20 mm); PAD_Ynn the Y strips. Channels run in the band's order,\n"
             "left to right: X00, Y20, X01, Y19, ... X21; U40 takes the first four.",
             (17.78, 15.24))
@@ -568,10 +568,10 @@ def build():
 
     # ------------------------------------------------------------ shift registers and LED drivers
     sr = Sheet(p, "Shift registers", "shift.kicad_sch", paper="A2",
-               title="Readout: 74HC165 hit chain, 74HC595 LED line drivers")
-    sr.text("The RP2040 reads the 43 comparator outputs through six 74HC165s and drives the 462-LED display (sheet LED grid) through six 74HC595s.\n"
+               title="Readout: 74LV165A hit chain, 74HC595 LED line drivers")
+    sr.text("The RP2040 reads the 43 comparator outputs through six 74LV165As and drives the 462-LED display (sheet LED grid) through six 74HC595s.\n"
             "Both chains are clocked by PIO; the GPIO map is on sheet MCU.", (17.78, 15.24))
-    sr.box(15.24, 27.94, 576.58, 119.38, "Hit snapshot chain: 6 x 74HC165")
+    sr.box(15.24, 27.94, 576.58, 119.38, "Hit snapshot chain: 6 x 74LV165A")
     sr.text("SR_LOAD low loads all 43 HIT lines at once, then SR_CLK shifts them out to the RP2040's PIO (SR_DATA) every ~5 us.\n"
             "Chain: U20 DS = GND ... U25 Q7 = SR_DATA. U25's five spare inputs are held high, the comparators' idle level.",
             (17.78, 34.29))
@@ -587,7 +587,7 @@ def build():
         if k == 5:                       # the five spare inputs share one +3V3
             for pin in (3, 4, 5, 6):
                 c[pin] = "~"
-        u = sr.sym("74xx:74HC165", ref="U%d" % (20 + k), value="74HC165", fp="Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
+        u = sr.sym("74xx:74HC165", ref="U%d" % (20 + k), value="74LV165A", fp="Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
                    at=(x, y), conns=c, stub=5.08)
         srq.append(u)
         cap(sr, "100n", (x + 15.24, y - 33.02), "+3V3")
@@ -769,7 +769,7 @@ def build():
              wl: "ESP32-C3 module: Wi-Fi, ESP-NOW,\nthe sync pulse.",
              hl: "The 2 x 5 header to the HV board.",
              fe: "43 pad channels: bleed, clamp and\nan LM339 comparator each.",
-             sr: "74HC165 hit chain, 74HC595 LED\nline drivers and line filters.",
+             sr: "74LV165A hit chain, 74HC595 LED\nline drivers and line filters.",
              ld: "462 LEDs, 22 columns x 21 rows,\n441 0R row jumpers.",
              me: "Screw holes, fiducials, the flow-\nlimiter via and the vent hole.",
              ch: "USB-C out and the RS-485 links\nto the panels either side."}

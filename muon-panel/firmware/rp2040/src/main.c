@@ -1,6 +1,6 @@
 // Muon Panel readout board, RP2040 firmware (design doc 4.7; firmware/PROTOCOL.md).
 //
-// Core 1 clocks the 74HC165 chain through the PIO and builds hit events (sampler.c).
+// Core 1 clocks the 74LV165A chain through the PIO and builds hit events (sampler.c).
 // A 1 kHz timer interrupt runs the HV loop (hvctl.c) from the ADC.
 // Core 0's main loop does everything else: the UART link to the ESP32-C3, the chain link to the
 // panels before and after this one (link.c, linkport.c), the USB console, the LED grid, the sensors,

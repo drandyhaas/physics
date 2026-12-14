@@ -120,7 +120,7 @@ z
     <text style="font-weight: 600; font-size: 13.5px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="338.4" y="210.470889" transform="rotate(-0 338.4 210.470889)">Readout board (top, parts facing up)</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(157.751172 238.426074)">43 channels: pads → LM339 comparators → 74HC165s → RP2040</text>
+    <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(155.427812 238.426074)">43 channels: pads → LM339 comparators → 74LV165As → RP2040</text>
     <text style="font-size: 11.5px; font-family: 'Inter'; fill: #555555" transform="translate(98.910703 252.340625)">ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C in + out, 5.2 V and 12 V boosts  ·  462-LED hit grid</text>
    </g>
    <g id="text_3">

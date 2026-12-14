@@ -198,8 +198,8 @@ point needs only one discharge rather than two.
 3. **A quarter of an LM339 comparator** compares the pad voltage with one
    shared threshold (an MCU PWM output smoothed by an RC filter). Its output
    pulls low while the pad is above threshold.
-4. **74HC165 shift registers** (six, 48 inputs, 43 used) are parallel-loaded
-   and shifted out every ~10 µs by the RP2040's PIO hardware. Any non-zero
+4. **74LV165A shift registers** (six, 48 inputs, 43 used) are parallel-loaded
+   and shifted out every ~6 µs by the RP2040's PIO hardware. Any non-zero
    snapshot is an event.
 5. **The RP2040** groups the channels that fired, turns X and Y channel
    numbers into a position and timestamps it. It shifts the same bits into
@@ -609,7 +609,7 @@ ground, the other to 3.3 V), a quarter of an LM339, 10 kΩ pull-up. **Per unit:*
 |---|---|---|
 | LM339 (quad comparator) | 11 | 43 channels, one spare |
 | BAV99 | 43 | one per channel, clamping to both rails |
-| 74HC165 | 6 | 48-bit snapshot |
+| 74LV165A (TI SN74LV165APWR) | 6 | 48-bit snapshot; its ≤ ~21 ns clock-to-output at 3.3 V reads all 48 bits in ~6 µs with ~80 ns to spare (a 74HC165, up to ~130 ns, would leave none) |
 | RP2040 + 16 MB flash + 12 MHz crystal | 1 | PIO samples the chain; runs the HV and the LEDs |
 | ESP32-C3-WROOM-02 module | 1 | Wi-Fi and ESP-NOW; allowed for both of JLCPCB's assembly types (the MINI-1 version only for Standard); one GPIO carries the sync pulse to the RP2040 |
 | USB-C receptacle (IN, J1), 5.1 kΩ on each CC pin, 5 V TVS | 1 | takes the default 5 V any USB-C source gives, with no Power Delivery to negotiate |
@@ -635,7 +635,7 @@ ground, the other to 3.3 V), a quarter of an LM339, 10 kΩ pull-up. **Per unit:*
 across and 21 down. Its anode joins that column's X line and its cathode that
 row's Y line, so 43 lines drive all 462 LEDs. Six 74HC595 latches hold the
 lines, and the RP2040 shifts the same bits into them that it just read from
-the 74HC165s. A muon then lights the LEDs where its X and Y channels cross
+the 74LV165As. A muon then lights the LEDs where its X and Y channels cross
 (one, or a 2 × 2 patch if it shared channels). The lines only move when a
 hit arrives and ~50 ms later to clear it.
 
@@ -1012,8 +1012,8 @@ over a UART at 921,600 baud in short text lines with a checksum, so the link
 can be watched and typed into by hand.
 
 **RP2040 (everything time-critical, `firmware/rp2040/`):**
-- A PIO state machine clocks the 74HC165 chain continuously: load, then 48
-  shifts, every ~9.8 µs, each bit read ≥50 ns after the 74HC165's slowest
+- A PIO state machine clocks the 74LV165A chain continuously: load, then 48
+  shifts, every ~5.9 µs, each bit read ~80 ns after the 74LV165A's slowest
   clock-to-output delay at 3.3 V. The second core does nothing but read those
   snapshots.
 - A snapshot with any channel on opens an event; the first quiet snapshot

@@ -140,7 +140,7 @@ raytracing the readout; `renders.py hv` redoes one board.
   three rules:
   - no PAD_ track or via on B.Cu inside the rule area "analog band" (the
     band below y = 42.7);
-  - 1 mm between the fast nets (HIT_, SR_, the 74HC165 and 74HC595 chains,
+  - 1 mm between the fast nets (HIT_, SR_, the 74LV165A and 74HC595 chains,
     LED_CLK/DATA/LATCH, the 74HC595 outputs LQ_, the three SW nodes, HV_GATE) and the
     PAD_, CIN_ and VTH nets;
   - at most 6 mm of track on BUCK_SW, BOOST_SW and IN_BOOST_SW.

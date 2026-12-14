@@ -157,15 +157,15 @@ z
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="806.4" y="128.425004" transform="rotate(-0 806.4 128.425004)">Shift registers</text>
    </g>
    <g id="text_8">
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(771.377891 154.30668)">6 × 74HC165,</text>
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(753.892187 167.61625)">snapshot every 5 µs</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(769.088516 154.30668)">6 × 74LV165A,</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(753.825156 167.61625)">snapshot every 6 µs</text>
    </g>
    <g id="text_9">
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="806.4" y="315.625004" transform="rotate(-0 806.4 315.625004)">RP2040</text>
    </g>
    <g id="text_10">
     <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(753.961797 341.50668)">which X and Y fired;</text>
-    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(758.94875 354.81625)">lights the LED grid</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #555555" transform="translate(758.980547 354.81625)">lights the LED grid</text>
    </g>
    <g id="text_11">
     <text style="font-weight: 600; font-size: 13px; font-family: 'Inter'; text-anchor: middle; fill: #191919" x="576" y="315.625004" transform="rotate(-0 576 315.625004)">ESP32-C3</text>

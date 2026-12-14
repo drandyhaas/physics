@@ -1,4 +1,4 @@
-// Channel bookkeeping: 74HC165 snapshot bits -> X/Y strips, and X/Y masks -> 74HC595 line levels.
+// Channel bookkeeping: 74LV165A snapshot bits -> X/Y strips, and X/Y masks -> 74HC595 line levels.
 // Pure C (no SDK), so the host tests can check it.
 #pragma once
 #include <stdint.h>
@@ -6,7 +6,7 @@
 
 // The PIO reads the chain MSB-first into two 24-bit words. Joined as
 //   v = (w0 << 24) | w1
-// bit k of v is input k of readout_sch.py's `hits` list: k = 8*chip + i for 74HC165 U(20+chip),
+// bit k of v is input k of readout_sch.py's `hits` list: k = 8*chip + i for 74LV165A U(20+chip),
 // parallel input i (A..H). Inputs 0..42 are the comparator outputs in band order; 43..47 are
 // spare, tied high. A comparator pulls its input LOW while its pad is above threshold.
 static inline uint64_t snap_join(uint32_t w0, uint32_t w1) {

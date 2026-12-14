@@ -34,7 +34,7 @@ struct HitMsg {
   uint64_t t;  // RP2040 us counter at the first snapshot
   uint32_t x;  // 22 bits
   uint32_t y;  // 21 bits
-  uint32_t n;  // snapshots (~10 us each)
+  uint32_t n;  // snapshots (~6 us each)
   bool chained = false;  // ct is valid: the panel is in a wired chain and has its clock
   uint64_t ct = 0;       // the chain clock (the head panel's RP2040 us counter) at t
 };

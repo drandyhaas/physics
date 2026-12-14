@@ -54,7 +54,7 @@ with Drawing(show=False) as d:
     elm.Resistor().up().at(C).label("10 kΩ", loc="bottom")
     elm.Vdd().label("+3.3 V")
     elm.Line().right(1.6).at(C)
-    elm.Dot(open=True).label("to 74HC165\ninput", loc="right", fontsize=12.5)
+    elm.Dot(open=True).label("to 74LV165A\ninput", loc="right", fontsize=12.5)
     elm.Label().at((0, -5.0)).label(
         "D1 and D2 are the two halves of one BAV99.\n"
         "Idle: pad at 0 V, below VTH, so the output is released (high).\n"

@@ -1,4 +1,4 @@
-// Core 1: read the 74HC165 snapshots from the PIO and build hit events.
+// Core 1: read the 74LV165A snapshots from the PIO and build hit events.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>

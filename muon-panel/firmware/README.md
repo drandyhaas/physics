@@ -5,7 +5,7 @@ Two programs, one for each processor on the readout board (design document
 
 | | Runs on | Does |
 |---|---|---|
-| [`rp2040/`](rp2040/) | RP2040 (C, Pico SDK) | everything time-critical or safety-related: samples the 43 channels through the 74HC165s (PIO), drives the LED grid, runs the HV loop with its limits and trips, reads both pressure sensors, sets the comparator threshold, timestamps hits; and the wired chain to the panels before and after it (RS-485 on the USB-C cables' D+/D-, its clock and its relaying) |
+| [`rp2040/`](rp2040/) | RP2040 (C, Pico SDK) | everything time-critical or safety-related: samples the 43 channels through the 74LV165As (PIO), drives the LED grid, runs the HV loop with its limits and trips, reads both pressure sensors, sets the comparator threshold, timestamps hits; and the wired chain to the panels before and after it (RS-485 on the USB-C cables' D+/D-, its clock and its relaying) |
 | [`esp32c3/`](esp32c3/) | ESP32-C3-WROOM-02 (C++, Arduino core 3.x or 4.0) | the slow logic: fill mode and the LED pressure gauge, the plateau scan, the density correction, health and the status light, Wi-Fi, the shared clock, coincidences over ESP-NOW or the chain, the dashboard and the data stream |
 | [`PROTOCOL.md`](PROTOCOL.md) | | the UART link between them (text lines with a checksum, 921 600 baud), and the chain between panels |
 
@@ -116,4 +116,4 @@ sh firmware/esp32c3/test/run_tests.sh  # protocol, gas, scan, clock fit, coincid
   panel's input reading with a meter on J1 and an ammeter in its cable, and
   check the 5.2 V rail holds with four chained and the HV on at all of them. Stack the
   two and check the dashboard's time-difference histogram: muons through
-  both should sit within one snapshot (~10 µs) of zero.
+  both should sit within one snapshot (~6 µs) of zero.

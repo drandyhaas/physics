@@ -16,7 +16,7 @@ label(ax, 2, 91, "Drawn in stack order: readout board on top, the gas gap, the H
 
 # readout board (top)
 box(ax, 3, 60, 88, 15, "Readout board (top, parts facing up)",
-    "43 channels: pads → LM339 comparators → 74HC165s → RP2040\n"
+    "43 channels: pads → LM339 comparators → 74LV165As → RP2040\n"
     "ESP32-C3 Wi-Fi  ·  BME280  ·  USB-C in + out, 5.2 V and 12 V boosts  ·  462-LED hit grid",
     fc="#eef5e6", ec="#8fb06a", tsize=13.5, ssize=11.5)
 # gas gap band (the service band, where the header passes, is outside it)
@@ -72,7 +72,7 @@ ax.set_ylim(1, 58)
 ax.axis("off")
 label(ax, 2, 55, "From discharge to dot on the screen", size=18, weight="semibold")
 row1 = [("Pad", "induced pulse,\n~0.1–1 V"), ("Clamp", "100 kΩ bleed,\n1 kΩ + BAV99"),
-        ("Comparator", "¼ LM339 vs\nshared threshold"), ("Shift registers", "6 × 74HC165,\nsnapshot every 5 µs")]
+        ("Comparator", "¼ LM339 vs\nshared threshold"), ("Shift registers", "6 × 74LV165A,\nsnapshot every 6 µs")]
 row2 = [("RP2040", "which X and Y fired;\nlights the LED grid"), ("ESP32-C3", "same board: dashboard,\nself-test, health"),
         ("Wi-Fi", "dashboard served\nby the unit"), ("Phone or laptop", "live hit map,\nrates, logs")]
 bw, bh = 26, 14

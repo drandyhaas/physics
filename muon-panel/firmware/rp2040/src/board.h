@@ -7,10 +7,10 @@
 #define PIN_ESP_RX      1    // <- ESP32-C3 U0TXD
 #define ESP_BAUD        921600
 
-// 74HC165 hit-snapshot chain (PIO)
+// 74LV165A hit-snapshot chain (PIO)
 #define PIN_SR_CLK      2
 #define PIN_SR_LOAD     3    // SH/LD, active low
-#define PIN_SR_DATA     4    // QH of the last 74HC165 (U25)
+#define PIN_SR_DATA     4    // QH of the last 74LV165A (U25)
 
 // 74HC595 LED line chain (bit-banged)
 #define PIN_LED_DATA    5
@@ -79,7 +79,7 @@
 #define NX              22   // X strips (LED columns)
 #define NY              21   // Y strips (LED rows)
 #define NCH             (NX + NY)      // 43 comparator channels
-#define SR_BITS         48             // six 74HC165s
+#define SR_BITS         48             // six 74LV165As
 
 // --- HV limits (design doc 4.4, 4.7) ------------------------------------------
 // The HV board's comparator cuts the gate at ~13.23 kV (OV_TAP = 1.225 V, from its own reference). The

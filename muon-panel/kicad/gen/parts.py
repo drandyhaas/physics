@@ -48,7 +48,8 @@ READOUT = {
     "INA226": "C49851",                           # INA226AIDGSR: the input's current and voltage, I2C 0x40
     "W25Q128JVSIQ": "C97521",
     "BME280": "C92489",
-    "74HC165": "C80696",
+    "74LV165A": "C201716",                        # TI SN74LV165APWR: <= ~20 ns clock to QH at 3.3 V (the 74HC165's
+                                                  # ~130 ns left no margin at a 5.9 us snapshot); same pinout
     "74HC595": "C5948",
     "LM339": "C7948",
     "12MHz": "C20625731",                         # Abracon ABM8-272-T3, the RP2040 guide's crystal
@@ -92,7 +93,7 @@ HV = {
 # adds it to the rotation it writes into the CPL.
 JLC_ROTATION = {
     "C49851": -90,     # INA226, TSSOP-10
-    "C80696": -90,     # 74HC165, TSSOP-16
+    "C201716": -90,    # SN74LV165APWR, TSSOP-16 (as the other TSSOP-16s; check it in JLC's placement preview)
     "C5948": -90,      # 74HC595, TSSOP-16
     "C97521": -90,     # W25Q128JVSIQ, SOIC-8 5.3 mm
     "C8963": -90,      # SP3485EN, SOIC-8

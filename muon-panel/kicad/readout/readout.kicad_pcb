@@ -5862,7 +5862,7 @@
 				)
 			)
 		)
-		(property "Value" "74HC165"
+		(property "Value" "74LV165A"
 			(at 0 3.45 90)
 			(layer "F.Fab")
 			(uuid "cb00f958-0a25-4a61-933b-827203c06456")
@@ -5907,7 +5907,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C80696"
+		(property "LCSC" "C201716"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -24653,7 +24653,7 @@
 				)
 			)
 		)
-		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/b3201f89-97db-552b-b30b-6f7625ca6a84")
+		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/97f6a941-84ad-53d5-b1b7-64741a72814a")
 		(sheetname "Front end")
 		(sheetfile "frontend.kicad_sch")
 		(attr smd)
@@ -50596,7 +50596,7 @@
 				)
 			)
 		)
-		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/b4f7047e-2811-5d48-ae43-5eae7c6854f3")
+		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/4ce53d94-9672-54d4-ad92-ca5942ad0eb5")
 		(sheetname "Front end")
 		(sheetfile "frontend.kicad_sch")
 		(attr smd)
@@ -95151,7 +95151,7 @@
 				)
 			)
 		)
-		(property "Value" "74HC165"
+		(property "Value" "74LV165A"
 			(at 0 3.45 180)
 			(layer "F.Fab")
 			(uuid "4e182e1b-126f-4bf3-8413-1bf4be642743")
@@ -95196,7 +95196,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C80696"
+		(property "LCSC" "C201716"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -105004,7 +105004,7 @@
 				)
 			)
 		)
-		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/6db78e7b-2182-5439-9557-0bc0f58ae7ee")
+		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/c71a5136-8e49-557a-aee2-44c0a2607303")
 		(sheetname "Front end")
 		(sheetfile "frontend.kicad_sch")
 		(attr smd)
@@ -133205,7 +133205,7 @@
 				)
 			)
 		)
-		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/3553c4a3-8627-5bac-b286-3dddefe56597")
+		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/5fe6d9ca-14b2-510f-bc2d-fdc29315609e")
 		(sheetname "Front end")
 		(sheetfile "frontend.kicad_sch")
 		(attr smd)
@@ -150640,7 +150640,7 @@
 				)
 			)
 		)
-		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/af80702c-a7e9-5aa9-a1b2-dfd8332f062c")
+		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/ae258f1a-649b-5836-90a9-0feb30432f9f")
 		(sheetname "Front end")
 		(sheetfile "frontend.kicad_sch")
 		(attr smd)
@@ -155129,7 +155129,7 @@
 				)
 			)
 		)
-		(property "Value" "74HC165"
+		(property "Value" "74LV165A"
 			(at 0 3.45 180)
 			(layer "F.Fab")
 			(uuid "9364659f-0c14-4e0d-a6c5-b9152ca5d543")
@@ -155174,7 +155174,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C80696"
+		(property "LCSC" "C201716"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -161111,7 +161111,7 @@
 				)
 			)
 		)
-		(property "Value" "74HC165"
+		(property "Value" "74LV165A"
 			(at 0 3.45 180)
 			(layer "F.Fab")
 			(uuid "3acca0f5-5509-4ba0-afa5-a5170ec906c1")
@@ -161156,7 +161156,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C80696"
+		(property "LCSC" "C201716"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -170741,7 +170741,7 @@
 				)
 			)
 		)
-		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/ef3a77cb-f32b-5458-a618-321631263cfb")
+		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/7982e952-f469-55ed-9ee2-3e40af7bb7f4")
 		(sheetname "Front end")
 		(sheetfile "frontend.kicad_sch")
 		(attr smd)
@@ -178289,7 +178289,7 @@
 				)
 			)
 		)
-		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/a1c8e6ed-1319-5aee-ae35-30a089c63998")
+		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/b0442a84-3227-591b-b43e-ad97fbf87cbc")
 		(sheetname "Front end")
 		(sheetfile "frontend.kicad_sch")
 		(attr smd)
@@ -188921,7 +188921,7 @@
 				)
 			)
 		)
-		(property "Value" "74HC165"
+		(property "Value" "74LV165A"
 			(at 0 3.45 180)
 			(layer "F.Fab")
 			(uuid "9a08494d-e7eb-4860-bbeb-a6329278b6a0")
@@ -188966,7 +188966,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C80696"
+		(property "LCSC" "C201716"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -236845,7 +236845,7 @@
 				)
 			)
 		)
-		(property "Value" "74HC165"
+		(property "Value" "74LV165A"
 			(at 0 3.45 180)
 			(layer "F.Fab")
 			(uuid "4b43460c-1964-4d48-be3f-e34893a9ba3e")
@@ -236890,7 +236890,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C80696"
+		(property "LCSC" "C201716"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -240985,7 +240985,7 @@
 				)
 			)
 		)
-		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/c5ac528a-11f4-5fc3-adff-8d2b1aac84be")
+		(path "/50372b6d-9b6a-59e0-af22-cc81792cbe78/e963600a-d5ac-5a6a-b08b-4ed5380429a1")
 		(sheetname "Front end")
 		(sheetfile "frontend.kicad_sch")
 		(attr smd)

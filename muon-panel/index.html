@@ -474,8 +474,8 @@ within the comparator's safe input range.</li>
 <li><strong>A quarter of an LM339 comparator</strong> compares the pad
 voltage with one shared threshold (an MCU PWM output smoothed by an RC
 filter). Its output pulls low while the pad is above threshold.</li>
-<li><strong>74HC165 shift registers</strong> (six, 48 inputs, 43 used)
-are parallel-loaded and shifted out every ~10 µs by the RP2040's PIO
+<li><strong>74LV165A shift registers</strong> (six, 48 inputs, 43 used)
+are parallel-loaded and shifted out every ~6 µs by the RP2040's PIO
 hardware. Any non-zero snapshot is an event.</li>
 <li><strong>The RP2040</strong> groups the channels that fired, turns X
 and Y channel numbers into a position and timestamps it. It shifts the
@@ -1052,9 +1052,11 @@ pull-up. <strong>Per unit:</strong></p>
 <td>one per channel, clamping to both rails</td>
 </tr>
 <tr class="odd">
-<td>74HC165</td>
+<td>74LV165A (TI SN74LV165APWR)</td>
 <td>6</td>
-<td>48-bit snapshot</td>
+<td>48-bit snapshot; its ≤ ~21 ns clock-to-output at 3.3 V reads all 48
+bits in ~6 µs with ~80 ns to spare (a 74HC165, up to ~130 ns, would
+leave none)</td>
 </tr>
 <tr class="even">
 <td>RP2040 + 16 MB flash + 12 MHz crystal</td>
@@ -1178,7 +1180,7 @@ little of 3.3 V: ~3–7 mA each</td>
 each 19 × 19 mm cell, 22 across and 21 down. Its anode joins that
 column's X line and its cathode that row's Y line, so 43 lines drive all
 462 LEDs. Six 74HC595 latches hold the lines, and the RP2040 shifts the
-same bits into them that it just read from the 74HC165s. A muon then
+same bits into them that it just read from the 74LV165As. A muon then
 lights the LEDs where its X and Y channels cross (one, or a 2 × 2 patch
 if it shared channels). The lines only move when a hit arrives and ~50
 ms later to clear it.</p>
@@ -1745,8 +1747,8 @@ checksum, so the link can be watched and typed into by hand.</p>
 <p><strong>RP2040 (everything time-critical,
 <code>firmware/rp2040/</code>):</strong></p>
 <ul>
-<li><p>A PIO state machine clocks the 74HC165 chain continuously: load,
-then 48 shifts, every ~9.8 µs, each bit read ≥50 ns after the 74HC165's
+<li><p>A PIO state machine clocks the 74LV165A chain continuously: load,
+then 48 shifts, every ~5.9 µs, each bit read ~80 ns after the 74LV165A's
 slowest clock-to-output delay at 3.3 V. The second core does nothing but
 read those snapshots.</p></li>
 <li><p>A snapshot with any channel on opens an event; the first quiet
