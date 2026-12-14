@@ -164,6 +164,7 @@ The full unit's [§5](muon-panel-design.md#5-ordering-the-parts) applies, with t
 | Spacer | JLCPCB PCB | 2.0 mm FR4, 2 layers with empty copper, routed outline |
 | Bakelite sheets A and B | JLCCNC | 229 × 257 × 2 mm, Bakelite (Orange or Black: the same price); STEP and PDF from `kicad/mini/fab/bakelite/` |
 | Transformer | Coilcraft FL2810-1L, one per unit | as for the full unit |
+| 2 × 5 header for the readout (J2) | LCSC C42431818, one per unit (sold in tens) | as for the full unit; soldered by hand |
 | Gas fittings, screws, epoxy, potting, R134a | as for the full unit | the same parts; potting ~65 mL per unit, as for the full unit's pocket |
 
 ## 7. Cost for five units
@@ -186,7 +187,7 @@ The full unit's cart for five, by comparison: $2,180.85 of merchandise, $293.51 
 
 **Against $1,000.** The JLCPCB order alone (readout, HV and spacer boards) comes to ~$900–915 delivered *(est.)*. The bakelite sheets add ~$305 with their shipping and duty (~$270 on JLCCNC's 10-day build), and take the total to ~$1,200–1,220. Coupons (§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000 for five; §8 lists what else would save money and what each choice costs.
 
-**Bought separately, per unit, as for the full unit** ([§10](muon-panel-design.md#10-cost-and-time-summary)): the FL2810 transformer (~$4.30–5.90), two gas ports ($16–20), four nylon screws and nuts (one pack of each does 25 units), slow epoxy, ~65 mL of potting epoxy and gloves ($20–35), and ~$0.50 of R134a. One-time: the R134a can, charging hose, vent coupler and potting gun (~$70).
+**Bought separately, per unit, as for the full unit** ([§10](muon-panel-design.md#10-cost-and-time-summary)): the FL2810 transformer (~$4.30–5.90), the readout's 2 × 5 through-hole header (LCSC C42431818, sold in tens at ~$0.46–0.54 for ten in December 2026; any standard 2.54 mm 2 × 5 male header with 6 mm and 3 mm pins fits), two gas ports ($16–20), four nylon screws and nuts (one pack of each does 25 units), slow epoxy, ~65 mL of potting epoxy and gloves ($20–35), 99 % isopropanol to clean the flux off the HV board before potting, and ~$0.50 of R134a. One-time: the R134a can, charging hose, vent coupler and potting gun (~$70).
 
 ## 8. Ways to spend less
 

@@ -1979,11 +1979,21 @@ Unbranded "FL2810-1L" copies sell for less; the simulation used the
 Coilcraft part's figures</td>
 </tr>
 <tr class="even">
+<td>2 × 5 male pin header for the readout (J2): 2.54 mm, through-hole, 6
+mm and 3 mm pins, 1 per unit</td>
+<td><a href="https://www.lcsc.com/product-detail/C42431818.html">LCSC
+C42431818</a> (JXTCONN PZ2.54-2X5P-H25), sold in tens; any standard 2 ×
+5 male header with these pin lengths fits</td>
+<td>~$0.46–0.54 for ten (LCSC, December 2026). Not in JLCPCB's assembly:
+it goes in upside down and is soldered by hand (§4.4,
+<code>kicad/fab/readout/readout_hand.csv</code>)</td>
+</tr>
+<tr class="odd">
 <td>Serpentine spacer</td>
 <td>JLCPCB PCB</td>
 <td>2.0 mm FR4, 2-layer with empty copper layers, routed outline</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Bakelite pieces ×2 (sheets A and B)</td>
 <td>JLCCNC (CNC machining, Bakelite (Orange))</td>
 <td>450×480×2 mm, cut from 2 mm sheet; upload each sheet's STEP and
@@ -1991,49 +2001,49 @@ drawing PDF (same name) together from <code>kicad/fab/bakelite/</code>,
 whose <code>ORDER.txt</code> lists the settings, the remark to paste and
 the prices</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Nylon M3 × 16 mm pan head Phillips screws, 4 per unit</td>
 <td>McMaster-Carr 92492A721 ($16.83 per 100)</td>
 <td>Nylon, not metal (§4.6). One pack does 25 units</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Nylon M3 hex nuts, 4 per unit</td>
 <td>McMaster-Carr 93800A400 ($23.06 per 100)</td>
 <td>One pack does 25 units</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Gas fittings: fill port (low side) and vent port (high side)</td>
 <td>Summit Racing (Vintage Air)</td>
 <td>Part numbers and links in §4.5; saw the stubs off</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Slow epoxy (~30 min), foam roller, nitrile gloves</td>
 <td>Hardware store</td>
 <td>~10 g epoxy per unit <em>(est.)</em></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Potting epoxy, flexible, 1:1 cartridge (e.g. MG Chemicals 832FXT),
 with its gun and mixing nozzles</td>
 <td>Electronics supplier (Digi-Key, Newark)</td>
 <td>~60 mL per unit: two 50 mL cartridges, or the 400 mL size for
 several units (§4.5)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>99 % isopropanol and a brush</td>
 <td>Hardware store or pharmacy</td>
 <td>to clean the flux off the HV board before potting</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Pure R134a 12 oz can + charging hose with low-side coupler</td>
 <td>Walmart or an auto-parts store, in person; QC Supply by mail</td>
 <td>No sealer, oil or dye; examples in §4.5</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Vent coupler: R134a high-side manual quick coupler</td>
 <td>Amazon or a tool supplier</td>
 <td>One per fill kit; §4.5</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><em>Only to stack units:</em> per level between two units, four M3
 standoffs, all the post length</td>
 <td>Any catalogue M3 standoffs, male-female ones chained for long gaps,
@@ -2041,13 +2051,13 @@ or posts made to length</td>
 <td>Female-female, aluminium, brass or steel; no more than 7 mm across
 the flats (§4.6)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><em>Only to stack units:</em> nylon M3 threaded rod, cut into 25 mm
 studs, four for every unit above the bottom one</td>
 <td>Hardware store or McMaster-Carr</td>
 <td>§4.6; the top unit's studs take its own nuts</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>USB-C power: any charger or power bank (5 V, ≥0.5 A), or a
 computer's USB port</td>
 <td>Anywhere</td>
@@ -3891,6 +3901,11 @@ and PDF from <code>kicad/mini/fab/bakelite/</code></td>
 <td>as for the full unit</td>
 </tr>
 <tr class="even">
+<td>2 × 5 header for the readout (J2)</td>
+<td>LCSC C42431818, one per unit (sold in tens)</td>
+<td>as for the full unit; soldered by hand</td>
+</tr>
+<tr class="odd">
 <td>Gas fittings, screws, epoxy, potting, R134a</td>
 <td>as for the full unit</td>
 <td>the same parts; potting ~65 mL per unit, as for the full unit's
@@ -3970,10 +3985,14 @@ for five; §8 lists what else would save money and what each choice
 costs.</p>
 <p><strong>Bought separately, per unit, as for the full unit</strong>
 (<a href="#10-cost-and-time-summary">§10</a>): the
-FL2810 transformer (~$4.30–5.90), two gas ports ($16–20), four nylon
-screws and nuts (one pack of each does 25 units), slow epoxy, ~65 mL of
-potting epoxy and gloves ($20–35), and ~$0.50 of R134a. One-time: the
-R134a can, charging hose, vent coupler and potting gun (~$70).</p>
+FL2810 transformer (~$4.30–5.90), the readout's 2 × 5 through-hole
+header (LCSC C42431818, sold in tens at ~$0.46–0.54 for ten in December
+2026; any standard 2.54 mm 2 × 5 male header with 6 mm and 3 mm pins
+fits), two gas ports ($16–20), four nylon screws and nuts (one pack of
+each does 25 units), slow epoxy, ~65 mL of potting epoxy and gloves
+($20–35), 99 % isopropanol to clean the flux off the HV board before
+potting, and ~$0.50 of R134a. One-time: the R134a can, charging hose,
+vent coupler and potting gun (~$70).</p>
 <h2 id="mini-8-ways-to-spend-less">8. Ways to spend less</h2>
 <p>What each choice saves on five units, from the quotes in §7. The Mini
 already uses the ones marked ✓.</p>
