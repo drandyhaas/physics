@@ -68,6 +68,8 @@ charge in §4.4, works out the gap volume, estimates how far the sheets bow in
 | `diagrams/src/` | the Python that draws them (matplotlib and schemdraw), and the films' scripts (`diagrams/src/README.md`) |
 | `diagrams/muon-panel-movie.mp4` | a narrated film: assembly, the gas couplers and the fill, then a muon detected (`diagrams/src/movie.py`) |
 | `diagrams/muon-panel-story.mp4` | the longer film: the schematics drawn, both boards placed and routed, the order, then the film above (`diagrams/src/story.py`) |
+| `kicad/` | the boards as KiCad projects, the scripts that make them (`kicad/gen/`) and their order settings (`kicad/README.md`) |
+| `kicad/fab/` | the files to upload to JLCPCB and JLCCNC, ready made (`kicad/gen/fab.py`); the Mini's are in `kicad/mini/fab/` |
 | `kicad/renders/` | pictures of every board and schematic sheet, the boards as GLB 3D files (`kicad/gen/renders.py`), and each board's placement and routing film (`diagrams/src/pnr_movie.py`) |
 | `derived_numbers.py` | the arithmetic behind §1, §2.12, §4.4, §4.5, §10, §12, §14 and §15 |
 | `build.sh` | redraws the figures and rebuilds the page and the PDF |

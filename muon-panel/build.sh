@@ -54,12 +54,19 @@ trap 'rm -f "$head" "$mini"' EXIT
 python3 mini_section.py index.html --page "$mini"
 
 chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+# In the PDFs, links to files beside the page (pictures, order files, the other page) go to the
+# online copy, so they work wherever the PDF is read; printed as they are, they would point into
+# this folder.
+online=https://drandyhaas.github.io/physics/muon-panel/
+for_print() { perl -0pe 's{<a(\s+)href="(?!https?:|#|mailto:)([^"]+)"}{<a$1href="'"$online"'$2"}g' "$1" > "$2"; }
+trap 'rm -f "$head" "$mini" print_page.html mini_page.html' EXIT
+for_print index.html print_page.html
 "$chrome" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \
   --virtual-time-budget=10000 \
-  --print-to-pdf="$PWD/muon_panel_design.pdf" "file://$PWD/index.html" 2>/dev/null
-cp "$mini" mini_page.html
+  --print-to-pdf="$PWD/muon_panel_design.pdf" "file://$PWD/print_page.html" 2>/dev/null
+for_print "$mini" mini_page.html
 "$chrome" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \
   --virtual-time-budget=10000 \
   --print-to-pdf="$PWD/muon_panel_mini.pdf" "file://$PWD/mini_page.html" 2>/dev/null
-rm -f mini_page.html
+rm -f print_page.html mini_page.html
 echo "built index.html, muon_panel_design.pdf and muon_panel_mini.pdf"

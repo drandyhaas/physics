@@ -206,6 +206,12 @@ estimates, not measurements.</p>
 <p>All figures are in the <code>diagrams/</code> folder next to this
 file, as PNG for reading and SVG for printing or editing. The arithmetic
 behind the numbers is in <code>derived_numbers.py</code>.</p>
+<p><strong>Source files.</strong> This document, the boards as KiCad
+projects, the files to order them with, and the firmware are in the git
+repository <strong><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel">github.com/drandyhaas/physics</a></strong>.
+<a href="#5-ordering-the-parts">Section 5</a> links each board's
+files.</p>
 <p><strong>A smaller version, the <a href="#mini">Muon
 Panel Mini</a></strong>, is this design on 229 × 257 mm boards with 8 X
 + 8 Y channels: the same stack, HV supply, electronics and firmware, for
@@ -1934,6 +1940,62 @@ computer.</li>
 </ul>
 <hr />
 <h2 id="5-ordering-the-parts">5. Ordering the parts</h2>
+<p><strong>The files to upload</strong> are kept ready in the
+repository, in <a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/fab"><code>kicad/fab/</code></a>,
+so ordering needs no KiCad. The KiCad projects they come from share the
+footprints and 3D models in <code>kicad/lib/</code>: open them from a
+copy of the whole <a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad"><code>kicad/</code></a>
+folder. After a change, <code>kicad/gen/fab.py</code> makes the files
+again (<code>kicad/README.md</code>). The Muon Panel Mini's files are in
+<a href="#mini">its document</a>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Board</th>
+<th>KiCad project</th>
+<th>Files to upload</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Readout</td>
+<td><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/readout"><code>kicad/readout/</code></a></td>
+<td><a href="kicad/fab/readout/readout_gerbers.zip">Gerbers</a>, <a
+href="kicad/fab/readout/readout_bom.csv">BOM</a>, <a
+href="kicad/fab/readout/readout_cpl.csv">placement (CPL)</a>; <a
+href="kicad/fab/readout/readout_hand.csv">parts fitted by hand</a></td>
+</tr>
+<tr class="even">
+<td>HV</td>
+<td><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/hv"><code>kicad/hv/</code></a></td>
+<td><a href="kicad/fab/hv/hv_gerbers.zip">Gerbers</a>, <a
+href="kicad/fab/hv/hv_bom.csv">BOM</a>, <a
+href="kicad/fab/hv/hv_cpl.csv">placement (CPL)</a>; <a
+href="kicad/fab/hv/hv_hand.csv">parts fitted by hand</a></td>
+</tr>
+<tr class="odd">
+<td>Spacer</td>
+<td><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/spacer"><code>kicad/spacer/</code></a></td>
+<td><a href="kicad/fab/spacer/spacer_gerbers.zip">Gerbers</a></td>
+</tr>
+<tr class="even">
+<td>Bakelite sheets A and B</td>
+<td><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/bakelite"><code>kicad/bakelite/</code></a></td>
+<td>sheet A <a href="kicad/fab/bakelite/bakelite_sheet_A.step">STEP</a>
+and <a href="kicad/fab/bakelite/bakelite_sheet_A.pdf">drawing</a>; sheet
+B <a href="kicad/fab/bakelite/bakelite_sheet_B.step">STEP</a> and <a
+href="kicad/fab/bakelite/bakelite_sheet_B.pdf">drawing</a>; <a
+href="kicad/fab/bakelite/ORDER.txt">order notes</a></td>
+</tr>
+</tbody>
+</table>
+<p>What to choose when uploading them, and what else to buy:</p>
 <table>
 <thead>
 <tr class="header">
@@ -3430,9 +3492,13 @@ href="#11-test-plan-before-you-scale-up">§11
 there</a>) before ordering full-size units. Numbers marked
 <em>(est.)</em> are estimates.</p>
 </blockquote>
-<p>The boards are KiCad projects in <code>kicad/mini/</code>, made by
-the scripts in <code>kicad/gen/mini/</code>, which reuse the full unit's
-generators. The arithmetic is in
+<p>The boards are KiCad projects in <a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini"><code>kicad/mini/</code></a>
+of the git repository <strong><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel">github.com/drandyhaas/physics</a></strong>,
+made by the scripts in <code>kicad/gen/mini/</code>, which reuse the
+full unit's generators. <a href="#mini-6-ordering">Section 6</a> links
+the files to order them with. The arithmetic is in
 <code>mini_derived_numbers.py</code>.</p>
 <hr />
 <h2 id="mini-contents">Contents</h2>
@@ -3837,7 +3903,7 @@ low-voltage nets</td>
 </tr>
 <tr class="even">
 <td>Fab and assembly files, all named <code>mini_*</code></td>
-<td><code>kicad/mini/fab/</code> (made, not kept in git)</td>
+<td><code>kicad/mini/fab/</code> (kept in git, ready to upload)</td>
 <td><code>mini_fab.py</code></td>
 </tr>
 <tr class="odd">
@@ -3855,10 +3921,68 @@ board's three known items, one thin thermal spoke on the hand-soldered
 header and three short dead stubs. <code>kicad/mini/README.md</code>
 lists each board's state and its order settings.</p>
 <h2 id="mini-6-ordering">6. Ordering</h2>
+<p><strong>The files to upload</strong> are kept ready in the
+repository, in <a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/fab"><code>kicad/mini/fab/</code></a>,
+so ordering needs no KiCad. The KiCad projects share the full unit's
+footprints and 3D models in <code>kicad/lib/</code>: open them from a
+copy of the whole <a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad"><code>kicad/</code></a>
+folder.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Board</th>
+<th>KiCad project</th>
+<th>Files to upload</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Readout</td>
+<td><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/readout"><code>kicad/mini/readout/</code></a></td>
+<td><a
+href="kicad/mini/fab/readout/mini_readout_gerbers.zip">Gerbers</a>, <a
+href="kicad/mini/fab/readout/mini_readout_bom.csv">BOM</a>, <a
+href="kicad/mini/fab/readout/mini_readout_cpl.csv">placement (CPL)</a>;
+<a href="kicad/mini/fab/readout/mini_readout_hand.csv">parts fitted by
+hand</a></td>
+</tr>
+<tr class="even">
+<td>HV</td>
+<td><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/hv"><code>kicad/mini/hv/</code></a></td>
+<td><a href="kicad/mini/fab/hv/mini_hv_gerbers.zip">Gerbers</a>, <a
+href="kicad/mini/fab/hv/mini_hv_bom.csv">BOM</a>, <a
+href="kicad/mini/fab/hv/mini_hv_cpl.csv">placement (CPL)</a>; <a
+href="kicad/mini/fab/hv/mini_hv_hand.csv">parts fitted by hand</a></td>
+</tr>
+<tr class="odd">
+<td>Spacer</td>
+<td><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/spacer"><code>kicad/mini/spacer/</code></a></td>
+<td><a
+href="kicad/mini/fab/spacer/mini_spacer_gerbers.zip">Gerbers</a></td>
+</tr>
+<tr class="even">
+<td>Bakelite sheets A and B</td>
+<td><a
+href="https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/bakelite"><code>kicad/mini/bakelite/</code></a></td>
+<td>sheet A <a
+href="kicad/mini/fab/bakelite/mini_bakelite_sheet_A.step">STEP</a> and
+<a href="kicad/mini/fab/bakelite/mini_bakelite_sheet_A.pdf">drawing</a>;
+sheet B <a
+href="kicad/mini/fab/bakelite/mini_bakelite_sheet_B.step">STEP</a> and
+<a href="kicad/mini/fab/bakelite/mini_bakelite_sheet_B.pdf">drawing</a>;
+<a href="kicad/mini/fab/bakelite/ORDER.txt">order notes</a></td>
+</tr>
+</tbody>
+</table>
 <p>The full unit's <a
 href="#5-ordering-the-parts">§5</a> applies, with
-the Mini's files from <code>kicad/mini/fab/</code>. The board settings
-are in <code>kicad/mini/README.md</code>. In short:</p>
+these files. The board settings are in
+<code>kicad/mini/README.md</code>. In short:</p>
 <table>
 <thead>
 <tr class="header">

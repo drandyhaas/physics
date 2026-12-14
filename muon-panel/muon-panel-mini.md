@@ -4,7 +4,7 @@
 
 > **Status: untested concept**, like the full unit ([muon-panel-design.md](muon-panel-design.md)). Everything that document says about the physics, the gas, the HV supply's circuit, the readout circuit, filling, everyday use and safety applies to the Mini, except where this document says otherwise. The Mini is also the cheapest way to run the full design's test plan ([§11 there](muon-panel-design.md#11-test-plan-before-you-scale-up)) before ordering full-size units. Numbers marked *(est.)* are estimates.
 
-The boards are KiCad projects in `kicad/mini/`, made by the scripts in `kicad/gen/mini/`, which reuse the full unit's generators. The arithmetic is in `mini_derived_numbers.py`.
+The boards are KiCad projects in [`kicad/mini/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini) of the git repository **[github.com/drandyhaas/physics](https://github.com/drandyhaas/physics/tree/main/muon-panel)**, made by the scripts in `kicad/gen/mini/`, which reuse the full unit's generators. [Section 6](#6-ordering) links the files to order them with. The arithmetic is in `mini_derived_numbers.py`.
 
 ---
 
@@ -148,14 +148,23 @@ Pictures of every board and schematic sheet, and a 3D file of each board, made a
 | HV board (2 layers) | `kicad/mini/hv/` | `mini_hv_sch.py` (the full `hv_sch.py`), `mini_hv_pcb.py`, then `autoroute.py` for the low-voltage nets |
 | Spacer (2.0 mm FR4, no copper) | `kicad/mini/spacer/` | `mini_spacer.py` |
 | Bakelite sheets A and B | `kicad/mini/bakelite/` | `mini_bakelite.py` |
-| Fab and assembly files, all named `mini_*` | `kicad/mini/fab/` (made, not kept in git) | `mini_fab.py` |
+| Fab and assembly files, all named `mini_*` | `kicad/mini/fab/` (kept in git, ready to upload) | `mini_fab.py` |
 | The whole build | | `kicad/gen/mini/build.sh` (and `--finish` after the readout is routed) |
 
 All three boards are routed. DRC (KiCad, zones refilled, schematic parity) finds no shorts, no unconnected items and no parity issues. The HV board shows the full board's two warnings; the readout shows the full board's three known items, one thin thermal spoke on the hand-soldered header and three short dead stubs. `kicad/mini/README.md` lists each board's state and its order settings.
 
 ## 6. Ordering
 
-The full unit's [§5](muon-panel-design.md#5-ordering-the-parts) applies, with the Mini's files from `kicad/mini/fab/`. The board settings are in `kicad/mini/README.md`. In short:
+**The files to upload** are kept ready in the repository, in [`kicad/mini/fab/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/fab), so ordering needs no KiCad. The KiCad projects share the full unit's footprints and 3D models in `kicad/lib/`: open them from a copy of the whole [`kicad/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad) folder.
+
+| Board | KiCad project | Files to upload |
+|---|---|---|
+| Readout | [`kicad/mini/readout/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/readout) | [Gerbers](kicad/mini/fab/readout/mini_readout_gerbers.zip), [BOM](kicad/mini/fab/readout/mini_readout_bom.csv), [placement (CPL)](kicad/mini/fab/readout/mini_readout_cpl.csv); [parts fitted by hand](kicad/mini/fab/readout/mini_readout_hand.csv) |
+| HV | [`kicad/mini/hv/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/hv) | [Gerbers](kicad/mini/fab/hv/mini_hv_gerbers.zip), [BOM](kicad/mini/fab/hv/mini_hv_bom.csv), [placement (CPL)](kicad/mini/fab/hv/mini_hv_cpl.csv); [parts fitted by hand](kicad/mini/fab/hv/mini_hv_hand.csv) |
+| Spacer | [`kicad/mini/spacer/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/spacer) | [Gerbers](kicad/mini/fab/spacer/mini_spacer_gerbers.zip) |
+| Bakelite sheets A and B | [`kicad/mini/bakelite/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/mini/bakelite) | sheet A [STEP](kicad/mini/fab/bakelite/mini_bakelite_sheet_A.step) and [drawing](kicad/mini/fab/bakelite/mini_bakelite_sheet_A.pdf); sheet B [STEP](kicad/mini/fab/bakelite/mini_bakelite_sheet_B.step) and [drawing](kicad/mini/fab/bakelite/mini_bakelite_sheet_B.pdf); [order notes](kicad/mini/fab/bakelite/ORDER.txt) |
+
+The full unit's [§5](muon-panel-design.md#5-ordering-the-parts) applies, with these files. The board settings are in `kicad/mini/README.md`. In short:
 
 | Item | Where | Settings |
 |---|---|---|

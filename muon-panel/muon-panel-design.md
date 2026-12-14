@@ -6,6 +6,8 @@
 
 All figures are in the `diagrams/` folder next to this file, as PNG for reading and SVG for printing or editing. The arithmetic behind the numbers is in `derived_numbers.py`.
 
+**Source files.** This document, the boards as KiCad projects, the files to order them with, and the firmware are in the git repository **[github.com/drandyhaas/physics](https://github.com/drandyhaas/physics/tree/main/muon-panel)**. [Section 5](#5-ordering-the-parts) links each board's files.
+
 **A smaller version, the [Muon Panel Mini](muon-panel-mini.md)**, is this design on 229 × 257 mm boards with 8 X + 8 Y channels: the same stack, HV supply, electronics and firmware, for about a third of the price of five full units. It has its own document; on the web page it is the last section.
 
 ---
@@ -1163,6 +1165,17 @@ can be watched and typed into by hand.
 ---
 
 ## 5. Ordering the parts
+
+**The files to upload** are kept ready in the repository, in [`kicad/fab/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/fab), so ordering needs no KiCad. The KiCad projects they come from share the footprints and 3D models in `kicad/lib/`: open them from a copy of the whole [`kicad/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad) folder. After a change, `kicad/gen/fab.py` makes the files again (`kicad/README.md`). The Muon Panel Mini's files are in [its document](muon-panel-mini.md).
+
+| Board | KiCad project | Files to upload |
+|---|---|---|
+| Readout | [`kicad/readout/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/readout) | [Gerbers](kicad/fab/readout/readout_gerbers.zip), [BOM](kicad/fab/readout/readout_bom.csv), [placement (CPL)](kicad/fab/readout/readout_cpl.csv); [parts fitted by hand](kicad/fab/readout/readout_hand.csv) |
+| HV | [`kicad/hv/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/hv) | [Gerbers](kicad/fab/hv/hv_gerbers.zip), [BOM](kicad/fab/hv/hv_bom.csv), [placement (CPL)](kicad/fab/hv/hv_cpl.csv); [parts fitted by hand](kicad/fab/hv/hv_hand.csv) |
+| Spacer | [`kicad/spacer/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/spacer) | [Gerbers](kicad/fab/spacer/spacer_gerbers.zip) |
+| Bakelite sheets A and B | [`kicad/bakelite/`](https://github.com/drandyhaas/physics/tree/main/muon-panel/kicad/bakelite) | sheet A [STEP](kicad/fab/bakelite/bakelite_sheet_A.step) and [drawing](kicad/fab/bakelite/bakelite_sheet_A.pdf); sheet B [STEP](kicad/fab/bakelite/bakelite_sheet_B.step) and [drawing](kicad/fab/bakelite/bakelite_sheet_B.pdf); [order notes](kicad/fab/bakelite/ORDER.txt) |
+
+What to choose when uploading them, and what else to buy:
 
 | Item | Where | Settings / notes |
 |---|---|---|

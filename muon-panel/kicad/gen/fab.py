@@ -3,7 +3,7 @@
 
     python3 gen/fab.py [board ...]        (default: readout hv spacer bakelite)
 
-For each board, writes kicad/fab/<board>/ (git-ignored):
+For each board, writes kicad/fab/<board>/ (kept in git, so ordering needs no KiCad):
     <board>_gerbers.zip    Gerbers + Excellon drill files (PTH and NPTH separate), absolute origin
     <board>_bom.csv        JLC BOM: Comment, Designator, Footprint, LCSC Part #   (assembled boards)
     <board>_cpl.csv        JLC CPL: Designator, Mid X, Mid Y, Layer, Rotation      (assembled boards)

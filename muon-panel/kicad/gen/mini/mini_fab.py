@@ -4,7 +4,7 @@ kicad/mini/). Every file name starts with "mini_", so the mini's orders can't be
 
     python3 gen/mini/mini_fab.py [board ...]     (default: readout hv spacer bakelite)
 
-writes kicad/mini/fab/<board>/ (git-ignored): mini_<board>_gerbers.zip, and for the two assembled boards
+writes kicad/mini/fab/<board>/ (kept in git): mini_<board>_gerbers.zip, and for the two assembled boards
 mini_<board>_bom.csv, mini_<board>_cpl.csv, mini_<board>_hand.csv; for the bakelite sheets
 mini_bakelite_sheet_<A|B>.step/.dxf/.pdf and ORDER.txt. Order settings: kicad/mini/README.md.
 """

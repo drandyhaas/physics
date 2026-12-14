@@ -53,7 +53,7 @@ The same field check as the full board's (in the design review) gives the same h
 
 ## Ordering
 
-As for the full unit (`../README.md`, "Ordering"), with the files from `mini/fab/` and these settings:
+As for the full unit (`../README.md`, "Ordering"), with the files from `mini/fab/` (kept in git, ready to upload) and these settings:
 
 | Board | Files | Settings |
 |---|---|---|

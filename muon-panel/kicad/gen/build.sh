@@ -86,7 +86,7 @@ fi
 step "DRC (zones refilled and saved)"
 for b in spacer hv readout; do echo "$b:"; drc $b $b; done
 
-step "fab files for JLCPCB (kicad/fab/, git-ignored)"
+step "fab files for JLCPCB (kicad/fab/, kept in git)"
 python3 fab.py
 
 if [ $FINISH = 0 ]; then

@@ -238,7 +238,7 @@ raytracing the readout; `renders.py hv` redoes one board.
 
 ## Ordering (JLCPCB)
 
-Run `python3 gen/fab.py` and upload from `fab/<board>/`. The first batch
+Upload from `fab/<board>/`: the files are kept in git, ready to upload; `python3 gen/fab.py` makes them again after a change. The first batch
 is **5 units**: 5 of each board and 5 of each bakelite sheet.
 
 | Board | Upload | Settings |
