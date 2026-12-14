@@ -57,30 +57,39 @@ READOUT = {
 }
 
 HV = {
-    ("1u", "C_0603_1608Metric"): "C15849",
     ("100n", "C_0603_1608Metric"): "C14663",
     ("100n", "C_0402_1005Metric"): "C1525",
-    ("10u", "C_1206_3216Metric"): "C13585",       # 50 V X5R
-    ("2.2n", "C_1206_3216Metric"): "C41018",      # 2 kV X7R; a 1 kV C0G (KEMET C1206C222JDGACAUTO, C3849551) reaches ~0.4 kV more but was out of stock (see hv_sch.py)
-    ("10", "R_0603_1608Metric"): "C22859",
-    ("2.2", "R_0603_1608Metric"): "C22939",
+    ("2.2u", "C_0603_1608Metric"): "C415535",     # 25 V X7R: the drive level's filter (VCTL)
+    ("10u", "C_1206_3216Metric"): "C13585",       # 50 V X5R: the buck's input
+    ("22u", "C_1206_3216Metric"): "C12891",       # 25 V X5R: the buck's output (VBUS, <= 3 V)
+    ("220n", "C_1206_3216Metric"): "C107186",     # 50 V X7R: the oscillator's tank, across T1's primary
+    ("4.7n", "C_1206_3216Metric"): "C106076",     # 2 kV X7R (IHHEC C1206X472K202T): the ladder, two in series a position
+    ("220", "R_0603_1608Metric"): "C22962",
+    ("680", "R_0603_1608Metric"): "C23228",
+    ("1k", "R_0603_1608Metric"): "C21190",
+    ("4.7k", "R_0603_1608Metric"): "C23162",
     ("10k", "R_0603_1608Metric"): "C25804",
-    ("93.1k", "R_0603_1608Metric"): "C2933266",
+    ("17.4k", "R_0603_1608Metric"): "C22819",
+    ("20k", "R_0603_1608Metric"): "C4184",
+    ("82.5k", "R_0603_1608Metric"): "C2999460",
+    ("97.6k", "R_0603_1608Metric"): "C23269",
     ("100k", "R_0603_1608Metric"): "C25803",
-    ("127k", "R_0603_1608Metric"): "C2930062",
     ("330k", "R_1206_3216Metric"): "C17929",
     ("15M", "R_1206_3216Metric"): "C414762",      # Uniroyal HV06W4J0156T5E: 500 V working (see hv_sch.py)
-    ("470u", "L_Sunlord_SWPA5040S"): "C370502",   # SWPA5040S471MT: 4.0 mm tall, Isat 0.37 A
-    "SMBJ440A": "C20623845",
+    ("470u", "L_Sunlord_SWPA5040S"): "C370502",   # SWPA5040S471MT: 4.0 mm tall, Isat 0.37 A: the oscillator's feed choke
+    ("4.7u", "L_APV_ANR4030"): "C6364810",        # ANR4030T4R7M, 4.7 uH, Isat 3.2 A: the buck's
+    "2CL71S": "C48928123",                        # XCH, 8 kV 5 mA, SMA: the ladder (~1 pF, unspecified: measure)
+    "BAT54WS": "C124205",                         # BAT54WS-7-F, SOD-323: the oscillator's gate clamps
+    "AO3400A": "C20917",
+    "TPS563201": "C116592",
+    "74LVC1G17": "C10425",                        # SN74LVC1G17DCKR, SC-70-5: GPU, the oscillator's gate supply
     "BAV99": "C2500",
-    "US1M": "C412437",
-    "STD3NK80Z": "C411398",
     "2N7002": "C8545",
-    "UCC27511": "C191027",                        # UCC27511DBVR; the A version had 22 in stock
     "LMV331": "C34731",
     "LM4041-1.2": "C543058",                      # LM4041A12IDBZR, fixed 1.225 V (not the B/D adjustables)
     "LPS22HH": "C2827824",
     "HV link (female, low profile)": "C47355661", # HCTL PM254-2-05-S-5.0-P-R, 5.0 mm body, two posts
+    # T1, Coilcraft FL2810-1LD, has no LCSC number: hand-fitted or consigned (fab.py lists it in hv_hand.csv)
 }
 
 
@@ -103,10 +112,11 @@ JLC_ROTATION = {
     "C92489": 90,      # BME280, LGA-8
     "C2500": 180,      # BAV99, SOT-23
     # HV board, checked in its own preview the same day
-    "C191027": -90,    # UCC27511, SOT-23-6
     "C34731": 180,     # LMV331, SOT-23-5
     "C543058": 180,    # LM4041, SOT-23
     "C8545": 180,      # 2N7002, SOT-23
+    "C20917": 180,     # AO3400A, SOT-23 (as the other SOT-23s; not yet seen in JLC's preview)
+    "C10425": 180,     # SN74LVC1G17, SC-70-5 (as the SOT-23-5s; not yet seen in JLC's preview)
     "C47355661": 90,   # 2 x 5 socket: JLC's model lies across the footprint. It has no pin 1 of its own and
                        # its contacts and posts are symmetric, so -90 would do as well
 }

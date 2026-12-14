@@ -438,6 +438,7 @@ MODELS = {name: "${KIPRJMOD}/../lib/muon.3dshapes/%s.step" % name for name in (
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
     "Texas_VQFN-RNR0011A-11",
     "PinSocket_2x05_P2.54mm_SMD_PM254-5.0",
+    "Coilcraft_FL2810",
 )}
 
 

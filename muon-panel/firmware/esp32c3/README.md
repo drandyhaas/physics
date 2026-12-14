@@ -44,8 +44,8 @@ described in [../PROTOCOL.md](../PROTOCOL.md). This side:
     - the gap has been below room pressure for a day,
     - or the last scan found no plateau.
   - Red on faults:
-    - `OV`, `OC` and `SP` retry after 5 min, at most 3 times an hour, then
-      stay red until cleared.
+    - `OV`, `OC`, `SP` and `DS` retry after 5 min, at most 3 times an hour,
+      then stay red until cleared.
     - `NR`, `PG` and `MN` retry after 30 s.
     - `SN` waits for the sensor.
     - `ST` is only logged.
@@ -348,9 +348,9 @@ builder is most likely to touch:
 | `kScanSettleMs`, `kScanDwellMs` | 3 s, 20 s | per point (a full scan is ~10–15 min) |
 | `kKneeFraction`, `kWorkAboveKneeV` | 0.95, 500 V | knee definition and working point |
 | `kPlateauPoints`, `kPlateauFlatTol`, `kPlateauMinHz` | 6, 8 %, 5 Hz | what counts as a plateau |
-| `kScanConfirmAboveKneeV`, `kScanMaxV`, `kScanMaxHz` | 800 V, 12300 V, 1000 Hz | when the up-sweep stops |
-| `kHvDeadbandV`, `kWorkMinV`, `kWorkMaxV` | 20 V, 3000 V, 12100 V | density correction deadband and clamp |
-| `kHvMaxV`, `kHvCalMin`, `kHvCalMax` | 12300 V, 0.90, 1.10 | the RP2040's top target; the HV calibration's range |
+| `kScanConfirmAboveKneeV`, `kScanMaxV`, `kScanMaxHz` | 800 V, 14100 V, 1000 Hz | when the up-sweep stops |
+| `kHvDeadbandV`, `kWorkMinV`, `kWorkMaxV` | 20 V, 3000 V, 13900 V | density correction deadband and clamp |
+| `kHvMaxV`, `kHvCalMin`, `kHvCalMax` | 14100 V, 0.90, 1.10 | the RP2040's top target; the HV calibration's range |
 | `kDefaultWorkV` | 11000 V | used only if the very first scan finds no plateau |
 | `kRescanIntervalS` | 7 days | weekly re-scan (powered time) |
 | `kKneeDriftAmberV`, `kRateDropAmber`, `kRateWindowMin` | 300 V, 10 %, 6 h | amber thresholds |

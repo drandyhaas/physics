@@ -1,5 +1,6 @@
 // HV supply controller: ramp, PI loop on V_MON, and trips (design doc 4.4, 4.7; PROTOCOL.md).
-// Pure C: the 1 kHz timer interrupt feeds it measurements and applies duty/enable.
+// Pure C: the 1 kHz timer interrupt feeds it measurements and applies duty/enable. The duty sets the HV
+// board's drive level (its buck: VBUS = 3.0 V x duty); the enable starts and stops its drive.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -17,16 +18,16 @@ typedef struct {
 
 typedef struct {
     // settings
-    float kp, ki;              // duty per volt, duty per volt-second
+    float kp, ki;              // duty per volt, duty per volt-second (trimming the feed-forward)
     // state
     hv_state_t state;
     char fault[3];             // two-letter code, "" if none
     float target;              // requested (V)
     float sp;                  // ramping set-point (V)
-    float integ;               // integral term (duty)
+    float integ;               // integral term (duty, +-0.3)
     float duty;                // output, 0..HV_DUTY_MAX
     // trip timers (s)
-    float t_ov, t_oc, t_nr, t_pg, t_sn;
+    float t_ov, t_oc, t_nr, t_pg, t_sn, t_st;
     float t_off;               // since the supply was last driven, up to HV_BLEED_S (judging V_MON at a start)
     // spark detection: the last 10 ms of readings at 1 kHz
     float vring[10];

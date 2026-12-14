@@ -43,7 +43,7 @@ Every message is one line of ASCII:
 | `I <ver> <reset> <uid>` | at boot, and in reply to `Q` | firmware version (e.g. `rp-0.1`); reset cause: `wdt` (its watchdog: the firmware hung), `run` (the RUN pin: the RESET button), `dbg` (a debugger) or `por` (power on, which includes a brownout); the RP2040's flash unique ID (16 hex digits) |
 | `H <t> <x> <y> <n> <cx> <cy> [<ct>]` | every hit | `t` = the RP2040's µs counter at the hit's first snapshot (decimal, 64-bit); `x` = X channels that fired (hex, bit k = X strip k, 22 bits); `y` = Y channels (hex, bit m = Y strip m, 21 bits); `n` = how many ~6 µs snapshots it lasted; `cx`, `cy` = X and Y channels left out of `x` and `y` as crosstalk (hex; see below); `ct` = the chain clock at `t` (decimal µs), only when the panel is in a chain and has the chain's clock. A reader may stop after `n` |
 | `S <t>` | each rising edge on GP19 | the RP2040's µs counter at the edge |
-| `T <t> <state> <set> <ramp> <hv> <i> <duty> <vth> <v12> <pg> <fault> <sparks> <vin> <iin> <v5>` | 2 per second | `state` = `off`, `ramp`, `on` or `fault`; `set` = the target (V); `ramp` = the ramping set-point (V); `hv` = measured (V); `i` = ladder current (nA); `duty` = gate duty (ppm); `vth` = comparator threshold (mV); `v12` = the HV board's 12 V rail, made from the 5.2 V rail by the readout board's MT3608 (mV); `pg` = 1 if it is at least 10.5 V; `fault` = fault code or `-`; `sparks` = sparks counted in the last 60 s; `vin`, `iin` = the input on J1 from the INA226, averaged over ~1 s (mV, mA; `-` if it doesn't answer); `v5` = the 5.2 V rail the board runs on, the lowest it fell (averaged over ~4 ms) since the last `T` (mV). A reader should accept a line that ends at `sparks` (older RP2040 firmware) |
+| `T <t> <state> <set> <ramp> <hv> <i> <duty> <vth> <v12> <pg> <fault> <sparks> <vin> <iin> <v5>` | 2 per second | `state` = `off`, `ramp`, `on` or `fault`; `set` = the target (V); `ramp` = the ramping set-point (V); `hv` = measured (V); `i` = ladder current (nA); `duty` = the drive level (ppm): the HV board's buck makes 3.0 V × duty; `vth` = comparator threshold (mV); `v12` = the HV board's 12 V rail, made from the 5.2 V rail by the readout board's MT3608 (mV); `pg` = 1 if it is at least 10.5 V; `fault` = fault code or `-`; `sparks` = sparks counted in the last 60 s; `vin`, `iin` = the input on J1 from the INA226, averaged over ~1 s (mV, mA; `-` if it doesn't answer); `v5` = the 5.2 V rail the board runs on, the lowest it fell (averaged over ~4 ms) since the last `T` (mV). A reader should accept a line that ends at `sparks` (older RP2040 firmware) |
 | `P <t> <gap_pa> <gap_c> <room_pa> <room_c> <room_rh>` | 1 per second | gap pressure (Pa, from the LPS22HH in the gas) and its chip temperature (0.01 °C); room pressure (Pa), temperature (0.01 °C) and humidity (0.01 %RH) from the BME280. A sensor that does not answer gives `-` in its fields |
 | `F <code> <text...>` | when a fault trips, once | see the fault codes below; free text after the code |
 | `W <pos> <panels> <in> <out> <clk>` | 1 per second, at once when it changes, and in reply to `Q` | the chain: `pos` = this panel's position (0 = the head, the panel with nothing upstream); `panels` = panels in the whole chain, this one included (1 = not in a chain); `in`, `out` = 1 if a panel answers on J1 (upstream) or J3 (downstream); `clk` = 1 if `H` lines carry `ct` |
@@ -62,31 +62,33 @@ on that axis, looks just like crosstalk: add `cx` and `cy` back to see it.
 **Reading `T`.** `state` follows the ramping set-point, not the measured
 voltage: `on` means the set-point has reached `set`. Compare `hv` with `set`
 to see whether the supply got there. One that can't sits at full duty
-(`duty` 450000) with `hv` below `set`; below 300 V that trips `NR`. In a
+(`duty` 870000) with `hv` below `set`: below 300 V with the set-point past
+4 kV that trips `NR`, and more than 1 kV short for 5 s trips `DS`. In a
 fault, `set` keeps the last target and `ramp` is 0.
 
 **Reboots.** `I` is the same at boot and in reply to `Q`. A reboot shows in
 `T`: its `t`, the µs counter, starts again from zero.
 
-**Fault codes.** Every fault turns the gate drive and HV_EN off. It stays off
+**Fault codes.** Every fault turns the drive and HV_EN off. It stays off
 until the ESP32 sends `V 0`, then a new target.
 
 | Code | Meaning |
 |---|---|
-| `OV` | measured HV above 12.6 kV for 50 ms. The HV board's comparator cuts it at ~13.2 kV anyway, from its own reference; 12.6 kV keeps the firmware's trip below that even with the reading 2.5 % low (the +3V3 rail high, uncalibrated: `G`) |
+| `OV` | measured HV above 14.4 kV for 50 ms. The HV board's comparator stops it at ~14.9 kV anyway, from its own reference; 14.4 kV keeps the firmware's trip below that even with the reading 2.5 % low (the +3V3 rail high, uncalibrated: `G`) |
 | `OC` | ladder current more than 8 µA above what the divider draws at the measured voltage, for 0.5 s |
-| `NR` | no response: gate driven for 3 s and the HV still below 300 V. The header is unplugged or not making contact, or the HV board is faulty |
+| `NR` | no response: the set-point past 4 kV (the HV board's oscillator starts near 3.3 kV) and the HV still below 300 V for 3 s. The header is unplugged or not making contact, or the HV board is faulty |
+| `DS` | drive stalled: the drive at its maximum and the HV more than 1 kV under the set-point for 5 s. The HV board's oscillator, started at full drive into an uncharged ladder, can lock into a fast low-voltage mode; the retry ramps the drive up from zero, which starts it cleanly. Repeated, the HV board is faulty |
 | `SP` | more than 5 sparks (the HV dropping by >5 % in 10 ms) in 60 s |
 | `PG` | the 12 V rail below 10.5 V: asked for HV without it, or it sagged for 100 ms while on (the boost, or the USB supply, failing) |
 | `SN` | no gap pressure sensor: HV refused, the gap can't be monitored |
-| `MN` | the monitor lines implausible at a start, so the HV is refused: with the gate off, I_MON below 90 % of full scale, or V_MON above 200 V once the supply has been off for 30 s (or since the RP2040 started). One of their header pins isn't making contact (with the whole HV board missing, `SN` refuses first): V_MON and I_MON then float (only 1 kΩ to 1 nF on the readout board), and `NR` could no longer see a missing HV. The text gives both readings. A restart of the RP2040 with the plane still charged also trips it; the retry 30 s later finds the plane bled down |
+| `MN` | the monitor lines implausible at a start, so the HV is refused: with the drive off, I_MON below 90 % of full scale, or V_MON above 200 V once the supply has been off for 30 s (or since the RP2040 started). One of their header pins isn't making contact (with the whole HV board missing, `SN` refuses first): V_MON and I_MON then float (only 1 kΩ to 1 nF on the readout board), and `NR` could no longer see a missing HV. The text gives both readings. A restart of the RP2040 with the plane still charged also trips it; the retry 30 s later finds the plane bled down |
 | `ST` | a channel stuck on (fired continuously for 10 ms); it is masked for 1 s. Not a trip: HV stays on. The text names the channel |
 
 ## ESP32 → RP2040
 
 | Line | Meaning |
 |---|---|
-| `V <volts>` | HV target, 0–12 300. The RP2040 ramps to it at ≤ 100 V/s up (down at once). `V 0` turns the supply off and clears a fault. Sending the same target again changes nothing. In a fault, a non-zero target is refused (`A V err <code>`) |
+| `V <volts>` | HV target, 0–14 100. The RP2040 ramps to it at ≤ 100 V/s up (down at once). `V 0` turns the supply off and clears a fault. Sending the same target again changes nothing. In a fault, a non-zero target is refused (`A V err <code>`) |
 | `D <mV>` | comparator threshold, 10–1000 mV (default 100) |
 | `M <a\|c\|p\|o>` | LED grid mode: `a` all hits (the RP2040 lights every hit itself, for 50 ms; the default); `c` coincidences (the RP2040 lights nothing itself; the ESP32 sends `L` for hits that matched); `p` pattern (only `L` patterns, e.g. the fill gauge); `o` off. Every `M` clears all `L` patterns |
 | `L <x> <y> <hold_ms> [<blink_ms>]` | light the LEDs where columns `x` (hex, 22 bits) cross rows `y` (hex, 21 bits) for `hold_ms` (0 = until `L 0 0 0`, which clears every pattern). With `blink_ms`, the pattern flashes on and off with that half-period. Up to 16 patterns at once; a 17th replaces the oldest. The grid is a plain row/column matrix, so two patterns driven together would show as every chosen column × every chosen row: in mode `p` they take turns, 4 ms each, and each shows as itself; in mode `c` they are OR-ed, like mode `a`'s hits. Each line has its own 1 kΩ, so a pattern of c columns × r rows lights each of its LEDs with ~1.5 mA / (c + r) (one LED 0.75 mA, the whole grid ~35 µA): keep big patterns sparse. Ignored in mode `a` and `o` |

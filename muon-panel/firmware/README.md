@@ -98,7 +98,8 @@ sh firmware/esp32c3/test/run_tests.sh  # protocol, gas, scan, clock fit, coincid
 ## Before trusting it on a real unit
 
 - Bring the HV up the first time on the bench, before potting, at no more
-  than 2 kV (design document §11), and check each trip. With V_MON or
+  than 4 kV (design document §11; the HV board's oscillator starts near
+  3.3 kV, so nothing much happens below that), and check each trip. With V_MON or
   I_MON lifted from the header, `V` must be refused with fault `MN`.
 - Calibrate the HV reading: measure the +3V3 rail and set the dashboard's HV
   calibration to its voltage / 3.300 (the ADC's reference is that rail).

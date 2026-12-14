@@ -37,8 +37,8 @@ SHEETS = [  # (board, sheet file stem, seconds, caption)
     ("readout", "readout-Power", 5.0, "readout_sch.py draws the power sheet: USB-C in, the 5.2 V boost, the 3.3 V buck, the 12 V boost"),
     ("readout", "readout-Front end", 6.0, "the front end: 43 channels, each a pad, a 100 kΩ bleed, a 1 kΩ + BAV99 clamp and a quarter LM339"),
     ("readout", "readout-MCU", 5.0, "the RP2040, its flash and crystal, the threshold PWM, the sensors and the status light"),
-    ("hv", "hv-Control", 5.0, "hv_sch.py: the header, the gate driver and the 13.2 kV hardware cap"),
-    ("hv", "hv-Ladder", 6.0, "the 36-stage Cockcroft–Walton ladder, its 1 GΩ divider and its 10 MΩ filter"),
+    ("hv", "hv-Drive", 5.0, "hv_sch.py: the buck, the ZVS oscillator and the 1:100 transformer that drive the ladder"),
+    ("hv", "hv-Ladder", 6.0, "the 14-stage Cockcroft–Walton ladder, its 1 GΩ divider and its 10 MΩ filter"),
 ]
 
 
@@ -55,16 +55,16 @@ LINES = {
     SHEETS[1][3]: "The front end: forty three channels, each a pad, a bleed resistor, a clamp, and a quarter of a "
                   "comparator.",
     SHEETS[2][3]: "The R P twenty forty, its flash and crystal, the threshold, the sensors, and the status light.",
-    SHEETS[3][3]: "On the H V board: the header, the gate driver, and the hardware cap at thirteen kilovolts.",
-    SHEETS[4][3]: "And the thirty six stage Cockcroft Walton ladder, with its divider and its filter.",
+    SHEETS[3][3]: "On the H V board: a buck, a zero voltage switching oscillator, and a one to one hundred transformer.",
+    SHEETS[4][3]: "And the fourteen stage Cockcroft Walton ladder, with its divider and its filter.",
     "CARD 2  Placement and routing": "Part two: placement and routing.",
     "CARD 3  Ordering": "Part three: ordering.",
     "CARD 4  Assembly, filling and detection": "Part four: assembly, filling, and detection.",
 }
 ORDER_CAPS = ["The Gerbers, the BOMs and the placement files from kicad/gen/fab.py go up; the bakelite STEPs go to JLCCNC",
               "The options kicad/README.md lists for each board",
-              "Every assembled part matched to its LCSC number; the header is soldered by hand",
-              "The placement checked part by part: 80 parts carry a rotation offset for JLCPCB's models",
+              "Every assembled part matched to its LCSC number; the header and the HV transformer are soldered by hand",
+              "The placement checked part by part: 83 parts carry a rotation offset for JLCPCB's models",
               "The first batch of five units, as quoted in December 2026 (before shipping)",
               "Made, assembled and shipped: about two weeks"]
 ORDER_LINES = ["The board files go to J L C P C B, and the bakelite sheets to J L C C N C.",
@@ -158,7 +158,7 @@ def ordering(film):
     strip.thumbnail((1140, 300))
     files = [("readout_gerbers.zip", "4 layers"), ("readout_bom.csv", "%d lines" % len(bom)),
              ("readout_cpl.csv", "1327 placements"), ("hv_gerbers.zip", "2 layers"),
-             ("hv_bom.csv", "24 lines"), ("hv_cpl.csv", "272 placements"), ("spacer_gerbers.zip", "2.0 mm, no copper"),
+             ("hv_bom.csv", "32 lines"), ("hv_cpl.csv", "224 placements"), ("spacer_gerbers.zip", "2.0 mm, no copper"),
              ("bakelite_sheet_A.step + .pdf", "JLCCNC"), ("bakelite_sheet_B.step + .pdf", "JLCCNC")]
     options = [("Quantity", "5 of each board, 5 of each bakelite sheet"),
                ("Size", "450 × 480 mm (460 × 480 with the edge rails)"),
@@ -225,8 +225,8 @@ def ordering(film):
         elif ph == 3:
             d.text((x0, 140), "Placement preview: each part's rotation and pin 1", font=f_m, fill=(30, 32, 38))
             img.paste(strip, (x0, 200), strip)
-            n = int(u * 80)
-            d.text((x0, 220 + strip.height), "%d of 80 turned parts checked" % n, font=f_t, fill=(40, 150, 80) if n >= 80 else (30, 32, 38))
+            n = int(u * 83)
+            d.text((x0, 220 + strip.height), "%d of 83 turned parts checked" % n, font=f_t, fill=(40, 150, 80) if n >= 83 else (30, 32, 38))
         elif ph == 4:
             n = min(len(prices), int(u * len(prices) * 1.3) + 1)
             for k, (key, val) in enumerate(prices[:n]):

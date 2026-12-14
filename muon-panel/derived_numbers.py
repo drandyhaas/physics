@@ -1,7 +1,7 @@
 """Derived numbers for sections 2.5, 4.2-4.5, 7, 10, 12, 14 and 15 of muon-panel-design.md.
 
 The design is one 450 x 480 mm unit (460 x 480 with the edge rails JLCPCB's Standard PCBA takes) with
-one sealed gas gap. Section 4.4 checks the HV ladder and the potted pocket,
+one sealed gas gap. Section 4.4 checks the HV supply and the potted pocket,
 4.3 how much the LED lines kick the pads, 4.5 sizes the fill port's flow limiter and
 works out how fast the gap fills and pressurizes, 7 works out the gap volume, and
 section 12 estimates how far the gas pressure bows the sheets; sections 14 (comparison with
@@ -46,10 +46,15 @@ print(f"  units per m^2: {1 / sens_m2:.1f} of sensitive area, {1 / unit_m2:.1f} 
 # Section 10: the parts total is the sum of the cost table's rows
 # --------------------------------------------------------------------------
 COST_ROWS = {  # USD per unit for an order of 20 units, (low, high)
-    # JLCPCB instant quotes for 20, December 2026 (ENIG, Standard PCBA). The readout's
-    # was at 2 layers; 4 layers adds 1020.25 - 879.65 for 20 bare 460 x 480 boards.
-    "readout board, 4 layers, assembled": ((1771.19 + 1020.25 - 879.65) / 20,) * 2,
-    "HV board, assembled (X7R ladder caps)": (1414.65 / 20,) * 2,
+    # JLCPCB instant quotes for 20, December 2026 (ENIG, Standard PCBA): the readout's 4-layer
+    # boards with the 0.2 mm via option, and its assembly.
+    "readout board, 4 layers, assembled": ((1581.32 + 771.18) / 20,) * 2,
+    # The HV board was quoted (1723.13 for 20) with an earlier supply. Its present parts list
+    # prices 12.69 - 11.20 a board more at JLCPCB's prices for 20 (their parts API, December
+    # 2026), with 5 more extended part types at USD 3 an order; and the transformer (Coilcraft
+    # FL2810-1LD, USD 4.33-5.80), which JLCPCB doesn't stock, is fitted by hand.
+    "HV board, assembled, and its transformer": (1723.13 / 20 + (12.69 - 11.20) + 5 * 3 / 20 + 4.33,
+                                                 1723.13 / 20 + (12.69 - 11.20) + 5 * 3 / 20 + 5.80),
     "spacer board, bare 2.0 mm": (883.65 / 20,) * 2,
     "shipping the boards (~70 kg by UPS at ~USD 8.60/kg)": (30, 30),
     # JLCCNC, 20 of each sheet at USD 20.86, plus USD 300.06 UPS for all 40.
@@ -388,64 +393,81 @@ print(f"  1.5 psi on the gas area: {force / 1e3:.1f} kN (~{force / 9.81:.0f} kg)
       f" glued area ~{glue_m2:.3f} m^2 -> {force / glue_m2 / 1e6:.2f} MPa")
 
 # --------------------------------------------------------------------------
-# Section 4.4: Cockcroft-Walton ladder on each HV board
+# Section 4.4: the HV supply on each HV board
 # --------------------------------------------------------------------------
-print("\nSECTION 4.4: HV LADDER")
-# Standard CW results for n stages, stage capacitance C, drive frequency f,
-# load current I: no-load output n * Vpp; droop I/(fC) * (2n^3/3 + n^2/2 - n/6);
-# ripple I/(fC) * n(n+1)/2. The switch node swings ~400 V peak to peak.
-VPP, C_ST, F_DRV = 400.0, 2.2e-9, 100e3
+print("\nSECTION 4.4: HV SUPPLY")
+# The buck makes VBUS = 3.0 V x the RP2040's duty; the ZVS oscillator and T1 (1:100) give the ladder a
+# ~36 kHz sine of ~537 V p-p per volt of VBUS. The ladder's loaded output, from KiCad's ngspice
+# (kicad/gen/hv_sim/zvs_sim.py: the oscillator, T1 as coupled inductors, 2CL71S at 1 pF, 1 pF of
+# copper per push node, the filter, the plane and the divider):
+SIM = ((1.0, 6.4), (1.5, 9.8), (2.0, 13.5), (2.5, 16.5))     # (VBUS, kV)
+VPP_PER_VBUS = 1074 / 2.0
+N_ST, C_ST, F_DRV = 14, 2.0e-9, 36e3     # stages; 2 x 4.7 nF 2 kV X7R in series, ~85 % left at bias
 R_DIV = 1.0e9
 EPS0 = 8.854e-12
+for vb, kv in SIM:
+    print(f"  VBUS {vb:.1f} V (duty {vb / 3.0:.2f}): {vb * VPP_PER_VBUS:,.0f} V p-p per stage -> {kv} kV into the divider")
+slope = (SIM[-1][1] - SIM[0][1]) / (SIM[-1][0] - SIM[0][0])
+print(f"  ~{slope:.1f} kV per volt of VBUS: ~{slope * 3:.1f} kV per unit of duty (firmware feed-forward 19.8)")
+
+
+# A check on the simulation. Standard CW results for n stages, stage capacitance C, drive f, load I:
+# droop I/(fC) (2n^3/3 + n^2/2 - n/6); ripple I/(fC) n(n+1)/2. Each push node also leaks its AC to
+# ground through two diodes' junction capacitance and the copper under it (c_sh); that attenuation
+# grows with n^2 c_sh / C and saturates the output near n Vpp tanh(a n) / (a n), a = sqrt(c_sh / C).
+def ladder(n, c, vpp, f, c_sh):
+    r_out = (2 * n ** 3 / 3 + n ** 2 / 2 - n / 6) / (f * c)
+    a = math.sqrt(c_sh / c) * n
+    att = math.tanh(a) / a if a else 1.0
+    return n * vpp * att / (1 + r_out / R_DIV), r_out
+
+
+v14, r14 = ladder(N_ST, C_ST, 2.0 * VPP_PER_VBUS, F_DRV, 2 * 1e-12 + 1e-12)
+print(f"  formula, VBUS 2.0 V: no-load {N_ST * 2.0 * VPP_PER_VBUS / 1e3:.1f} kV, output resistance {r14 / 1e6:.0f} MOhm,"
+      f" ~{v14 / 1e3:.1f} kV with the stray capacitance (ngspice {SIM[2][1]})")
+v36, _ = ladder(36, 2.2e-9 * 0.8, 400.0, 100e3, 2 * 5e-12 + 0.7e-12)
+print(f"  why so few stages: 36 stages of 1 kV diodes (~5 pF) on 2.2 nF, 400 V p-p, give only ~{v36 / 1e3:.1f} kV"
+      f" (cw_ladder.py old: ~3.4 kV)")
+i_load = SIM[2][1] * 1e3 / R_DIV
+ripple = i_load / (F_DRV * C_ST) * N_ST * (N_ST + 1) / 2
 # The HV plane (over the gas region, x 15-445 mm, y 60-465 mm) overlaps the
 # outer ground plane (pulled back 25 mm from every edge) through 1.6 mm of
 # FR4 (er ~4.5): an overlap of 410 x 395 mm.
 c_plane = EPS0 * 4.5 * (0.410 * 0.395) / 1.6e-3
-def ladder(n, c):
-    r_out = (2 * n ** 3 / 3 + n ** 2 / 2 - n / 6) / (F_DRV * c)
-    v_max = n * VPP / (1 + r_out / R_DIV)          # the divider is most of the load
-    return r_out, v_max, (v_max / R_DIV) / (F_DRV * c) * n * (n + 1) / 2
-
-
-for n in (30, 36):
-    r_out, v_max, ripple = ladder(n, C_ST)
-    print(f"  {n} stages at {F_DRV / 1e3:.0f} kHz: no-load {n * VPP / 1e3:.1f} kV, output resistance"
-          f" {r_out / 1e6:.0f} MOhm, max with the 1 GOhm divider ~{v_max / 1e3:.1f} kV,"
-          f" ripple ~{ripple:.0f} V p-p")
-# Each stage capacitor and diode sees ~VPP; the TVS lets the switch node ring to ~540 V at most.
-print(f"  each ladder diode and capacitor: ~{VPP:.0f} V, at most ~540 V (TVS): {1000 / 540:.1f}x margin on 1 kV parts")
-# Class-2 ceramics lose capacitance under DC bias. A 1 kV X7R 1206 keeps roughly half of it at
-# 400 V; a 2 kV part, worked at a fifth of its rating, roughly 80 % (est., from typical curves).
-# C0G doesn't change. The parts list fits the 2 kV X7R (C0G was out of stock). The ladder's reach
-# falls with the capacitance:
-for name, keep in (("C0G", 1.0), ("2 kV X7R (est. 80 %)", 0.8), ("1 kV X7R (est. 50 %)", 0.5)):
-    print(f"  36 stages with {name} 2.2 nF: max ~{ladder(36, C_ST * keep)[1] / 1e3:.1f} kV loaded")
 att = 1 / (2 * math.pi * F_DRV * 10e6 * c_plane)
-print(f"  HV plane to outer ground plane: ~{c_plane * 1e9:.1f} nF per board,"
-      f" so 10 MOhm alone cuts the ripple by ~{1 / att:,.0f}x")
+print(f"  ladder ripple ~{ripple:.0f} V p-p at {i_load * 1e6:.1f} uA; the 10 MOhm filter into the plane's"
+      f" ~{c_plane * 1e9:.1f} nF cuts it ~{1 / att:,.0f}x, to ~{ripple * att * 1e3:.0f} mV")
+# Stresses at the firmware's top drive (duty 0.87: VBUS 2.6 V).
+vpp_top = 2.6 * VPP_PER_VBUS
+print(f"  at VBUS 2.6 V: {vpp_top:,.0f} V p-p, {vpp_top / 2 / math.sqrt(2):.0f} V rms on T1's secondary"
+      f" (rated 1,500 V rms); each diode ~{vpp_top:,.0f} V of 8 kV; each 2 kV capacitor ~{vpp_top / 2:.0f} V")
 print(f"  field in the FR4 at 12 kV: {12 / 1.6:.1f} kV/mm")
 for kv in (10.5, 12):
     print(f"  stored in one board's plane at {kv} kV: ~{0.5 * c_plane * (kv * 1e3) ** 2:.2f} J")
 print(f"  bleed-down time constant with the divider: ~{R_DIV * c_plane:.0f} s")
-print(f"  charge on the plane at 12 kV: {c_plane * 12e3 * 1e6:.0f} uC (IEC 61010-1 hazardous-live line: 45 uC)")
+for kv in (4, 12, 14.1):
+    print(f"  charge on the plane at {kv} kV: {c_plane * kv * 1e3 * 1e6:.0f} uC (IEC 61010-1 hazardous-live line: 45 uC)")
 # The potted pocket: the ladder's top sits ~6 mm below the readout board's
 # ground pour (sheet B + spacer + sheet A deep). kicad/gen/geometry.py: 300 x 34 mm.
 POCKET = (0.300, 0.034, 0.006)
-parts_ml = 72 * 3.2 * 1.6 * 1.6e-3 + 72 * 4.3 * 2.6 * 2.1e-3 + 97 * 3.2 * 1.6 * 0.55e-3 + 5 * 5 * 4e-3 + 2
+parts_ml = (56 * 3.2 * 1.6 * 1.6e-3 + 28 * 4.3 * 2.6 * 2.1e-3 + 97 * 3.2 * 1.6 * 0.55e-3   # capacitors, diodes, resistors
+            + 27.95 * 10.21 * 5.21e-3 + 5 * 5 * 4e-3 + 4 * 4 * 3e-3 + 2)                    # T1, L1, L2, the rest
 print(f"  potting: pocket {POCKET[0] * POCKET[1] * POCKET[2] * 1e6:.0f} mL, parts ~{parts_ml:.0f} mL"
       f" -> ~{POCKET[0] * POCKET[1] * POCKET[2] * 1e6 - parts_ml:.0f} mL of compound per unit")
 print(f"  pocket 6 mm deep: 12 kV is {12 / 6:.0f} kV/mm through the potting (flexible epoxy ~14 kV/mm),"
       f" or ~{12 / 0.6:.0f} kV/cm on average if it were air (air breaks down near 30)")
 print(f"  a flat void in it sees ~eps_r x {12 / 6:.0f} = ~{3 * 12 / 6:.0f} kV/mm, over air's ~3: voids discharge,"
       f" so fill without bubbles")
-# Divider: 67 x 15M on top, 127k + 93.1k below; OV_TAP = 93.1/220.1 of V_MON trips at 1.225 V.
-R_TOP, R_A, R_B, V_REF = 67 * 15e6, 127e3, 93.1e3, 1.225
+# Divider: 67 x 15M on top, 97.6k + 82.5k below; OV_TAP = 82.5/180.1 of V_MON trips at 1.225 V.
+R_TOP, R_A, R_B, V_REF = 67 * 15e6, 97.6e3, 82.5e3, 1.225
 k_mon = (R_A + R_B) / (R_TOP + R_A + R_B)
-for kv in (10.5, 12.0, 12.5):
+print(f"  V_MON: {1 / k_mon:,.0f} V of HV per volt")
+for kv in (10.5, 12.0, 14.1):
     print(f"  V_MON at {kv} kV: {kv * 1e3 * k_mon:.2f} V")
 trip = V_REF * (R_A + R_B) / R_B / k_mon
 print(f"  hardware cap: OV_TAP reaches {V_REF} V at {trip / 1e3:.2f} kV; each 15M then sees {trip / 67:.0f} V"
-      f" (HV-rated 1206: 500 V working)")
+      f" (HV-rated 1206: 500 V working); the firmware's OV trip (14.4 kV) stays under it with the reading"
+      f" 2.5 % low: {14.4 * 1.025:.2f} kV")
 print(f"  I_MON = 3.3 V - 100k x I: {3.3 - 100e3 * 12.5e3 / R_TOP:.2f} V at the divider's 12.5 kV draw,"
       f" full scale (0 V) at {3.3 / 100e3 * 1e6:.0f} uA")
 

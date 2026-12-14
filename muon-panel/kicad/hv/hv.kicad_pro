@@ -585,7 +585,7 @@
     "netclass_patterns": [
       {
         "netclass": "HV",
-        "pattern": "SW"
+        "pattern": "SEC"
       },
       {
         "netclass": "HV",
@@ -618,6 +618,26 @@
       {
         "netclass": "Power",
         "pattern": "GND"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*/VBUS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*/CT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*/DRA"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*/DRB"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*/VB_SW"
       }
     ]
   },
@@ -767,8 +787,8 @@
       "Control"
     ],
     [
-      "68d10d9d-c1b3-5ea6-abfe-ceca8a01aa3e",
-      "Boost"
+      "33d66475-146a-5e72-8743-d6d8757b5820",
+      "Drive"
     ],
     [
       "afa5dd5c-19d4-5321-8e02-10eaa42d66f9",

@@ -59,7 +59,7 @@ light only the hits they see together.
 | Operating voltage | ~10–12 kV inside *(est.)*; no touchable conductor is above 12 V |
 | Hands-on assembly | ~7 min per unit, including the first fill (the glue and the potting cure for two days, not counted) |
 | Maintenance | A half-minute top-up when the status light turns amber *(interval unknown, see §12)* |
-| Parts cost | ~\$375–395 per unit for an order of 20 (JLCPCB and JLCCNC quotes, December 2026), ~\$2,250–2,400 per m² of sensitive area |
+| Parts cost | ~\$380–400 per unit for an order of 20 (JLCPCB and JLCCNC quotes, December 2026), ~\$2,280–2,400 per m² of sensitive area |
 
 ---
 
@@ -212,16 +212,28 @@ point needs only one discharge rather than two.
 
 The full schematic is Figure 12 in [§3.6](#36-hv-supply-on-the-hv-board). In short:
 
-- 5 V from USB-C → 12 V (a small boost on the readout board) → MOSFET + 470 µH inductor → switch node swinging 0 to ~400 V at ~100 kHz
-- → Cockcroft–Walton ladder (~36 stages) → 10 MΩ → HV plane (~10–12 kV)
-- → 1 GΩ : 220 kΩ divider back to the RP2040's ADC for regulation
+- 5 V from USB-C → 12 V (a small boost on the readout board) → a buck on the HV board making 0–2.6 V, set by the RP2040
+- → a self-oscillating driver and a 1:100 transformer → a ~36 kHz sine of up to ~1,400 V peak to peak
+- → Cockcroft–Walton ladder (14 stages) → 10 MΩ → HV plane (~10–12 kV)
+- → 1 GΩ : 180 kΩ divider back to the RP2040's ADC for regulation
 
-A **boost converter** chops 12 V through an inductor, so its switch node swings
-between 0 and about 400 V. That square wave drives a **Cockcroft–Walton
-voltage multiplier**, a ladder of diodes and capacitors in which each stage
-adds roughly another 400 V. About 36 stages give ~14 kV with no load, or
-~12.2 kV while the divider draws its ~12 µA. The load is only microamps, so
-the parts are tiny.
+A **Cockcroft–Walton voltage multiplier** is a ladder of diodes and
+capacitors in which each stage adds roughly another peak-to-peak swing of
+its drive. The catch is capacitance: each diode, and the copper under it,
+leaks some of every stage's AC to ground, and the loss grows with the
+square of the number of stages. Many small steps fail: 36 stages driven
+with 400 V would reach only ~3.4 kV. A few big ones work. A small
+**transformer** made for the backlights of laptop screens (Coilcraft
+FL2810-1LD, 1:100) turns a few volts into ~1,100 V peak to peak, and
+**14 stages** of that give ~13.5 kV while the divider draws its ~13 µA, and
+~17 kV at most. These are KiCad's circuit simulator's figures
+(`kicad/gen/hv_sim`). The load is only microamps, so the parts are tiny.
+
+- A **Mazzilli (zero-voltage-switching) oscillator** drives the transformer:
+  two small MOSFETs that switch each other at the transformer's resonance,
+  so the drive is a clean sine and they switch at zero volts. A small
+  **buck converter** feeds it 0–2.6 V, set by the RP2040, and the HV
+  follows at ~6.6 kV per volt.
 
 - A **10 MΩ resistor and the HV board itself** filter out the switching
   ripple. The HV plane and the grounded outer face of its board, 1.6 mm
@@ -229,9 +241,9 @@ the parts are tiny.
   This matters: the HV plane couples into every pad, so any ripple would
   trigger every comparator.
 - The HV board has no microcontroller. The **RP2040 on the readout board**
-  drives the MOSFET's gate and reads the divider and the ladder current
+  sets the drive level and reads the divider and the ladder current
   through the 2.54 mm header that joins the boards. A **comparator on the HV
-  board** cuts the gate driver at ~13 kV, whatever the firmware does.
+  board** stops the drive at ~14.9 kV, whatever the firmware does.
 - All of it sits on the HV board's *inner* face, in a **pocket filled with
   potting epoxy** inside the stack. To reach any part at high voltage you would
   have to take the unit apart (§9).
@@ -447,7 +459,7 @@ the service edge.
 
 ![Schematic of the HV supply](diagrams/12-hv-supply-schematic.png)
 
-*Figure 12. The HV supply. Only 2 of the ~36 ladder stages are drawn. The capacitor at the output is the HV board itself, not a part. Gate drive, enable and the two monitor signals come and go through the 2.54 mm header from the RP2040 on the readout board.*
+*Figure 12. The HV supply. Only 2 of the 14 ladder stages are drawn, and each pair of capacitors in series as one. The capacitor at the output is the HV board itself, not a part. The drive level, enable and the two monitor signals come and go through the 2.54 mm header from the RP2040 on the readout board.*
 
 ### 3.7 Pictures and 3D files of the boards
 
@@ -461,13 +473,13 @@ which would make the readout's 435 MB.
 | Board | 3D renders | 2D copper layers | 3D file | Schematic sheets |
 |---|---|---|---|---|
 | Readout | [top](kicad/renders/readout_3d_top.png), [bottom](kicad/renders/readout_3d_bottom.png), [angled](kicad/renders/readout_3d_iso.png), [service band](kicad/renders/readout_3d_strip.png) | [top](kicad/renders/readout_2d_top.png), [inner 1](kicad/renders/readout_2d_in1.png), [inner 2](kicad/renders/readout_2d_in2.png), [bottom](kicad/renders/readout_2d_bottom.png) | [view](kicad/renders/view.html?m=readout), [GLB](kicad/renders/readout.glb) | [overview](kicad/renders/readout_sch_1_overview.png), [power](kicad/renders/readout_sch_2_power.png), [MCU](kicad/renders/readout_sch_3_mcu.png), [wireless](kicad/renders/readout_sch_4_wireless.png), [HV link](kicad/renders/readout_sch_5_hv_link.png), [front end](kicad/renders/readout_sch_6_front_end.png), [shift registers](kicad/renders/readout_sch_7_shift_registers.png), [LED grid](kicad/renders/readout_sch_8_led_grid.png), [mechanical](kicad/renders/readout_sch_9_mechanical.png), [chain](kicad/renders/readout_sch_10_chain.png) |
-| HV | [top](kicad/renders/hv_3d_top.png), [bottom](kicad/renders/hv_3d_bottom.png), [angled](kicad/renders/hv_3d_iso.png), [service band](kicad/renders/hv_3d_strip.png) | [top](kicad/renders/hv_2d_top.png), [bottom](kicad/renders/hv_2d_bottom.png) | [view](kicad/renders/view.html?m=hv), [GLB](kicad/renders/hv.glb) | [overview](kicad/renders/hv_sch_1_overview.png), [control](kicad/renders/hv_sch_2_control.png), [boost](kicad/renders/hv_sch_3_boost.png), [ladder](kicad/renders/hv_sch_4_ladder.png), [mechanical](kicad/renders/hv_sch_5_mechanical.png) |
+| HV | [top](kicad/renders/hv_3d_top.png), [bottom](kicad/renders/hv_3d_bottom.png), [angled](kicad/renders/hv_3d_iso.png), [service band](kicad/renders/hv_3d_strip.png) | [top](kicad/renders/hv_2d_top.png), [bottom](kicad/renders/hv_2d_bottom.png) | [view](kicad/renders/view.html?m=hv), [GLB](kicad/renders/hv.glb) | [overview](kicad/renders/hv_sch_1_overview.png), [control](kicad/renders/hv_sch_2_control.png), [drive](kicad/renders/hv_sch_3_drive.png), [ladder](kicad/renders/hv_sch_4_ladder.png), [mechanical](kicad/renders/hv_sch_5_mechanical.png) |
 | Spacer | [top](kicad/renders/spacer_3d_top.png), [bottom](kicad/renders/spacer_3d_bottom.png), [angled](kicad/renders/spacer_3d_iso.png) | [outline](kicad/renders/spacer_2d_top.png) | [view](kicad/renders/view.html?m=spacer), [GLB](kicad/renders/spacer.glb) | [holes](kicad/renders/spacer_sch_1_overview.png) |
 | Bakelite sheets | — | [sheet A](kicad/renders/bakelite_a_2d_top.png), [sheet B](kicad/renders/bakelite_b_2d_top.png) | — | — |
 
-KiCad's library has no 3D model for four of the parts: the readout's two
+KiCad's library has no 3D model for five of the parts: the readout's two
 buttons, its two USB-C sockets and its 5.2 V boost converter (U9), and the HV
-board's 2 × 5 socket. `kicad/gen/models3d.py` draws them from their footprints
+board's 2 × 5 socket and transformer. `kicad/gen/models3d.py` draws them from their footprints
 and datasheets.
 
 ### 3.8 Films: assembly, filling and a detection; placement and routing
@@ -584,8 +596,8 @@ Three fiducials sit well in from the edges (§5).
   which stays whole.
 
 **The service band against noise.** The comparator inputs are high-impedance
-nodes, and the HV supply switches ~400 V at 100 kHz in its pocket 6 mm below
-them.
+nodes, and the HV supply's transformer and ladder swing ~1 kV at ~36 kHz in
+its pocket 6 mm below them.
 - **The comparator row is analog only.** The strip from y = 24 to 44 mm holds
   only the 43 cells, the 11 LM339s and their capacitors. Logic, LED drivers
   and the three switching regulators sit below it, each between two
@@ -617,7 +629,7 @@ ground, the other to 3.3 V), a quarter of an LM339, 10 kΩ pull-up. **Per unit:*
 | Input → 5.2 V boost (TPS61089, 2.2 µH, 3 × 22 µF) | 1 | runs the board and the next unit in a chain from whatever arrives, down to ~3 V; current limit ~4.7 A |
 | USB-C receptacle (OUT, J3), 56 kΩ on each CC pin | 1 | the 5.2 V on to the next unit in a chain; the 56 kΩ say "default USB power" to its 5.1 kΩ (§2.12) |
 | SP3485 RS-485 transceiver, 100 nF, 100 kΩ on DE | 2 | the chain link on each port's D+/D- (§2.12); OUT's also has 4.7 kΩ bias resistors so an idle line reads idle |
-| 5.2 V → 12 V boost (MT3608, 10 µH, Schottky) | 1 | 11.9 V for the HV board's gate driver and inductor, through the header |
+| 5.2 V → 12 V boost (MT3608, 10 µH, Schottky) | 1 | 11.9 V for the HV board's drive (its buck), through the header |
 | Sense dividers, 100 kΩ / 22 kΩ + 100 nF | 2 | the RP2040 reads the 12 V rail (GP28) and the 5.2 V rail (GP29) |
 | 5.2 V → 3.3 V buck regulator | 1 | also feeds the HV board's 3.3 V |
 | BME280 | 1 | room pressure, temperature, humidity |
@@ -672,10 +684,15 @@ outer face carries only copper.
   edges, with its two back corners rounded to 15 mm, clear of the screw
   holes (§4.6).
 - **Inner face, service band:**
-  - **The HV supply** fills the 34 × 300 mm HV pocket: 36 stages at a
-    7.2 mm pitch, with the 1 GΩ divider running along the pocket's back
-    wall, then the 10 MΩ filter. The low-voltage end (gate driver, MOSFET,
-    inductor) sits next to the header pocket; the ladder runs away from it.
+  - **The HV supply** fills the 34 × 300 mm HV pocket: 14 stages at a
+    16 mm pitch, with the 1 GΩ divider running along the pocket's back
+    wall, then the 10 MΩ filter. The low-voltage end (the buck, the
+    oscillator and the transformer) sits next to the header pocket; the
+    ladder runs away from it. Each stage is a column: its pushing
+    capacitors in front, its two diodes, its smoothing capacitors behind.
+    The pushing column carries the drive's AC, so it runs where the outer
+    face has no ground under it (≤25 mm from the edge): less of its AC
+    leaks away.
     The filter's output and the divider's top join the HV plane by two
     traces that pass under the spacer frame. Keep ≥20 mm between the
     plane's edge and any low-voltage copper.
@@ -692,8 +709,8 @@ outer face carries only copper.
     ~30 kV/cm at which air breaks down, and sharp part edges would glow
     (corona) long before that, making noise right under the readout.
   - **The header pocket**: a 2 × 5 female header, 2.54 mm, 5 mm tall, and
-    the supply's low-voltage control parts (the comparator, its reference
-    and the enable switch), left unpotted.
+    the supply's low-voltage control parts (the comparator, its reference,
+    the enable buffer and the drive level's filter), left unpotted.
   - **The gap pressure sensor**: an **LPS22HH** (ST, absolute, 260–1260 hPa,
     2 × 2 mm; JLCPCB part
     [C2827824](https://jlcpcb.com/partdetail/LPS22HHTR/C2827824), about
@@ -710,27 +727,34 @@ outer face carries only copper.
 
 | Part | Qty | Note |
 |---|---|---|
-| Gate driver (low-side, 12 V, with enable; UCC27511) | 1 | input from the RP2040; enable from HV_EN |
-| N-MOSFET, 800 V, ~1 A | 1 | |
-| Inductor 470 µH, ≤4.5 mm tall, saturating above ~0.2 A | 1 | it has to fit under the potting; e.g. Sunlord SWPA5040S471MT (4.0 mm, 0.37 A). The peak current is ~0.11 A |
-| TVS ~500 V | 1 | switch-node clamp |
-| Fast diodes 1 kV (e.g. US1M) | 72 | 36 stages; each diode sees ~400 V, at most ~540 V with the TVS: about 2× margin |
-| MLCC 2.2 nF **2 kV** 1206, X7R (e.g. JLCPCB C41018) | 72 | X7R loses capacitance under DC bias: a 2 kV part keeps ~80 % at 400 V, for a loaded maximum of ~12.2 kV; a 1 kV X7R keeps about half (~11.2 kV). A 1 kV **C0G** keeps it all (~12.6 kV) and is the better part when it can be had: JLCPCB had 2 of its KEMET one (C3849551) in December 2026 *(est.)* |
-| Resistor strings, 1206 | 97 | ~1 GΩ divider (67 × 15 MΩ) and 10 MΩ filter (30 × 330 kΩ); long strings so each part sees only a small share of the voltage. The 15 MΩ parts see up to ~200 V each: use a high-voltage grade (500 V working) |
+| Buck regulator (TPS563201, 4.7 µH, 2 × 22 µF) | 1 | 12 V → VBUS, 0–3 V. The RP2040's 100 kHz PWM, inverted (2N7002) and filtered (4.7 kΩ, 2.2 µF), pulls on its feedback node through 17.4 kΩ, so VBUS = 3.0 V × duty; the firmware stops at 2.6 V. 220 Ω bleeds VBUS. Enabled by HV_EN |
+| Enable buffer (74LVC1G17) | 1 | HV_EN → the oscillator's gate supply |
+| N-MOSFETs (AO3400A, 30 V), BAT54WS, 680 Ω | 2 each | the Mazzilli oscillator: each gate is pulled up through 680 Ω and held off through its diode while the other MOSFET's drain is low |
+| Choke 470 µH, ≤4.5 mm tall (Sunlord SWPA5040S471MT, 4.0 mm, 0.37 A) | 1 | feeds the transformer's centre tap; ~0.17 A at the most (VBUS 2.5 V) |
+| 220 nF across the primary | 1 | tunes it to ~36 kHz |
+| Transformer: Coilcraft FL2810-1LD (CCFL, 1:100, 4.5 W, 1,500 V rms) | 1 | 32 × 10 mm over its pins and 5.2 mm tall, in the 6 mm pocket. Not stocked by JLCPCB: fitted by hand (`kicad/fab/hv/hv_hand.csv`, §5). At the firmware's top drive its secondary swings ~1,400 V peak to peak, ~490 V rms |
+| HV diodes 2CL71S (8 kV, ~1 pF) | 28 | 14 stages; each sees ~1.1–1.4 kV. Their ~1 pF is what lets 14 stages work: 1 kV rectifiers have ~5–15 pF |
+| MLCC 4.7 nF **2 kV** 1206, X7R (JLCPCB C106076) | 56 | two in series for each of the 28 stage capacitors: ~2 nF after the X7R's loss at ~600 V each, a third of their rating. One cracked (shorted) leaves its stage running |
+| Resistor strings, 1206 | 97 | ~1 GΩ divider (67 × 15 MΩ) and 10 MΩ filter (30 × 330 kΩ); long strings so each part sees only a small share of the voltage. The 15 MΩ parts see up to ~220 V each: use a high-voltage grade (500 V working) |
 | 100 kΩ current-sense resistor | 1 | feeds the ladder's cold end from 3.3 V, so I_MON = 3.3 V − 100 kΩ × the ladder current |
-| Comparator + reference (LMV331, LM4041 1.225 V) | 1 | the divider's bottom 220 kΩ is 127 kΩ + 93.1 kΩ; the comparator watches the 93.1 kΩ tap and cuts the gate driver when it passes 1.225 V: V_MON ~2.9 V, ~13.2 kV |
+| Comparator + reference (LMV331, LM4041 1.225 V) | 1 | the divider's bottom 180 kΩ is 97.6 kΩ + 82.5 kΩ; the comparator watches the 82.5 kΩ tap and stops the drive (the buck and the oscillator) when it passes 1.225 V: V_MON ~2.7 V, ~14.9 kV |
 | LPS22HH pressure sensor | 1 | in the gas, at the end of a side channel |
 | 2 × 5 female header, 2.54 mm, SMD, 5 mm tall | 1 | to the readout board; HCTL PM254-2-05-S-5.0-P-R, with two locating posts |
 
-- **Drive:** ~100 kHz. Loaded by the divider's ~12 µA, 36 stages reach
-  ~12.2 kV with the 2 kV X7R capacitors (~12.6 kV with C0G), enough for a
-  10–12 kV working point; 30 stages would top out near 11 kV even with C0G
-  (`derived_numbers.py`).
+- **Drive:** ~36 kHz. Loaded by the divider, the ladder gives ~6.4 kV at
+  VBUS = 1.0 V, ~9.8 kV at 1.5 V, ~13.5 kV at 2.0 V and ~16.5 kV at 2.5 V
+  (`kicad/gen/hv_sim/zvs_sim.py`, which simulates the oscillator, the
+  transformer and the ladder in KiCad's ngspice; `derived_numbers.py`
+  checks it by formula). The 10–12 kV working point needs VBUS ≈ 1.6–1.9 V.
+  The oscillator starts near VBUS = 0.5 V (~3.3 kV), so it gives nothing
+  below that. Started hard into an uncharged ladder, it can lock into a
+  fast mode at a few kV instead. The firmware avoids that by always ramping
+  the drive up from zero, and trips if it ever happens (§4.7, `DS`).
 - **No HV output capacitor.** The HV plane and the outer ground plane form
   a ~4.0 nF capacitor through the board, so the 10 MΩ alone cuts the
-  ladder's ~40 V of ripple to about a millivolt.
-- **Ladder layout:** one long line of parts, so neighbouring parts differ by
-  only ~400 V.
+  ladder's ~20 V of ripple to ~2 mV.
+- **Ladder layout:** one long line of stages, so neighbouring parts differ
+  by ~1.1–1.4 kV at most, ≥3.6 mm apart under the potting.
 - **Discharge:** the divider bleeds the plane down with a time constant of
   ~4 s, so it is safe a minute after power-off.
 
@@ -750,15 +774,15 @@ catalogue, not a drawing: measure the parts that arrive.
 | 1, 4 | GND | +12 V's two neighbours, so a solder bridge on the hand-soldered header can't reach the 3.3 V rail |
 | 2 | +12 V | readout → HV board |
 | 3 | +3.3 V (sensor, comparator, driver logic) | readout → HV board |
-| 5 | GATE: ~100 kHz PWM from the RP2040 | readout → HV board |
+| 5 | GATE: the drive level, a 100 kHz PWM from the RP2040 (VBUS = 3.0 V × duty) | readout → HV board |
 | 6 | HV_EN (RP2040 GP9, 100 kΩ pull-down) | readout → HV board |
-| 7 | V_MON: divider, 2.3 V at 10.5 kV | HV board → RP2040 ADC |
+| 7 | V_MON: divider, 1.88 V at 10.5 kV | HV board → RP2040 ADC |
 | 8 | I_MON: 3.3 V − 100 kΩ × the ladder current (~2.1 V at 12 µA) | HV board → RP2040 ADC |
 | 9 | SDA (pressure sensor) | both ways |
 | 10 | SCL | readout → HV board |
 
 The HV board pulls GATE and HV_EN low, so with the readout board off, or not
-there at all, the supply can't switch.
+there at all, the supply can't run.
 
 ### 4.5 Gas hardware (one set per unit)
 
@@ -850,8 +874,8 @@ November 2026; any equivalent that meets the same numbers will do.
     ~25 °C, when the compound runs thinnest. Squeeze until both halves flow,
     fit the mixer and throw away the first 2 cm. Start at one end with the
     tip on the pocket floor and keep it under the surface, so one front
-    pushes the air ahead of it along the 300 mm; slow down at the inductor
-    and the MOSFET so it flows underneath them. Let it stand 15 minutes, pop
+    pushes the air ahead of it along the 300 mm; slow down at the
+    transformer and the inductors so it flows underneath them. Let it stand 15 minutes, pop
     any bubbles on top with a toothpick, and leave it domed ~1 mm above the
     top so the readout board squeezes it instead of trapping air.
   - **Cure:** 48 hours, not below 20 °C, before the HV comes on. It is black
@@ -1030,21 +1054,28 @@ can be watched and typed into by hand.
   them ~50 ms later. It never ignores the comparators: each line's RC makes
   its edges too slow to trigger them (§4.3). The same grid shows the fill
   gauge and the patterns the ESP32-C3 asks for.
-- **HV:** a 1 kHz loop drives the gate at 100 kHz, regulates V_MON with a PI
-  loop, ramps at ≤100 V/s and accepts targets up to 12.3 kV. It switches
-  the supply off, and reports why, on:
-  - **OV:** above 12.6 kV for 50 ms (the HV board's comparator cuts the
-    gate at ~13.2 kV whatever the firmware does);
+- **HV:** a 1 kHz loop sets the drive level (a 100 kHz PWM whose duty sets
+  the HV board's buck) from the set-point by feed-forward (~19.8 kV per unit
+  of duty), trims it with a PI loop on V_MON, ramps at ≤100 V/s and accepts
+  targets up to 14.1 kV. Its integral waits until the oscillator has
+  started, so the output doesn't overshoot the ramp when it does. It
+  switches the supply off, and reports why, on:
+  - **OV:** above 14.4 kV for 50 ms (the HV board's comparator stops the
+    drive at ~14.9 kV whatever the firmware does);
   - **OC:** the ladder drawing more than 8 µA beyond what the divider takes,
     for half a second;
-  - **NR:** still below 300 V three seconds after asking for more than
-    600 V (the header or the ladder);
+  - **NR:** still below 300 V three seconds after the set-point passes
+    4 kV, where the oscillator must have started (the header or the
+    supply);
+  - **DS:** the drive at its top for 5 s with the HV still more than 1 kV
+    short: the oscillator locked in its fast mode, or a weak supply. The
+    retry ramps up from zero, which starts it cleanly;
   - **SP:** more than five sparks in a minute, a spark being a ≥5 % drop
     within 10 ms;
   - **PG:** the 12 V rail below 10.5 V for 100 ms (the boost, or the USB supply, failing);
   - **SN:** the gap pressure sensor silent for 10 s;
   - **MN:** the monitor lines implausible when the HV is asked to start:
-    with the gate off, I_MON below 90 % of full scale, or V_MON above
+    with the drive off, I_MON below 90 % of full scale, or V_MON above
     200 V once the supply has been off 30 s. A V_MON or I_MON header pin is
     not making contact: those lines would float, and NR could no longer see
     a missing HV. The start is refused and retried every 30 s.
@@ -1106,7 +1137,8 @@ can be watched and typed into by hand.
      power (§2.12). The dashboard also shows the hits on each X and each Y
      strip beside the X×Y map.
    - **Red** on a fault the RP2040 reports. The ESP32-C3 retries an
-     over-voltage, over-current or spark fault after 5 minutes, at most
+     over-voltage, over-current, spark or stalled-drive (`DS`) fault after
+     5 minutes, at most
      three times an hour; after that the light stays red until the fault
      is cleared from the dashboard. A missing HV (`NR`: the header or
      the HV board) or 12 V supply (`PG`) is retried every 30 s.
@@ -1133,7 +1165,8 @@ can be watched and typed into by hand.
 | Item | Where | Settings / notes |
 |---|---|---|
 | Readout board | JLCPCB PCB + Standard PCBA | 450×480, 4L (JLC041611-7628, 1 oz inner copper), 1.6 mm, ENIG, no copper thieving, no bottom mask over pads, top-side assembly, edge rails added by JLCPCB (460×480 with them); via covering **Epoxy Filled & Capped**; 0.4 mm hole under the fill port (a pad, mask opened both sides), which the order's remark asks to leave open; Ø3 mm plated vent hole. Solder the 2 × 5 header by hand |
-| HV board | JLCPCB PCB + Standard PCBA | 450×480, 2L, 1.6 mm, ENIG; via covering **Epoxy Filled & Capped** (no via is left open near the sensor's gas seal); parts on the inner face only; edge rails added by JLCPCB (460×480 with them) |
+| HV board | JLCPCB PCB + Standard PCBA | 450×480, 2L, 1.6 mm, ENIG; via covering **Epoxy Filled & Capped** (no via is left open near the sensor's gas seal); parts on the inner face only; edge rails added by JLCPCB (460×480 with them). Solder the transformer by hand, or have JLCPCB fit it (below) |
+| Transformer for the HV board: Coilcraft FL2810-1LD, 1 per unit | Coilcraft, or a distributor | ~\$4.30–5.80 each *(est.: Octopart listed it at \$4.33)*. JLCPCB doesn't stock it: solder its 9 gull-wing pins by hand (`kicad/fab/hv/hv_hand.csv`), or add it to the assembly by JLCPCB's Global Sourcing or by sending them the parts (Consigned Parts). Unbranded "FL2810-1L" copies sell for less; the simulation used the Coilcraft part's figures |
 | Serpentine spacer | JLCPCB PCB | 2.0 mm FR4, 2-layer with empty copper layers, routed outline |
 | Bakelite pieces ×2 (sheets A and B) | JLCCNC (CNC machining, Bakelite (Orange)) or stock phenolic | 450×480×2 mm, cut from 2 mm sheet; upload each sheet's STEP and drawing PDF (same name) together from `kicad/fab/bakelite/`, whose `ORDER.txt` lists the settings, the remark to paste and the prices |
 | Nylon M3 × 16 mm pan head Phillips screws, 4 per unit | McMaster-Carr 92492A721 (\$16.83 per 100) | Nylon, not metal (§4.6). One pack does 25 units |
@@ -1316,8 +1349,10 @@ Above ~15 cm the hose and the vent coupler reach in from the front *(est.)*.
   would have to pry the readout board off the cured potting, which wrecks
   the unit. Nothing comes off a finished unit, so there is no interlock.
 - The firmware keeps the HV off until the gap has been filled, which comes
-  after the two-day cure (§4.7, §6). The HV board holds its gate drive off
+  after the two-day cure (§4.7, §6). The HV board holds its drive off
   unless the readout board is plugged in.
+- The firmware never asks for more than 14.1 kV, and the HV board's own
+  comparator stops the supply at ~14.9 kV whatever the firmware does.
 - The supply's current is limited by 10 MΩ. But the HV plane and the
   grounded face of its board form a ~4.0 nF capacitor that holds ~48 µC and
   ~0.3 J at 12 kV, above the 45 µC that the lab-equipment standard
@@ -1359,7 +1394,7 @@ catalogue prices or estimates.
 | Item (per unit, 20 units) | Cost |
 |---|---|
 | Readout board, assembled: 4 layers, ENIG, Standard PCBA (board, 43 channels, 462-LED grid, RP2040, ESP32-C3, USB-C) | \$118: boards \$1,581.32 for 20 (4 layers, 460 × 480 with JLCPCB's rails, 1 oz inner copper, filled and capped vias, and the 0.2 mm via option with the TG155 laminate and 4-wire test JLCPCB adds to it), assembly \$771.18 (of which parts \$527.17; quoted at 460 × 460 mm with the parts list of the time, 35 part types: the 5 V power stage and the chain have since made it 46, so expect a few dollars more *(est.)*) |
-| HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap pressure sensor) | \$86: \$1,723.13 for 20 (boards \$1,344.90, with filled and capped vias; assembly \$378.23, of which parts \$227.29), with the 2 kV X7R ladder capacitors (C41018), the parts list's choice: JLCPCB had 302 of the C0G ones at the quote, enough for 4 boards, and 2 by mid-December. C0G would add ~\$9 a board |
+| HV board, assembled: 2 layers, ENIG, Standard PCBA (HV supply, gap pressure sensor), and its transformer | ~\$93 *(est.)*: quoted at \$1,723.13 for 20 (boards \$1,344.90, with filled and capped vias; assembly \$378.23, of which parts \$227.29) with an earlier supply. The present parts list costs ~\$1.50 a board more at JLCPCB's prices for 20 (\$12.69 against \$11.20), plus ~\$0.75 of loading fees for its 5 more part types; and the transformer, ~\$4.30–5.80, is bought apart and soldered by hand |
 | Serpentine spacer board, bare, 2.0 mm | \$44: \$883.65 for 20 |
 | Shipping the three boards | ~\$30 *(est.)*: ~70 kg for 20 units, by UPS at the ~\$8.60/kg JLCPCB charges at that weight |
 | 2 bakelite pieces | \$57 machined by JLCCNC from 2.0 mm sheet: \$20.86 a sheet for 20 of each, plus \$300.06 UPS shipping for all 40 (quoted at 460 × 480 mm; the 450 mm ones a little less). Or \$25–45 cut yourself from 0.060 in XX sheet (ePlastics, \$16.52–23.03 per 24 × 24 in sheet, one piece each; less from bigger sheets) |
@@ -1367,9 +1402,9 @@ catalogue prices or estimates.
 | Gas fittings (fill and vent ports; the limiter is a via) | \$16–20 (two Vintage Air ports at \$7.99, plus shipping) |
 | Epoxy glue, ~60 mL of potting epoxy (from a 400 mL cartridge), gloves | \$20–35 |
 | R134a per fill | ~\$0.50 |
-| **Total** | **~\$375–395 per unit, ~\$7,500–7,900 for 20** |
+| **Total** | **~\$380–400 per unit, ~\$7,600–8,000 for 20** |
 
-That is ~\$2,250–2,400 per m² of sensitive area, about 6.0 units. Potting from
+That is ~\$2,280–2,400 per m² of sensitive area, about 6.0 units. Potting from
 50 mL cartridges (two a unit, ~\$40 each) would add ~\$50–70 a unit *(est.)*.
 
 **One-time:** R134a can (~\$10), charging hose (~\$10–20), vent coupler (~\$10)
@@ -1405,13 +1440,18 @@ Build one complete unit, and run it, before ordering parts for more.
    10¹⁰–10¹² Ω·cm; reject anything above ~10¹³.
 2. **Bench-test the HV board before it is potted**, with the readout board
    plugged into it outside the stack. (The board's "never power outside a
-   closed unit" is for everyone else; this test, at no more than 2 kV, is
-   the one exception, and an adult runs it.) An adult runs the supply from the
-   RP2040's console (`V`, firmware/README.md) to no more than 2 kV, with nothing touching the HV
-   plane: check the ramp, V_MON and I_MON against the numbers in §4.4 and
-   §13. Then test the hardware cap: with the supply holding a few hundred
-   volts, drive the comparator's OV_TAP input to ~1.5 V from a bench supply
-   through 1 kΩ. The MOSFET's gate must stop switching and the HV fall.
+   closed unit" is for everyone else; this test, at no more than 4 kV, is
+   the one exception, and an adult runs it. At 4 kV the plane holds ~16 µC,
+   a third of what 12 kV gives it.) An adult runs the supply from the
+   RP2040's console (`V`, firmware/README.md) to no more than 4 kV, with
+   nothing touching the HV plane. The oscillator should start near 3.3 kV;
+   check the ramp, V_MON and I_MON against the numbers in §4.4 and §13,
+   and with a scope on the transformer's primary (DRA to DRB), a clean
+   ~36 kHz sine of ~2 V peak. Note the duty at 4 kV against the
+   feed-forward's ~0.2: the supply's real gain, which the simulation can
+   only estimate. Then test the hardware cap: with the supply at 4 kV, drive
+   the comparator's OV_TAP input to ~1.5 V from a bench supply through
+   1 kΩ. The oscillator must stop and the HV fall.
 3. **Dry-fit the gas parts.** Cut the ports' stubs and check they sit flat
    on their silkscreen circles; blow through the 0.4 mm hole to check it is
    open.
@@ -1463,7 +1503,9 @@ Build one complete unit, and run it, before ordering parts for more.
 |---|---|---|---|
 | Bakelite resistivity or surface wrong | Too high: charge-up and lost efficiency. Rough: hot spots and noise | Measuring a sample; the first unit's noise and plateau | Choose the grade by test; try other sheets |
 | Bakelite dries out in dry, sealed gas | Resistivity climbs over months (big experiments add water vapour to their gas for this reason) | Slow efficiency loss that a top-up doesn't fix | Long unit test; consider a humidity source in the gas |
-| Pure R134a: plateau too high, efficiency low, or too noisy | The closest precedents: an untreated (oil-free) bakelite RPC in pure R134a reached only ~70 %; an oil-coated one reached ~95 % but counted ~500 Hz/cm² of noise (small pulses, with an amplifier) | The first unit's plateau scan and noise rate | The ladder reaches ~12.2 kV (~12.6 kV with C0G capacitors); counting only big streamer pulses should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed (§2.5) |
+| Pure R134a: plateau too high, efficiency low, or too noisy | The closest precedents: an untreated (oil-free) bakelite RPC in pure R134a reached only ~70 %; an oil-coated one reached ~95 % but counted ~500 Hz/cm² of noise (small pulses, with an amplifier) | The first unit's plateau scan and noise rate | The supply can go to 14.1 kV (its simulated reach is ~17 kV); counting only big streamer pulses should cut the noise; if not, fall back to ~5 % isobutane, pre-mixed (§2.5) |
+| The HV supply gives less than simulated | The ladder's reach rests on figures not measured: the transformer's coupling and self-capacitance, the 2CL71S's ~1 pF, the X7R capacitors' loss at ~600 V | The bench test (§11): the duty at 4 kV; on the first unit, the duty at the working point | ~17 kV simulated against a 10–12 kV need leaves ~40 % of margin. The firmware's PI loop trims the feed-forward up to ±0.3 of duty, and `DS` trips a supply that can't reach its set-point |
+| The oscillator starts in its fast mode | Started hard into an uncharged ladder (ngspice: VBUS stepped to ≥0.8 V), it can lock at ~350 kHz, drawing up to ~0.6 A at a few kV | `DS` faults; the scope on the primary | The firmware always ramps the drive up from zero, which starts it cleanly; `DS` turns it off within 5 s, and the retry ramps again |
 | FR4 between the HV plane and the outer ground plane | It holds ~7.5 kV/mm at 12 kV, continuously, for years | The HV trips or draws current | Hold the first units at 12 kV for months and watch the current monitor. A thicker HV board is the fix: the boards already go through Standard PCBA, which assembles boards over 1.6 mm |
 | Voids in the potting | Corona inside the pocket: noise on the readout above it, and slow erosion | Noise concentrated near the service band; rising HV current | Fill from one end with the nozzle under the surface, let it stand and pop the bubbles (§4.5); watch the first unit's HV current for a week before building more |
 | LED lines leak into the pads | False hits when the LEDs change | Hits with the HV off while the grid flashes | Each line's 1 kΩ + 1 µF slows its edges to ~1 ms (a ~3 mV kick, §4.3); a bigger capacitor slows them more. No blanking, so no dead time |
@@ -1499,9 +1541,9 @@ Build one complete unit, and run it, before ordering parts for more.
 | Sheet bowing between ribs at 1.5 psi | gap ~0.03 mm (~1 %) wider at mid-span *(est.)* |
 | Pressure change per 10 °C | ~39 mbar |
 | Bakelite recovery time τ | 4 ms – 0.4 s (10¹⁰–10¹² Ω·cm) |
-| HV working point | ~10–12 kV *(est.)*, ~500 V above the knee; supply max ~12.2 kV loaded (36 stages, 100 kHz, 2 kV X7R capacitors; ~12.6 kV with C0G); firmware limit 12.3 kV (OV trip 12.6 kV); hardware cap ~13.2 kV |
+| HV working point | ~10–12 kV *(est.)*, ~500 V above the knee; VBUS ≈ 1.6–1.9 V. Supply ~6.6 kV per volt of VBUS, ~17 kV at most (14 stages, ~36 kHz, simulated); firmware limit 14.1 kV (OV trip 14.4 kV); hardware cap ~14.9 kV |
 | HV stored charge | ~48 µC, ~0.3 J at 12 kV (plane to ground ~4.0 nF) |
-| HV monitors | V_MON 2.30 V at 10.5 kV (67 × 15 MΩ over 220 kΩ); I_MON = 3.3 V − 100 kΩ × the ladder current, ~2.1 V at 12 µA |
+| HV monitors | V_MON 1.88 V at 10.5 kV (67 × 15 MΩ over 180 kΩ); I_MON = 3.3 V − 100 kΩ × the ladder current, ~2.1 V at 12 µA |
 | Potting | ~60 mL flexible epoxy (e.g. MG 832FXT), 48 h cure; 12 kV across 6 mm is ~2 kV/mm, against ~14 kV/mm |
 | Channel pitch | 19 mm → ~5.5 mm rms resolution |
 | Channels | 43 per unit (22 X + 21 Y) |
@@ -1526,7 +1568,7 @@ quotes for 20 units (§10); its other figures are estimates.
 
 | Design | What it is | Cost per m² |
 |---|---|---|
-| **Muon Panel** | Sealed bakelite RPC, 45 × 48 cm units (this document) | **~\$2,250–2,400** of sensitive area, from quotes for 20 units; ~\$375–395 per unit |
+| **Muon Panel** | Sealed bakelite RPC, 45 × 48 cm units (this document) | **~\$2,280–2,400** of sensitive area, from quotes for 20 units; ~\$380–400 per unit |
 | CMS endcap RPCs (RE4 station, built 2010–13) | 144 double-gap bakelite chambers, ~230 m², flowing gas | ~CHF 9,600 for the chambers alone; ~CHF 18,000 for the whole project (CHF 4.2 M). About \$10,000 and \$20,000 |
 | LHCb RPC costing (2001; LHCb used wire chambers instead) | 480 small double-gap bakelite chambers, 207 m² | ~CHF 280 per gas gap; ~CHF 1,250 per chamber; ~CHF 4,400 with electronics, power and gas system |
 | EEE school telescopes | Three glass multigap RPCs of ~1.3 m², flowing gas | ~€10,000–12,500 (a complete telescope is €40–50k for ~4 m²) |

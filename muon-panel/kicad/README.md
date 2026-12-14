@@ -5,7 +5,7 @@ The three PCBs of one Muon Panel unit (`../muon-panel-design.md`):
 | Project | Board | What it is |
 |---|---|---|
 | `readout/` | 450 × 480 mm, 4 layers, 1.6 mm | diamond pad array (inner face), LED grid and all the electronics (outer face); a GND and a 3.3 V plane under the electronics only |
-| `hv/` | 450 × 480 mm, 2 layers, 1.6 mm | HV plane and the potted 36-stage HV supply (inner face), ground plane (outer face) |
+| `hv/` | 450 × 480 mm, 2 layers, 1.6 mm | HV plane and the potted HV supply, a transformer-driven 14-stage ladder (inner face), ground plane (outer face) |
 | `spacer/` | 450 × 480 mm, 2.0 mm FR4, no copper | the serpentine gas path, the HV pocket and the header pocket |
 | `bakelite/` | 450 × 480 mm, 2.0 mm bakelite (sheets A and B) | not PCBs: outline-only boards, so KiCad can write each sheet's STEP, DXF and drawing for a CNC shop |
 
@@ -75,7 +75,8 @@ ignores.
 | `gen/fab.py` | `fab/<board>/`: Gerber + drill zip; for the readout and HV boards the JLC BOM and CPL, and a list of parts to fit by hand. `fab/bakelite/`: each sheet's STEP, DXF and drawing PDF, and `ORDER.txt` |
 | KiCadRoutingTools `/plan-pcb-placement full` | places the readout's band parts (power, MCU, radio, shift registers, LED drivers) by function, the converters' parts as their datasheets show, and routes the board with `/plan-pcb-routing` at its own rules (best effort, finished by hand) |
 | KiCadRoutingTools `autoroute.py` | routes the HV board's low-voltage nets at its own rules (`--board-rules`; complete) |
-| `gen/models3d.py` | `lib/muon.3dshapes/`: STEP models of the four parts KiCad's library has none for (the readout's TS-1187A buttons, HRO TYPE-C-31-M-12 sockets and TPS61089 VQFN, the HV board's PM254 2 × 5 socket); `pcb_common.MODELS` points the boards at them |
+| `gen/models3d.py` | `lib/muon.3dshapes/`: STEP models of the five parts KiCad's library has none for (the readout's TS-1187A buttons, HRO TYPE-C-31-M-12 sockets and TPS61089 VQFN, the HV board's PM254 2 × 5 socket and Coilcraft FL2810 transformer); `pcb_common.MODELS` points the boards at them |
+| `gen/hv_sim/` | not a generator: the HV supply's simulations, which set the ladder's design (`zvs_sim.py`: the oscillator, transformer and ladder in KiCad's ngspice; `cw_ladder.py`: the ladder alone, in numpy; see its README) |
 | `gen/renders.py` | `renders/`: every board in 3D (top, bottom, angled, and the service band close up) and 2D (each copper layer with its silkscreen), each schematic sheet at 200 dpi, and the readout, HV and spacer boards as GLB files with their parts, which `renders/view.html` shows in a browser |
 
 The scripts run with three Pythons: the schematic scripts with any Python 3,
@@ -241,7 +242,7 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
 | Board | Upload | Settings |
 |---|---|---|
 | readout | `readout_gerbers.zip`; for assembly `readout_bom.csv` and `readout_cpl.csv` | **4 layers**, 1.6 mm, **Inner Copper Weight 1 oz**, Specify Stackup: **JLC041611-7628**, ENIG; **Min via hole size/diameter 0.2mm/(0.3/0.35mm)**: the routing has 968 vias with a 0.2 mm drill (0.5 mm pad) besides its 0.3 mm ones, and with this option JLC also sets FR4 TG155 and the 4-Wire Kelvin test (the three add \$83.87 for 5 boards); via covering **Epoxy Filled & Capped**: the board has 359 vias in pads, each declared filled and capped (IPC-4761 Type VII); it adds \$43.93 for 5 boards and \$123.73 for 20 (instant quotes, December 2026), and Plugged, which is free, would leave those vias open to wick solder off the pads. The fill port's hole is a 0.4 mm pad, apart from the board's 0.2 and 0.3 mm vias, and must stay open. Remark (JLC's box takes 200 characters): *No copper thieving or balancing on any layer: inner layers are empty over pads on purpose. Do not fill, plug or cap the 0.40 mm plated hole at X 90.0, Y -502.0 mm: it is a gas inlet, keep it open.*; **Standard PCBA, top side** (the parts face, F.Cu); **Edge Rails/Fiducials: Added by JLCPCB** (460 × 480 with them); **Confirm Parts Placement: Yes**, ticking "Do not confirm automatically", so the order waits for the rotation check below. Fit the 2 × 5 header (J2, `readout_hand.csv`) by hand |
-| hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG (JLC adds an ENIG area charge for the bare HV plane); via covering **Epoxy Filled & Capped** (\$104.41, plus \$6.05 for the electroless via plating it requires: about \$22 a board for 5): the gas reaches the sensor through sheet B's hole, and an open via near it would leak to the outer face (`hv_pcb.py` also keeps every via 8 mm clear of it); **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB**; **Confirm Parts Placement: Yes**, not automatically |
+| hv | `hv_gerbers.zip`, `hv_bom.csv`, `hv_cpl.csv` | 2 layers, 1.6 mm, ENIG (JLC adds an ENIG area charge for the bare HV plane); via covering **Epoxy Filled & Capped** (\$104.41, plus \$6.05 for the electroless via plating it requires: about \$22 a board for 5): the gas reaches the sensor through sheet B's hole, and an open via near it would leak to the outer face (`hv_pcb.py` also keeps every via 8 mm clear of it); **Standard PCBA, top side** (the inner face); **Edge Rails/Fiducials: Added by JLCPCB**; **Confirm Parts Placement: Yes**, not automatically. JLC doesn't stock the transformer T1 (Coilcraft FL2810-1LD, `hv_hand.csv`): solder it by hand, or add it to the order through JLC's Global Sourcing, or send JLC the parts (Consigned Parts) |
 | spacer | `spacer_gerbers.zip` | **2.0 mm** FR4, 2 layers with empty copper, surface finish OSP (there is no copper to finish); no assembly. JLC takes only its listed quantities (5, 10, …), so lay the spacer on any flat sheet at least 450 × 480 mm when rolling glue on it, not on a spare spacer |
 | bakelite A, B | at **JLCCNC** (CNC machining), not JLCPCB: `bakelite_sheet_A.step` + `bakelite_sheet_A.pdf` (the drawing), the same for B, all uploaded at once: JLCCNC pairs a model and its drawing by name | Plastic, Bakelite(Orange), 2.0 mm from the STEP, one of each per unit; settings and the remark to paste in `fab/bakelite/ORDER.txt` (leave the faces as supplied). About \$71 for the pair plus shipping (quote for 460 × 480 mm sheets, December 2026; the 450 mm ones a little less). The DXFs are for cutting them yourself or at a local router shop |
 
@@ -249,7 +250,8 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
   shipping): readout boards \$559.30 (1 oz inner copper \$25.67, an
   ENIG area charge \$35.33 and the 0.2 mm via option \$83.87 of it) and
   assembly \$370.25; HV boards \$469.57 (filled vias \$110.46 of it)
-  and assembly \$202.64; spacers \$327.65; bakelite \$274.20 for ten
+  and assembly \$202.64 (quoted with the earlier HV supply: re-upload its
+  BOM and CPL); spacers \$327.65; bakelite \$274.20 for ten
   sheets at JLCCNC (\$245.30 at 10 days). \$2,203.61 in all, plus
   shipping (JLC's estimate alone ~\$53–63 a board type; JLCCNC
   \$101.51).
@@ -264,10 +266,14 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
   turn each one needs is in `gen/parts.py` (`JLC_ROTATION`, by LCSC
   number); the schematic generators put it in the symbol's "JLCPCB
   Rotation Offset" field, `gen/sync_board.py` carries it onto the
-  footprint, and `fab.py` adds it to the CPL (80 parts: 73 on the readout, 7 on the HV board;
-  the SOIC and TSSOP ICs, U1, U2 and U5 on the readout, every SOT-23 and
-  SOT-23-5, the HV board's gate driver and its socket). With them, every
-  polarised part sat on its footprint in JLC's preview (December 2026).
+  footprint, and `fab.py` adds it to the CPL (83 parts: 73 on the readout, 10 on the HV board;
+  the SOIC and TSSOP ICs, U1, U2 and U5 on the readout, every SOT-23,
+  SOT-23-5 and SOT-23-6, the HV board's SC-70-5 buffer and its socket).
+  With them, every polarised part sat
+  on its footprint in JLC's preview (December 2026), except the HV board's
+  AO3400A (Q3, Q4) and 74LVC1G17 (U6), which came with its new supply: their
+  entries follow JLC's usual SOT-23 and SC-70-5 turn, not yet seen in the
+  preview.
   Still look at the preview before paying, above all after changing a
   part: a new LCSC number may need an entry.
 - **In the BOM step**, JLC leaves a few lines unticked: J1 and J3 (two
@@ -277,12 +283,10 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
 - Every SMD part has an LCSC number (`gen/parts.py`, picked December 2026,
   JLC basic parts where there was one). Stock moves: if a part has run out,
   pick a replacement with the same footprint and update `parts.py`.
-- The ladder's 2.2 nF capacitors are 2 kV X7R 1206 (C41018; 48,861 in
-  stock in December 2026, against 1,440 for 20 boards). A 1 kV C0G
-  (KEMET, C3849551) would add ~0.4 kV of maximum output (design doc
-  §4.4), but JLC had 2 of them (December 2026). It can be pre-ordered
-  from JLC's parts page at about \$0.15 each; to use it, change the
-  2.2 nF line in `gen/parts.py` and rerun `hv_sch.py` and `fab.py`.
+- The ladder's parts, in stock at JLC in December 2026: the 4.7 nF 2 kV
+  X7R 1206 (C106076) 52,825, against 1,120 for 20 boards; the 2CL71S
+  diodes (C48928123) 6,536, against 560; the 15 MΩ divider resistors
+  (C414762) 5,008, against 1,340.
 - The readout's header (C42431818) is through-hole, with 6 mm and 3 mm
   pins: it goes in from the top, 6 mm end down, so ~4.4 mm sticks out under
   the board into the HV board's socket (design doc §4.4).
@@ -291,6 +295,38 @@ is **5 units**: 5 of each board and 5 of each bakelite sheet.
 
 These came out of the layout and the datasheet checks, and are now in
 `muon-panel-design.md`:
+
+- **HV supply redrawn around a transformer** (December 2026). The
+  36-stage ladder, simulated to steady state (`gen/hv_sim/cw_ladder.py
+  old`), gave ~3.4 kV, not 12 kV: the US1M diodes' junction capacitance
+  (~5 pF each over the swing) and the copper under the push column shunt
+  each stage's AC to ground, a loss that grows with the square of the
+  number of stages. Now:
+  - **`Drive` sheet** (was `Boost`): U5, a TPS563201 buck from +12V, whose
+    output VBUS (0–3 V) the RP2040's HV_GATE duty sets through Q2 (2N7002,
+    inverting; R4 1k), R13/C10 (4.7k, 2.2 µF) and R16 (17.4k into FB, over
+    R14/R15, 20k/10k): VBUS = 3.0 V × duty. R19 (220 Ω) bleeds VBUS. A
+    Mazzilli ZVS oscillator: Q3/Q4 (AO3400A), D4/D5 (BAT54WS), R17/R18
+    (680 Ω) from GPU, which U6 (74LVC1G17) drives from EN_INT; L1 (470 µH)
+    to T1's centre tap; C14 (220 nF) across the primary: ~36 kHz.
+  - **T1**, a Coilcraft FL2810-1LD CCFL transformer, 1:100, with its own
+    footprint and model (`lib/muon.pretty/Coilcraft_FL2810`,
+    `models3d.py`). JLC doesn't stock it; `fab.py` lists it in
+    `hv_hand.csv`.
+  - **The ladder**: 14 stages of 2CL71S diodes (8 kV, ~1 pF) and pairs of
+    4.7 nF 2 kV X7R in series, at a 16 mm pitch: the push pairs in front,
+    over no ground (the outer face's is pulled back 25 mm), the diodes, the
+    smooth pairs behind. Different nodes keep ≥3.6 mm apart
+    (`hv_pcb.py` checks it). ~13.5 kV into the divider at VBUS 2.0 V,
+    ~16.5 kV at 2.5 V (`gen/hv_sim/zvs_sim.py`, KiCad's ngspice).
+  - **Gone**: the UCC27511 gate driver, the 800 V MOSFET, the TVS, the 72
+    US1M and the 72 × 2.2 nF.
+  - **Divider** 67 × 15 MΩ over 97.6k + 82.5k: V_MON is 1.88 V at
+    10.5 kV. The LMV331 watches the 82.5k tap and pulls EN_INT low at
+    ~14.9 kV, stopping the buck and the oscillator.
+  - **Firmware**: targets up to 14.1 kV, OV at 14.4 kV, the drive set by
+    feed-forward and trimmed by the PI loop, NR judged once the set-point
+    passes 4 kV, and a new trip, `DS` (`../firmware/PROTOCOL.md`).
 
 - **Review before the first order** (December 2026):
   - **Header pins 3 and 4 swapped** (+3V3 on 3, GND on 4) on both boards,
@@ -325,7 +361,7 @@ These came out of the layout and the datasheet checks, and are now in
     functional blocks boxed and titled, circuits wired rather than joined by
     labels, notes on what sets each value, reference and value fields placed
     as KiCad places them (`schematic.py`), the LED grid on A1, the HV ladder
-    in two rows of 18 stages.
+    in two rows (now of 7 stages).
 
 - **Readout board: 4 layers** (December 2026), for a GND plane under the
   comparators and two more routing layers in the band, so the inner face
@@ -364,12 +400,11 @@ These came out of the layout and the datasheet checks, and are now in
 - **441 jumpers.** Rows enter from the right, so column 0 is never crossed.
 - **Gap pressure sensor at (40, 38)**, at the end of the fill-side channel,
   ≥ 20 mm from the HV plane.
-- **HV pocket 34 × 300 mm** (x 115–415, y 7–41), to hold 36 stages at
-  7.2 mm, the divider and the filter with HV spacing.
-- **Divider:** 67 × 15 MΩ over 127k + 93.1k. V_MON is 2.30 V at 10.5 kV.
-  The comparator watches the 93.1k tap against a 1.225 V LM4041 (inside the
-  LMV331's input range at 3.3 V, which a 2.5 V reference was not) and trips
-  at ~13.2 kV.
+- **HV pocket 34 × 300 mm** (x 115–415, y 7–41), to hold the ladder, the
+  divider and the filter with HV spacing.
+- **Divider:** the comparator watches a tap of its bottom resistor against
+  a 1.225 V LM4041 (inside the LMV331's input range at 3.3 V, which a 2.5 V
+  reference was not).
 - **I_MON:** the ladder's DC current flows *into* its cold end, so the 100k
   sense resistor goes to +3V3: I_MON = 3.3 V − I × 100k. To GND, it read
   negative.

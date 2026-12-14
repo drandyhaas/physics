@@ -4,13 +4,15 @@
 
 #include "board.h"
 
-// Loop gains. The plant: in discontinuous mode the boost delivers ~1.5 W x duty^2, so the
-// loaded output rises roughly in proportion to duty (~12 kV near duty 0.3 into the 1 GOhm
-// divider), and the ladder's ~150 MOhm output resistance with the plane's 4.3 nF gives a
-// ~0.7 s time constant. These gains close the loop at ~0.3 rad/s, well below that: slow and
-// safe; the 100 V/s ramp is slower still. Tune on the first unit (console "K <kp> <ki>").
-#define KP_DEFAULT 1.0e-5f
-#define KI_DEFAULT 2.0e-5f
+// Loop gains. The plant: the HV board's buck makes VBUS = 3.0 V x duty (filtered, ~10 ms), and the
+// ladder gives ~6.6 kV per volt of VBUS into the 1 GOhm divider (board.h), settling in ~0.1-0.3 s
+// (the ladder, and the 10 MOhm filter with the plane's 4.0 nF). A feed-forward term puts the duty
+// where the model says the set-point needs it; the PI trims the model's error, closing at
+// ~0.4 rad/s: slow and safe, and the 100 V/s ramp is slower still. Tune on the first unit
+// (console "K <kp> <ki>").
+#define KP_DEFAULT 2.0e-5f
+#define KI_DEFAULT 4.0e-5f
+#define INTEG_LIM  0.3f             // the PI's share of the duty, either way
 
 #define DIV_TOTAL_OHM (DIV_TOP_OHM + DIV_BOT_OHM)
 
@@ -52,7 +54,7 @@ const char *hvctl_set_target(hvctl_t *h, float target, const hv_meas_t *m) {
         h->integ = 0;
         h->state = HV_OFF;
         h->fault[0] = 0;
-        h->t_ov = h->t_oc = h->t_nr = h->t_pg = h->t_sn = 0;
+        h->t_ov = h->t_oc = h->t_nr = h->t_pg = h->t_sn = h->t_st = 0;
         return 0;
     }
     if (h->state == HV_FAULT) return h->fault;
@@ -67,7 +69,7 @@ const char *hvctl_set_target(hvctl_t *h, float target, const hv_meas_t *m) {
         // start the ramp from whatever is still on the plane
         h->sp = m->v > 0 ? (m->v < target ? m->v : target) : 0;
         h->integ = 0;
-        h->t_nr = 0;
+        h->t_nr = h->t_st = 0;
     }
     h->target = target;
     if (h->sp > target) h->sp = target;   // down at once
@@ -108,9 +110,12 @@ void hvctl_step(hvctl_t *h, const hv_meas_t *m, float dt, float now) {
     float i_div = m->v / DIV_TOTAL_OHM;
     h->t_oc = (m->i - i_div) > HV_LEAK_TRIP_A ? h->t_oc + dt : 0;
     if (h->t_oc >= 0.5f) { trip(h, "OC"); return; }
-    // no response: asked for > 2x the floor and still under it for 3 s
-    h->t_nr = (h->sp > 2 * HV_NR_MIN_V && m->v < HV_NR_MIN_V) ? h->t_nr + dt : 0;
+    // no response: the set-point past the oscillator's start and the HV still under the floor for 3 s
+    h->t_nr = (h->sp > HV_NR_ARM_V && m->v < HV_NR_MIN_V) ? h->t_nr + dt : 0;
     if (h->t_nr >= HV_NR_TIME_S) { trip(h, "NR"); return; }
+    // stall: the drive at its maximum and the HV still well under the set-point, for 5 s
+    h->t_st = (h->duty >= 0.98f * HV_DUTY_MAX && m->v < h->sp - HV_STALL_V) ? h->t_st + dt : 0;
+    if (h->t_st >= HV_STALL_S) { trip(h, "DS"); return; }
     // supply lost for 100 ms
     h->t_pg = supply_ok(m) ? 0 : h->t_pg + dt;
     if (h->t_pg >= 0.1f) { trip(h, "PG"); return; }
@@ -125,12 +130,14 @@ void hvctl_step(hvctl_t *h, const hv_meas_t *m, float dt, float now) {
     }
     h->state = h->sp < h->target - 1.0f ? HV_RAMP : HV_ON;
 
-    // PI with a clamped (anti-windup) integral
+    // Feed-forward from the set-point, and a PI with a clamped (anti-windup) integral to trim it. The
+    // integral waits while the HV board's oscillator hasn't started (no output yet, the set-point under
+    // its start): wound up there, it would throw the output well past the ramp when it does start.
     float e = h->sp - m->v;
-    h->integ += h->ki * e * dt;
-    if (h->integ < 0) h->integ = 0;
-    if (h->integ > HV_DUTY_MAX) h->integ = HV_DUTY_MAX;
-    float d = h->kp * e + h->integ;
+    if (m->v >= HV_NR_MIN_V || h->sp >= HV_NR_ARM_V) h->integ += h->ki * e * dt;
+    if (h->integ < -INTEG_LIM) h->integ = -INTEG_LIM;
+    if (h->integ > INTEG_LIM) h->integ = INTEG_LIM;
+    float d = h->sp / HV_FF_V_PER_DUTY + h->kp * e + h->integ;
     if (d < 0) d = 0;
     if (d > HV_DUTY_MAX) d = HV_DUTY_MAX;
     h->duty = d;

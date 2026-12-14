@@ -127,9 +127,24 @@ def pm254_2x05_smd():
     save("PinSocket_2x05_P2.54mm_SMD_PM254-5.0", [(body, BLACK), (union(legs), GOLD), (posts, BLACK), (tri, MARK)])
 
 
+def fl2810():
+    """Coilcraft FL2810-1LD (package 4): 27.95 x 10.21 mm body, 5.21 mm tall at most, gull-wing leads out
+    to the 32.39 mm span, at the land pattern's pad positions (muon.pretty/Coilcraft_FL2810)."""
+    body = box(-13.975, 13.975, -5.105, 5.105, 0.4, 5.21)
+    pads = [(15.61, y) for y in (4.0, 2.4, 0.8, -0.8, -4.0)] + [(-15.61, y) for y in (-3.05, 3.05, 4.5)]
+    legs = []
+    for x, y in pads:
+        s = 1 if x > 0 else -1
+        legs.append(box(min(s * 13.9, s * 16.2), max(s * 13.9, s * 16.2), y - 0.25, y + 0.25, 0, 0.15))
+        legs.append(box(min(s * 13.9, s * 14.15), max(s * 13.9, s * 14.15), y - 0.25, y + 0.25, 0, 1.6))
+    dot = cyl(12.5, 3.8, 0.8, 5.21, 5.23)
+    save("Coilcraft_FL2810", [(body, BLACK), (union(legs), TIN), (dot, MARK)])
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     ts1187a()
     usb_c_hro_31_m_12()
     vqfn_rnr0011a()
     pm254_2x05_smd()
+    fl2810()

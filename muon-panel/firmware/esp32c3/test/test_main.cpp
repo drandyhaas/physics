@@ -266,7 +266,7 @@ TEST(proto_commands) {
   mp::cmdV(b, sizeof b, 10500);
   CHECK(!strcmp(b, "V 10500"));
   mp::cmdV(b, sizeof b, 20000);
-  CHECK(!strcmp(b, "V 12300") && cfg::kHvMaxV == 12300);
+  CHECK(!strcmp(b, "V 14100") && cfg::kHvMaxV == 14100);
   mp::cmdG(b, sizeof b, 1.0f);
   CHECK(!strcmp(b, "G 1.0000"));
   mp::cmdG(b, sizeof b, 1.0237f);
@@ -495,7 +495,7 @@ TEST(scan_full_simulation) {
   int good = 0;
   double worst = 0;
   for (uint32_t seed = 1; seed <= 12; ++seed) {
-    ScanSim s(9800, 150, 40, 1, 12600, seed * 7919);
+    ScanSim s(9800, 150, 40, 1, 14600, seed * 7919);
     uint64_t ms = s.run(8000);
     mp::KneeResult r = s.sc.result();
     CHECK(r.ok);
@@ -514,7 +514,7 @@ TEST(scan_low_rate_and_noisy_plateau) {
   // 70 % efficiency, gammas: plateau 25 Hz, floor 4 Hz, a broad rise.
   const double kTrue = trueKnee(10300, 250, 21, 4);
   for (uint32_t seed = 1; seed <= 6; ++seed) {
-    ScanSim s(10300, 250, 21, 4, 12600, seed * 104729);
+    ScanSim s(10300, 250, 21, 4, 14600, seed * 104729);
     s.run(8000);
     mp::KneeResult r = s.sc.result();
     CHECK(r.ok);
@@ -527,15 +527,15 @@ TEST(scan_noise_above_the_plateau) {
   // scan stops without climbing far into the noise.
   const double kTrue = trueKnee(9800, 150, 40, 1);
   for (uint32_t seed = 1; seed <= 6; ++seed) {
-    ScanSim s(9800, 150, 40, 1, 12600, seed * 31);
+    ScanSim s(9800, 150, 40, 1, 14600, seed * 31);
     s.noiseV0 = 11000;
     s.run(8000);
     CHECK(s.sc.result().ok);
     if (s.sc.result().ok) CHECK_NEAR(s.sc.result().kneeV, kTrue, 200);
     CHECK(s.sc.points()[s.sc.count() - 1].v <= 11800);
   }
-  // A wall of noise and no plateau: the up-sweep stops at the rate cut, not 12.5 kV.
-  ScanSim w(13000, 150, 40, 1, 12600, 5);
+  // A wall of noise and no plateau: the up-sweep stops at the rate cut, not the supply's top.
+  ScanSim w(13000, 150, 40, 1, 14600, 5);
   w.noiseV0 = 10000;
   w.run(8000);
   CHECK(!w.sc.result().ok);
@@ -548,7 +548,7 @@ TEST(scan_floor_is_not_a_plateau) {
   // not be taken for the plateau (it once sent the down-sweep to 3.8 kV).
   const double kTrue = trueKnee(10300, 250, 21, 5);
   for (uint32_t seed = 1; seed <= 8; ++seed) {
-    ScanSim s(10300, 250, 21, 5, 12600, seed * 1009);
+    ScanSim s(10300, 250, 21, 5, 14600, seed * 1009);
     s.run(8000);
     CHECK(s.sc.result().ok);
     if (s.sc.result().ok) CHECK_NEAR(s.sc.result().kneeV, kTrue, 300);
@@ -559,7 +559,7 @@ TEST(scan_floor_is_not_a_plateau) {
 TEST(scan_down_sweep) {
   // Started above the knee (e.g. the last knee was higher): it must sweep down.
   const double kTrue = trueKnee(9000, 150, 40, 1);
-  ScanSim s(9000, 150, 40, 1, 12600, 4242);
+  ScanSim s(9000, 150, 40, 1, 14600, 4242);
   s.run(9600);
   mp::KneeResult r = s.sc.result();
   CHECK(r.ok);
@@ -570,7 +570,7 @@ TEST(scan_down_sweep) {
 
 TEST(scan_no_plateau_and_unreachable) {
   // The gas needs more than the supply can give: rising to the end.
-  ScanSim a(13500, 200, 40, 1, 12600, 77);
+  ScanSim a(13500, 200, 40, 1, 14600, 77);
   uint64_t ms = a.run(8000);
   CHECK(a.sc.done() && !a.sc.result().ok);
   CHECK(a.sc.points()[a.sc.count() - 1].v == cfg::kScanMaxV);
@@ -1405,6 +1405,23 @@ TEST(ctl_boot_without_gap_sensor) {
   CHECK(s.ctl.mode() == mp::Mode::Run);
 }
 
+TEST(ctl_drive_stall_waits_like_a_trip) {
+  // DS (the HV board's drive at its top, the HV short of the set-point): a weak supply would trip again at
+  // once, so it waits 5 minutes like OV, OC and SP, not 30 s.
+  Sim s;
+  s.preparePersisted();
+  s.begin();
+  s.run(150000);
+  CHECK(s.ctl.mode() == mp::Mode::Run);
+  s.rp.trip("DS");
+  s.run(1000);
+  CHECK(s.ctl.mode() == mp::Mode::Fault && !strcmp(s.ctl.faultCode(), "DS") && s.rp.colour == "red");
+  s.run(60000);
+  CHECK(s.ctl.mode() == mp::Mode::Fault);
+  s.run(250000);
+  CHECK(s.ctl.mode() == mp::Mode::Run && !s.rp.faulted);
+}
+
 TEST(ctl_faults_retry_and_latch) {
   Sim s;
   s.preparePersisted();
@@ -1722,6 +1739,7 @@ int main() {
   RUN(ctl_pressure_jump_enters_fill);
   RUN(ctl_boot_density_changed_while_off);
   RUN(ctl_boot_without_gap_sensor);
+  RUN(ctl_drive_stall_waits_like_a_trip);
   RUN(ctl_faults_retry_and_latch);
   RUN(ctl_fault_during_scan);
   RUN(ctl_link_watchdog_and_reboot);

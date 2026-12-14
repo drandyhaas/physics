@@ -52,10 +52,10 @@ def font(px, bold=False):
 
 LINES = {
     "TITLE HV board": "The H V board. Its own script places every part and draws the high voltage copper.",
-    "hv_pcb.py places every part and draws the HV copper itself: 36 ladder stages, left to right":
-        "Thirty six ladder stages, left to right: push capacitors, diodes and smoothing capacitors.",
-    "then the 1 GOhm divider along the back wall, the 10 MOhm filter, the drive and the control parts":
-        "Then the one gigohm divider along the back wall, the filter, the drive, and the control parts.",
+    "hv_pcb.py places every part and draws the HV copper itself: 14 ladder stages, left to right":
+        "Fourteen ladder stages, left to right: push capacitors, diodes and smoothing capacitors.",
+    "then the 1 GOhm divider along the back wall, the 10 MOhm filter, the buck, the oscillator, the transformer and the control parts":
+        "Then the one gigohm divider along the back wall, the filter, the drive with its transformer, and the control parts.",
     "autoroute.py (build.sh): the planes as hv_pcb.py drew them": "Then KiCad Routing Tools routes the low voltage nets.",
     "the gap sensor fanned out, on the top layer: no via within 8 mm of it":
         "The gas sensor fans out on the top layer, with no via near its seal.",
@@ -333,20 +333,21 @@ def hv_film(out):
     halves = [View(bare, r, hw, hh) for r in (rect_l, rect_r)]
     compose = lambda shots: stack(*shots)          # noqa: E731
     # parts and HV copper, in the script's order: the ladder stage by stage (left to right), then the rest
-    ladder = sorted([f for f in fps_all if f.reference[0] in "CD" and f.x > 135], key=lambda f: f.x)
+    ladder = sorted([f for f in fps_all if any("LAD_" in p.net_name for p in f.pads)], key=lambda f: f.x)
+    stages = 14
     others = [f for f in fps_all if f not in ladder]
     film.stage = "placement"
-    film.caption = "hv_pcb.py places every part and draws the HV copper itself: 36 ladder stages, left to right"
+    film.caption = "hv_pcb.py places every part and draws the HV copper itself: 14 ladder stages, left to right"
     shown = set()
-    for bi, batch in enumerate(chunks(ladder, 36)):
-        film.cue("blip", 0.2 + 0.6 * bi / 35)
+    for bi, batch in enumerate(chunks(ladder, stages)):
+        film.cue("blip", 0.2 + 0.6 * bi / (stages - 1))
         x1 = max(f.x for f in batch) + 4
         new_s = [s for k, s in segs0.items() if k not in shown and max(s.start_x, s.end_x) <= x1]
         shown.update(k for k, s in segs0.items() if max(s.start_x, s.end_x) <= x1)
         film.add(compose([v.shot(hl_segs=new_s, overlays=[pads_overlay(batch, color=(255, 210, 90))]) for v in halves]), 4)
         for v in halves:
             v.commit(new_s, overlays=[pads_overlay(batch)])
-    film.caption = "then the 1 GOhm divider along the back wall, the 10 MOhm filter, the drive and the control parts"
+    film.caption = "then the 1 GOhm divider along the back wall, the 10 MOhm filter, the buck, the oscillator, the transformer and the control parts"
     for batch in chunks(sorted(others, key=lambda f: (f.x > 300, -f.y, f.x)), 16):
         new_s = [s for k, s in segs0.items() if k not in shown]
         shown.update(segs0)

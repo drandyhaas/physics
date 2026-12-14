@@ -387,7 +387,10 @@ void Scanner::record(uint64_t nowMs) {
 void Scanner::next(uint64_t nowMs) {
   if (down_) {
     const ScanPoint& low = pts_[0];
-    if (n_ >= kMaxScanPoints || low.rate < sp_.downUntil * plateau_ || low.v - sp_.stepV < sp_.minV) {
+    // The lowest point's 3-point smoothed rate (with its one neighbour), as findPlateau judges the
+    // rise: a raw rate under the cut with a smoothed one above it would leave the knee unconfirmed.
+    float lowRate = n_ > 1 ? 0.5f * (pts_[0].rate + pts_[1].rate) : low.rate;
+    if (n_ >= kMaxScanPoints || lowRate <= sp_.downUntil * plateau_ || low.v - sp_.stepV < sp_.minV) {
       finish("ok");
       return;
     }
@@ -430,7 +433,8 @@ void Scanner::finishUp(uint64_t nowMs) {
   }
   plateau_ = pl;
   const ScanPoint& low = pts_[0];
-  if (n_ < kMaxScanPoints && low.rate >= sp_.downUntil * pl && low.v - sp_.stepV >= sp_.minV) {
+  float lowRate = n_ > 1 ? 0.5f * (pts_[0].rate + pts_[1].rate) : low.rate;
+  if (n_ < kMaxScanPoints && lowRate > sp_.downUntil * pl && low.v - sp_.stepV >= sp_.minV) {
     down_ = true;
     goTo(low.v - sp_.stepV, nowMs);
     return;

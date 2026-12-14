@@ -63,32 +63,40 @@ with Drawing(show=False) as d:
     save(d, "11-channel-schematic")
 
 # ---------------- 08: HV supply ----------------
+def box(x0, y0, x1, y1, text, size=12):
+    for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+        elm.Line().endpoints(a, b)
+    elm.Label().at(((x0 + x1) / 2, (y0 + y1) / 2)).label(text, fontsize=size)
+
+
 with Drawing(show=False) as d:
     d.config(fontsize=12.5, font="Inter", unit=2.4, lw=1.5)
-    elm.Label().at((-1.2, 5.6)).label("HV supply on the HV board (+10 to 12 kV, microamps)", fontsize=17, halign="left")
+    elm.Label().at((-1.2, 6.9)).label("HV supply on the HV board (+10 to 12 kV, microamps)", fontsize=17, halign="left")
+    # 12 V -> buck -> VBUS
     v12 = elm.Dot(open=True).at((-1, 4)).label("+12 V", loc="left", fontsize=13)
-    L1 = elm.Inductor2().right(2.6).at(v12.end).label("L1 470 \u00b5H")
-    SW = L1.end
-    elm.Dot().at(SW)
-    elm.Label().at((SW[0] + 0.15, SW[1] + 0.5)).label("SW: 0 \u2194 ~400 V, ~100 kHz", fontsize=12, color="#c0392b", halign="left")
-    dl = elm.Line().down(0.5).at(SW)
-    q = elm.NFet().theta(0).reverse().anchor("drain").at(dl.end)
-    elm.Ground().at(q.source)
-    gl = elm.Line().left(1.0).at(q.gate)
-    elm.Dot(open=True).label("gate driver\n(PWM from the RP2040,\nthrough the header)", loc="left", fontsize=12)
-    elm.Label().at((q.gate[0] - 0.1, q.gate[1] - 0.85)).label("Q1: 800 V MOSFET", fontsize=12, halign="right")
-    # TVS
-    t0 = elm.Line().right(1.9).at(SW)
-    T = t0.end
-    elm.Dot().at(T)
-    elm.Zener().down(2.4).at(T).reverse().label("TVS\n~500 V", loc="top")
-    elm.Ground()
+    elm.Line().right(0.6).at(v12.end)
+    box(-0.4, 3.1, 2.4, 4.9, "buck\nVBUS =\n3.0 V \u00d7 duty")
+    elm.Line().down(1.3).at((1.0, 3.1))
+    elm.Dot(open=True).label("drive level: PWM from\nthe RP2040's duty", loc="bottom", fontsize=12)
+    elm.Line().right(1.8).at((2.4, 4))
+    elm.Label().at((3.3, 4.5)).label("VBUS\n0\u20132.6 V", fontsize=11.5, color="#c0392b")
+    # the oscillator
+    box(4.2, 2.6, 8.0, 5.4, "Mazzilli (ZVS)\noscillator:\nQ3, Q4 AO3400A,\nL1 470 \u00b5H,\nC14 220 nF", size=11.5)
+    T = elm.Transformer(t1=4, t2=6, core=True).theta(0).at((9.8, 5.2)).anchor("p1")
+    CT = T.tapP2
+    elm.Line().endpoints((8.0, 5.2), T.p1)
+    elm.Line().endpoints((8.0, CT[1]), CT)
+    elm.Line().endpoints((8.0, T.p2[1]), T.p2)
+    for y, n in ((5.2, "DRA"), (CT[1], "CT"), (T.p2[1], "DRB")):
+        elm.Label().at((8.1, y + 0.2)).label(n, fontsize=10.5, halign="left")
+    elm.Label().at(((T.p1[0] + T.s1[0]) / 2, T.s1[1] + 0.45)).label("T1  FL2810-1LD, 1:100", fontsize=12)
+    elm.Ground().at(T.s2)
     # Cockcroft-Walton: AC column (top), DC column (bottom)
-    c_in = elm.Line().right(0.8).at(T)
-    a0 = c_in.end
-    Cy = 1.5   # DC row y
-    Ay = 4     # AC row y
-    xs = a0[0]
+    Ay = T.s1[1]
+    Cy = Ay - 2.5
+    sec = elm.Line().right(2.6).at(T.s1)
+    elm.Label().at((T.s1[0] + 0.25, Ay - 1.0)).label("SEC: ~36 kHz\nsine, ~1,100 V\npeak to peak", fontsize=11.5, color="#c0392b", halign="left")
+    xs = sec.end[0]
     ca1 = elm.Capacitor().right(1.6).at((xs, Ay))
     A1 = ca1.end
     elm.Dot().at(A1)
@@ -109,33 +117,34 @@ with Drawing(show=False) as d:
     elm.Diode().endpoints(A1, B1)
     elm.Diode().endpoints(B1, A2)
     elm.Diode().endpoints(A2, B2)
-    elm.Label().at(((xs + B2[0]) / 2 + 0.4, 0.35)).label("Cockcroft–Walton ladder: 2 of ~36 stages shown\n(1 kV fast diodes, 2.2 nF 2 kV X7R caps)",
-                                                     fontsize=11.5, color="#555555")
+    elm.Label().at(((xs + B2[0]) / 2 + 0.4, Cy - 1.35)).label(
+        "Cockcroft\u2013Walton ladder: 2 of 14 stages shown\n(2CL71S diodes, 8 kV; each capacitor\n2 \u00d7 4.7 nF 2 kV X7R in series)",
+        fontsize=11.5, color="#555555")
     top = (B2[0] + 2.0, Cy)
     elm.Dot().at(top).label("ladder top", loc="bottom", fontsize=11.5)
     elm.Line().at((B2[0] + 0.6, Cy)).to(top).linestyle(":")
     # output filter and divider
-    r10 = elm.Resistor().right(2.6).at(top).label("10 MΩ")
+    r10 = elm.Resistor().right(2.6).at(top).label("10 M\u03a9")
     HVn = r10.end
     elm.Dot().at(HVn)
     elm.Capacitor().down(2.0).at(HVn).linestyle("--")
-    elm.Label().at((HVn[0] + 0.45, HVn[1] - 1.0)).label("~4.3 nF:\nthe HV board\nitself", halign="left", fontsize=12.5)
+    elm.Label().at((HVn[0] + 0.45, HVn[1] - 1.0)).label("~4.0 nF:\nthe HV board\nitself", halign="left", fontsize=12.5)
     elm.Ground()
     up = elm.Line().up(2.6).at(HVn)
     elm.Dot(open=True).label("HV plane", loc="top", fontsize=13.5, color="#c0392b")
     rr = elm.Line().right(3.4).at(HVn)
     D = rr.end
-    rdiv = elm.Resistor().down(2.6).at(D).label("~1 GΩ\n(resistor\nstring)", loc="bottom")
+    rdiv = elm.Resistor().down(2.6).at(D).label("~1 G\u03a9\n(resistor\nstring)", loc="bottom")
     FB = rdiv.end
     elm.Dot().at(FB)
-    elm.Resistor().down(2.0).at(FB).label("220 kΩ", loc="bottom")
+    elm.Resistor().down(2.0).at(FB).label("180 k\u03a9", loc="bottom")
     elm.Ground()
     elm.Line().right(1.6).at(FB)
-    elm.Dot(open=True).label("V_MON to the\nRP2040 ADC\n(2.3 V at 10.5 kV)", loc="right", fontsize=12)
-    elm.Label().at((-1.2, -4.8)).label(
+    elm.Dot(open=True).label("V_MON to the\nRP2040 ADC\n(1.88 V at 10.5 kV)", loc="right", fontsize=12)
+    elm.Label().at((-1.2, Cy - 6.0)).label(
         "Not shown: the ladder's cold end draws its current from 3.3 V through 100 k\u03a9, read as I_MON on a second ADC pin.\n"
-        "HV_EN, from the RP2040, must be on before the driver can switch, and a comparator on V_MON cuts the\n"
-        "driver above ~13 kV. Every signal reaches the readout board through the 2 \u00d7 5 header.",
+        "HV_EN, from the RP2040, must be on before the buck and the oscillator can run, and a comparator on V_MON\n"
+        "stops them above ~14.9 kV. Every signal reaches the readout board through the 2 \u00d7 5 header.",
         fontsize=11.5, color="#555555", halign="left")
     save(d, "12-hv-supply-schematic")
 print("ok")

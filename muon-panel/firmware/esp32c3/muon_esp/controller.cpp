@@ -51,7 +51,10 @@ const char* lightName(Light l) {
 
 namespace {
 
-bool isLongFault(const char* c) { return !strcmp(c, "OV") || !strcmp(c, "OC") || !strcmp(c, "SP"); }
+// A supply that can't reach its set-point (DS) would trip again on every retry: wait as for the trips.
+bool isLongFault(const char* c) {
+  return !strcmp(c, "OV") || !strcmp(c, "OC") || !strcmp(c, "SP") || !strcmp(c, "DS");
+}
 
 void copyStr(char* dst, size_t cap, const char* src) {
   size_t n = strlen(src);

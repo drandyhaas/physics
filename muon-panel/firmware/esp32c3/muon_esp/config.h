@@ -24,9 +24,9 @@ constexpr uint32_t kQReplyWindowMs = 1500;    // an I line this soon after our Q
 constexpr int kThresholdMvDefault = 100;      // comparator threshold sent with D (10-1000 mV)
 
 // ---- HV limits ----------------------------------------------------------
-constexpr int kHvMaxV = 12300;                // the RP2040 accepts 0-12 300 (its OV trip is 12.6 kV)
+constexpr int kHvMaxV = 14100;                // the RP2040 accepts 0-14 100 (its OV trip is 14.4 kV)
 constexpr int kWorkMinV = 3000;               // the density-scaled working point is clamped to this range
-constexpr int kWorkMaxV = 12100;              // ... 200 V under the scan's top
+constexpr int kWorkMaxV = 13900;              // ... 200 V under the scan's top
 constexpr int kDefaultWorkV = 11000;          // used only if the very first scan finds no plateau
 constexpr int kHvDeadbandV = 20;              // don't resend V for smaller density corrections
 // The RP2040 multiplies its V_MON reading by this unit's calibration (command G), as its ADC's reference
@@ -81,7 +81,7 @@ constexpr uint32_t kLeadLostAmberS = 24u * 3600u;
 constexpr int32_t kLeadLostPa = 200;          // lead below 2 mbar counts as lost (sensor tolerance)
 constexpr int32_t kLeadRegainPa = 500;
 constexpr uint32_t kRetryShortMs = 30000;     // NR, PG, SN: retry this often
-constexpr uint32_t kRetryLongMs = 300000;     // OV, OC, SP: retry after 5 min ...
+constexpr uint32_t kRetryLongMs = 300000;     // OV, OC, SP, DS: retry after 5 min ...
 constexpr int kMaxLongRetriesPerHour = 3;     // ... at most this often, then stay red
 constexpr uint32_t kFaultGraceMs = 3000;      // ignore T state=fault this long after a retry
 // Dead and noisy strips: hits on each strip over windows of kStripWindowHits hits in run mode (~1.5 min),

@@ -93,7 +93,7 @@ static void test_bme280(void) {
 }
 
 static hv_meas_t meas(float v) {
-    hv_meas_t m = {.v = v, .i = v / (67 * 15e6f + 220.1e3f), .v12 = 11.9f, .gap_ok = true};
+    hv_meas_t m = {.v = v, .i = v / (67 * 15e6f + 180.1e3f), .v12 = 11.9f, .gap_ok = true};
     return m;
 }
 
@@ -104,7 +104,37 @@ static hv_meas_t meas_off(float v) {
     return m;
 }
 
-// A crude plant: output relaxes towards 39 kV x duty with a 0.7 s time constant.
+// A crude plant (the ngspice runs, kicad/gen/hv_sim): VBUS = 3.0 V x duty; the oscillator runs from
+// VBUS = 0.5 V up and gives ~6.6 kV per volt of VBUS less ~0.3 kV; the output settles in 0.3 s.
+// gain and start scale it, for a unit unlike the model.
+static float plant_v(float duty, float gain, float start) {
+    float vbus = 3.0f * duty;
+    return vbus < start ? 0.0f : fmaxf(0.0f, gain * (6600.0f * vbus - 300.0f));
+}
+
+// Ramp to `target` on a plant of this gain and start, for `secs`: the final voltage, the highest, and the
+// most the output ran ahead of the ramping set-point. Here the oscillator, once started, runs on down to
+// 60 % of its starting VBUS, as a real one does.
+static float ramp_run(hvctl_t *h, float target, float gain, float start, float secs, float *vmax, float *ahead) {
+    hv_meas_t m = meas(0);
+    hvctl_init(h);
+    CHECK(hvctl_set_target(h, target, &m) == 0);
+    float v = 0, t = 0, dt = 1e-3f;
+    int running = 0;
+    *vmax = *ahead = 0;
+    for (; t < secs; t += dt) {
+        m = meas(v);
+        hvctl_step(h, &m, dt, t);
+        float vbus = 3.0f * h->duty;
+        if (vbus >= start) running = 1;
+        if (vbus < 0.6f * start) running = 0;
+        v += ((running ? plant_v(h->duty, gain, 0) : 0) - v) * dt / 0.3f;
+        if (v > *vmax) *vmax = v;
+        if (v - h->sp > *ahead) *ahead = v - h->sp;
+    }
+    return v;
+}
+
 static void test_hvctl(void) {
     hvctl_t h;
     hvctl_init(&h);
@@ -121,7 +151,7 @@ static void test_hvctl(void) {
     for (int k = 0; k < 200000; k++) {     // 200 s
         m = meas(v);
         hvctl_step(&h, &m, dt, t);
-        v += (39000.0f * h.duty - v) * dt / 0.7f;
+        v += (plant_v(h.duty, 1, 0.5f) - v) * dt / 0.3f;
         t += dt;
         float rate = (h.sp - v_prev_sp) / dt;
         if (rate > max_rate) max_rate = rate;
@@ -133,23 +163,49 @@ static void test_hvctl(void) {
     CHECK(max_rate <= 100.5f);
     CHECK(vmax < 10300);          // overshoot under 3 %
     printf("  hvctl: settled at %.0f V, overshoot to %.0f V, duty %.3f\n", v, vmax, h.duty);
+    // A unit unlike the model (gain 0.8-1.2, its oscillator starting at VBUS 0.4-0.8 V): it still settles,
+    // never overshoots, and follows the ramp without running far ahead of it when the oscillator starts.
+    {
+        hvctl_t g;
+        const float gains[] = {0.8f, 1.0f, 1.2f}, starts[] = {0.4f, 0.5f, 0.8f};
+        float worst_ahead = 0, worst_over = 0;
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++) {
+                float top, ahead;
+                float end = ramp_run(&g, 12000, gains[i], starts[j], 200, &top, &ahead);
+                CHECK(g.state == HV_ON && fabsf(end - 12000) < 20);
+                CHECK(top < 12000 * 1.03f);
+                if (ahead > worst_ahead) worst_ahead = ahead;
+                if (top - 12000 > worst_over) worst_over = top - 12000;
+            }
+        CHECK(worst_ahead < 1000);
+        printf("  hvctl: gain 0.8-1.2, start 0.4-0.8 V: overshoot %.0f V, ahead of the ramp by %.0f V at most\n",
+               worst_over, worst_ahead);
+    }
     // down at once
     m = meas(v);
     hvctl_set_target(&h, 9000, &m);
     CHECK(h.sp == 9000);
-    // no response: plant dead (header unplugged)
+    // no response: plant dead (header unplugged); judged once the set-point is past the oscillator's start
     hvctl_init(&h);
     m = meas(0);
     hvctl_set_target(&h, 10000, &m);
-    for (t = 0; t < 20 && h.state != HV_FAULT; t += dt) hvctl_step(&h, &m, dt, t);
+    for (t = 0; t < 60 && h.state != HV_FAULT; t += dt) hvctl_step(&h, &m, dt, t);
     CHECK(h.state == HV_FAULT && strcmp(h.fault, "NR") == 0 && h.duty == 0 && h.fault_new);
+    CHECK(t > HV_NR_ARM_V / HV_RAMP_V_PER_S && t < HV_NR_ARM_V / HV_RAMP_V_PER_S + HV_NR_TIME_S + 0.1f);
+    // stall: the oscillator locked in its fast mode, the HV stuck near 5 kV whatever the duty
+    hvctl_init(&h);
+    m = meas(0);
+    hvctl_set_target(&h, 12000, &m);
+    for (t = 0; t < 200 && h.state != HV_FAULT; t += dt) { m = meas(t < 50 ? 100.0f * t : 5000.0f); hvctl_step(&h, &m, dt, t); }
+    CHECK(h.state == HV_FAULT && strcmp(h.fault, "DS") == 0 && h.duty == 0);
     CHECK(hvctl_set_target(&h, 10000, &m) != 0);          // refused while in a fault
     CHECK(hvctl_set_target(&h, 0, &m) == 0 && h.state == HV_OFF);
     // over-voltage
     hvctl_init(&h);
     m = meas(0);
     CHECK(hvctl_set_target(&h, 12000, &m) == 0);
-    m = meas(12900);
+    m = meas(14700);
     for (t = 0; t < 0.2f && h.state != HV_FAULT; t += dt) hvctl_step(&h, &m, dt, t);
     CHECK(h.state == HV_FAULT && strcmp(h.fault, "OV") == 0 && t < 0.06f);
     // leakage
@@ -183,7 +239,7 @@ static void test_hvctl(void) {
     hvctl_init(&h);
     m = meas(0);
     CHECK(hvctl_set_target(&h, 20000, &m) == 0 && h.target == HV_MAX_TARGET_V);
-    CHECK(HV_OV_TRIP_V - HV_MAX_TARGET_V >= 300 && HV_OV_TRIP_V * 1.025f < 13230);
+    CHECK(HV_OV_TRIP_V - HV_MAX_TARGET_V >= 300 && HV_OV_TRIP_V * 1.025f < 14930);
 }
 
 // A refusal with this code (NULL = accepted).
