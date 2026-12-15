@@ -530,7 +530,12 @@ they are made.
   table and the machining notes, into `kicad/fab/bakelite/` (§5). Every cut
   goes through the sheet. Ask for the two large faces to be left as
   supplied: no facing, sanding, coating, oil or coolant, because they are
-  the walls of the gas gap.
+  the walls of the gas gap. A smooth bow or twist after machining is
+  acceptable, and the order notes say so (JLCCNC's review may still ask):
+  glued to the spacer and clamped between the boards, the sheet is held
+  flat. Pressing a 5 mm bow flat takes under 1 kg and leaves under 2 MPa in
+  the sheet (~2 kg and ~6 MPa for the Mini's), far below the ~100 MPa at
+  which it breaks.
 - **Surface:** pick the smoothest available grade. Bakelite RPC builders have
   needed silicone treatment of the inner faces, but silicone would ruin the
   glue joints here. Test smooth, untreated sheet first (§11).

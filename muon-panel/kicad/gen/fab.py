@@ -161,12 +161,20 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet:
       CNC Remark: paste
       "Profile cut from 2.0 mm bakelite sheet. Do not face, sand or coat the two large faces:
        they are the walls of a gas gap. Keep them clean, dry and scratch-free, no oil or
-       coolant on them. Screw holes +0.1/0, position +/-0.2 mm (see drawing). Deburr all
-       edges. If 2.0 mm sheet is not available, please contact me before machining from
-       thicker stock."
+       coolant on them. A smooth bow or twist after machining is acceptable: the plates are
+       glued and clamped flat in assembly, so do not face or sand them to correct it, and
+       pack them flat between stiff boards. Screw holes +0.1/0, position +/-0.2 mm (see
+       drawing). Deburr all edges. If 2.0 mm sheet is not available, please contact me
+       before machining from thicker stock."
   - There is no thickness setting: it comes from the STEP. Whether they cut it from 2.0 mm
     sheet is settled in their review after you submit (2-4 hours); facing thicker stock
     down would change the surface the gas sees, so don't accept that without thinking.
+  - Their review may still ask whether you accept deformation: a plate this size can bow
+    once machined. Accept it, as the remark says. Glued to the spacer's frame and ribs and
+    clamped between the boards, the sheet is held flat, and the spacer sets the gap.
+    Pressing a 5 mm bow flat takes ~0.5-0.7 kg and leaves ~1-2 MPa in the sheet (paper
+    phenolic breaks near 100 MPa). On arrival a sheet should lie flat under light hand
+    pressure; a crack, delamination or sharp kink is not acceptable.
   - Instant quote, December 2026, for the same sheets at 460 x 480 mm (the 450 x 480 ones
     should come in 1-2 % lower; re-quote to be sure): $35.66 a sheet (material $8.61, engineering $5.66,
     machining $21.39), 5-day build ($64.90 for both at 10 days); $71.32 for A + B, plus

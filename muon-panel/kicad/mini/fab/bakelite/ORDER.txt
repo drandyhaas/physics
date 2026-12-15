@@ -10,7 +10,15 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet, as for the full un
     CNC Remark: paste
     "Profile cut from 2.0 mm bakelite sheet. Do not face, sand or coat the two large faces:
      they are the walls of a gas gap. Keep them clean, dry and scratch-free, no oil or
-     coolant on them. Screw holes +0.1/0, position +/-0.2 mm (see drawing). Deburr all
-     edges. If 2.0 mm sheet is not available, please contact me before machining from
-     thicker stock."
+     coolant on them. A smooth bow or twist after machining is acceptable: the plates are
+     glued and clamped flat in assembly, so do not face or sand them to correct it, and
+     pack them flat between stiff boards. Screw holes +0.1/0, position +/-0.2 mm (see
+     drawing). Deburr all edges. If 2.0 mm sheet is not available, please contact me
+     before machining from thicker stock."
+  - Their review may still ask whether you accept deformation: a plate this size can bow
+    once machined. Accept it, as the remark says. Glued to the spacer's frame and ribs and
+    clamped between the boards, the sheet is held flat, and the spacer sets the gap.
+    Pressing a 5 mm bow flat takes ~1.5-2 kg and leaves ~4-6 MPa in the sheet (paper
+    phenolic breaks near 100 MPa). On arrival a sheet should lie flat under light hand
+    pressure; a crack, delamination or sharp kink is not acceptable.
   - Prices: kicad/mini/README.md, "Ordering".
