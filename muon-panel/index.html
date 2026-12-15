@@ -968,33 +968,99 @@ only one way.</li>
 <h3 id="42-serpentine-spacer-board-1-per-unit">4.2 Serpentine spacer
 board (×1 per unit)</h3>
 <ul>
-<li>2.0 mm FR4, <strong>no copper</strong>, routed outline, 450 × 480
+<li><p>2.0 mm FR4, <strong>no copper</strong>, routed outline, 450 × 480
 mm. Order it as a 2-layer board whose copper layers are empty. Its
-inside corners are rounded to 1 mm for the router bit.</li>
-<li>Frame 15 mm wide around the gas region (~420 × 405 mm), with the
+inside corners are rounded to 1 mm for the router bit.</p></li>
+<li><p>Frame 15 mm wide around the gas region (~420 × 405 mm), with the
 same screw holes as the bakelite. The gas region's two back corners are
 rounded to 15 mm, clear of the screw holes (§4.6). On the service side,
-the 45 mm band outside the frame holds the two pocket cut-outs.</li>
-<li><strong>7 ribs</strong>, 5 mm wide on a 55 mm pitch and centred,
+the 45 mm band outside the frame holds the two pocket cut-outs.</p></li>
+<li><p><strong>7 ribs</strong>, 5 mm wide on a 55 mm pitch and centred,
 making 8 channels: six 50 mm wide and the outer two 42.5 mm. Each rib is
 joined to the frame at one end and stops 15 mm short of the other side,
-alternating.</li>
-<li><strong>Side channels</strong> (~8 mm wide) lead from the first
+alternating.</p></li>
+<li><p><strong>Side channels</strong> (~8 mm wide) lead from the first
 channel's end to the fill hole and the pressure sensor's hole, and from
-the last channel's end to the vent hole.</li>
-<li><strong>Thickness tolerance:</strong> the board will be about 2.0 mm
-±10 %, which makes the gap, and therefore efficiency, vary a little
+the last channel's end to the vent hole.</p></li>
+<li><p><strong>Thickness tolerance:</strong> the board will be about 2.0
+mm ±10 %, which makes the gap, and therefore efficiency, vary a little
 across the unit. Streamer mode tolerates this, and each unit sets its
-own working point.</li>
-<li><strong>Strength check:</strong> the 1.5 psi fill target over the
+own working point.</p></li>
+<li><p><strong>Strength check:</strong> the 1.5 psi fill target over the
 gas region is about 1.8 kN (~180 kg). The glued rib and frame area is
 about 0.04 m², so the glue sees ~0.05 MPa, under 1 % of what epoxy
-holds.</li>
-<li><strong>Bowing:</strong> the same pressure bows the sheets outward
-between ribs, by an estimated ~0.03 mm at mid-span, about 1 % of the
-gap, well inside the working point's ~5 % margin (§2.11, §12).</li>
-<li><strong>Dead area:</strong> the ribs cover ~9 % of the gas
-region.</li>
+holds.</p></li>
+<li><p><strong>Bowing:</strong> the same pressure bows the sheets
+outward between ribs, by an estimated ~0.03 mm at mid-span, about 1 % of
+the gap, well inside the working point's ~5 % margin (§2.11,
+§12).</p></li>
+<li><p><strong>Dead area:</strong> the ribs cover ~9 % of the gas
+region.</p></li>
+<li><p><strong>A 1.6 mm gap, to be tested.</strong> JLCPCB's standard
+1.6 mm board costs less than its 2.0 mm one (five spacers $261.90
+against $327.65; the Mini's $32.40 against $71.10), and a thinner gap
+needs less voltage: ~8.4–10.8 kV instead of 10–12 kV <em>(est.)</em>.
+The field it needs rises less than the gap shrinks
+(<code>derived_numbers.py</code>). The same HV supply and firmware serve
+it: the first plateau scan starts at 8.0 kV and sweeps down as far as
+the rate's rise goes.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>2.0 mm gap</th>
+<th>1.6 mm gap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Working point <em>(est.)</em></td>
+<td>10–12 kV</td>
+<td>8.4–10.8 kV</td>
+</tr>
+<tr class="even">
+<td>Field in the HV board's FR4</td>
+<td>6.2–7.5 kV/mm</td>
+<td>5.2–6.8 kV/mm</td>
+</tr>
+<tr class="odd">
+<td>Field in the gas, along the ribs</td>
+<td>50–60 kV/cm</td>
+<td>52–68 kV/cm</td>
+</tr>
+<tr class="even">
+<td>Gas in the gap</td>
+<td>0.31 L</td>
+<td>0.25 L: the same air leak dilutes it 1.25× as fast, so top-ups come
+sooner</td>
+</tr>
+<tr class="odd">
+<td>Bowing at 1.5 psi</td>
+<td>~1.3 % of the gap</td>
+<td>~1.6 %</td>
+</tr>
+<tr class="even">
+<td>Charge induced on the pads per unit of streamer charge</td>
+<td></td>
+<td>×1.10–1.17, against smaller streamers in a thinner gap
+<em>(est.)</em></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The pocket</strong> (sheet B + spacer + sheet A): with 2.0
+mm sheets it is 5.6 mm deep, 0.40 mm over the 5.2 mm transformer, and
+only ~0.04 mm if every layer comes out at the thin end of its tolerance.
+With the 1/16" and 1/8" sheets of §5.1 it is 6.36 mm, close to the 6.0
+mm design: 1.16 mm over the transformer (≥0.67 mm). A 1.6 mm spacer goes
+with those sheets.</li>
+<li><strong>The header:</strong> its plastic body slid 0.36 mm toward
+the short pins (long side 6.36 mm; §5.1 says how) gives the usual 3.4 mm
+in the socket. The potting takes ~60 mL.</li>
+<li><strong>What only a test shows:</strong> the 2 mm precedent in pure
+R134a (§2.5) doesn't cover 1.6 mm, and the plateau's efficiency may come
+out a little lower. §11 compares the two gaps.</li>
+</ul></li>
 </ul>
 <h3 id="43-readout-board-1-per-unit">4.3 Readout board (×1 per
 unit)</h3>
@@ -2063,7 +2129,8 @@ it goes in upside down and is soldered by hand (§4.4,
 <tr class="odd">
 <td>Serpentine spacer</td>
 <td>JLCPCB PCB</td>
-<td>2.0 mm FR4, 2-layer with empty copper layers, routed outline</td>
+<td>2.0 mm FR4, 2-layer with empty copper layers, routed outline. A 1.6
+mm one for the gap test (§4.2), with the sheets of §5.1</td>
 </tr>
 <tr class="even">
 <td>Bakelite pieces ×2 (sheets A and B)</td>
@@ -2765,6 +2832,10 @@ window to fit it. Chained by cable, the peak should sit within a
 snapshot (~6 µs) of zero; its offset is the chain's per-hop delay.</li>
 <li><strong>Compare surfaces:</strong> JLCCNC's two paper-phenolic
 grades, Bakelite (Orange) and Bakelite (Black), a unit each.</li>
+<li><strong>Compare gaps:</strong> a unit with a 1.6 mm spacer and the
+sheets of §5.1 beside a 2.0 mm one: the knee voltage, the plateau's
+efficiency (from three-unit coincidences), the noise, and how fast the
+knee drifts between top-ups (§4.2).</li>
 <li><strong>Run for 6+ months</strong> to learn the real top-up interval
 and look for ageing.</li>
 </ul>
@@ -4134,7 +4205,8 @@ hand</td>
 <tr class="odd">
 <td>Spacer</td>
 <td>JLCPCB PCB</td>
-<td>2.0 mm FR4, 2 layers with empty copper, routed outline</td>
+<td>2.0 mm FR4, 2 layers with empty copper, routed outline. For the gap
+test, a 1.6 mm one: $32.40 for five (§8)</td>
 </tr>
 <tr class="even">
 <td>Bakelite sheets A and B</td>
@@ -4330,26 +4402,37 @@ neither board needs it</td>
 </tr>
 <tr class="even">
 <td></td>
+<td><strong>A 1.6 mm spacer</strong> instead of 2.0 mm (<a
+href="#42-serpentine-spacer-board-1-per-unit">design
+§4.2</a>)</td>
+<td>$38.70 (+$14 duty)</td>
+<td>Being tested: ~1.5 kV less HV <em>(est.)</em>, 20 % less gas
+(top-ups sooner). With 2.0 mm sheets the transformer would have only 0.4
+mm to spare, so it goes with the sheets from US stock: header body slid
+0.36 mm, ~69 mL of potting</td>
+</tr>
+<tr class="odd">
+<td></td>
 <td><strong>Bakelite from US stock, cut on a desktop CNC router</strong>
 (§6)</td>
 <td>~$190 (~$38 a unit)</td>
 <td>The router, its vacuum and bits once (~$1,040), paid back after ~27
 units; the header's body slid 0.76 mm; ~9 mL more potting a unit</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td></td>
 <td><strong>HASL instead of ENIG on the HV board</strong></td>
 <td>~$27</td>
 <td>Not recommended: the plane presses on sheet B, and ENIG is flat</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td></td>
 <td><strong>Order 10 instead of 5</strong></td>
 <td>per unit, the setup, stencil and loading fees (~$83 a board design)
 are shared by twice as many</td>
 <td>More units to pay for at once</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td></td>
 <td><strong>Economic instead of Standard assembly</strong></td>
 <td>~$25 a board design</td>

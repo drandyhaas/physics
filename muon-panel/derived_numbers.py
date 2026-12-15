@@ -542,3 +542,41 @@ for k, v in MC.items():
     print(f"  McMaster {k}: ${v:.2f}")
 print(f"  a full unit: one 24 x 24 of each, ${MC['8525K161 (1/16 x 24 x 24)'] + MC['8525K162 (1/8 x 24 x 24)']:.2f}"
       f" before shipping (JLCCNC for five: $274.20 + $101.51 UPS + duty)")
+
+# --------------------------------------------------------------------------
+# Section 4.2: a 1.6 mm gap (a 1.6 mm spacer), to be tested against 2.0 mm
+# --------------------------------------------------------------------------
+# A streamer needs a set alpha_eff * d. With alpha_eff ~ a (E - E0), the field a gap d needs is
+# E(d) = E0 + (E_2mm - E0) * 2.0 / d: a thinner gap needs a higher field, so its voltage falls less than d.
+# E0, where alpha_eff turns positive, is taken as 30-40 kV/cm for R134a; 10-12 kV is the 2 mm estimate (section 2.5).
+print("\nSECTION 4.2: A 1.6 MM GAP (TO BE TESTED)")
+GAP2, GAP16 = 2.0, 1.6
+v16 = []
+for v2 in (10.0, 12.0):
+    for e0 in (30.0, 40.0):
+        e = e0 + (v2 / (GAP2 / 10) - e0) * GAP2 / GAP16
+        v16.append(e * GAP16 / 10)
+        print(f"  2 mm at {v2:.0f} kV, E0 {e0:.0f} kV/cm: 1.6 mm needs {e:.1f} kV/cm"
+              f" ({v2 / (GAP2 / 10):.0f} at 2 mm), {e * GAP16 / 10:.1f} kV ({(1 - e * GAP16 / 10 / v2) * 100:.0f} % less)")
+lo16, hi16 = min(v16), max(v16)
+print(f"  working point ~{lo16:.1f}-{hi16:.1f} kV (2 mm: 10-12 kV, est.); the HV board's FR4 then sees"
+      f" {lo16 / 1.6:.1f}-{hi16 / 1.6:.1f} kV/mm (2 mm gap: {10 / 1.6:.1f}-{12 / 1.6:.1f})")
+for name, ta, tb, tol in (("2.0 mm sheets", 2.0, 2.0, 0.16 + 2 * 0.1),
+                          ("1/16\" + 1/8\" sheets", T_A, T_B, 0.16 + T_A_TOL + T_B_TOL)):
+    pk = ta + GAP16 + tb
+    print(f"  {name}: pocket {pk:.2f} mm (+/-{tol:.2f}); over the 5.2 mm transformer {pk - 5.2:.2f} mm"
+          f" ({pk - tol - 5.2:.2f} at worst); header long side {pk:.2f} mm (body slid {pk - 6.0:+.2f} mm)"
+          f" for {depth(pk, pk):.1f} mm in the socket; potting ~{POCKET[0] * POCKET[1] * pk * 1e3 - parts_ml:.0f} mL;"
+          f" over the hot end's diodes {lo16 / (pk - 2.4):.1f}-{hi16 / (pk - 2.4):.1f} kV/mm;"
+          f" induced charge per streamer charge x{(GAP2 + 4 / 5) / (GAP16 + (ta + tb) / 5):.2f}")
+print(f"  gas: ~{GAP_L * GAP16 / GAP2:.2f} L (2 mm: {GAP_L:.2f} L); the same air leak dilutes it {GAP2 / GAP16:.2f}x as fast")
+q = 1.5 * 6895
+w2 = 2 * q * SPAN ** 4 / (384 * (D_SHEET + D_BOARD))
+print(f"  bowing at 1.5 psi: ~{w2 / (GAP16 * 1e-3) * 100:.1f} % of the gap (2 mm: ~{w2 / (GAP2 * 1e-3) * 100:.1f} %)")
+print(f"  field along the ribs at the working point: {lo16 / GAP16 * 10:.0f}-{hi16 / GAP16 * 10:.0f} kV/cm (2 mm: 50-60)")
+# JLCPCB instant quotes, 15 December 2026, 5 spacers, 2 layers, OSP, tented, no mark:
+SPACER_Q = {"Mini, 2.0 mm": 71.10, "Mini, 1.6 mm": 32.40, "full, 2.0 mm": 327.65, "full, 1.6 mm": 261.90}
+for k, v in SPACER_Q.items():
+    print(f"  JLCPCB, 5 spacers, {k}: ${v:.2f}")
+print(f"  1.6 mm saves ${SPACER_Q['Mini, 2.0 mm'] - SPACER_Q['Mini, 1.6 mm']:.2f} on five Minis and"
+      f" ${SPACER_Q['full, 2.0 mm'] - SPACER_Q['full, 1.6 mm']:.2f} on five full units, before duty (2.0 mm carries a $33 engineering fee)")

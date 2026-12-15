@@ -569,6 +569,35 @@ they are made.
   estimated ~0.03 mm at mid-span, about 1 % of the gap, well inside the
   working point's ~5 % margin (§2.11, §12).
 - **Dead area:** the ribs cover ~9 % of the gas region.
+- **A 1.6 mm gap, to be tested.** JLCPCB's standard 1.6 mm board costs
+  less than its 2.0 mm one (five spacers \$261.90 against \$327.65; the
+  Mini's \$32.40 against \$71.10), and a thinner gap needs less voltage:
+  ~8.4–10.8 kV instead of 10–12 kV *(est.)*. The field it needs rises less
+  than the gap shrinks (`derived_numbers.py`). The same HV supply and
+  firmware serve it: the first plateau scan starts at 8.0 kV and sweeps down
+  as far as the rate's rise goes.
+
+  | | 2.0 mm gap | 1.6 mm gap |
+  |---|---|---|
+  | Working point *(est.)* | 10–12 kV | 8.4–10.8 kV |
+  | Field in the HV board's FR4 | 6.2–7.5 kV/mm | 5.2–6.8 kV/mm |
+  | Field in the gas, along the ribs | 50–60 kV/cm | 52–68 kV/cm |
+  | Gas in the gap | 0.31 L | 0.25 L: the same air leak dilutes it 1.25× as fast, so top-ups come sooner |
+  | Bowing at 1.5 psi | ~1.3 % of the gap | ~1.6 % |
+  | Charge induced on the pads per unit of streamer charge | | ×1.10–1.17, against smaller streamers in a thinner gap *(est.)* |
+
+  - **The pocket** (sheet B + spacer + sheet A): with 2.0 mm sheets it is
+    5.6 mm deep, 0.40 mm over the 5.2 mm transformer, and only ~0.04 mm if
+    every layer comes out at the thin end of its tolerance. With the 1/16"
+    and 1/8" sheets of §5.1 it is 6.36 mm, close to the 6.0 mm design:
+    1.16 mm over the transformer (≥0.67 mm). A 1.6 mm spacer goes with those
+    sheets.
+  - **The header:** its plastic body slid 0.36 mm toward the short pins
+    (long side 6.36 mm; §5.1 says how) gives the usual 3.4 mm in the socket.
+    The potting takes ~60 mL.
+  - **What only a test shows:** the 2 mm precedent in pure R134a (§2.5)
+    doesn't cover 1.6 mm, and the plateau's efficiency may come out a little
+    lower. §11 compares the two gaps.
 
 ### 4.3 Readout board (×1 per unit)
 
@@ -1193,7 +1222,7 @@ What to choose when uploading them, and what else to buy:
 | HV board | JLCPCB PCB + Standard PCBA | 450×480, 2L, 1.6 mm, ENIG; via covering **Epoxy Filled & Capped** (no via is left open near the sensor's gas seal); parts on the inner face only; edge rails added by JLCPCB (460×480 with them). Solder the transformer by hand, or have JLCPCB fit it (below) |
 | Transformer for the HV board: Coilcraft [FL2810-1L](https://www.coilcraft.com/en-us/products/transformers/power-transformers/ccfl-transformers/fl/fl2810-1l/), 1 per unit (a spare or two besides) | [Coilcraft](https://www.coilcraft.com/en-us/products/transformers/power-transformers/ccfl-transformers/fl/fl2810-1l/), or a distributor (Mouser carries Coilcraft) | ~\$4.30–5.90 each (Coilcraft's page, December 2026: €5.13 for one, ~\$5.86 on its FL series page). The letter after "1L" is only the packaging: the parts list's FL2810-1LD is a 13" reel, so for a few, take the loose or cut-tape option the page offers. JLCPCB doesn't stock it: solder its 9 gull-wing pins by hand (`kicad/fab/hv/hv_hand.csv`), or add it to the assembly by JLCPCB's Global Sourcing or by sending them the parts (Consigned Parts). Unbranded "FL2810-1L" copies sell for less; the simulation used the Coilcraft part's figures |
 | 2 × 5 male pin header for the readout (J2): 2.54 mm, through-hole, 6 mm and 3 mm pins, 1 per unit | [LCSC C42431818](https://www.lcsc.com/product-detail/C42431818.html) (JXTCONN PZ2.54-2X5P-H25), sold in tens; any standard 2 × 5 male header with these pin lengths fits | ~\$0.46–0.54 for ten (LCSC, December 2026). Not in JLCPCB's assembly: it goes in upside down and is soldered by hand (§4.4, `kicad/fab/readout/readout_hand.csv`) |
-| Serpentine spacer | JLCPCB PCB | 2.0 mm FR4, 2-layer with empty copper layers, routed outline |
+| Serpentine spacer | JLCPCB PCB | 2.0 mm FR4, 2-layer with empty copper layers, routed outline. A 1.6 mm one for the gap test (§4.2), with the sheets of §5.1 |
 | Bakelite pieces ×2 (sheets A and B) | JLCCNC (CNC machining, Bakelite (Orange)) | 450×480×2 mm, cut from 2 mm sheet; upload each sheet's STEP and drawing PDF (same name) together from `kicad/fab/bakelite/`, whose `ORDER.txt` lists the settings, the remark to paste and the prices. Or, in the US, 1/16" and 1/8" grade XX from stock, cut on a desktop CNC router (§5.1) |
 | Nylon M3 × 16 mm pan head Phillips screws, 4 per unit | McMaster-Carr 92492A721 (\$16.83 per 100) | Nylon, not metal (§4.6). One pack does 25 units |
 | Nylon M3 hex nuts, 4 per unit | McMaster-Carr 93800A400 (\$23.06 per 100) | One pack does 25 units |
@@ -1584,6 +1613,10 @@ Build one complete unit, and run it, before ordering parts for more.
   its offset is the chain's per-hop delay.
 - **Compare surfaces:** JLCCNC's two paper-phenolic grades, Bakelite
   (Orange) and Bakelite (Black), a unit each.
+- **Compare gaps:** a unit with a 1.6 mm spacer and the sheets of §5.1
+  beside a 2.0 mm one: the knee voltage, the plateau's efficiency (from
+  three-unit coincidences), the noise, and how fast the knee drifts between
+  top-ups (§4.2).
 - **Run for 6+ months** to learn the real top-up interval and look for ageing.
 
 ---

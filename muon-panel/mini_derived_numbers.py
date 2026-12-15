@@ -121,3 +121,12 @@ ROUTER = 911.98 + 79.99 + 14.43 + 11.99 + 19.99   # router with dust shoe, HEPA 
 print(f"  the router and its extras, ${ROUTER:,.2f} once, are paid back after ~{ROUTER / ((jlccnc - mc - MC_SHIP) / 5):.0f} units")
 print(f"  five units delivered with these sheets: ~${lo - jlccnc + mc + MC_SHIP:,.0f}-{hi - jlccnc + mc + MC_SHIP:,.0f}"
       f" (with JLCCNC's: ~${lo:,.0f}-{hi:,.0f})")
+
+# --------------------------------------------------------------------------
+# A 1.6 mm spacer (design document section 4.2), to be tested: the pocket with each kind of sheet
+# --------------------------------------------------------------------------
+print("1.6 MM SPACER")
+for name, pk in (("2.0 mm sheets", 2.0 + 1.6 + 2.0), ("1/16\" + 1/8\" sheets", 25.4 / 16 + 1.6 + 25.4 / 8)):
+    print(f"  {name}: pocket {pk:.2f} mm, {area * pk / 1000:.0f} mL before the parts; {pk - 5.2:.2f} mm over the transformer")
+print(f"  five spacers: $32.40 at 1.6 mm, $71.10 at 2.0 mm (JLCPCB, 15 December 2026): ${71.10 - 32.40:.2f} less,"
+      f" ~${(71.10 - 32.40) * DUTY:.0f} less duty")

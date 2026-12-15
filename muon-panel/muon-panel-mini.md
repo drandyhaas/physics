@@ -170,7 +170,7 @@ The full unit's [§5](muon-panel-design.md#5-ordering-the-parts) applies, with t
 |---|---|---|
 | Readout board | JLCPCB PCB + Standard PCBA | 229 × 257 mm, 4 layers, JLC041611-7628 stack (1 oz inner copper), 1.6 mm, ENIG, top-side assembly, edge rails added by JLCPCB (239 × 257 with them); 0.3 mm vias (no 0.2 mm option), via covering Plugged (the default); the 0.4 mm fill-port hole left open (remark); solder the 2 × 5 header by hand |
 | HV board | JLCPCB PCB + Standard PCBA | 229 × 257 mm, 2 layers, 1.6 mm, ENIG, vias tented (§8), top-side assembly, edge rails added by JLCPCB; solder the transformer by hand |
-| Spacer | JLCPCB PCB | 2.0 mm FR4, 2 layers with empty copper, routed outline |
+| Spacer | JLCPCB PCB | 2.0 mm FR4, 2 layers with empty copper, routed outline. For the gap test, a 1.6 mm one: $32.40 for five (§8) |
 | Bakelite sheets A and B | JLCCNC | 229 × 257 × 2 mm, Bakelite (Orange or Black: the same price); STEP and PDF from `kicad/mini/fab/bakelite/`. Or from US stock (below) |
 | Transformer | Coilcraft FL2810-1L, one per unit | as for the full unit |
 | 2 × 5 header for the readout (J2) | LCSC C42431818, one per unit (sold in tens) | as for the full unit; soldered by hand (its body slid 0.76 mm first with sheets from US stock) |
@@ -213,6 +213,7 @@ What each choice saves on five units, from the quotes in §7. The Mini already u
 | | **Order the PCBs and the bakelite in one shipment** where the site allows, and compare the slower shipping lines at checkout | some of the ~$90 shipping | Slower |
 | ✓ | **Via Plating Method: Not Specified** on the HV board and the spacer | ~$8 | The quote page adds a ~$4 "Via Plating Method" line per board once filled vias have been tried, and keeps it after they are unchosen; neither board needs it |
 | | **Bakelite Black instead of Orange** | nothing: the same price | |
+| | **A 1.6 mm spacer** instead of 2.0 mm ([design §4.2](muon-panel-design.md#42-serpentine-spacer-board-1-per-unit)) | $38.70 (+$14 duty) | Being tested: ~1.5 kV less HV *(est.)*, 20 % less gas (top-ups sooner). With 2.0 mm sheets the transformer would have only 0.4 mm to spare, so it goes with the sheets from US stock: header body slid 0.36 mm, ~69 mL of potting |
 | | **Bakelite from US stock, cut on a desktop CNC router** (§6) | ~$190 (~$38 a unit) | The router, its vacuum and bits once (~$1,040), paid back after ~27 units; the header's body slid 0.76 mm; ~9 mL more potting a unit |
 | | **HASL instead of ENIG on the HV board** | ~$27 | Not recommended: the plane presses on sheet B, and ENIG is flat |
 | | **Order 10 instead of 5** | per unit, the setup, stencil and loading fees (~$83 a board design) are shared by twice as many | More units to pay for at once |
