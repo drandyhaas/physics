@@ -924,8 +924,8 @@ routed, the order, then the film above.</li>
 per unit)</h3>
 <ul>
 <li><strong>Material:</strong> paper phenolic laminate ("bakelite", NEMA
-grade XX or XXX, or FR-2-type sheet without copper). Thickness 1.6–2
-mm.</li>
+grade XX or XXX, or FR-2-type sheet without copper), 2.0 mm thick; or,
+from US stock, 1/16" for sheet A and 1/8" for sheet B (§5.1).</li>
 <li><strong>Target bulk resistivity:</strong> 10¹⁰–10¹² Ω·cm. Generic
 sheet isn't specified for this, so <strong>measure a sample</strong>
 before buying in bulk (§11).</li>
@@ -944,7 +944,8 @@ paper-phenolic "Bakelite (Orange)" and takes the 2.0 mm thickness from
 the STEP: $35.66 a sheet for one, $20.86 a sheet for 20 of each, plus
 shipping (December 2026 instant quote, for the sheets at 460 × 480 mm;
 450 mm ones cost a little less). Whether they cut it from 2 mm sheet
-shows only in their review after you order.</li>
+shows only in their review after you order. In the US, grade XX sheet
+from stock, cut on a desktop CNC router, is the alternative (§5.1).</li>
 <li><strong>Files:</strong> <code>kicad/gen/fab.py</code> writes, for
 each sheet, a STEP file (JLCCNC quotes from it), a DXF of every cut, and
 a dimensioned drawing with a hole table and the machining notes, into
@@ -1416,7 +1417,9 @@ files. On the HV board, a 5 mm SMD female header takes the pins about
 3.4 mm deep. The pocket is 6 mm deep (sheet B + spacer + sheet A), and
 the four screws line the boards up, so the header plugs itself in when
 the readout board goes on. The pin lengths come from JLCPCB's catalogue,
-not a drawing: measure the parts that arrive.</p>
+not a drawing: measure the parts that arrive. With the 1/16" and 1/8"
+sheets of §5.1 the pocket is 6.76 mm deep: slide the header's plastic
+body 0.76 mm toward the short pins before soldering it (§5.1).</p>
 <table>
 <thead>
 <tr class="header">
@@ -1571,7 +1574,9 @@ won't bond to the readout board.</li>
 <li><strong>How much.</strong> The pocket holds ~61 mL and the parts
 take ~5 mL (<code>derived_numbers.py</code>). A 50 mL cartridge gives
 ~46 mL, less what stays in the mixer, so one unit takes two; for several
-units, buy the 400 mL size (832FXT-400ML) and its gun.</li>
+units, buy the 400 mL size (832FXT-400ML) and its gun. With the 1/16"
+and 1/8" sheets of §5.1 the pocket is deeper and takes ~64 mL of
+compound.</li>
 <li><strong>Clean the board first.</strong> Scrub the flux off the HV
 pocket's parts with 99 % isopropanol and a brush, rinse with fresh
 isopropanol, and let it dry for half an hour.</li>
@@ -2066,7 +2071,8 @@ it goes in upside down and is soldered by hand (§4.4,
 <td>450×480×2 mm, cut from 2 mm sheet; upload each sheet's STEP and
 drawing PDF (same name) together from <code>kicad/fab/bakelite/</code>,
 whose <code>ORDER.txt</code> lists the settings, the remark to paste and
-the prices</td>
+the prices. Or, in the US, 1/16" and 1/8" grade XX from stock, cut on a
+desktop CNC router (§5.1)</td>
 </tr>
 <tr class="odd">
 <td>Nylon M3 × 16 mm pan head Phillips screws, 4 per unit</td>
@@ -2162,6 +2168,118 @@ only its listed quantities, so a spare spacer would come in fives.</li>
 <li><strong>R134a cans are restricted in some states.</strong>
 Washington bans high-GWP small cans and California charges a deposit.
 Check yours.</li>
+</ul>
+<h3 id="51-bakelite-from-us-stock-cut-on-a-desktop-cnc-router">5.1
+Bakelite from US stock, cut on a desktop CNC router</h3>
+<p>Grade XX paper phenolic (sold as "Garolite XX") is stocked in the US
+in inch thicknesses only: no 2.0 mm sheet, and no 3/32". A <strong>1/16"
+sheet A</strong> (the top one, under the readout) and a <strong>1/8"
+sheet B</strong> work with the same boards. The 2.0 mm spacer still sets
+the gas gap, so the high voltage and the working point are unchanged;
+what changes follows from the pocket (sheet B + spacer + sheet A) being
+0.76 mm deeper (<code>derived_numbers.py</code>):</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>2.0 mm sheets (JLCCNC)</th>
+<th>1/16" sheet A + 1/8" sheet B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pocket depth</td>
+<td>6.00 mm</td>
+<td>6.76 mm (±0.33 mm from the sheets' tolerances)</td>
+</tr>
+<tr class="even">
+<td>2 × 5 header: pins into the socket</td>
+<td>3.4 mm</td>
+<td>3.4 mm, once the header's plastic body is slid 0.76 mm (below)</td>
+</tr>
+<tr class="odd">
+<td>Potting</td>
+<td>~56 mL of compound a unit</td>
+<td>~64 mL</td>
+</tr>
+<tr class="even">
+<td>Field over the hot end's diodes, 12 kV</td>
+<td>3.3 kV/mm</td>
+<td>2.8 kV/mm</td>
+</tr>
+<tr class="odd">
+<td>Signal on the pads</td>
+<td></td>
+<td>~5 % smaller <em>(est.)</em>: sheet A is 0.4 mm thinner, sheet B 1.2
+mm thicker</td>
+</tr>
+<tr class="even">
+<td>Gap growth at 1.5 psi</td>
+<td>~1 %</td>
+<td>~1 % (sheet A bows more, sheet B less)</td>
+</tr>
+<tr class="odd">
+<td>Bare sheet A's bending stress if the trigger is held to 20 psi
+(§4.5)</td>
+<td>43 MPa</td>
+<td>68 MPa (paper phenolic breaks near 100)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Sheets:</strong> McMaster-Carr's brown Garolite XX
+(MIL-I-24768/11), from stock and shipped the same day. December 2026:
+8525K131, 1/16" × 12" × 24", $12.37; 8525K132, 1/8" × 12" × 24", $20.29;
+8525K161, 1/16" × 24" × 24", $19.88; 8525K162, 1/8" × 24" × 24", $37.72.
+A full unit takes one 24" × 24" of each ($57.60 before shipping); each
+12" × 24" gives two of the Mini's sheets. As with any new sheet, measure
+one's resistivity before cutting a batch (§11).</li>
+<li><strong>Tools</strong> (Amazon, December 2026):
+<ul>
+<li>A desktop CNC router that travels at least 500 × 500 mm for these
+sheets (300 × 300 mm for the Mini's): e.g. the FoxAlien Masuter Pro Max,
+600 × 600 mm with a 500 W spindle, $911.98 with its dust shoe.</li>
+<li>A shop vacuum with a HEPA filter on the dust shoe: e.g. the WECLEAN
+4-gallon ($79.99; a spare filter $14.43). Its 1¼" hose meets the shoe's
+38 mm port through a 38-to-32 mm silicone reducer ($11.99). Phenolic
+dust irritates the lungs: run the vacuum throughout, and wear a dust
+mask to empty it.</li>
+<li>Solid-carbide 1/16" downcut end mills with 1/8" shanks, which fit
+the pockets' R1 inside corners: e.g. HOZLY's single-flute, $19.99 for
+five.</li>
+<li>Double-sided tape, and low-tack surface-protection film for the gas
+face.</li>
+</ul></li>
+<li><strong>Cutting:</strong>
+<ul>
+<li>The outlines are the DXF files beside each sheet's STEP
+(<code>kicad/fab/bakelite/</code>): 1:1, in mm, origin at the front-left
+corner. The outline and the holes don't depend on the thickness; the
+drawings' "2.0 mm" is for JLCCNC.</li>
+<li>Keep each sheet's <strong>gas face up</strong>, under the film, and
+tape the other face to the spoilboard. Sheet B's gas face is its top, as
+drawn: cut it as drawn. Sheet A's gas face is its underside: <strong>cut
+it mirrored</strong> (left to right), or the keyed holes would put the
+filmed face on the outside.</li>
+<li>Cut the holes and pockets first and the outline last, each 0.2 mm
+into the spoilboard. A starting point <em>(est.)</em>: the spindle at
+full speed, ~400 mm/min, ~0.5 mm a pass; slow down if the edges fuzz or
+dust packs into the slot.</li>
+<li>Afterwards deburr the edges, peel off the tape, wipe the taped face
+with isopropanol, and leave the film on the gas face until the sheet
+goes into the stack (§6).</li>
+</ul></li>
+<li><strong>The header:</strong> its plastic body is a press fit on the
+pins. Press the short pins' tips on a flat surface to slide the body
+0.76 mm toward them (long side 6.76 mm, short side 2.24 mm; check with
+calipers), then solder it as in §4.4, the body flat on the board. The
+pins reach 3.4 mm into the socket and stop 1.6 mm above the HV board, as
+with 2.0 mm sheets.</li>
+<li><strong>Screws:</strong> the M3 × 16 mm screws still reach their
+nuts: the stack is 10.0 mm thick.</li>
+<li><strong>Cost:</strong> for five Minis, $111.86 of sheets delivered
+against ~$304 from JLCCNC; the router and its extras (~$1,040) pay for
+themselves after ~27 Minis (<code>mini_derived_numbers.py</code>).</li>
 </ul>
 <hr />
 <h2 id="6-assembly-instructions">6. Assembly instructions</h2>
@@ -4022,7 +4140,8 @@ hand</td>
 <td>Bakelite sheets A and B</td>
 <td>JLCCNC</td>
 <td>229 × 257 × 2 mm, Bakelite (Orange or Black: the same price); STEP
-and PDF from <code>kicad/mini/fab/bakelite/</code></td>
+and PDF from <code>kicad/mini/fab/bakelite/</code>. Or from US stock
+(below)</td>
 </tr>
 <tr class="odd">
 <td>Transformer</td>
@@ -4032,16 +4151,31 @@ and PDF from <code>kicad/mini/fab/bakelite/</code></td>
 <tr class="even">
 <td>2 × 5 header for the readout (J2)</td>
 <td>LCSC C42431818, one per unit (sold in tens)</td>
-<td>as for the full unit; soldered by hand</td>
+<td>as for the full unit; soldered by hand (its body slid 0.76 mm first
+with sheets from US stock)</td>
 </tr>
 <tr class="odd">
 <td>Gas fittings, screws, epoxy, potting, R134a</td>
 <td>as for the full unit</td>
 <td>the same parts; potting ~65 mL per unit, as for the full unit's
-pocket</td>
+pocket (~74 mL with sheets from US stock)</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Bakelite from US stock instead.</strong> The full unit's <a
+href="#51-bakelite-from-us-stock-cut-on-a-desktop-cnc-router">§5.1</a>
+applies: a 1/16" sheet A and a 1/8" sheet B of Garolite XX, cut on a
+desktop CNC router from the DXF files in
+<code>kicad/mini/fab/bakelite/</code>, sheet A mirrored so its gas face
+is up on the machine. Each 12" × 24" sheet gives two of the Mini's: for
+five units, three of McMaster-Carr 8525K131 (1/16") and three of
+8525K132 (1/8"), $97.98 + $13.88 shipping = $111.86, delivered the next
+day (15 December 2026), with a spare of each. The pocket is then 6.76 mm
+deep: slide the header's plastic body 0.76 mm before soldering it, and
+the pocket takes ~74 mL of potting. A router that travels 300 × 300 mm
+is enough for these sheets; the one priced in §5.1, with its vacuum and
+bits (~$1,040), pays for itself after ~27 units against JLCCNC's ~$304
+for five pairs delivered (<code>mini_derived_numbers.py</code>).</p>
 <h2 id="mini-7-cost-for-five-units">7. Cost for five units</h2>
 <p>Five units as they stand in the cart (JLCPCB items Y188, Y189 and
 Y191; the two JLCCNC sheets), 14 December 2026, before coupons:</p>
@@ -4111,7 +4245,8 @@ bakelite sheets add ~$305 with their shipping and duty (~$270 on
 JLCCNC's 10-day build), and take the total to ~$1,200–1,220. Coupons
 (§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000
 for five; §8 lists what else would save money and what each choice
-costs.</p>
+costs. With sheets from US stock (§6), cut on a desktop CNC router
+already at hand, five units come to ~$1,010–1,030 delivered.</p>
 <p><strong>Bought separately, per unit, as for the full unit</strong>
 (<a href="#10-cost-and-time-summary">§10</a>): the
 FL2810 transformer (~$4.30–5.90), the readout's 2 × 5 through-hole
@@ -4195,18 +4330,26 @@ neither board needs it</td>
 </tr>
 <tr class="even">
 <td></td>
+<td><strong>Bakelite from US stock, cut on a desktop CNC router</strong>
+(§6)</td>
+<td>~$190 (~$38 a unit)</td>
+<td>The router, its vacuum and bits once (~$1,040), paid back after ~27
+units; the header's body slid 0.76 mm; ~9 mL more potting a unit</td>
+</tr>
+<tr class="odd">
+<td></td>
 <td><strong>HASL instead of ENIG on the HV board</strong></td>
 <td>~$27</td>
 <td>Not recommended: the plane presses on sheet B, and ENIG is flat</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td></td>
 <td><strong>Order 10 instead of 5</strong></td>
 <td>per unit, the setup, stencil and loading fees (~$83 a board design)
 are shared by twice as many</td>
 <td>More units to pay for at once</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td></td>
 <td><strong>Economic instead of Standard assembly</strong></td>
 <td>~$25 a board design</td>
@@ -4230,7 +4373,7 @@ both its ends.</li>
 side leg, the ladder's hot end, and follows the ladder round the corner
 toward the transformer. Keep the nozzle under the surface through the
 corner, where air would otherwise be trapped. About 65 mL, as for the
-full unit.</li>
+full unit (~74 mL with sheets from US stock).</li>
 <li><strong>Step 9:</strong> the vent port sits in the back frame (its
 silkscreen circle), not in the front band.</li>
 <li><strong>Step 10:</strong> a flat board about 20 × 20 cm and fewer

@@ -104,3 +104,20 @@ print(f"  delivered: ~${lo:,.0f}-{hi:,.0f} (full unit's cart for five: $3,270.81
 print(f"  JLCPCB order alone, delivered: ~${jlc * (1 + DUTY) + SHIP_JLC[0]:,.0f}-{jlc * (1 + DUTY) + SHIP_JLC[1]:,.0f};"
       f" the bakelite adds ~${BAKELITE * (1 + DUTY) + SHIP_CNC:,.0f}")
 print(f"  per unit delivered: ~${lo / 5:.0f}-{hi / 5:.0f}, ~${lo / 5 / sens_m2:,.0f}-{hi / 5 / sens_m2:,.0f} per m^2 of pads")
+
+# --------------------------------------------------------------------------
+# Bakelite from US stock (design document section 5.1): 1/16" sheet A, 1/8" sheet B, the pocket 6.76 mm deep
+# --------------------------------------------------------------------------
+pocket_us = 25.4 / 16 + 2.0 + 25.4 / 8
+print("BAKELITE FROM US STOCK")
+print(f"  potting: {area * pocket_us / 1000:.0f} mL at {pocket_us:.2f} mm deep before the parts (6 mm: {area * 6 / 1000:.0f} mL)")
+# McMaster-Carr 8525K131 (1/16" x 12" x 24", $12.37) and 8525K132 (1/8", $20.29): two Mini sheets from each 12" x 24".
+MC_A, MC_B, MC_SHIP = 12.37, 20.29, 13.88     # the McMaster order of 15 December 2026, 3 of each, next-day delivery
+mc = 3 * (MC_A + MC_B)
+jlccnc = BAKELITE * (1 + DUTY) + SHIP_CNC
+print(f"  five units (3 + 3 sheets, a spare of each): ${mc:.2f} + ${MC_SHIP:.2f} shipping = ${mc + MC_SHIP:.2f},"
+      f" against ~${jlccnc:.0f} delivered from JLCCNC: ~${(jlccnc - mc - MC_SHIP) / 5:.0f} a unit less")
+ROUTER = 911.98 + 79.99 + 14.43 + 11.99 + 19.99   # router with dust shoe, HEPA vacuum, spare filter, hose sleeve, bits (Amazon, 15 Dec 2026)
+print(f"  the router and its extras, ${ROUTER:,.2f} once, are paid back after ~{ROUTER / ((jlccnc - mc - MC_SHIP) / 5):.0f} units")
+print(f"  five units delivered with these sheets: ~${lo - jlccnc + mc + MC_SHIP:,.0f}-{hi - jlccnc + mc + MC_SHIP:,.0f}"
+      f" (with JLCCNC's: ~${lo:,.0f}-{hi:,.0f})")

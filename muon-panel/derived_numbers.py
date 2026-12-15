@@ -503,3 +503,42 @@ tau = path_cm ** 2 / (math.pi ** 2 * D)
 print(f"  D ~{D:.3f} cm^2/s; path ~{path_cm / 100:.1f} m; slowest mixing time ~{tau / 86400:.1f} days"
       f" (3 of these to even out to ~5 %: ~{3 * tau / 86400:.0f} days)")
 print(f"  5 % isobutane in a {GAP_L:.2f} L gap: ~{0.05 * GAP_L * 1000:.0f} mL of gas, ~{0.05 * GAP_L * 2.42:.3f} g")
+
+# --------------------------------------------------------------------------
+# Section 5.1: bakelite from US stock, 1/16" sheet A and 1/8" sheet B
+# --------------------------------------------------------------------------
+# Grade XX paper phenolic is stocked in the US in inch sizes (no 2.0 mm, no 3/32" sheet). A 1/16" top sheet
+# and a 1/8" bottom sheet make the pocket (sheet B + 2.0 mm spacer + sheet A) 0.76 mm deeper than 6 mm.
+print("\nSECTION 5.1: BAKELITE FROM US STOCK (1/16\" SHEET A, 1/8\" SHEET B)")
+IN = 25.4
+T_A, T_B, T_A_TOL, T_B_TOL = IN / 16, IN / 8, 0.005 * IN, 0.008 * IN   # McMaster's thickness tolerances
+pocket_us = T_A + 2.0 + T_B
+print(f"  pocket {pocket_us:.2f} mm deep (2.0 mm sheets: 6.00), +/-{T_A_TOL + T_B_TOL:.2f} mm from the sheets' tolerances")
+# The readout's 2 x 5 header: 6 mm and 3 mm pins either side of a 2.5 mm body, the body on the 1.6 mm board,
+# into a 5.0 mm socket on the HV board.
+def depth(long_side, pocket):
+    return (long_side - 1.6) - (pocket - 5.0)
+print(f"  header pins into the socket: {depth(6.0, 6.0):.2f} mm with 2.0 mm sheets; {depth(6.0, pocket_us):.2f} mm"
+      f" with these, unless the plastic body is slid {pocket_us - 6.0:.2f} mm toward the short ends first"
+      f" (long side {6.0 + pocket_us - 6.0:.2f} mm, short side {3.0 - (pocket_us - 6.0):.2f} mm): {depth(pocket_us, pocket_us):.2f} mm")
+tip = lambda long_side, pocket: pocket - (long_side - 1.6)
+print(f"  the pin tips stop {tip(pocket_us, pocket_us):.1f} mm above the HV board, as with 2.0 mm sheets ({tip(6.0, 6.0):.1f} mm)")
+us_ml = POCKET[0] * POCKET[1] * pocket_us * 1e-3 * 1e6
+print(f"  potting: pocket {us_ml:.0f} mL, parts ~{parts_ml:.0f} mL -> ~{us_ml - parts_ml:.0f} mL of compound per unit")
+for kv in (12.0, 14.1):
+    print(f"  over the hot end's diodes ({pocket_us:.2f} - 2.4 = {pocket_us - 2.4:.2f} mm): {kv / (pocket_us - 2.4):.1f} kV/mm at {kv} kV")
+# The signal: the charge induced on the pads scales as 1 / (gap + (t_A + t_B) / eps_r), eps_r ~5 for paper phenolic.
+d_2mm, d_us = 2.0 + 4.0 / 5, 2.0 + (T_A + T_B) / 5
+print(f"  induced signal ~{(1 - d_2mm / d_us) * 100:.0f} % smaller (est.); the HV is unchanged: the 2.0 mm gap sets it")
+for psi in (1.5, 20.0):
+    q = psi * 6895
+    w = lambda t: q * SPAN ** 4 / (384 * (plate_D(8e9, t * 1e-3) + D_BOARD))
+    print(f"  {psi:.1f} psi: gap grows ~{(w(T_A) + w(T_B)) / 0.002 * 100:.0f} % mid-span (2.0 mm sheets:"
+          f" ~{2 * w(2.0) / 0.002 * 100:.0f} %); bare sheet A bending stress ~{q * SPAN ** 2 / (2 * (T_A * 1e-3) ** 2) / 1e6:.0f} MPa")
+# McMaster-Carr, brown grade XX (December 2026): 12" x 24" and 24" x 24" sheets.
+MC = {"8525K131 (1/16 x 12 x 24)": 12.37, "8525K132 (1/8 x 12 x 24)": 20.29,
+      "8525K161 (1/16 x 24 x 24)": 19.88, "8525K162 (1/8 x 24 x 24)": 37.72}
+for k, v in MC.items():
+    print(f"  McMaster {k}: ${v:.2f}")
+print(f"  a full unit: one 24 x 24 of each, ${MC['8525K161 (1/16 x 24 x 24)'] + MC['8525K162 (1/8 x 24 x 24)']:.2f}"
+      f" before shipping (JLCCNC for five: $274.20 + $101.51 UPS + duty)")

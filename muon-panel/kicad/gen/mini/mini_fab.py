@@ -41,6 +41,9 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet, as for the full un
     phenolic breaks near 100 MPa). On arrival a sheet should lie flat under light hand
     pressure; a crack, delamination or sharp kink is not acceptable.
   - Prices: kicad/mini/README.md, "Ordering".
+  - In the US, grade XX sheet from stock (1/16" for sheet A, 1/8" for sheet B) can be cut on a
+    desktop CNC router instead, from the DXF files here: muon-panel-mini.md section 6 and the
+    design document's section 5.1.
 """
 
 

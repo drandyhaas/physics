@@ -171,10 +171,12 @@ The full unit's [§5](muon-panel-design.md#5-ordering-the-parts) applies, with t
 | Readout board | JLCPCB PCB + Standard PCBA | 229 × 257 mm, 4 layers, JLC041611-7628 stack (1 oz inner copper), 1.6 mm, ENIG, top-side assembly, edge rails added by JLCPCB (239 × 257 with them); 0.3 mm vias (no 0.2 mm option), via covering Plugged (the default); the 0.4 mm fill-port hole left open (remark); solder the 2 × 5 header by hand |
 | HV board | JLCPCB PCB + Standard PCBA | 229 × 257 mm, 2 layers, 1.6 mm, ENIG, vias tented (§8), top-side assembly, edge rails added by JLCPCB; solder the transformer by hand |
 | Spacer | JLCPCB PCB | 2.0 mm FR4, 2 layers with empty copper, routed outline |
-| Bakelite sheets A and B | JLCCNC | 229 × 257 × 2 mm, Bakelite (Orange or Black: the same price); STEP and PDF from `kicad/mini/fab/bakelite/` |
+| Bakelite sheets A and B | JLCCNC | 229 × 257 × 2 mm, Bakelite (Orange or Black: the same price); STEP and PDF from `kicad/mini/fab/bakelite/`. Or from US stock (below) |
 | Transformer | Coilcraft FL2810-1L, one per unit | as for the full unit |
-| 2 × 5 header for the readout (J2) | LCSC C42431818, one per unit (sold in tens) | as for the full unit; soldered by hand |
-| Gas fittings, screws, epoxy, potting, R134a | as for the full unit | the same parts; potting ~65 mL per unit, as for the full unit's pocket |
+| 2 × 5 header for the readout (J2) | LCSC C42431818, one per unit (sold in tens) | as for the full unit; soldered by hand (its body slid 0.76 mm first with sheets from US stock) |
+| Gas fittings, screws, epoxy, potting, R134a | as for the full unit | the same parts; potting ~65 mL per unit, as for the full unit's pocket (~74 mL with sheets from US stock) |
+
+**Bakelite from US stock instead.** The full unit's [§5.1](muon-panel-design.md#51-bakelite-from-us-stock-cut-on-a-desktop-cnc-router) applies: a 1/16" sheet A and a 1/8" sheet B of Garolite XX, cut on a desktop CNC router from the DXF files in `kicad/mini/fab/bakelite/`, sheet A mirrored so its gas face is up on the machine. Each 12" × 24" sheet gives two of the Mini's: for five units, three of McMaster-Carr 8525K131 (1/16") and three of 8525K132 (1/8"), $97.98 + $13.88 shipping = $111.86, delivered the next day (15 December 2026), with a spare of each. The pocket is then 6.76 mm deep: slide the header's plastic body 0.76 mm before soldering it, and the pocket takes ~74 mL of potting. A router that travels 300 × 300 mm is enough for these sheets; the one priced in §5.1, with its vacuum and bits (~$1,040), pays for itself after ~27 units against JLCCNC's ~$304 for five pairs delivered (`mini_derived_numbers.py`).
 
 ## 7. Cost for five units
 
@@ -194,7 +196,7 @@ Five units as they stand in the cart (JLCPCB items Y188, Y189 and Y191; the two 
 
 The full unit's cart for five, by comparison: $2,180.85 of merchandise, $293.51 shipping, $777.02 duties, $3,270.81 in all. So five Minis cost about 37 % of five full units, for 14 % of their sensitive area: ~$240 a unit delivered, ~$10,000 per m² of pads, against ~$2,240–2,360 per m² for full units in twenties. The Mini is for learning the design and testing it, not for covering area cheaply.
 
-**Against $1,000.** The JLCPCB order alone (readout, HV and spacer boards) comes to ~$900–915 delivered *(est.)*. The bakelite sheets add ~$305 with their shipping and duty (~$270 on JLCCNC's 10-day build), and take the total to ~$1,200–1,220. Coupons (§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000 for five; §8 lists what else would save money and what each choice costs.
+**Against $1,000.** The JLCPCB order alone (readout, HV and spacer boards) comes to ~$900–915 delivered *(est.)*. The bakelite sheets add ~$305 with their shipping and duty (~$270 on JLCCNC's 10-day build), and take the total to ~$1,200–1,220. Coupons (§8) may take ~$60–70 off. The design as it stands doesn't reach $1,000 for five; §8 lists what else would save money and what each choice costs. With sheets from US stock (§6), cut on a desktop CNC router already at hand, five units come to ~$1,010–1,030 delivered.
 
 **Bought separately, per unit, as for the full unit** ([§10](muon-panel-design.md#10-cost-and-time-summary)): the FL2810 transformer (~$4.30–5.90), the readout's 2 × 5 through-hole header (LCSC C42431818, sold in tens at ~$0.46–0.54 for ten in December 2026; any standard 2.54 mm 2 × 5 male header with 6 mm and 3 mm pins fits), two gas ports ($16–20), four nylon screws and nuts (one pack of each does 25 units), slow epoxy, ~65 mL of potting epoxy and gloves ($20–35), 99 % isopropanol to clean the flux off the HV board before potting, and ~$0.50 of R134a. One-time: the R134a can, charging hose, vent coupler and potting gun (~$70).
 
@@ -211,6 +213,7 @@ What each choice saves on five units, from the quotes in §7. The Mini already u
 | | **Order the PCBs and the bakelite in one shipment** where the site allows, and compare the slower shipping lines at checkout | some of the ~$90 shipping | Slower |
 | ✓ | **Via Plating Method: Not Specified** on the HV board and the spacer | ~$8 | The quote page adds a ~$4 "Via Plating Method" line per board once filled vias have been tried, and keeps it after they are unchosen; neither board needs it |
 | | **Bakelite Black instead of Orange** | nothing: the same price | |
+| | **Bakelite from US stock, cut on a desktop CNC router** (§6) | ~$190 (~$38 a unit) | The router, its vacuum and bits once (~$1,040), paid back after ~27 units; the header's body slid 0.76 mm; ~9 mL more potting a unit |
 | | **HASL instead of ENIG on the HV board** | ~$27 | Not recommended: the plane presses on sheet B, and ENIG is flat |
 | | **Order 10 instead of 5** | per unit, the setup, stencil and loading fees (~$83 a board design) are shared by twice as many | More units to pay for at once |
 | | **Economic instead of Standard assembly** | ~$25 a board design | Not possible as designed: both boards carry an LPS22HH, which only Standard assembly places |
@@ -222,7 +225,7 @@ The quotes don't move with the choice of five or so; what costs most per unit is
 As the full unit ([§6](muon-panel-design.md#6-assembly-instructions)), with these differences:
 
 - **Step 2:** the HV seal bead runs along the L-shaped pocket's two outer edges (the front and the right-hand side) and across both its ends.
-- **Step 6:** the potting goes in from the top of the side leg, the ladder's hot end, and follows the ladder round the corner toward the transformer. Keep the nozzle under the surface through the corner, where air would otherwise be trapped. About 65 mL, as for the full unit.
+- **Step 6:** the potting goes in from the top of the side leg, the ladder's hot end, and follows the ladder round the corner toward the transformer. Keep the nozzle under the surface through the corner, where air would otherwise be trapped. About 65 mL, as for the full unit (~74 mL with sheets from US stock).
 - **Step 9:** the vent port sits in the back frame (its silkscreen circle), not in the front band.
 - **Step 10:** a flat board about 20 × 20 cm and fewer books; roll the spacer's glue on any flat sheet at least 230 × 260 mm.
 - **Firmware:** flash the `MUON_MINI` builds (`firmware/README.md`).

@@ -194,6 +194,8 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet:
     gives no instant price ("Manual Quote": submit and they reply in 2-4 hours).
   - JLCCNC sells finished parts only, so measure the resistivity (design document section 11)
     on one sheet of the first batch before buying for many units.
+  - In the US, grade XX sheet from stock (1/16" for sheet A, 1/8" for sheet B) can be cut on a
+    desktop CNC router instead, from the DXF files here: design document section 5.1.
 """
 
 
