@@ -41,8 +41,8 @@ NOTES = [
     "2. Do NOT face, sand or coat the two large faces: they are the walls of a gas",
     "   gap. Keep them clean, dry and unscratched. No oil or coolant on them.",
     "3. Every feature is cut through. Inside corners R1 (a cutter of 2 mm or less).",
-    "4. Tolerances ISO 2768-m, except the screw holes H1-H4: diameter +0.1/0,",
-    "   position +/-0.2 mm from the origin.",
+    "4. H1-H4 are plain clearance holes for M3 screws, NOT threaded: do not tap.",
+    "   Tolerances ISO 2768-m, except H1-H4: diameter +0.1/0, position +/-0.2 mm.",
     "5. Deburr all edges. No marking or engraving.",
     "6. Origin: the front-left corner, viewed from above as assembled. The part is",
     "   cut through, so either face can be up on the machine.",
@@ -52,7 +52,7 @@ NOTES = [
 
 def features(sheet):
     """(tag, name, kind, data, size text): every cut in the sheet, for the board and the table."""
-    out = [(ref, G.hole_value(d), "circle", (x, y, d), "dia %.1f +0.1/0" % d)
+    out = [(ref, "M3 clearance hole", "circle", (x, y, d), "dia %.1f +0.1/0, no thread" % d)
            for ref, x, y, d in G.HOLES]
     for tag, name, (x, y), d in SHEETS[sheet]["holes"]:
         out.append((tag, name, "circle", (x, y, d), "dia %.1f" % d))

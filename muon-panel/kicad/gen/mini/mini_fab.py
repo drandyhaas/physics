@@ -31,15 +31,20 @@ JLCCNC (jlccnc.com, CNC machining), one order line per sheet, as for the full un
      they are the walls of a gas gap. Keep them clean, dry and scratch-free, no oil or
      coolant on them. A smooth bow or twist after machining is acceptable: the plates are
      glued and clamped flat in assembly, so do not face or sand them to correct it, and
-     pack them flat between stiff boards. Screw holes +0.1/0, position +/-0.2 mm (see
-     drawing). Deburr all edges. If 2.0 mm sheet is not available, please contact me
-     before machining from thicker stock."
+     pack them flat between stiff boards. The four corner holes are plain 3.2 mm
+     clearance holes for M3 screws, not threaded: do not tap them. Diameter +0.1/0,
+     position +/-0.2 mm (see drawing). Deburr all edges. If 2.0 mm sheet is not
+     available, please contact me before machining from thicker stock."
   - Their review may still ask whether you accept deformation: a plate this size can bow
     once machined. Accept it, as the remark says. Glued to the spacer's frame and ribs and
     clamped between the boards, the sheet is held flat, and the spacer sets the gap.
     Pressing a 5 mm bow flat takes ~1.5-2 kg and leaves ~4-6 MPa in the sheet (paper
     phenolic breaks near 100 MPa). On arrival a sheet should lie flat under light hand
     pressure; a crack, delamination or sharp kink is not acceptable.
+  - Their review may also ask about threads in the M3 holes (an M3 tap hole is 2.5 mm).
+    There are none: the four corner holes are plain 3.2 mm clearance holes, as the remark
+    and the drawing say, and the files need no change. The only 2 mm features are the
+    pockets' rounded inside corners (R1).
   - Prices: kicad/mini/README.md, "Ordering".
   - In the US, grade XX sheet from stock (1/16" for sheet A, 1/8" for sheet B) can be cut on a
     desktop CNC router instead, from the DXF files here: muon-panel-mini.md section 6 and the
